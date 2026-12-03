@@ -48,10 +48,6 @@ import com.endiq.turtlelauncher.feature.accounts.LocalAccountUtils;
 import com.endiq.turtlelauncher.feature.background.BackgroundManager;
 import com.endiq.turtlelauncher.feature.background.BackgroundType;
 import com.endiq.turtlelauncher.feature.download.item.ModLoaderWrapper;
-import com.endiq.turtlelauncher.feature.engine.GameEngineManager;
-import com.endiq.turtlelauncher.feature.engine.HorizonEngineInstallFlow;
-import com.endiq.turtlelauncher.feature.engine.HorizonLaunchOutcome;
-import com.endiq.turtlelauncher.feature.engine.HorizonLaunchResult;
 import com.endiq.turtlelauncher.feature.log.Logging;
 import com.endiq.turtlelauncher.feature.mod.modpack.install.InstallExtra;
 import com.endiq.turtlelauncher.feature.mod.modpack.install.InstallLocalModPack;
@@ -377,11 +373,6 @@ public class LauncherActivity extends BaseActivity {
         // is established by the Activity lifecycle callbacks and would die with the Activity.
         warmUpSocial();
 
-        // The Horizon engine ships inside this APK, one build per architecture. Unpacking it in
-        // the background means the engine is ready the moment the user selects it, instead of
-        // waiting on a 35 MB copy from assets while staring at a settings card.
-        com.endiq.turtlelauncher.feature.engine.HorizonEngineInstaller.prepareInBackground(this);
-
         // Startup/background music (see the Music screen's "Enable Startup Music" +
         // playback scope). Gated internally on AllSettings.musicEnabled and a track
         // actually being set, so this is a no-op otherwise.
@@ -702,34 +693,8 @@ public class LauncherActivity extends BaseActivity {
         // Stop launcher music unless the scope is set to keep playing into the game too.
         com.endiq.turtlelauncher.feature.music.MusicManager.INSTANCE.onGameLaunching();
 
-        // Engine switch (Phone settings -> Game engine). When the Horizon engine is selected and
-        // installed, the Play press is handed to that app and the Java launch path below must not
-        // run: Horizon is a separate native runtime, so downloading a JRE/img or resolving a
-        // renderer for it would be wasted work (and would never be used). Any failure to hand off
-        // falls through to the on-device engine with the reason surfaced, so Play never becomes a
-        // dead button. This deliberately sits before the Microsoft-account prompt: Horizon builds
-        // do not take launcher accounts.
-        // Keep the installed engine at the version this launcher carries: if the built-in engine
-        // is newer than the installed app, offer the update once per bundled version first.
-        if (GameEngineManager.isHorizonSelected()
-                && HorizonEngineInstallFlow.offerUpdateIfNeeded(this, () -> launchGame(version))) {
-            return;
-        }
-        HorizonLaunchResult engineLaunch = GameEngineManager.attemptHorizonLaunch(this, version);
-        if (engineLaunch.getOutcome() == HorizonLaunchOutcome.LAUNCHED) {
-            return;
-        }
-        if (engineLaunch.getOutcome() == HorizonLaunchOutcome.NOT_INSTALLED) {
-            // The engine is built into the launcher as a managed download: offer it here instead
-            // of only telling the user to go install something. Backing out of the dialog falls
-            // through to the on-device engine so Play still starts a game.
-            HorizonEngineInstallFlow.offerInstall(this, () -> startOnDeviceEngine(version));
-            return;
-        }
-        if (engineLaunch.getMessage() != null) {
-            Toast.makeText(this, engineLaunch.getMessage(), Toast.LENGTH_LONG).show();
-        }
-
+        // Horizon (see HorizonUtils/the Runtime dropdown) is handled further down, inside
+        // LaunchGame.preLaunch() itself, which branches off before any JVM/account prep.
         startOnDeviceEngine(version);
     }
 

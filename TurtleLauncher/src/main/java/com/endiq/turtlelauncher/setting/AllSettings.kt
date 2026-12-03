@@ -177,32 +177,6 @@ class AllSettings {
         @JvmStatic val gyroInvertY              = BooleanSettingUnit("gyroInvertY", false)
         @JvmStatic val deadZoneScale            = IntSettingUnit("gamepad_deadzone_scale", 100)
 
-        // ── Engine ────────────────────────────────────────────────────────────
-        /**
-         * Which runtime the Play button starts: `device` (the bundled Java engine, default) or
-         * `horizon` (hand the launch to an installed Horizon engine app).
-         * See [com.endiq.turtlelauncher.feature.engine.GameEngineManager].
-         */
-        @JvmStatic val gameEngine               = StringSettingUnit("gameEngine", "device")
-
-        /** Package id of the Horizon engine app the user picked (blank = auto-detect). */
-        @JvmStatic val horizonEnginePackage     = StringSettingUnit("horizonEnginePackage", "")
-
-        /**
-         * GitHub repository the built-in engine installer pulls Horizon Android builds from,
-         * written as `owner/repository`. See
-         * [com.endiq.turtlelauncher.feature.engine.HorizonEngineInstaller].
-         */
-        @JvmStatic val horizonEngineSource      =
-            StringSettingUnit("horizonEngineSource", "Vasysik/horizon-android")
-
-        /**
-         * Bundled engine version whose update prompt the user dismissed ("Later"). Remembering it
-         * keeps "always the latest engine" from turning into a dialog on every Play press.
-         */
-        @JvmStatic val horizonEngineUpdateSkipped =
-            StringSettingUnit("horizonEngineUpdateSkipped", "")
-
         // ── Game ──────────────────────────────────────────────────────────────
         @JvmStatic val versionIsolation         = BooleanSettingUnit("versionIsolation", true)
         @JvmStatic val versionCustomInfo        = StringSettingUnit("versionCustomInfo", "TurtleLauncher")

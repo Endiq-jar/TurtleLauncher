@@ -3,6 +3,7 @@ package com.endiq.turtlelauncher.feature.social
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import com.endiq.turtlelauncher.feature.log.Logging
 
 /**
  * Java-facing entry points for the two intents that land on `LauncherActivity`:
@@ -33,6 +34,7 @@ object SocialEntryPoints {
         val expected = runCatching { Uri.parse(DiscordOAuthClient.redirectUri()) }.getOrNull() ?: return false
         return expected.scheme.equals(uri.scheme, ignoreCase = true) &&
             expected.host.equals(uri.host, ignoreCase = true) &&
+            expected.port == uri.port &&
             expected.path == uri.path
     }
 
@@ -45,7 +47,8 @@ object SocialEntryPoints {
             val outcome = runCatching { DiscordOAuthClient.handleRedirect(uri) }
                 .getOrElse { Result.failure<SocialIdentity>(it) }
             if (outcome.isSuccess) {
-                SocialRepository.refresh()
+                runCatching { SocialRepository.refresh() }
+                    .onFailure { error -> Logging.w("SocialEntryPoints", "Could not refresh after Discord link", error) }
             }
             val error = outcome.exceptionOrNull()
             val message = error?.message?.takeIf { it.isNotBlank() } ?: error?.javaClass?.simpleName

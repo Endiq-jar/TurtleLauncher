@@ -8,6 +8,7 @@ import com.endiq.turtlelauncher.task.TaskExecutors
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
@@ -54,6 +55,7 @@ object SocialRepository {
     internal data class MessageFile(
         val threads: MutableMap<String, MutableList<SocialMessage>> = mutableMapOf(),
         val conversations: MutableList<SocialConversation> = mutableListOf(),
+        val channelMessages: MutableList<SocialMessage> = mutableListOf(),
     )
 
     private val worker = Executors.newSingleThreadExecutor { runnable ->
@@ -113,7 +115,7 @@ object SocialRepository {
 
         LobbyManager.addListener { lobbies ->
             // Party membership is also the voice roster; keep the two in step, then republish.
-            lobbies.firstOrNull()?.let { lobby -> VoiceManager.updateMembers(lobby.members.map { it.name }) }
+            lobbies.firstOrNull()?.let { lobby -> VoiceManager.updateMembers(lobby.id, lobby.members.map { it.name }) }
             publishLater()
         }
         VoiceManager.addListener { publishLater() }
@@ -127,10 +129,10 @@ object SocialRepository {
 
         presenceScheduler.scheduleWithFixedDelay(
             {
-                runCatching { announcePresence() }
-                // Discord recovery + queued-message delivery ride the same tick: the link is
-                // permanent, so anything that failed is simply retried until it goes through.
-                runCatching { enqueue { retryDiscordWork() } }
+                // Keep presence and retries on the same serialised worker as every store
+                // mutation; the scheduler thread must never touch the in-memory friend graph.
+                runCatching { enqueue { announcePresence(); retryDiscordWork() } }
+                    .onFailure { error -> Logging.w(TAG, "Could not schedule social retry", error) }
             },
             PRESENCE_INTERVAL_SECONDS,
             PRESENCE_INTERVAL_SECONDS,
@@ -141,7 +143,10 @@ object SocialRepository {
     fun addListener(listener: (SocialSnapshot) -> Unit) {
         attach()
         if (!listeners.contains(listener)) listeners.add(listener)
-        listener(snapshot)
+        val published = snapshot
+        TaskExecutors.runInUIThread {
+            if (listeners.contains(listener)) listener(published)
+        }
     }
 
     fun removeListener(listener: (SocialSnapshot) -> Unit) = listeners.remove(listener)
@@ -156,39 +161,42 @@ object SocialRepository {
         busy = true
         statusMessage = null
         publish()
+        try {
+            val identity = SocialIdentityStore.current()
+            if (identity.hasDiscordLink) {
+                // The account is linked for good: a missing/expired token is refreshed silently and
+                // a temporary Discord failure only schedules another attempt. Nothing here unlinks.
+                val token = DiscordOAuthClient.accessToken()
+                when {
+                    token.isNullOrBlank() -> markDiscordOffline(
+                        "Discord is unreachable right now - retrying in the background."
+                    )
 
-        val identity = SocialIdentityStore.current()
-        if (identity.hasDiscordLink) {
-            // The account is linked for good: a missing/expired token is refreshed silently and
-            // a temporary Discord failure only schedules another attempt. Nothing here unlinks.
-            val token = DiscordOAuthClient.accessToken()
-            when {
-                token.isNullOrBlank() -> markDiscordOffline(
-                    "Discord is unreachable right now - retrying in the background."
-                )
+                    // Discord issues a token even when a scope is unticked on the consent screen and
+                    // then answers 401 for relationships. Say what is missing, once, without asking
+                    // the user to babysit the session.
+                    !DiscordOAuthClient.hasScope(RELATIONSHIPS_SCOPE) -> markDiscordOffline(
+                        "Discord has not granted friend-list access ($RELATIONSHIPS_SCOPE). The " +
+                            "account stays linked; retrying automatically."
+                    )
 
-                // Discord issues a token even when a scope is unticked on the consent screen and
-                // then answers 401 for relationships. Say what is missing, once, without asking
-                // the user to babysit the session.
-                !DiscordOAuthClient.hasScope(RELATIONSHIPS_SCOPE) -> markDiscordOffline(
-                    "Discord has not granted friend-list access ($RELATIONSHIPS_SCOPE). The " +
-                        "account stays linked; retrying automatically."
-                )
-
-                else -> {
-                    loadDiscord(token)
-                    retryQueuedMessages()
+                    else -> {
+                        loadDiscord(token)
+                        retryQueuedMessages()
+                    }
                 }
+            } else {
+                discordFriends = emptyList()
+                discordSessionInvalid = false
+                discordOffline = false
             }
-        } else {
-            discordFriends = emptyList()
-            discordSessionInvalid = false
-            discordOffline = false
-        }
 
-        LobbyManager.refreshSession()
-        busy = false
-        publish()
+            LobbyManager.refreshSession()
+        } finally {
+            // A malformed response or storage error must not leave Refresh permanently disabled.
+            busy = false
+            publish()
+        }
     }
 
     /**
@@ -240,20 +248,24 @@ object SocialRepository {
         }
 
         relationshipResult.onFailure { error ->
-            // Never drop the tokens here. A rejected-looking token is either stale (the retry
-            // above already refreshed it) or the account simply has no usable connection yet;
-            // either way the link survives and the next tick tries again.
+            // Never drop the tokens or the last good directory here. A rejected-looking token is
+            // either stale (the retry above already refreshed it) or temporarily unreachable;
+            // the link survives and the next tick tries again.
             val reason = when (error) {
-                is DiscordRestClient.DiscordApiException ->
-                    if (error.isRateLimited) null else "Discord is unreachable right now - retrying in the background."
+                is DiscordRestClient.DiscordApiException -> when {
+                    error.isForbidden -> "Discord refused friend-list access. Check that this application has the relationships.read scope."
+                    error.isRateLimited -> null
+                    else -> "Discord is unreachable right now - retrying in the background."
+                }
                 else -> "Discord is unreachable right now - retrying in the background."
             }
             markDiscordOffline(reason)
             Logging.w(TAG, "Discord relationships unavailable", error)
+            return
         }
 
-        val relationships = relationshipResult.getOrElse { emptyList() }
-        if (relationshipResult.isSuccess) markDiscordOnline()
+        val relationships = relationshipResult.getOrThrow()
+        markDiscordOnline()
 
         val friends = mutableListOf<SocialFriend>()
         val requests = mutableListOf<FriendRequest>()
@@ -302,32 +314,31 @@ object SocialRepository {
 
     private fun loadFromDisk() {
         synchronized(lock) {
-            game = SocialStorage.read(FRIENDS_FILE, GameSocialFile::class.java) ?: GameSocialFile()
-            val messages = SocialStorage.read(MESSAGES_FILE, MessageFile::class.java)
-            if (messages != null) {
-                conversations = messages.conversations
-                threads = messages.threads
-                // Older builds stored every failed Discord send as a permanent "Not sent" row.
-                // They are queued work, not history: turn them back into pending messages so the
-                // retry tick can deliver them and the red rows disappear from the conversation.
-                conversations = conversations.map { conversation ->
-                    val subtitle = conversation.subtitle
-                    if (subtitle != null && subtitle.contains("Social SDK", ignoreCase = true)) {
-                        conversation.copy(subtitle = null)
-                    } else {
-                        conversation
-                    }
-                }.toMutableList()
-                threads.values.forEach { thread ->
-                    for (index in thread.indices) {
-                        val message = thread[index]
-                        if (message.failed && message.fromSelf) {
-                            thread[index] = message.copy(
-                                failed = false,
-                                pending = true,
-                                failureReason = null,
-                            )
-                        }
+            game = SocialDataRules.gameFile(SocialStorage.read(FRIENDS_FILE, GameSocialFile::class.java))
+            val messages = SocialDataRules.messageFile(SocialStorage.read(MESSAGES_FILE, MessageFile::class.java))
+            conversations = messages.conversations
+            threads = messages.threads
+            channelMessages = messages.channelMessages
+            // Older builds stored every failed Discord send as a permanent "Not sent" row.
+            // They are queued work, not history: turn them back into pending messages so the
+            // retry tick can deliver them and the red rows disappear from the conversation.
+            conversations = conversations.map { conversation ->
+                val subtitle = conversation.subtitle
+                if (subtitle != null && subtitle.contains("Social SDK", ignoreCase = true)) {
+                    conversation.copy(subtitle = null)
+                } else {
+                    conversation
+                }
+            }.toMutableList()
+            threads.values.forEach { thread ->
+                for (index in thread.indices) {
+                    val message = thread[index]
+                    if (message.failed && message.fromSelf) {
+                        thread[index] = message.copy(
+                            failed = false,
+                            pending = true,
+                            failureReason = null,
+                        )
                     }
                 }
             }
@@ -341,13 +352,22 @@ object SocialRepository {
         publishLater()
     }
 
-    fun unlinkDiscord() {
+    fun unlinkDiscord() = enqueue {
         DiscordOAuthClient.unlink()
         discordFriends = emptyList()
         discordRequests = emptyList()
         discordSessionInvalid = false
+        discordOffline = false
+        discordNextAttemptAtMs = 0L
+        discordBackoffMs = DISCORD_RETRY_MIN_MS
+        // A linked channel cannot be read without its OAuth session. Do not leave a dead
+        // Communities row (and a conversation that fails on every send) behind after unlink.
+        LinkedChannelManager.unlink()
+        conversations.removeAll { it.kind == ConversationKind.CHANNEL }
+        synchronized(lock) { channelMessages.clear() }
         statusMessage = "Discord disconnected. Turtle friends are unchanged."
-        enqueue { publish() }
+        persist()
+        publish()
     }
 
     // ── Friends ────────────────────────────────────────────────────────────────────
@@ -370,24 +390,19 @@ object SocialRepository {
             publish()
             return@enqueue
         }
+        val pending = game.requests.any {
+            it.source == SocialSource.TURTLE &&
+                it.direction == FriendRequestDirection.OUTGOING &&
+                it.displayName.equals(name, ignoreCase = true)
+        }
+        if (pending) {
+            statusMessage = "A friend request to $name is already pending."
+            publish()
+            return@enqueue
+        }
 
-        game.friends.add(
-            SocialFriend(
-                key = "turtle:${UUID.randomUUID()}",
-                source = SocialSource.TURTLE,
-                displayName = name,
-                minecraftName = name,
-                presence = PresenceStatus.UNKNOWN,
-                presenceLabel = "Not seen in a party yet",
-            )
-        )
-        SocialTransport.send(
-            JsonObject().apply {
-                addProperty("t", SocialTransport.TYPE_FRIEND_REQUEST)
-                addProperty("action", "request")
-                addProperty("name", name)
-            }
-        )
+        // A request is not a friendship. Keep the person in Requests until they accept;
+        // adding them to Friends immediately made accept/reject appear to do nothing.
         game.requests.add(
             FriendRequest(
                 id = UUID.randomUUID().toString(),
@@ -398,24 +413,61 @@ object SocialRepository {
                 createdAtMs = System.currentTimeMillis(),
             )
         )
-        statusMessage = "Friend request sent to $name."
+        val delivered = SocialTransport.send(
+            JsonObject().apply {
+                addProperty("t", SocialTransport.TYPE_FRIEND_REQUEST)
+                addProperty("action", "request")
+                addProperty("name", name)
+            }
+        )
+        statusMessage = if (delivered) {
+            "Friend request sent to $name."
+        } else {
+            "Friend request to $name saved. It will be sent when Friends/LAN connects."
+        }
         persist()
         publish()
     }
 
     fun removeFriend(key: String) = enqueue {
-        val friend = allTurtleFriends().firstOrNull { it.key == key }
-        game.friends.removeAll { it.key == key }
-        // A Discord friend is removed through Discord, so relationships stay in sync everywhere.
-        discordFriends.firstOrNull { it.key == key }?.discordUserId?.let { userId ->
-            DiscordOAuthClient.accessToken()?.let { token ->
-                runCatching { DiscordRestClient.deleteRelationship(token, userId) }
-                    .onFailure { e -> statusMessage = "Discord: ${e.message}" }
+        val turtle = game.friends.firstOrNull { it.key == key }
+        val discord = discordFriends.firstOrNull { it.key == key }
+        if (turtle == null && discord == null) {
+            statusMessage = "That friend is no longer in your list."
+            publish()
+            return@enqueue
+        }
+
+        if (discord != null) {
+            // Keep the row when Discord rejects the deletion; otherwise Refresh would silently
+            // bring it back and the user would think Remove is broken.
+            val token = DiscordOAuthClient.accessToken()
+            if (token.isNullOrBlank()) {
+                markDiscordOffline("Discord is unreachable right now - retrying in the background.")
+                publish()
+                return@enqueue
             }
+            val userId = discord.discordUserId
+            if (userId.isNullOrBlank()) {
+                statusMessage = "Discord: that friend has no usable account id."
+                publish()
+                return@enqueue
+            }
+            runCatching { DiscordRestClient.deleteRelationship(token, userId) }
+                .onFailure { error ->
+                    statusMessage = "Discord: ${error.message ?: "Could not remove that friend."}"
+                    publish()
+                    return@enqueue
+                }
             discordFriends = discordFriends.filterNot { it.key == key }
         }
+        game.friends.removeAll { it.key == key }
         conversations.removeAll { it.peerKey == key }
-        if (friend != null) statusMessage = "Removed ${friend.displayName}."
+        synchronized(lock) {
+            threads.keys.removeAll { it == "dm:$key" }
+        }
+        appContext()?.let { context -> SocialNotifications.clear(context, "dm:$key") }
+        statusMessage = "Removed ${(turtle ?: discord)?.displayName.orEmpty()}."
         persist()
         publish()
     }
@@ -426,17 +478,30 @@ object SocialRepository {
                 if (it.key == key) it.copy(blocked = blocked, ignored = if (blocked) false else it.ignored) else it
             }.toMutableList()
         )
-        val userId = discordFriends.firstOrNull { it.key == key }?.discordUserId
-        if (userId != null) {
-            DiscordOAuthClient.accessToken()?.let { token ->
-                runCatching {
-                    if (blocked) DiscordRestClient.blockUser(token, userId)
-                    else DiscordRestClient.deleteRelationship(token, userId)
-                }.onFailure { e -> statusMessage = "Discord: ${e.message}" }
+        val discord = discordFriends.firstOrNull { it.key == key }
+        if (discord != null) {
+            val userId = discord.discordUserId
+            val token = DiscordOAuthClient.accessToken()
+            if (userId.isNullOrBlank() || token.isNullOrBlank()) {
+                markDiscordOffline("Discord is unreachable right now - retrying in the background.")
+                persist()
+                publish()
+                return@enqueue
+            }
+            runCatching {
+                if (blocked) DiscordRestClient.blockUser(token, userId)
+                else DiscordRestClient.deleteRelationship(token, userId)
+            }.onFailure { error ->
+                statusMessage = "Discord: ${error.message ?: "Could not update that friend."}"
+                persist()
+                publish()
+                return@enqueue
             }
             discordFriends = discordFriends.map { if (it.key == key) it.copy(blocked = blocked) else it }
+            statusMessage = if (blocked) "Blocked on Discord." else "Unblocked on Discord."
+        } else {
+            statusMessage = if (blocked) "Blocked - they can't message you in Turtle." else "Unblocked."
         }
-        statusMessage = if (blocked) "Blocked - they can't message you in Turtle." else "Unblocked."
         persist()
         publish()
     }
@@ -458,7 +523,7 @@ object SocialRepository {
             SocialSource.DISCORD -> {
                 val token = DiscordOAuthClient.accessToken()
                 if (token == null) {
-                    statusMessage = "Reconnect your Discord account to accept requests."
+                    markDiscordOffline("Discord is unreachable right now - retrying in the background.")
                 } else {
                     runCatching {
                         DiscordRestClient.acceptRelationship(token, request.discordUserId ?: request.id)
@@ -501,11 +566,18 @@ object SocialRepository {
         when (request.source) {
             SocialSource.DISCORD -> {
                 val token = DiscordOAuthClient.accessToken()
-                if (token != null) {
-                    runCatching { DiscordRestClient.deleteRelationship(token, request.discordUserId ?: request.id) }
-                        .onFailure { e -> statusMessage = "Discord: ${e.message}" }
+                if (token.isNullOrBlank()) {
+                    markDiscordOffline("Discord is unreachable right now - retrying in the background.")
+                    publish()
+                    return@enqueue
                 }
-                discordRequests = discordRequests.filterNot { it.id == request.id }
+                runCatching { DiscordRestClient.deleteRelationship(token, request.discordUserId ?: request.id) }
+                    .onSuccess { discordRequests = discordRequests.filterNot { it.id == request.id } }
+                    .onFailure { error ->
+                        statusMessage = "Discord: ${error.message ?: "Could not dismiss that request."}"
+                        publish()
+                        return@enqueue
+                    }
             }
             SocialSource.TURTLE -> {
                 game.requests.removeAll { it.id == request.id }
@@ -582,19 +654,19 @@ object SocialRepository {
         val identity = SocialIdentityStore.current()
         when {
             conversation.kind == ConversationKind.CHANNEL -> {
-                LinkedChannelManager.messages()
+                LinkedChannelManager.messages(selfUserId = identity.discordUserId)
                     .onSuccess { remote ->
-                        mergeRemoteHistory(
-                            conversationId,
-                            remote.map { it.copy(conversationId = conversationId) },
-                        )
+                        val history = remote.map { it.copy(conversationId = conversationId) }
+                        mergeRemoteHistory(conversationId, history)
+                        synchronized(lock) { channelMessages = history.toMutableList() }
                     }
                     .onFailure { error -> statusMessage = error.message ?: "Could not load the channel." }
             }
             conversation.source == SocialSource.DISCORD -> {
                 val token = DiscordOAuthClient.accessToken()
                 val userId = discordFriends.firstOrNull { it.key == conversation.peerKey }?.discordUserId
-                if (token != null && userId != null) {
+                    ?: conversation.peerKey?.removePrefix("discord:")
+                if (token != null && !userId.isNullOrBlank()) {
                     runCatching {
                         val channelId = conversation.platformChannelId ?: run {
                             val opened = DiscordRestClient.openDirectMessage(token, userId)
@@ -632,6 +704,7 @@ object SocialRepository {
     }
 
     fun markRead(conversationId: String) = enqueue {
+        if (conversations.none { it.id == conversationId }) return@enqueue
         openConversationId = conversationId
         var changed = false
         conversations = conversations.map { conversation ->
@@ -659,20 +732,24 @@ object SocialRepository {
         enqueue {
             val conversation = conversations.firstOrNull { it.id == conversationId }
             if (conversation == null) {
-                statusMessage = "That conversation no longer exists."
+                val missing = SocialConversation(
+                    id = conversationId,
+                    kind = ConversationKind.DIRECT,
+                    title = "Conversation",
+                )
+                val failure = failedMessage(missing, body, "That conversation no longer exists.")
                 publish()
+                onComplete?.let { callback -> TaskExecutors.runInUIThread { callback(failure) } }
                 return@enqueue
             }
             val result = when {
-                conversation.kind == ConversationKind.CHANNEL -> sendToChannel(body)
+                conversation.kind == ConversationKind.CHANNEL -> sendToChannel(conversation, body)
                 conversation.source == SocialSource.DISCORD ->
                     sendDiscordMessage(conversation, body)
                 else -> sendTurtleMessage(conversation, body)
             }
-            if (result != null) {
-                appendMessage(result)
-                onComplete?.let { callback -> TaskExecutors.runInUIThread { callback(result) } }
-            }
+            appendMessage(result)
+            onComplete?.let { callback -> TaskExecutors.runInUIThread { callback(result) } }
             publish()
         }
     }
@@ -740,25 +817,36 @@ object SocialRepository {
         var delivered = false
         for (message in queued) {
             val conversation = conversations.firstOrNull { it.id == message.conversationId } ?: continue
-            if (conversation.source != SocialSource.DISCORD ||
-                conversation.kind == ConversationKind.CHANNEL
-            ) {
-                continue
-            }
-            val userId = discordFriends.firstOrNull { it.key == conversation.peerKey }?.discordUserId
-                ?: continue
-            runCatching {
-                var channelId = conversation.platformChannelId
-                if (channelId.isNullOrBlank()) {
-                    channelId = DiscordRestClient.openDirectMessage(token, userId)
-                    updateConversation(conversation.id) { it.copy(platformChannelId = channelId) }
+            if (conversation.source != SocialSource.DISCORD) continue
+            val sent = runCatching {
+                if (conversation.kind == ConversationKind.CHANNEL) {
+                    // Never deliver a message queued for a previously linked channel to a
+                    // different channel the user has since selected.
+                    val linked = LinkedChannelManager.current()
+                    if (linked == null || linked.channelId != conversation.platformChannelId) {
+                        throw IllegalStateException("The linked channel changed before this message was sent.")
+                    }
+                    LinkedChannelManager.send(message.text).getOrThrow()
+                        .copy(conversationId = message.conversationId)
+                } else {
+                    val userId = discordFriends.firstOrNull { it.key == conversation.peerKey }?.discordUserId
+                        ?: conversation.peerKey?.removePrefix("discord:")
+                        ?: throw IllegalStateException("That Discord friend is no longer in your list.")
+                    var channelId = conversation.platformChannelId
+                    if (channelId.isNullOrBlank()) {
+                        require(userId.isNotBlank()) { "That Discord friend has no usable account id." }
+                        channelId = DiscordRestClient.openDirectMessage(token, userId)
+                        updateConversation(conversation.id) { it.copy(platformChannelId = channelId) }
+                    }
+                    DiscordRestClient.sendMessage(token, channelId, message.text)
+                        .toSocialMessage(message.conversationId, fromSelf = true)
                 }
-                DiscordRestClient.sendMessage(token, channelId, message.text)
-            }.onSuccess { sent ->
-                replaceMessage(message.conversationId, message.id, sent.toSocialMessage(message.conversationId, fromSelf = true))
-                delivered = true
             }.onFailure { error ->
                 Logging.w(TAG, "Queued message still waiting", error)
+            }
+            if (sent.isSuccess) {
+                replaceMessage(message.conversationId, message.id, sent.getOrThrow())
+                delivered = true
             }
         }
 
@@ -809,25 +897,17 @@ object SocialRepository {
         )
     }
 
-    private fun sendToChannel(body: String): SocialMessage {
+    private fun sendToChannel(conversation: SocialConversation, body: String): SocialMessage {
         val linked = LinkedChannelManager.current()
-            ?: return failedMessage(
-                SocialConversation(id = "channel:none", kind = ConversationKind.CHANNEL, title = "Community"),
-                body,
-                "Link a Discord channel first.",
-            )
-        return LinkedChannelManager.send(body).getOrElse { error ->
-            failedMessage(
-                SocialConversation(
-                    id = LinkedChannelManager.conversationId(linked),
-                    kind = ConversationKind.CHANNEL,
-                    title = linked.channelName,
-                    source = SocialSource.DISCORD,
-                ),
-                body,
-                error.message ?: "Discord rejected the message.",
-            )
+            ?: return failedMessage(conversation, body, "Link a Discord channel first.")
+        val token = DiscordOAuthClient.accessToken()
+        if (token.isNullOrBlank()) {
+            markDiscordOffline("Discord is unreachable right now - retrying in the background.")
+            return queuedDiscordMessage(conversation, body)
         }
+        return runCatching { LinkedChannelManager.send(body).getOrThrow().copy(conversationId = conversation.id) }
+            .onFailure { error -> Logging.w(TAG, "Discord channel send failed; keeping the message queued", error) }
+            .getOrElse { queuedDiscordMessage(conversation, body) }
     }
 
     private fun failedMessage(conversation: SocialConversation, body: String, reason: String): SocialMessage {
@@ -850,18 +930,40 @@ object SocialRepository {
         val message = synchronized(lock) {
             threads[conversationId]?.firstOrNull { it.id == messageId }
         }
-        if (conversation != null && message != null && !message.pending &&
-            conversation.source == SocialSource.DISCORD && !conversation.platformChannelId.isNullOrBlank()
-        ) {
-            DiscordOAuthClient.accessToken()?.let { token ->
-                runCatching {
-                    DiscordRestClient.deleteMessage(token, conversation.platformChannelId!!, messageId)
-                }.onFailure { e -> statusMessage = "Discord: ${e.message}" }
+        if (conversation == null || message == null || !message.deletable) return@enqueue
+
+        if (!message.pending && conversation.source == SocialSource.DISCORD) {
+            val token = DiscordOAuthClient.accessToken()
+            if (token.isNullOrBlank()) {
+                markDiscordOffline("Discord is unreachable right now - retrying in the background.")
+                publish()
+                return@enqueue
+            }
+            runCatching {
+                if (conversation.kind == ConversationKind.CHANNEL) {
+                    val linked = LinkedChannelManager.current()
+                    if (linked == null || linked.channelId != conversation.platformChannelId) {
+                        throw IllegalStateException("The linked channel changed.")
+                    }
+                    LinkedChannelManager.deleteMessage(messageId).getOrThrow()
+                } else {
+                    val channelId = conversation.platformChannelId
+                    if (channelId.isNullOrBlank()) throw IllegalStateException("That message has no Discord channel.")
+                    DiscordRestClient.deleteMessage(token, channelId, messageId)
+                }
+            }.onFailure { error ->
+                // Keep the local row when the remote delete failed; removing it would make the
+                // message reappear on the next history refresh.
+                statusMessage = "Discord: ${error.message ?: "Could not delete that message."}"
+                publish()
+                return@enqueue
             }
         }
         synchronized(lock) {
-            val thread = threads[conversationId] ?: return@synchronized
-            thread.removeAll { it.id == messageId }
+            threads[conversationId]?.removeAll { it.id == messageId }
+            if (conversation.kind == ConversationKind.CHANNEL) {
+                channelMessages.removeAll { it.id == messageId }
+            }
         }
         refreshConversationPreview(conversationId)
         persist()
@@ -869,9 +971,14 @@ object SocialRepository {
     }
 
     fun refreshChannelMessages(onDone: ((List<SocialMessage>) -> Unit)? = null) = enqueue {
-        LinkedChannelManager.messages()
+        val selfUserId = SocialIdentityStore.current().discordUserId
+        LinkedChannelManager.messages(selfUserId = selfUserId)
             .onSuccess { messages ->
                 synchronized(lock) { channelMessages = messages.toMutableList() }
+                val linked = LinkedChannelManager.current()
+                if (linked != null) {
+                    mergeRemoteHistory(LinkedChannelManager.conversationId(linked), messages)
+                }
                 onDone?.let { callback -> TaskExecutors.runInUIThread { callback(messages) } }
             }
             .onFailure { error ->
@@ -958,12 +1065,16 @@ object SocialRepository {
         }.onFailure { error ->
             statusMessage = error.message ?: "Could not link that channel."
         }
-        onResult(result)
         publish()
+        TaskExecutors.runInUIThread { onResult(result) }
     }
 
+    /** The picker is built by the UI, so this callback must always be delivered on main. */
     fun listChannelChoices(onResult: (Result<List<LinkedChannelManager.GuildChannels>>) -> Unit) =
-        enqueue { onResult(LinkedChannelManager.availableGuilds()) }
+        enqueue {
+            val result = LinkedChannelManager.availableGuilds()
+            TaskExecutors.runInUIThread { onResult(result) }
+        }
 
     fun unlinkChannel() = enqueue {
         LinkedChannelManager.unlink()
@@ -975,8 +1086,11 @@ object SocialRepository {
     }
 
     private fun refreshChannelMessagesInternal() {
-        LinkedChannelManager.messages().onSuccess { messages ->
+        val selfUserId = SocialIdentityStore.current().discordUserId
+        LinkedChannelManager.messages(selfUserId = selfUserId).onSuccess { messages ->
             synchronized(lock) { channelMessages = messages.toMutableList() }
+            val linked = LinkedChannelManager.current()
+            if (linked != null) mergeRemoteHistory(LinkedChannelManager.conversationId(linked), messages)
         }
     }
 
@@ -986,6 +1100,7 @@ object SocialRepository {
     fun announcePresence() {
         LobbyManager.refreshSession()
         if (!SocialTransport.isConnected) return
+        retryTurtleRequests()
         val identity = SocialIdentityStore.current()
         val lobby = LobbyManager.active()
         SocialTransport.send(
@@ -1002,15 +1117,37 @@ object SocialRepository {
         )
     }
 
+    /** Outgoing Turtle requests survive being created offline and retry on the next tick. */
+    private fun retryTurtleRequests() {
+        val pending = game.requests.filter {
+            it.source == SocialSource.TURTLE && it.direction == FriendRequestDirection.OUTGOING
+        }
+        for (request in pending) {
+            SocialTransport.send(
+                JsonObject().apply {
+                    addProperty("t", SocialTransport.TYPE_FRIEND_REQUEST)
+                    addProperty("action", "request")
+                    addProperty("name", request.displayName)
+                }
+            )
+        }
+    }
+
     private fun onPayload(payload: JsonObject) {
         val type = payload.stringField("t") ?: return
-        worker.execute {
-            when (type) {
-                SocialTransport.TYPE_DIRECT_MESSAGE -> onDirectMessage(payload)
-                SocialTransport.TYPE_FRIEND_REQUEST -> onFriendRequest(payload)
-                SocialTransport.TYPE_PRESENCE -> onPresence(payload)
-                else -> Unit // lobby + voice payloads are consumed by their managers
+        try {
+            worker.execute {
+                runSocialTask {
+                    when (type) {
+                        SocialTransport.TYPE_DIRECT_MESSAGE -> onDirectMessage(payload)
+                        SocialTransport.TYPE_FRIEND_REQUEST -> onFriendRequest(payload)
+                        SocialTransport.TYPE_PRESENCE -> onPresence(payload)
+                        else -> Unit // lobby + voice payloads are consumed by their managers
+                    }
+                }
             }
+        } catch (error: RejectedExecutionException) {
+            Logging.w(TAG, "Social worker is unavailable", error)
         }
     }
 
@@ -1028,8 +1165,11 @@ object SocialRepository {
             return
         }
         val conversation = ensureDirectConversation(friend)
+        val messageId = payload.stringField("msgId") ?: UUID.randomUUID().toString()
+        val duplicate = synchronized(lock) { threads.values.any { thread -> thread.any { it.id == messageId } } }
+        if (duplicate) return
         val message = SocialMessage(
-            id = payload.stringField("msgId") ?: UUID.randomUUID().toString(),
+            id = messageId,
             conversationId = conversation.id,
             authorName = sender,
             authorId = friend.key,
@@ -1234,7 +1374,17 @@ object SocialRepository {
 
     private fun ensureLobbyConversation(lobby: PartyLobby) {
         val id = "lobby:${lobby.id}"
-        if (conversations.any { it.id == id }) return
+        conversations.firstOrNull { it.id == id }?.let { existing ->
+            val updated = existing.copy(
+                title = lobby.name,
+                subtitle = lobby.members.size.toString() + " member(s)",
+                source = SocialSource.TURTLE,
+                canSend = true,
+                canDelete = true,
+            )
+            if (updated != existing) conversations[conversations.indexOf(existing)] = updated
+            return
+        }
         conversations.add(
             SocialConversation(
                 id = id,
@@ -1296,7 +1446,12 @@ object SocialRepository {
             ensureDirectConversation(friend)
         }
         val validPeerKeys = friends.map { it.key }.toSet()
-        conversations.removeAll { it.kind == ConversationKind.DIRECT && it.peerKey != null && it.peerKey !in validPeerKeys }
+        // Never drop cached Discord DM threads while the directory/network is unavailable:
+        // they may contain the only local copy of messages the user has not read yet.
+        conversations.removeAll {
+            it.kind == ConversationKind.DIRECT && it.peerKey != null &&
+                it.source == SocialSource.TURTLE && it.peerKey !in validPeerKeys
+        }
     }
 
     private fun persist() {
@@ -1308,6 +1463,7 @@ object SocialRepository {
                 MessageFile(
                     threads = threads.toMutableMap(),
                     conversations = conversations,
+                    channelMessages = channelMessages,
                 ),
             )
         }
@@ -1322,6 +1478,13 @@ object SocialRepository {
         syncConversationsWithFriends(friends)
 
         val lobbies = LobbyManager.current()
+        val validLobbyIds = lobbies.map { it.id }.toSet()
+        conversations.removeAll {
+            it.kind == ConversationKind.LOBBY && it.platformChannelId !in validLobbyIds
+        }
+        // A guest can adopt the owner's lobby id after the first sync. Re-create the thread
+        // for the canonical id so the Messages tab does not lose the party chat.
+        lobbies.forEach { ensureLobbyConversation(it) }
         val linked = LinkedChannelManager.current()
         if (linked != null) ensureChannelConversation(linked)
 
@@ -1348,7 +1511,10 @@ object SocialRepository {
 
         val published = snapshot
         TaskExecutors.runInUIThread {
-            for (listener in listeners) runCatching { listener(published) }
+            for (listener in listeners) {
+                runCatching { listener(published) }
+                    .onFailure { error -> Logging.w(TAG, "Social listener failed", error) }
+            }
         }
     }
 
@@ -1362,9 +1528,29 @@ object SocialRepository {
         PresenceStatus.OFFLINE -> 4
     }
 
+    private fun runSocialTask(block: () -> Unit) {
+        try {
+            block()
+        } catch (error: Throwable) {
+            if (error is VirtualMachineError) throw error
+            // The worker is long-lived. One malformed payload, storage failure or unexpected
+            // backend error must be reported without killing every later social action.
+            Logging.e(TAG, "Social task failed", error)
+            statusMessage = "Something went wrong in Friends. Please try again."
+            busy = false
+            runCatching { publish() }
+                .onFailure { publishError -> Logging.e(TAG, "Could not publish social error state", publishError) }
+        }
+    }
+
     private fun enqueue(block: () -> Unit) {
         attach()
-        worker.execute { runCatching(block).onFailure { e -> Logging.e(TAG, "Social task failed", e) } }
+        try {
+            worker.execute { runSocialTask(block) }
+        } catch (error: RejectedExecutionException) {
+            Logging.w(TAG, "Social worker is unavailable", error)
+            statusMessage = "Friends is unavailable right now. Please try again."
+        }
     }
 
     private fun publishLater() = enqueue { publish() }

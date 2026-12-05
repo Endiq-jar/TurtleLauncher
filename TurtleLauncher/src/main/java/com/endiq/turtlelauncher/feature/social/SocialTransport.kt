@@ -38,6 +38,10 @@ object SocialTransport {
     fun attach() {
         if (attached) return
         attached = true
+        // SocialRepository is warmed at launcher start, before the Friends/LAN screen is
+        // opened. Attach the chat state listener here too, otherwise hosting from that screen
+        // could leave the social transport listening to a stopped/never-started socket layer.
+        TerracottaChat.attach()
         TerracottaChat.addPayloadListener(chatListener)
         Logging.i(TAG, "Attached to the Friends/LAN transport")
     }

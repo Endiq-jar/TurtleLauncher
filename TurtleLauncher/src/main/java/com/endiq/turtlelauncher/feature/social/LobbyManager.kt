@@ -54,7 +54,26 @@ object LobbyManager {
     fun attach() {
         if (loaded) return
         loaded = true
-        lobbies = SocialStorage.read(FILE_NAME, LobbyFile::class.java)?.lobbies?.toList().orEmpty()
+        lobbies = runCatching {
+            SocialStorage.read(FILE_NAME, LobbyFile::class.java)?.lobbies.orEmpty()
+                .filterNotNull()
+                .mapNotNull { lobby ->
+                    if (lobby.id.isNullOrBlank()) return@mapNotNull null
+                    val selfName = SocialTransport.selfName()
+                    lobby.copy(
+                        name = lobby.name.orEmpty().ifBlank { "Party" },
+                        ownerName = lobby.ownerName.orEmpty(),
+                        inviteCode = lobby.inviteCode.orEmpty(),
+                        members = lobby.members.orEmpty().filterNotNull()
+                            .map { it.name.orEmpty().trim() }
+                            .filter { it.isNotEmpty() }
+                            .distinctBy { it.lowercase() }
+                            .map { LobbyMember(name = it, isSelf = it.equals(selfName, true)) },
+                    )
+                }
+                .distinctBy { it.id }
+                .toList()
+        }.getOrDefault(emptyList())
         SocialTransport.addListener(transportListener)
         publish()
     }
@@ -115,7 +134,7 @@ object LobbyManager {
 
         lobbies.firstOrNull { it.inviteCode == code }?.let { existing ->
             // Already known: still announce, so the owner sees us in the member list.
-            sendEnvelope(ACTION_JOIN, existing.id, extras = { it.addProperty("member", SocialTransport.selfName()) })
+            sendJoin(existing)
             return existing
         }
 
@@ -131,7 +150,7 @@ object LobbyManager {
         )
         lobbies = lobbies + lobby
         persist()
-        sendEnvelope(ACTION_JOIN, lobby.id, extras = { it.addProperty("member", self) })
+        sendJoin(lobby)
         publish()
         return lobby
     }
@@ -221,6 +240,13 @@ object LobbyManager {
 
     // ── Wire protocol ──────────────────────────────────────────────────────────────
 
+    private fun sendJoin(lobby: PartyLobby) {
+        sendEnvelope(ACTION_JOIN, lobby.id, extras = {
+            it.addProperty("member", SocialTransport.selfName())
+            it.addProperty("code", lobby.inviteCode)
+        })
+    }
+
     private fun sendEnvelope(action: String, lobbyId: String, extras: ((JsonObject) -> Unit)? = null) {
         val lobby = lobbies.firstOrNull { it.id == lobbyId } ?: return
         val payload = JsonObject().apply {
@@ -246,55 +272,94 @@ object LobbyManager {
         }
     }
 
+    @Synchronized
     private fun onPayload(payload: JsonObject) {
+        runCatching { handlePayload(payload) }
+            .onFailure { error -> Logging.w(TAG, "Ignored malformed lobby payload", error) }
+    }
+
+    private fun handlePayload(payload: JsonObject) {
         if (payload.stringField("t") != SocialTransport.TYPE_LOBBY) return
         val action = payload.stringField("action") ?: return
-        val sender = payload.stringField("sender").orEmpty()
-        if (sender.equals(SocialTransport.selfName(), ignoreCase = true)) return
+        val sender = payload.stringField("sender").orEmpty().trim().take(64)
+        if (sender.isBlank() || sender.equals(SocialTransport.selfName(), ignoreCase = true)) return
 
-        val lobbyId = payload.stringField("lobbyId").orEmpty()
+        val lobbyId = payload.stringField("lobbyId").orEmpty().trim().take(128)
+        val code = payload.stringField("code").orEmpty().trim().take(128)
+        val selfName = SocialTransport.selfName()
         when (action) {
             ACTION_SYNC -> {
-                val remoteId = lobbyId.ifBlank { return }
-                val name = payload.stringField("name").orEmpty().ifBlank { "Party" }
-                val owner = payload.stringField("owner").orEmpty()
-                val members = payload.getAsJsonArray("members")?.mapNotNull { it.asString } ?: emptyList()
-                val existing = lobbies.firstOrNull { it.id == remoteId }
+                if (lobbyId.isBlank()) return
+                val name = payload.stringField("name").orEmpty().trim().take(64).ifBlank { "Party" }
+                val owner = payload.stringField("owner").orEmpty().trim().take(64)
+                val members = payload.arrayField("members").orEmpty().filterNotNull().mapNotNull { element ->
+                    runCatching { element.asString }.getOrNull()
+                }
+                // A joiner initially creates a local id before the owner has seen it. Match by
+                // invite code too, then adopt the owner's id so future leave/session messages
+                // address the same party on both devices.
+                val existing = lobbies.firstOrNull { it.id == lobbyId }
+                    ?: code.takeIf { it.isNotBlank() }?.let { invite -> lobbies.firstOrNull { it.inviteCode == invite } }
                 val merged = (existing ?: PartyLobby(
-                    id = remoteId,
+                    id = lobbyId,
                     name = name,
                     ownerName = owner,
                     createdAtMs = System.currentTimeMillis(),
                 )).copy(
+                    id = lobbyId,
                     name = name,
                     ownerName = owner,
-                    inviteCode = payload.stringField("code").orEmpty().ifBlank { existing?.inviteCode.orEmpty() },
+                    inviteCode = code.ifBlank { existing?.inviteCode.orEmpty() },
                     hostAddress = payload.stringField("address")?.takeIf { it.isNotBlank() } ?: existing?.hostAddress,
                     minecraftVersion = payload.stringField("version")?.takeIf { it.isNotBlank() } ?: existing?.minecraftVersion,
                     isOwner = false,
-                    members = (members + sender + SocialTransport.selfName())
-                        .filter { it.isNotBlank() }
+                    members = (members + sender + selfName)
+                        .map { it.trim().take(64) }
+                        .filter { it.isNotEmpty() }
                         .distinctBy { it.lowercase() }
-                        .map { name -> LobbyMember(name = name, isSelf = name.equals(SocialTransport.selfName(), true)) },
+                        .map { member -> LobbyMember(name = member, isSelf = member.equals(selfName, true)) },
                 )
-                lobbies = if (existing == null) lobbies + merged else lobbies.map { if (it.id == remoteId) merged else it }
+                lobbies = lobbies.filterNot { it.id == lobbyId || it.id == existing?.id } + merged
                 persist()
                 publish()
             }
             ACTION_JOIN -> {
-                val member = payload.stringField("member").orEmpty().ifBlank { sender }
-                if (lobbyId.isNotBlank()) addMember(lobbyId, member)
-                lobbies.firstOrNull { it.id == lobbyId }?.let { broadcastSync(it) }
+                if (lobbyId.isBlank()) return
+                val member = payload.stringField("member").orEmpty().trim().take(64).ifBlank { sender }
+                val existing = lobbies.firstOrNull { it.id == lobbyId }
+                    ?: code.takeIf { it.isNotBlank() }?.let { invite -> lobbies.firstOrNull { it.inviteCode == invite } }
+                val lobby = existing ?: if (code.isBlank()) null else PartyLobby(
+                    id = lobbyId,
+                    name = payload.stringField("name").orEmpty().trim().take(64).ifBlank { "Party $code" },
+                    ownerName = selfName,
+                    inviteCode = code,
+                    hostAddress = currentHostAddress(),
+                    minecraftVersion = payload.stringField("version")?.takeIf { it.isNotBlank() },
+                    members = listOf(LobbyMember(name = selfName, isSelf = true)),
+                    isOwner = true,
+                    createdAtMs = System.currentTimeMillis(),
+                )
+                if (lobby == null) return
+                if (existing == null) {
+                    lobbies = lobbies + lobby
+                    persist()
+                }
+                addMember(lobby.id, member)
+                lobbies.firstOrNull { it.id == lobby.id }?.let { broadcastSync(it) }
             }
             ACTION_LEAVE -> {
-                val member = payload.stringField("member").orEmpty().ifBlank { sender }
-                if (lobbyId.isNotBlank()) removeMember(lobbyId, member)
+                if (lobbyId.isBlank()) return
+                val member = payload.stringField("member").orEmpty().trim().take(64).ifBlank { sender }
+                removeMember(lobbyId, member)
             }
             ACTION_SESSION -> {
+                val target = lobbies.firstOrNull { it.id == lobbyId }
+                    ?: code.takeIf { it.isNotBlank() }?.let { invite -> lobbies.firstOrNull { it.inviteCode == invite } }
+                    ?: return
                 lobbies = lobbies.map { lobby ->
-                    if (lobby.id != lobbyId) return@map lobby
+                    if (lobby.id != target.id) return@map lobby
                     lobby.copy(
-                        inviteCode = payload.stringField("code").orEmpty().ifBlank { lobby.inviteCode },
+                        inviteCode = code.ifBlank { lobby.inviteCode },
                         hostAddress = payload.stringField("address")?.takeIf { it.isNotBlank() } ?: lobby.hostAddress,
                         minecraftVersion = payload.stringField("version")?.takeIf { it.isNotBlank() } ?: lobby.minecraftVersion,
                     )
@@ -311,10 +376,19 @@ object LobbyManager {
 
     private fun publish() {
         val snapshot = lobbies
-        listeners.forEach { listener -> runCatching { listener(snapshot) } }
+        listeners.forEach { listener ->
+            runCatching { listener(snapshot) }
+                .onFailure { error -> Logging.w(TAG, "Lobby listener failed", error) }
+        }
     }
 }
 
 /** CurseForge-style explicit null handling, shared by the social wire protocol. */
 internal fun JsonObject.stringField(name: String): String? =
     runCatching { get(name)?.takeIf { !it.isJsonNull }?.asString }.getOrNull()
+
+internal fun JsonObject.arrayField(name: String): JsonArray? =
+    runCatching { get(name)?.takeIf { it.isJsonArray }?.asJsonArray }.getOrNull()
+
+internal fun JsonObject.booleanField(name: String): Boolean? =
+    runCatching { get(name)?.takeIf { it.isJsonPrimitive }?.asBoolean }.getOrNull()

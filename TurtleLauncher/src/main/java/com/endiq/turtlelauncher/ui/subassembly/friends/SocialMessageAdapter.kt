@@ -43,7 +43,7 @@ class SocialMessageAdapter(
         Holder(ItemSocialMessageBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(rows[position], onDelete)
+        rows.getOrNull(position)?.let { holder.bind(it, onDelete) }
     }
 
     class Holder(private val binding: ItemSocialMessageBinding) : RecyclerView.ViewHolder(binding.root) {

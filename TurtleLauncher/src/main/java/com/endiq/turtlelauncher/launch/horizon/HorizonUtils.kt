@@ -4,15 +4,24 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import com.endiq.mcgui.ProgressLayout
-import com.endiq.turtlelauncher.feature.accounts.AccountType
+import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.feature.version.RuntimeOption
 import com.endiq.turtlelauncher.feature.version.Version
 import com.endiq.turtlelauncher.feature.version.VersionConfig
+import com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer
+import com.endiq.turtlelauncher.renderer.renderers.LTWRenderer
+import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
+import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
+import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
+import com.endiq.turtlelauncher.renderer.renderers.VGPURenderer
+import com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer
 import com.endiq.turtlelauncher.utils.path.PathManager
 import dev.horizon.android.HorizonActivity
 import dev.horizon.android.HorizonInstaller
 import net.endiq.launcher.progresskeeper.ProgressKeeper
+import net.endiq.launcher.value.MinecraftAccount
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -38,7 +47,7 @@ object HorizonUtils {
      *  field in place of a real runtime folder name - see VersionConfigFragment's Runtime
      *  dropdown. Deliberately lowercase/unprefixed so it can never collide with a real
      *  Tools.LAUNCHERPROFILES_RTPREFIX-prefixed runtime value. */
-    const val HORIZON_RUNTIME = "horizon"
+    const val HORIZON_RUNTIME = RuntimeOption.HORIZON_RUNTIME
 
     /** True when this config's runtime is the Horizon sentinel (never a real JVM runtime path). */
     @JvmStatic
@@ -155,7 +164,7 @@ object HorizonUtils {
             copyEngineData(context, home)
         }
         Logging.i(TAG, "Installing Horizon engine resources...")
-        return HorizonInstaller.install(homePath, cacheDir, object : HorizonInstaller.Listener {
+        val installError = HorizonInstaller.install(homePath, cacheDir, object : HorizonInstaller.Listener {
             override fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long) {
                 val stageName = label ?: "Stage ${stageIndex + 1}/${HorizonInstaller.STAGE_COUNT}"
                 val stageRatio = if (total > 0) (done.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
@@ -164,6 +173,10 @@ object HorizonUtils {
                 onProgress(stageName, overallPercent)
             }
         })
+        if (installError == null && !HorizonInstaller.isReady(homePath)) {
+            return "The Horizon installer finished without producing a ready engine"
+        }
+        return installError
     }
 
     /** True when libhorizon_android.so can be loaded on this device; never throws. */
@@ -200,7 +213,24 @@ object HorizonUtils {
         }
     }
 
+    /**
+     * Translate the launcher's renderer choice to the graphics API override understood by the
+     * bundled Rust engine. Unknown/plugin renderers deliberately leave Horizon's own setting
+     * alone instead of guessing at an API they may not implement.
+     */
+    private fun graphicsApiFor(version: Version): String? = when (version.getRenderer()) {
+        ZinkRenderer().getUniqueIdentifier() -> "vulkan"
+        MobileGluesRenderer().getUniqueIdentifier(),
+        HolyGL4ESRenderer().getUniqueIdentifier(),
+        LTWRenderer().getUniqueIdentifier(),
+        NWRenderer().getUniqueIdentifier(),
+        SFPEWRenderer().getUniqueIdentifier(),
+        VGPURenderer().getUniqueIdentifier() -> "opengl"
+        else -> null
+    }
+
     private fun startHorizonActivity(context: Context, version: Version, configureIntent: ((Intent) -> Unit)?) {
+        var generatedSession: File? = null
         try {
             val gameDir = version.getGameDir().apply { mkdirs() }
             val intent = Intent(context, HorizonActivity::class.java).apply {
@@ -209,41 +239,82 @@ object HorizonUtils {
                 // starts on its built-in placeholder profile regardless of the extras below.
                 putExtra(HorizonActivity.EXTRA_ENGINE_HOME, engineHome(context).absolutePath)
                 putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir.absolutePath)
+                graphicsApiFor(version)?.let { putExtra(HorizonActivity.EXTRA_GRAPHICS_API, it) }
+                // TurtleLauncher has no Hyper_Launcher-style control overlay. Keep Horizon's
+                // native touch controls enabled unless a caller explicitly supplies its own host.
+                putExtra(HorizonActivity.EXTRA_HOST_CONTROLS, false)
 
-                try {
-                    val account = AccountsManager.currentAccount
-                    if (account != null) {
-                        if (!account.username.isNullOrBlank()) {
-                            putExtra(HorizonActivity.EXTRA_ACCOUNT_NAME, account.username)
-                        }
-                        if (!account.profileId.isNullOrBlank()) {
-                            putExtra(HorizonActivity.EXTRA_ACCOUNT_UUID, account.profileId)
-                        }
-                        if (!account.accessToken.isNullOrBlank()) {
-                            putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, account.accessToken)
-                        }
-                        val type = if (account.accountType == AccountType.MICROSOFT.type) "msa" else "legacy"
-                        putExtra(HorizonActivity.EXTRA_ACCOUNT_TYPE, type)
-
-                        // The skin/cape files are the ones the launcher's own skin server serves,
-                        // named by the account's unique UUID (see MinecraftAccount.updateSkin).
-                        val skinFile = File(PathManager.DIR_USER_SKIN, account.uniqueUUID + ".png")
-                        if (skinFile.isFile) {
-                            putExtra(HorizonActivity.EXTRA_SKIN_PATH, skinFile.absolutePath)
-                        }
-                        val capeFile = File(PathManager.DIR_USER_SKIN, account.uniqueUUID + "_cape.png")
-                        if (capeFile.isFile) {
-                            putExtra(HorizonActivity.EXTRA_CAPE_PATH, capeFile.absolutePath)
-                        }
-                    }
+                val account = try {
+                    AccountsManager.currentAccount
                 } catch (e: Throwable) {
                     Logging.w(TAG, "Failed to load current account for Horizon", e)
+                    null
+                }
+                val accountName = account?.username?.takeIf { it.isNotBlank() } ?: "Player"
+                val provider = HorizonAccountPolicy.provider(
+                    account?.accountType,
+                    account?.otherBaseUrl,
+                    version.offlineAccountLogin,
+                )
+                putExtra(HorizonActivity.EXTRA_ACCOUNT_NAME, accountName)
+                putExtra(HorizonActivity.EXTRA_ACCOUNT_TYPE, provider)
+
+                if (provider == HorizonAccountPolicy.LOCAL) {
+                    putExtra(
+                        HorizonActivity.EXTRA_ACCOUNT_UUID,
+                        MinecraftAccount.generateOfflineUUID(accountName).toString(),
+                    )
+                    putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, "0")
+                    if (account != null && HorizonAccountPolicy.isOtherLogin(account.otherBaseUrl) &&
+                        !version.offlineAccountLogin
+                    ) {
+                        postToast(context, context.getString(R.string.horizon_other_login_offline))
+                    }
+                } else {
+                    val authenticatedAccount = account
+                        ?: throw IllegalStateException("An authenticated Horizon account is missing")
+                    if (!authenticatedAccount.profileId.isNullOrBlank()) {
+                        putExtra(HorizonActivity.EXTRA_ACCOUNT_UUID, authenticatedAccount.profileId)
+                    }
+                    if (!authenticatedAccount.accessToken.isNullOrBlank()) {
+                        putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, authenticatedAccount.accessToken)
+                    }
+                    // The HYPER_HORIZON_ACCOUNT_* fields configure the native host, but online
+                    // authentication is consumed through AuthSession::load's one-shot JSON file.
+                    // Write it immediately before starting the activity.
+                    generatedSession = HorizonSessionFile.write(
+                        File(engineHome(context), "host-sessions"),
+                        accountName,
+                        authenticatedAccount.profileId.orEmpty(),
+                        authenticatedAccount.accessToken.orEmpty(),
+                        provider,
+                        if (provider == HorizonAccountPolicy.MICROSOFT) authenticatedAccount.xuid else null,
+                    )
+                    putExtra(HorizonActivity.EXTRA_SESSION_FILE, generatedSession.absolutePath)
+                }
+
+                // The skin/cape files are the ones the launcher's own skin server serves,
+                // named by the account's unique UUID (see MinecraftAccount.updateSkin).
+                if (account != null) {
+                    val skinFile = File(PathManager.DIR_USER_SKIN, account.uniqueUUID + ".png")
+                    if (skinFile.isFile) {
+                        putExtra(HorizonActivity.EXTRA_SKIN_PATH, skinFile.absolutePath)
+                    }
+                    val capeFile = File(PathManager.DIR_USER_SKIN, account.uniqueUUID + "_cape.png")
+                    if (capeFile.isFile) {
+                        putExtra(HorizonActivity.EXTRA_CAPE_PATH, capeFile.absolutePath)
+                    }
                 }
 
                 configureIntent?.invoke(this)
             }
-            context.startActivity(intent)
+            // Installation finishes on a worker thread. Starting an Activity from the main
+            // thread avoids background-activity-start restrictions on newer Android versions.
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                context.startActivity(intent)
+            }
         } catch (e: Exception) {
+            generatedSession?.delete()
             Logging.e(TAG, "Failed to start HorizonActivity", e)
             postToast(context, "Failed to start Horizon: ${e.message}")
         }

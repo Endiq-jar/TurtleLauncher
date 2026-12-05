@@ -119,7 +119,7 @@ object SocialIdentityStore {
     private var cached: SocialIdentity? = null
 
     fun addListener(listener: (SocialIdentity) -> Unit) {
-        listeners.add(listener)
+        if (!listeners.contains(listener)) listeners.add(listener)
         listener(current())
     }
 
@@ -158,8 +158,8 @@ object SocialIdentityStore {
         val updated = synchronized(lock) {
             val next = transform(current())
             if (next != cached) {
+                if (!writeFile(next)) error("Could not save the Discord account. Please try again.")
                 cached = next
-                writeFile(next)
             }
             next
         }
@@ -174,12 +174,17 @@ object SocialIdentityStore {
         return raw.copy(
             provisionalId = raw.provisionalId.orEmpty(),
             displayName = raw.displayName.orEmpty().ifBlank { "Turtle player" },
+            discordUserId = raw.discordUserId?.takeIf { it.isNotBlank() },
+            discordUsername = raw.discordUsername?.takeIf { it.isNotBlank() },
+            discordDisplayName = raw.discordDisplayName?.takeIf { it.isNotBlank() },
+            discordAvatarUrl = raw.discordAvatarUrl?.takeIf { it.isNotBlank() },
         )
     }
 
-    private fun writeFile(identity: SocialIdentity) {
-        SocialStorage.write(FILE_NAME, identity)
-        Logging.d(TAG, "identity saved (discord linked: ${identity.hasDiscordLink})")
+    private fun writeFile(identity: SocialIdentity): Boolean {
+        val saved = SocialStorage.write(FILE_NAME, identity)
+        if (saved) Logging.d(TAG, "identity saved (discord linked: ${identity.hasDiscordLink})")
+        return saved
     }
 
     /** Test/diagnostics helper - drops the in-memory copy so the next read hits the file. */

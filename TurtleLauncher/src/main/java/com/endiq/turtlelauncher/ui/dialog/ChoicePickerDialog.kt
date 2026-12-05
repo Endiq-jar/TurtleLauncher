@@ -26,10 +26,14 @@ import kotlin.math.roundToInt
 class ChoicePickerDialog(
     context: Context,
     private val title: CharSequence,
-    private val options: List<String>,
+    options: List<String>,
     private val selectedIndex: Int,
+    private val enabledIndices: Set<Int>? = null,
     private val onSelected: (Int) -> Unit
 ) : Dialog(context, R.style.CustomAlertDialogTheme) {
+
+    /** Own a snapshot: callers may refresh their backing list while this dialog is open. */
+    private val options: List<String> = options.toList()
 
     private val density = context.resources.displayMetrics.density
     private fun dp(value: Float): Int = (value * density + 0.5f).roundToInt()
@@ -97,17 +101,21 @@ class ChoicePickerDialog(
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)))
         } else {
             options.forEachIndexed { index, label ->
+                val enabled = enabledIndices?.contains(index) != false
                 val row = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    isClickable = true
-                    isFocusable = true
+                    isClickable = enabled
+                    isFocusable = enabled
+                    isEnabled = enabled
+                    alpha = if (enabled) 1f else 0.45f
                     setPadding(dp(14f), dp(4f), dp(14f), dp(4f))
                     setBackgroundResource(
                         if (index == selectedIndex) R.drawable.background_item_selected
                         else R.drawable.background_item_unselected
                     )
                     setOnClickListener {
+                        if (!enabled || index !in options.indices || !isShowing) return@setOnClickListener
                         onSelected(index)
                         dismiss()
                     }

@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -124,7 +125,6 @@ class FriendsFragment : FragmentWithAnim(R.layout.fragment_friends) {
     override fun onStart() {
         super.onStart()
         SocialRepository.addListener(repositoryListener)
-        SocialRepository.refresh()
     }
 
     override fun onResume() {
@@ -156,14 +156,14 @@ class FriendsFragment : FragmentWithAnim(R.layout.fragment_friends) {
     }
 
     private fun setupActions() {
-        binding.addFriendButton.setOnClickListener {
-            val name = binding.addFriendInput.text?.toString().orEmpty()
-            if (name.isBlank()) {
-                toast(getString(R.string.social_add_friend_hint))
-                return@setOnClickListener
+        binding.addFriendButton.setOnClickListener { addFriendFromInput() }
+        binding.addFriendInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                addFriendFromInput()
+                true
+            } else {
+                false
             }
-            SocialRepository.addGameFriend(name)
-            binding.addFriendInput.setText("")
         }
         binding.refreshButton.setOnClickListener { SocialRepository.refresh() }
 
@@ -210,6 +210,17 @@ class FriendsFragment : FragmentWithAnim(R.layout.fragment_friends) {
 
         binding.linkChannelButton.setOnClickListener { promptLinkChannel() }
         binding.unlinkChannelButton.setOnClickListener { SocialRepository.unlinkChannel() }
+    }
+
+    private fun addFriendFromInput() {
+        if (_binding == null || !isAdded) return
+        val name = binding.addFriendInput.text?.toString().orEmpty().trim()
+        if (name.isBlank()) {
+            toast(getString(R.string.social_add_friend_hint))
+            return
+        }
+        SocialRepository.addGameFriend(name)
+        binding.addFriendInput.setText("")
     }
 
     private fun selectTab(tab: Tab) {
@@ -266,6 +277,8 @@ class FriendsFragment : FragmentWithAnim(R.layout.fragment_friends) {
         renderStatus(snapshot, rows.isEmpty())
         updateVoiceButtons(snapshot.voice)
         binding.unlinkChannelButton.isEnabled = snapshot.linkedChannel != null
+        binding.addFriendButton.isEnabled = !snapshot.busy
+        binding.refreshButton.isEnabled = !snapshot.busy
     }
 
     private fun rowsFor(snapshot: SocialSnapshot): List<SocialRow> = when (currentTab) {
@@ -325,10 +338,18 @@ class FriendsFragment : FragmentWithAnim(R.layout.fragment_friends) {
     private fun updateVoiceButtons(voice: VoiceState) {
         binding.muteButton.setText(if (voice.muted) R.string.social_voice_unmute else R.string.social_voice_mute)
         binding.deafenButton.setText(if (voice.deafened) R.string.social_voice_undeafen else R.string.social_voice_deafen)
-        binding.voiceJoinButton.isEnabled = voice.connection != VoiceConnectionState.CONNECTED
-        binding.leaveVoiceButton.isEnabled = voice.connection == VoiceConnectionState.CONNECTED
-        binding.noiseButton.alpha = if (voice.capabilities.noiseSuppression) 1f else 0.6f
+        val connected = voice.connection == VoiceConnectionState.CONNECTED
+        val joining = voice.connection == VoiceConnectionState.CONNECTING
+        binding.voiceJoinButton.isEnabled = !connected && !joining
+        // FAILED/CONNECTING sessions must still be cancellable; otherwise the only way out is
+        // killing the app after a voice join that never completed.
+        binding.leaveVoiceButton.isEnabled = voice.connection != VoiceConnectionState.DISCONNECTED
+        binding.muteButton.isEnabled = connected
+        binding.deafenButton.isEnabled = connected
+        binding.pttButton.isEnabled = connected && voice.capabilities.pushToTalk
         binding.pttButton.alpha = if (voice.pushToTalkEnabled) 1f else 0.7f
+        binding.noiseButton.isEnabled = connected && voice.capabilities.noiseSuppression
+        binding.noiseButton.alpha = if (voice.capabilities.noiseSuppression) 1f else 0.6f
     }
 
     // ── Conversations ──────────────────────────────────────────────────────────────

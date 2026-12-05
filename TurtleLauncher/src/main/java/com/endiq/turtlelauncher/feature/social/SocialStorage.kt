@@ -6,6 +6,9 @@ import com.google.gson.reflect.TypeToken
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.utils.path.PathManager
 import java.io.File
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * Tiny JSON-file store for the Friends feature's own data.
@@ -24,7 +27,11 @@ internal object SocialStorage {
     private const val TAG = "SocialStorage"
 
     private fun directory(): File? = runCatching {
-        File(PathManager.DIR_FILE, "social").also { it.mkdirs() }
+        File(PathManager.DIR_FILE, "social").also { directory ->
+            if (!directory.isDirectory && !directory.mkdirs()) {
+                error("Could not create ${directory.absolutePath}")
+            }
+        }
     }.getOrNull()
 
     private fun file(name: String): File? = directory()?.let { File(it, name) }
@@ -46,21 +53,34 @@ internal object SocialStorage {
             .getOrNull() ?: mutableListOf()
     }
 
-    fun write(name: String, value: Any?) {
-        val target = file(name) ?: return
-        runCatching {
+    /** Returns false on failure so security-sensitive callers can refuse to report success. */
+    fun write(name: String, value: Any?): Boolean {
+        val target = file(name) ?: return false
+        return runCatching {
             // Write-then-rename: a process kill mid-write leaves the previous file intact
             // instead of a truncated JSON blob that can never be read again.
             val temp = File(target.parentFile, "$name.tmp")
-            temp.writeText(gson.toJson(value))
-            if (!temp.renameTo(target)) {
-                target.writeText(temp.readText())
-                temp.delete()
+            try {
+                temp.writeText(gson.toJson(value))
+                try {
+                    Files.move(
+                        temp.toPath(),
+                        target.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING,
+                    )
+                } catch (_: AtomicMoveNotSupportedException) {
+                    Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                }
+            } finally {
+                if (temp.exists()) temp.delete()
             }
-        }.onFailure { Logging.w(TAG, "Could not write $name", it) }
+            true
+        }.onFailure { Logging.w(TAG, "Could not write $name", it) }.getOrDefault(false)
     }
 
-    fun delete(name: String) {
-        runCatching { file(name)?.delete() }
-    }
+    fun delete(name: String): Boolean = runCatching {
+        val target = file(name) ?: return@runCatching false
+        !target.exists() || target.delete()
+    }.onFailure { Logging.w(TAG, "Could not delete $name", it) }.getOrDefault(false)
 }

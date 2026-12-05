@@ -28,6 +28,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 object VoiceManager {
     private const val TAG = "VoiceManager"
     private const val FILE_NAME = "voice_prefs.json"
+    private const val MAX_PARTICIPANTS = 100
 
     /** Hook for a future native audio implementation (see the class comment). */
     interface VoiceTransport {
@@ -124,14 +125,23 @@ object VoiceManager {
     fun join(channelId: String, channelName: String, memberNames: List<String> = emptyList()) {
         attach()
         if (channelId.isBlank()) return
+        if (state.channelId == channelId &&
+            (state.connection == VoiceConnectionState.CONNECTED || state.connection == VoiceConnectionState.CONNECTING)
+        ) return
         state = state.copy(
             connection = VoiceConnectionState.CONNECTING,
             channelId = channelId,
             channelName = channelName,
+            speaking = false,
+            participants = emptyList(),
         )
         publish()
 
-        val native = transport?.let { runCatching { it.open(channelId) }.getOrDefault(false) } == true
+        val native = transport?.let { value ->
+            runCatching { value.open(channelId) }
+                .onFailure { error -> Logging.w(TAG, "Native voice open failed", error) }
+                .getOrDefault(false)
+        } == true
         val signalling = SocialTransport.isConnected
         val connection = when {
             native -> VoiceConnectionState.CONNECTED
@@ -151,12 +161,18 @@ object VoiceManager {
         state = state.copy(
             connection = connection,
             participants = listOf(self) + memberNames
-                .filter { !it.equals(self.name, ignoreCase = true) }
+                .map { it.trim().take(64) }
+                .filter { it.isNotBlank() && !it.equals(self.name, ignoreCase = true) }
+                .distinctBy { it.lowercase() }
+                .take(MAX_PARTICIPANTS - 1)
                 .map { VoiceParticipant(id = it, name = it) },
         )
-        prefs = prefs.copy(channelId = channelId, channelName = channelName)
+        prefs = prefs.copy(
+            channelId = channelId.takeIf { connection == VoiceConnectionState.CONNECTED },
+            channelName = channelName.takeIf { connection == VoiceConnectionState.CONNECTED },
+        )
         persist()
-        broadcastState()
+        if (connection == VoiceConnectionState.CONNECTED) broadcastState()
         publish()
         Logging.i(TAG, "Voice join '$channelName' -> $connection (native audio: $native)")
     }
@@ -166,6 +182,7 @@ object VoiceManager {
         val currentChannel = state.channelId
         if (channelId != null && currentChannel != null && currentChannel != channelId) return
         runCatching { transport?.close() }
+            .onFailure { error -> Logging.w(TAG, "Native voice close failed", error) }
         state = state.copy(
             connection = VoiceConnectionState.DISCONNECTED,
             channelId = null,
@@ -185,6 +202,7 @@ object VoiceManager {
         attach()
         prefs = prefs.copy(muted = muted)
         runCatching { transport?.setMuted(muted) }
+            .onFailure { error -> Logging.w(TAG, "Native mute failed", error) }
         state = state.copy(
             muted = muted,
             participants = updateSelf { it.copy(muted = muted) },
@@ -199,6 +217,7 @@ object VoiceManager {
         attach()
         prefs = prefs.copy(deafened = deafened)
         runCatching { transport?.setDeafened(deafened) }
+            .onFailure { error -> Logging.w(TAG, "Native deafen failed", error) }
         state = state.copy(
             deafened = deafened,
             participants = updateSelf { it.copy(deafened = deafened) },
@@ -278,18 +297,22 @@ object VoiceManager {
 
     /** Keeps the participant list in sync with the party lobby it is attached to. */
     @Synchronized
-    fun updateMembers(memberNames: List<String>) {
-        if (state.connection != VoiceConnectionState.CONNECTED) return
+    fun updateMembers(channelId: String, memberNames: List<String>) {
+        if (state.connection != VoiceConnectionState.CONNECTED || state.channelId != channelId) return
         val existing = state.participants.associateBy { it.name.lowercase() }
         val selfName = SocialTransport.selfName()
-        val participants = listOf(
-            existing["self"] ?: VoiceParticipant(id = "self", name = selfName, isSelf = true)
-        ) + memberNames
-            .filter { !it.equals(selfName, ignoreCase = true) }
+        val self = existing[selfName.lowercase()]?.copy(isSelf = true)
+            ?: VoiceParticipant(id = "self", name = selfName, isSelf = true)
+        val participants = listOf(self) + memberNames
+            .map { it.trim().take(64) }
+            .filter { it.isNotBlank() && !it.equals(selfName, ignoreCase = true) }
             .distinctBy { it.lowercase() }
+            .take(MAX_PARTICIPANTS - 1)
             .map { name -> existing[name.lowercase()] ?: VoiceParticipant(id = name, name = name) }
-        state = state.copy(participants = participants)
-        publish()
+        if (participants != state.participants) {
+            state = state.copy(participants = participants)
+            publish()
+        }
     }
 
     // ── Wire protocol ──────────────────────────────────────────────────────────────
@@ -326,9 +349,10 @@ object VoiceManager {
         SocialTransport.send(payload)
     }
 
+    @Synchronized
     private fun onPayload(payload: JsonObject) {
         if (payload.stringField("t") != SocialTransport.TYPE_VOICE) return
-        val sender = payload.stringField("sender").orEmpty()
+        val sender = payload.stringField("sender").orEmpty().trim().take(64)
         if (sender.isBlank() || sender.equals(SocialTransport.selfName(), ignoreCase = true)) return
         val channelId = payload.stringField("channelId").orEmpty()
         if (state.connection != VoiceConnectionState.CONNECTED) return
@@ -336,8 +360,8 @@ object VoiceManager {
 
         when (payload.stringField("action")) {
             "state" -> {
-                val muted = payload.get("muted")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
-                val deafened = payload.get("deafened")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
+                val muted = payload.booleanField("muted") ?: false
+                val deafened = payload.booleanField("deafened") ?: false
                 val existing = state.participants.firstOrNull { it.name.equals(sender, true) }
                 val updated = (existing ?: VoiceParticipant(id = sender, name = sender)).copy(
                     muted = muted,
@@ -345,7 +369,7 @@ object VoiceManager {
                 )
                 state = state.copy(
                     participants = if (existing == null) {
-                        state.participants + updated
+                        (state.participants + updated).take(MAX_PARTICIPANTS)
                     } else {
                         state.participants.map { if (it.name.equals(sender, true)) updated else it }
                     },
@@ -353,7 +377,7 @@ object VoiceManager {
                 publish()
             }
             "speaking" -> {
-                val speaking = payload.get("speaking")?.takeIf { !it.isJsonNull }?.asBoolean ?: false
+                val speaking = payload.booleanField("speaking") ?: false
                 state = state.copy(
                     participants = state.participants.map { participant ->
                         if (participant.name.equals(sender, true)) participant.copy(speaking = speaking) else participant
@@ -370,6 +394,9 @@ object VoiceManager {
 
     private fun publish() {
         val snapshot = state.copy(capabilities = capabilities())
-        for (listener in listeners) runCatching { listener(snapshot) }
+        for (listener in listeners) {
+            runCatching { listener(snapshot) }
+                .onFailure { error -> Logging.w(TAG, "Voice listener failed", error) }
+        }
     }
 }

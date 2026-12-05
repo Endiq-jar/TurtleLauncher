@@ -433,7 +433,9 @@
     <string name="install_auto_select">Let the launcher decide</string>
     <!-- Runtime dropdown entry for the bundled native Horizon engine (not a JVM). -->
     <string name="horizon_runtime">Horizon (Native Rust Engine)</string>
+    <string name="horizon_other_login_offline">Horizon cannot authenticate this auth server online. It will launch offline with your player name; use the Java engine for authenticated servers.</string>
     <string name="multirt_runtime_corrupt">Java Runtime Environment Corrupted</string>
+    <string name="multirt_runtime_label">%1$s - %2$s</string>
     <string name="multirt_runtime_incompatiblearch">Incompatible architecture: %s</string>
     <string name="multirt_config_title">Java Runtime Environment</string>
     <string name="multirt_progress_caching">Caching…</string>
@@ -1694,6 +1696,7 @@
     <string name="social_delete">Delete</string>
     <string name="social_confirm_delete">Delete this message?</string>
     <string name="social_conversation_read_only">You cannot send messages here: %1$s</string>
+    <string name="social_conversation_missing">This conversation is no longer available.</string>
     <string name="social_message_empty">No messages yet. Say hello.</string>
     <string name="social_linked">Discord account linked.</string>
     <string name="social_open_friends">Open Friends</string>

@@ -114,9 +114,14 @@ object Renderers {
         val compatibleRenderers = getCompatibleRenderers(context).second
         currentRenderer = compatibleRenderers.find { it.getUniqueIdentifier() == uniqueIdentifier } ?: run {
             if (retryToFirstOnFailure) {
-                val renderer = compatibleRenderers[0]
-                Logging.w("Renderers", "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
-                renderer
+                val renderer = compatibleRenderers.firstOrNull()
+                if (renderer != null) {
+                    Logging.w("Renderers", "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
+                    renderer
+                } else {
+                    Logging.w("Renderers", "No compatible renderers are installed; renderer $uniqueIdentifier cannot be selected")
+                    null
+                }
             } else null
         }
     }

@@ -211,6 +211,56 @@
                     app:rowSummary="@string/xml_shizuku_enabled_summary"
                     app:rowTitle="@string/xml_settings_shizuku"
                     app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_discord_music"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_question_answer_outlined"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/xml_settings_discord_music_summary"
+                    app:rowTitle="@string/xml_settings_discord_music"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_ai"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_science_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/xml_settings_ai_summary"
+                    app:rowTitle="@string/xml_settings_ai"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_game_launch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_play_arrow_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/xml_settings_game_launch_summary"
+                    app:rowTitle="@string/xml_settings_game_launch"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_misc_advanced"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_tune"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/xml_settings_misc_advanced_summary"
+                    app:rowTitle="@string/xml_settings_misc_advanced"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_download_update"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_download_outlined"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/xml_settings_download_update_summary"
+                    app:rowTitle="@string/xml_settings_download_update"
+                    app:rowType="navigate" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

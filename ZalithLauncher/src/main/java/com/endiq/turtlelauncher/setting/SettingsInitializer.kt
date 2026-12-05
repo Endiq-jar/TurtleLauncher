@@ -47,6 +47,18 @@ fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
         ExperimentalSettings.reloadAll()
         GameMaintenanceSettings.reloadAll()
         ShizukuSettings.reloadAll()
+        DiscordSettings.reloadAll()
+        MusicSettings.reloadAll()
+        AiSettings.reloadAll()
+        GameLaunchSettings.reloadAll()
+        ControlExtraSettings.reloadAll()
+        OtherSettings.reloadAll()
+        LauncherDownloadSettings.reloadAll()
+        VideoExtraSettings.reloadAll()
+        SocialSettings.reloadAll()
+        GyroSettings.reloadAll()
+        NetworkSettings.reloadAll()
+        MiscLeftoverSettings.reloadAll()
         return
     }
 

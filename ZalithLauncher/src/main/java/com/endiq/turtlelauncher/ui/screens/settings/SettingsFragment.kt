@@ -103,6 +103,21 @@ class SettingsFragment : BaseScreenFragment() {
         binding.rowShizuku.setOnClickListener {
             findNavController().navigate(R.id.action_settings_to_shizuku)
         }
+        binding.rowDiscordMusic.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_discord_music)
+        }
+        binding.rowAi.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_ai)
+        }
+        binding.rowGameLaunch.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_game_launch)
+        }
+        binding.rowMiscAdvanced.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_misc_advanced)
+        }
+        binding.rowDownloadUpdate.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_download_update)
+        }
 
         // ---- About ------------------------------------------------------------
         binding.rowVersion.setValueText(BuildConfig.VERSION_NAME)

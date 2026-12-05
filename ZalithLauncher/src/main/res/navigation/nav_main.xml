@@ -109,6 +109,21 @@
         <action
             android:id="@+id/action_settings_to_shizuku"
             app:destination="@id/nav_settings_shizuku" />
+        <action
+            android:id="@+id/action_settings_to_discord_music"
+            app:destination="@id/nav_settings_discord_music" />
+        <action
+            android:id="@+id/action_settings_to_ai"
+            app:destination="@id/nav_settings_ai" />
+        <action
+            android:id="@+id/action_settings_to_game_launch"
+            app:destination="@id/nav_settings_game_launch" />
+        <action
+            android:id="@+id/action_settings_to_misc_advanced"
+            app:destination="@id/nav_settings_misc_advanced" />
+        <action
+            android:id="@+id/action_settings_to_download_update"
+            app:destination="@id/nav_settings_download_update" />
     </fragment>
 
     <!-- Settings sub-pages (were nested Compose NavBackStacks) -->
@@ -185,6 +200,31 @@
         android:name="com.endiq.turtlelauncher.ui.screens.settings.ShizukuSettingsFragment"
         android:label="@string/xml_settings_shizuku"
         tools:layout="@layout/fragment_settings_shizuku" />
+
+    <fragment
+        android:id="@+id/nav_settings_discord_music"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.DiscordMusicSettingsFragment"
+        android:label="@string/xml_settings_discord_music" />
+
+    <fragment
+        android:id="@+id/nav_settings_ai"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.AiSettingsFragment"
+        android:label="@string/xml_settings_ai" />
+
+    <fragment
+        android:id="@+id/nav_settings_game_launch"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.GameLaunchSettingsFragment"
+        android:label="@string/xml_settings_game_launch" />
+
+    <fragment
+        android:id="@+id/nav_settings_misc_advanced"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.MiscAdvancedSettingsFragment"
+        android:label="@string/xml_settings_misc_advanced" />
+
+    <fragment
+        android:id="@+id/nav_settings_download_update"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.DownloadUpdateSettingsFragment"
+        android:label="@string/xml_settings_download_update" />
 
     <fragment
         android:id="@+id/nav_about"

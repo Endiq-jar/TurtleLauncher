@@ -243,3 +243,96 @@ No token was provided, so `614f800` and `81f92ba` are local only. When you have 
 git remote set-url origin https://<user>:<token>@github.com/Endiq-jar/<repo>.git
 git push origin main
 ```
+
+---
+
+# Round 4 — Shizuku, renderer, settings close-out
+
+Four commits on top of `81f92ba`:
+
+| Commit | What |
+|---|---|
+| `dfaa73c` | Shizuku integration (optional, off by default) |
+| `1576415` | Full MobileGlues + SimpleFPEWrapper renderer page |
+| `5d3c19c` | Old-launcher settings catalogue closed out: 223/231 |
+
+## Shizuku — done
+
+`feature/shizuku/` (4 files) is a self-contained port: status detection, a
+time-boxed `ShizukuShell.run()` built on Shizuku's reflective `newProcess`, and
+the privileged actions. Wired through `ShizukuManager.init()` in
+`ZLApplication.onCreate`, `ShizukuActions.applyBeforeLaunchIfEnabled()` from
+`runGame()` on a daemon thread, and a settings page with live status plus three
+one-shot actions. Background permission assist and the Android 14
+phantom-process cap are guarded behind the `shizukuEnabled` toggle, which
+defaults to **off**.
+
+`CpuSettings.bigCoreAffinity` now actually pins the game process via `taskset`,
+with the mask derived from `availableProcessors` instead of a hard-coded value.
+
+## Renderer — MobileGlues + SimpleFPEWrapper done
+
+Both were already carried by the base; what was missing was the UI:
+
+- `libs/MobileGlues-release.aar` → `libmobileglues.so` (4 ABIs, 24 MB)
+- `libs/SimpleFPEWrapper-release.aar` → `libSimpleFPEWrapper.so` (4 ABIs, 23 MB)
+
+Both are registered in `Renderers.init()`; `MobileGluesRenderer` declares
+`supportsSfpewByDefault = true` and injects `MG_DIR_PATH`; `GameLauncher` sets
+`SFPEW_LAYER` / `SFPEW_EGL` when the layer is enabled.
+
+New: `RendererConfigDialogFragment` renders **any** renderer's declarative
+`RendererConfigSpec`, so one dialog covers all seven renderers (MobileGlues gets
+its full ANGLE / MultiDraw / GL-version surface, ~18 entries, with no bespoke
+screen). `RendererSettingsFragment` went from a 7-row stub to 15 working rows:
+renderer picker with min-MC-version, SFPEW layer + relaxed context, config entry
+point, Vulkan driver + Adreno guard, Graphics API, resolution rule / percentage
+/ exact width-height, fullscreen, sustained performance, max refresh,
+Zink vsync, shader logging.
+
+**Latent build-breaker fixed:** `fragment_home.xml` had an unclosed
+`content_container` `LinearLayout`, so the file was not well-formed XML and
+would have failed aapt2. All layouts, values and the manifest in the module now
+parse cleanly.
+
+## Settings — 223 of 231
+
+New registries: `DiscordSettings`, `MusicSettings`, `AiSettings`,
+`GameLaunchSettings`, `ControlExtraSettings`, `OtherSettings`,
+`LauncherDownloadSettings`, `VideoExtraSettings`, `SocialSettings`,
+`GyroSettings`, `NetworkSettings`, `MiscLeftoverSettings`.
+
+New pages: Discord & Music, Turtle AI, Game & Launch, Other & Advanced,
+Downloads & Updates. Keys and defaults are verbatim from the old `AllSettings`,
+so no data migration is needed.
+
+The 8 not ported are internal caches and history buffers, not preferences:
+`lastOptimizedVersion`, `lastAutoGraphics`, `lastAutoPerformanceProfile`,
+`lastAutoRamAllocation`, `settingsSearchHistory`, `crashHistoryList`,
+`customCrashRules`, `logRegexFilterHistory`.
+
+## Still open
+
+1. **Accounts + Skin/Cape browser** — the last item of the agreed order. The
+   Skin/Cape browser needs its own XML screen plus a cape/texture fetcher; the
+   account options (~all auth methods from the old launcher) need auditing
+   against Zalith's existing auth stack before any code is written.
+2. **Features not yet started:** Discord RPC runtime (settings exist, the
+   `discord_partner_sdk.aar` and the `:presence` coordinator are not wired),
+   Music playback service, Friends/social UI, control-switch wheel, cursor
+   editor polish.
+3. **No compile has been possible here.** The sandbox has JDK 11 and no Android
+   SDK, so nothing has been built with Gradle. What *has* been verified
+   statically: every XML in the module parses, every `R.string` / `R.drawable` /
+   `R.id` reference resolves, every `binding.*` field exists in its layout, every
+   referenced settings unit is declared, and braces balance. A real
+   `./gradlew assembleDebug` is the next thing to run on a machine with the SDK.
+
+## Push — still blocked
+
+All of `614f800`, `81f92ba`, `dfaa73c`, `1576415`, `5d3c19c` are local. Recipe:
+
+```bash
+git remote set-url origin https://<user>:<token>@github.com/Endiq-jar/<repo>.git
+git push origin main
+```

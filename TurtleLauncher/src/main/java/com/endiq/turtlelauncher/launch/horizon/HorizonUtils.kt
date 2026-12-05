@@ -8,6 +8,7 @@ import com.endiq.turtlelauncher.feature.accounts.AccountType
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.Version
+import com.endiq.turtlelauncher.feature.version.VersionConfig
 import com.endiq.turtlelauncher.utils.path.PathManager
 import dev.horizon.android.HorizonActivity
 import dev.horizon.android.HorizonInstaller
@@ -39,14 +40,19 @@ object HorizonUtils {
      *  Tools.LAUNCHERPROFILES_RTPREFIX-prefixed runtime value. */
     const val HORIZON_RUNTIME = "horizon"
 
+    /** True when this config's runtime is the Horizon sentinel (never a real JVM runtime path). */
+    @JvmStatic
+    fun isHorizonRuntime(config: VersionConfig?): Boolean =
+        config?.getJavaDir()?.trim().equals(HORIZON_RUNTIME, ignoreCase = true)
+
     @JvmStatic
     fun isHorizonVersion(version: Version?): Boolean {
         if (version == null) return false
-        if (version.getVersionName().equals(HORIZON_RUNTIME, ignoreCase = true)) return true
-        // Exact sentinel only: a real runtime value is always prefixed with
-        // Tools.LAUNCHERPROFILES_RTPREFIX, so a substring match could otherwise claim a runtime
-        // folder that merely has "horizon" in its name.
-        return version.getJavaDir().trim().equals(HORIZON_RUNTIME, ignoreCase = true)
+        // A version literally named "horizon" is always the native engine; anything else must
+        // carry the exact sentinel as its stored runtime - an exact match, not a substring, so a
+        // real runtime folder that merely contains "horizon" is not mistaken for the engine.
+        return version.getVersionName().equals(HORIZON_RUNTIME, ignoreCase = true) ||
+            isHorizonRuntime(version.getVersionConfig())
     }
 
     /** Writable engine home: registry/model data the engine needs on every launch. */

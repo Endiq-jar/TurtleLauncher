@@ -126,7 +126,6 @@ class PhoneSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
     override fun onChange() {
         super.onChange()
         computeVisibility()
-        renderEngineState()
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

@@ -368,7 +368,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                     val selectedRuntime = javaDir.substring(Tools.LAUNCHERPROFILES_RTPREFIX.length)
                     val index = runtimes.indexOf(Runtime(selectedRuntime))
                     if (index != -1) jvmIndex = index
-                } else if (HorizonUtils.isHorizonVersion(config)) {
+                } else if (HorizonUtils.isHorizonRuntime(config)) {
                     jvmIndex = horizonIndex
                 }
                 runtimeSpinner.text = runtimeNames[jvmIndex]
@@ -376,7 +376,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                     val selectedIndex = if (config.getJavaDir().startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) {
                         val selectedRuntime = config.getJavaDir().substring(Tools.LAUNCHERPROFILES_RTPREFIX.length)
                         runtimes.indexOf(Runtime(selectedRuntime)).takeIf { it >= 0 } ?: runtimeNames.lastIndex
-                    } else if (HorizonUtils.isHorizonVersion(config)) horizonIndex
+                    } else if (HorizonUtils.isHorizonRuntime(config)) horizonIndex
                     else runtimeNames.lastIndex
                     showChoiceDialog(
                         context,

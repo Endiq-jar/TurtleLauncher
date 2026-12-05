@@ -100,6 +100,8 @@ jobs:
           python3 tests/check_horizon_engine.py
           python3 tests/check_jar_sealing.py
           python3 tests/check_social.py
+          python3 tests/check_social_reliability.py
+          python3 tests/check_version_config.py
           python3 tests/check_discord_presence.py
           python3 tests/check_dual_channel.py
           tests/native/run.sh

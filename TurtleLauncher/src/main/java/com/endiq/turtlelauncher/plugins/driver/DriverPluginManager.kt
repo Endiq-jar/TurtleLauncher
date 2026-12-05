@@ -65,7 +65,7 @@ object DriverPluginManager {
      * Generic FCL plugin.
      */
     private fun addDriver(driver: Driver): Boolean {
-        if (driver.driver.isBlank() || driver.nativeLibraryDir.isBlank()) return false
+        if (!driver.isValidPlugin()) return false
         val existing = driverList.indexOfFirst { it.driver.equals(driver.driver, ignoreCase = true) }
         if (existing >= 0) {
             // Keep the picker/selection indices aligned and replace metadata for the same name.

@@ -292,9 +292,7 @@ object LobbyManager {
                 if (lobbyId.isBlank()) return
                 val name = payload.stringField("name").orEmpty().trim().take(64).ifBlank { "Party" }
                 val owner = payload.stringField("owner").orEmpty().trim().take(64)
-                val members = payload.arrayField("members").orEmpty().filterNotNull().mapNotNull { element ->
-                    runCatching { element.asString }.getOrNull()
-                }
+                val members = payload.arrayField("members").toLobbyMemberNames()
                 // A joiner initially creates a local id before the owner has seen it. Match by
                 // invite code too, then adopt the owner's id so future leave/session messages
                 // address the same party on both devices.
@@ -389,6 +387,12 @@ internal fun JsonObject.stringField(name: String): String? =
 
 internal fun JsonObject.arrayField(name: String): JsonArray? =
     runCatching { get(name)?.takeIf { it.isJsonArray }?.asJsonArray }.getOrNull()
+
+/** A missing or malformed roster is empty; invalid entries must not discard valid members. */
+internal fun JsonArray?.toLobbyMemberNames(): List<String> =
+    this?.filterNotNull()?.mapNotNull { element ->
+        runCatching { element.asString }.getOrNull()
+    }.orEmpty()
 
 internal fun JsonObject.booleanField(name: String): Boolean? =
     runCatching { get(name)?.takeIf { it.isJsonPrimitive }?.asBoolean }.getOrNull()

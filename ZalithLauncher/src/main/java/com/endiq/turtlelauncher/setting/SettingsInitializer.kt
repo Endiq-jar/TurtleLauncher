@@ -46,6 +46,7 @@ fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
         AppearanceSettings.reloadAll()
         ExperimentalSettings.reloadAll()
         GameMaintenanceSettings.reloadAll()
+        ShizukuSettings.reloadAll()
         return
     }
 

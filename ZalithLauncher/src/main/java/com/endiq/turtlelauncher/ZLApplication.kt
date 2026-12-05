@@ -54,6 +54,7 @@ import dagger.hilt.android.HiltAndroidApp
 import okio.Path.Companion.toOkioPath
 import kotlin.properties.Delegates
 import com.endiq.turtlelauncher.BuildConfig
+import com.endiq.turtlelauncher.feature.shizuku.ShizukuManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber
 
@@ -86,6 +87,8 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
         GlobalContext = this
         initTimber()
         TLSSecurity.install()
+        // Shizuku is optional; this is a no-op when it is not installed.
+        ShizukuManager.init(this)
         refreshContext(this)
         //初始化任务保活控制器，需在任何任务开始前完成初始化
         TaskKeepAlive.initialize(this)

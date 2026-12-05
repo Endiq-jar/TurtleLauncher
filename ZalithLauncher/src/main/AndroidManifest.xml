@@ -226,6 +226,14 @@
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
         </provider>
+        <!-- Shizuku: lets the Shizuku service bind into this app. Harmless when absent. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${packageName}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${packageName}.provider"
@@ -237,6 +245,8 @@
         </provider>
     </application>
     <queries>
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="rikka.shizuku" />
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>
         <intent>
             <action android:name="android.intent.action.MAIN" />

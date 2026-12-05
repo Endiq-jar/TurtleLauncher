@@ -94,4 +94,23 @@
     <string name="xml_settings_anr_detector">ANR detector</string>
     <string name="xml_settings_anr_timeout">ANR threshold</string>
 
+
+    <!-- Shizuku -->
+    <string name="xml_shizuku_state_not_installed">Not installed</string>
+    <string name="xml_shizuku_state_not_running">Installed, not running</string>
+    <string name="xml_shizuku_state_denied">Permission required</string>
+    <string name="xml_shizuku_state_ready">Ready</string>
+    <string name="xml_shizuku_request">Grant access</string>
+    <string name="xml_shizuku_refresh">Refresh state</string>
+    <string name="xml_shizuku_get">Get Shizuku</string>
+    <string name="xml_shizuku_behaviour">Behaviour</string>
+    <string name="xml_shizuku_actions">Actions</string>
+    <string name="xml_shizuku_grant">Grant missing permissions</string>
+    <string name="xml_shizuku_performance">Apply performance tweaks</string>
+    <string name="xml_shizuku_logcat">Capture system logcat</string>
+    <string name="xml_shizuku_enabled">Enable Shizuku integration</string>
+    <string name="xml_shizuku_enabled_summary">Lets the launcher grant permissions and tune the game process. Optional — everything works without it.</string>
+    <string name="xml_shizuku_auto_performance">Apply tweaks before each launch</string>
+    <string name="xml_shizuku_auto_performance_summary">Disables Android 14 phantom-process limits and raises the game process priority automatically.</string>
+    <string name="xml_settings_shizuku">Shizuku</string>
 </resources>

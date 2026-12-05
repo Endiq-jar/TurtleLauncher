@@ -168,3 +168,78 @@ git remote set-url origin https://github.com/Endiq-jar/TurtleLauncher2.git   # o
 git push origin main
 ```
 The commit `614f800` is ready locally (1128 files, +16.7k/−8.6k).
+
+---
+
+# Round 3 — settings port (in progress)
+
+## Deliverables this round
+
+### Declarative settings framework ✅
+The blocker was that Zalith's settings screens are hand-written fragments (99 lines for
+five rows). That does not scale to the old launcher's ~20 pages, so:
+
+- `ui/widget/SettingsEntry.kt` — sealed row model: `Header`, `Toggle`, `Slider`,
+  `IntSlider`, `Choice<E>`, `Options`, `Text`, `MultiSelect`, `Action`, `Info`.
+- `SettingsRenderer` — binds a row list to its backing `AbstractSettingUnit`; writes
+  straight through (no save step), and owns the dialog UX (choice/options/text/multi).
+- `ui/settings/SettingsPageFragment.kt` + `fragment_settings_page.xml` — a page is now
+  ~40 lines of data.
+- `SettingsRowView` — `rowType` is mutable now, `TOGGLE` rows are row-clickable, added
+  `performToggle()` / `isSwitchChecked()`.
+
+### Settings registries ported ✅
+| Registry | Contents | Source group (old launcher) |
+|---|---|---|
+| `PerformanceSettings` | unlimited FPS (**the FPS-cap fix**), low latency, pacing, skipping, adaptive timing, max refresh rate, memory cleanup | FPS Boost |
+| `CpuSettings` | core autodetect/override/affinity/scheduler + heap sizing, RAM preset, memory pressure, GC stats | Phone settings: CPU + Memory |
+| `HudSettings` | CPS, keystrokes, mouse strokes, stopwatch, playtime, resources, clock, RAM graph, ping, screenshot button, scale, positions | In-Game HUD Modules |
+| `RecordingSettings` | fps, bitrate, scale, max duration, audio | Recording |
+| `AccessibilitySettings` | compact, left-handed, text scale, high contrast, font | Accessibility |
+| `AppearanceSettings` | theme mode, transitions (slide/bounce/fade/zoom), duration, opacity, background image/video, icon pack, logo | Launcher + Logo |
+| `ExperimentalSettings` | shader dump, fast boot, prefetch, warm start, offline fallback, ANR detector + timeout | Experimental |
+| `GameMaintenanceSettings` | dependency install, mod update check, mod/forge conflict detection, heatmap, background service trim, auto cleanup | Mod Auto-Maintenance |
+
+All eight are registered in `SettingsInitializer.reloadAll()`.
+
+### Pages + navigation ✅
+7 new pages (Performance, CPU, HUD, Recording, Accessibility, Appearance, Experimental)
+wired into the hub (`fragment_settings.xml`, 7 new rows), `SettingsFragment` click
+handlers, and `nav_main.xml` (7 actions + 7 destinations).
+`strings_settings_pages.xml` carries all 77 strings; 5 icons were created
+(`ic_speed_filled`, `ic_memory_filled`, `ic_screen_record_filled`,
+`ic_accessibility_filled`, `ic_science_filled`).
+
+Committed as `81f92ba`.
+
+## Settings still to port
+
+Counted from the old `AllSettings.kt` (231 settings total):
+
+| Group | Settings | Status |
+|---|---|---|
+| Discord RPC | 15 | ⏳ needs the `:DiscordRPC` module first |
+| Friends / social | 6 | ⏳ depends on Discord |
+| Music | 5 | ⏳ needs a player service |
+| Mouse & Keyboard | 17 | ⏳ overlaps Zalith `ControlSettings`; needs reconciliation |
+| Gemini / AI | 21 | ⏳ depends on the AI feature |
+| Shizuku | 2 | ⏳ next up |
+| Logo | 2 | ✅ folded into `AppearanceSettings` |
+| Terracotta | 2 | ⏳ Zalith has Terracotta already; needs a page |
+| Video / Advanced renderer | 22 | ⏳ mostly covered by `RendererSettings`; gap analysis pending |
+
+## Next, in the order you chose
+
+1. ~~Settings~~ (this round — 8 of 12 groups done)
+2. **Shizuku** — `dev.rikka.shizuku:api` + `provider`, 4 feature files, permission assist
+3. **Renderer** — MobileGlues + SimpleFPEWrapper
+4. **Accounts + Skin/Cape browser**
+
+## Push — still blocked on you
+
+No token was provided, so `614f800` and `81f92ba` are local only. When you have one:
+
+```bash
+git remote set-url origin https://<user>:<token>@github.com/Endiq-jar/<repo>.git
+git push origin main
+```

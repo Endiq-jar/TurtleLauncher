@@ -499,6 +499,10 @@ dependencies {
     implementation(libs.zip4j)
     implementation(libs.okio)
     implementation(libs.okhttp)
+
+    // --- Shizuku: optional privileged integration (absent => feature is skipped) ---
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     implementation(libs.ktor.http)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)

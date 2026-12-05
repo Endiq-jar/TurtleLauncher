@@ -79,6 +79,7 @@ import com.endiq.turtlelauncher.game.version.installed.Version
 import com.endiq.turtlelauncher.setting.ControlSettings
 import com.endiq.turtlelauncher.setting.GameUiSettings
 import com.endiq.turtlelauncher.setting.MiscSettings
+import com.endiq.turtlelauncher.feature.shizuku.ShizukuActions
 import com.endiq.turtlelauncher.setting.RendererSettings
 import com.endiq.turtlelauncher.ui.fragments.GameOverlayFragment
 import com.endiq.turtlelauncher.setting.enums.ResolutionRule
@@ -571,6 +572,9 @@ fun runGame(
     account: Account,
 ) {
     startGameService(context)
+    // Best-effort, off the launch path: raises priorities and lifts the Android 14
+    // phantom-process cap when Shizuku is available.
+    ShizukuActions.applyBeforeLaunchIfEnabled()
     val intent = Intent(context, VMActivity::class.java).apply {
         putExtra(INTENT_RUN_GAME, true)
         putExtra(INTENT_GAME_CONFIG, LaunchConfig(version, account))

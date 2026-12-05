@@ -201,6 +201,16 @@
                     app:rowShowDivider="false"
                     app:rowTitle="@string/xml_settings_experimental"
                     app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_shizuku"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_lock_outlined"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/xml_shizuku_enabled_summary"
+                    app:rowTitle="@string/xml_settings_shizuku"
+                    app:rowType="navigate" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

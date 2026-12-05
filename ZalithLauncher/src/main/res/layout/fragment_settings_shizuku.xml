@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - Shizuku integration page.
+  Shows the live connection state plus two privileged action groups.
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/tl_screen_padding_h"
+        android:paddingTop="@dimen/tl_space_s"
+        android:paddingBottom="@dimen/tl_space_xxl">
+
+        <!-- ===== Status ===== -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/tl_card_padding">
+
+                <TextView
+                    android:id="@+id/shizuku_state_label"
+                    style="@style/Widget.Turtle.StatusLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Not installed" />
+
+                <TextView
+                    android:id="@+id/shizuku_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_s"
+                    android:textAppearance="@style/TextAppearance.Turtle.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Neither Shizuku nor Sui was found on this device" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/shizuku_request_permission"
+                    style="@style/Widget.Turtle.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_m"
+                    android:text="@string/xml_shizuku_request"
+                    app:icon="@drawable/ic_lock_outlined" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/shizuku_refresh"
+                    style="@style/Widget.Turtle.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_s"
+                    android:text="@string/xml_shizuku_refresh"
+                    app:icon="@drawable/ic_autorenew" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/shizuku_install"
+                    style="@style/Widget.Turtle.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_s"
+                    android:text="@string/xml_shizuku_get"
+                    app:icon="@drawable/ic_open_in_new" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== Behaviour ===== -->
+        <TextView
+            style="@style/Text.Turtle.SectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:layout_marginBottom="@dimen/tl_space_s"
+            android:text="@string/xml_shizuku_behaviour" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/shizuku_behaviour_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== Actions ===== -->
+        <TextView
+            style="@style/Text.Turtle.SectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:layout_marginBottom="@dimen/tl_space_s"
+            android:text="@string/xml_shizuku_actions" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/tl_card_padding">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/shizuku_grant_permissions"
+                    style="@style/Widget.Turtle.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/xml_shizuku_grant"
+                    app:icon="@drawable/ic_check" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/shizuku_performance"
+                    style="@style/Widget.Turtle.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_s"
+                    android:text="@string/xml_shizuku_performance"
+                    app:icon="@drawable/ic_speed_filled" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/shizuku_logcat"
+                    style="@style/Widget.Turtle.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_s"
+                    android:text="@string/xml_shizuku_logcat"
+                    app:icon="@drawable/ic_article_outlined" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/shizuku_progress"
+                    style="@style/Widget.Turtle.LinearProgressIndicator"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_m"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/shizuku_outcomes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_m"
+                    android:fontFamily="monospace"
+                    android:textAppearance="@style/TextAppearance.Turtle.BodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone"
+                    tools:text="All files access: ok&#10;Notifications: ok" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

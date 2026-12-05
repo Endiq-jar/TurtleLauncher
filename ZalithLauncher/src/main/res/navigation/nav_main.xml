@@ -106,6 +106,9 @@
         <action
             android:id="@+id/action_settings_to_experimental"
             app:destination="@id/nav_settings_experimental" />
+        <action
+            android:id="@+id/action_settings_to_shizuku"
+            app:destination="@id/nav_settings_shizuku" />
     </fragment>
 
     <!-- Settings sub-pages (were nested Compose NavBackStacks) -->
@@ -176,6 +179,12 @@
         android:name="com.endiq.turtlelauncher.ui.screens.settings.ExperimentalSettingsFragment"
         android:label="@string/xml_settings_experimental"
         tools:layout="@layout/fragment_settings_page" />
+
+    <fragment
+        android:id="@+id/nav_settings_shizuku"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.ShizukuSettingsFragment"
+        android:label="@string/xml_settings_shizuku"
+        tools:layout="@layout/fragment_settings_shizuku" />
 
     <fragment
         android:id="@+id/nav_about"

@@ -100,6 +100,9 @@ class SettingsFragment : BaseScreenFragment() {
         binding.rowExperimental.setOnClickListener {
             findNavController().navigate(R.id.action_settings_to_experimental)
         }
+        binding.rowShizuku.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_shizuku)
+        }
 
         // ---- About ------------------------------------------------------------
         binding.rowVersion.setValueText(BuildConfig.VERSION_NAME)

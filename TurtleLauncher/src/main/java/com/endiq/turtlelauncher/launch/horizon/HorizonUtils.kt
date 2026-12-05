@@ -43,16 +43,62 @@ object HorizonUtils {
     fun isHorizonVersion(version: Version?): Boolean {
         if (version == null) return false
         if (version.getVersionName().equals(HORIZON_RUNTIME, ignoreCase = true)) return true
-        return version.getJavaDir().lowercase().contains(HORIZON_RUNTIME)
+        // Exact sentinel only: a real runtime value is always prefixed with
+        // Tools.LAUNCHERPROFILES_RTPREFIX, so a substring match could otherwise claim a runtime
+        // folder that merely has "horizon" in its name.
+        return version.getJavaDir().trim().equals(HORIZON_RUNTIME, ignoreCase = true)
+    }
+
+    /** Writable engine home: registry/model data the engine needs on every launch. */
+    private fun engineHome(context: Context): File = File(context.filesDir, "horizon")
+
+    /** Guards against two Play presses (or a prepare + a Play) unpacking into the same home. */
+    private val installLock = Any()
+    @Volatile
+    private var installing = false
+
+    /**
+     * Unpacks the bundled engine data ahead of the first Play press, so selecting Horizon does not
+     * make the player wait on a ~9 MB asset copy. Safe to call on every launcher start: an already
+     * ready engine is a no-op, and failures are logged, never surfaced.
+     */
+    @JvmStatic
+    fun prepareInBackground(context: Context) {
+        val appContext = context.applicationContext
+        Thread {
+            try {
+                if (!engineLibraryAvailable() || HorizonInstaller.isReady(engineHome(appContext).absolutePath)) return@Thread
+                synchronized(installLock) {
+                    if (installing || HorizonInstaller.isReady(engineHome(appContext).absolutePath)) return@Thread
+                    installing = true
+                }
+                try {
+                    ensureEngineInstalled(appContext) { stage, percent ->
+                        Logging.i(TAG, "Preparing Horizon engine: $stage ($percent%)")
+                    }
+                } finally {
+                    installing = false
+                }
+            } catch (e: Throwable) {
+                Logging.w(TAG, "Could not prepare the Horizon engine in the background", e)
+            }
+        }.apply { isDaemon = true }.start()
     }
 
     @JvmStatic
     @JvmOverloads
     fun launchHorizon(context: Context, version: Version, configureIntent: ((Intent) -> Unit)? = null) {
-        val homeDir = File(context.filesDir, "horizon").absolutePath
-        val cacheDir = context.cacheDir.absolutePath
+        // Loading the native library is part of installation, not something to discover on a
+        // background thread after the user already pressed Play: a build that ships no engine for
+        // this ABI must say so instead of dying with UnsatisfiedLinkError inside a worker thread.
+        if (!engineLibraryAvailable()) {
+            Logging.e(TAG, "libhorizon_android.so is not available for this device's ABI")
+            postToast(context, "The Horizon engine is not available for this device")
+            return
+        }
 
-        if (HorizonInstaller.isReady(homeDir)) {
+        val homePath = engineHome(context).absolutePath
+        if (HorizonInstaller.isReady(homePath)) {
             Logging.i(TAG, "Horizon engine is ready; launching activity instantly...")
             startHorizonActivity(context, version, configureIntent)
             return
@@ -62,24 +108,11 @@ object HorizonUtils {
 
         Thread {
             try {
-                val homeFile = File(homeDir)
-                if (!homeFile.isDirectory && !homeFile.mkdirs()) {
-                    throw IOException("Cannot create $homeFile")
+                val installError = ensureEngineInstalled(context) { stage, percent ->
+                    ProgressKeeper.submitProgress(
+                        ProgressLayout.INSTALL_HORIZON_ENGINE, percent, -1, "$stage ($percent%)"
+                    )
                 }
-                if (!HorizonInstaller.isReady(homeDir)) {
-                    Logging.i(TAG, "Copying engine data...")
-                    copyEngineData(context, homeFile)
-                }
-                Logging.i(TAG, "Installing Horizon engine resources...")
-                val installError = HorizonInstaller.install(homeDir, cacheDir, object : HorizonInstaller.Listener {
-                    override fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long) {
-                        val stageName = label ?: "Stage ${stageIndex + 1}/${HorizonInstaller.STAGE_COUNT}"
-                        val stageRatio = if (total > 0) (done.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
-                        val overallPercent = (((stageIndex.toFloat() + stageRatio) / HorizonInstaller.STAGE_COUNT.toFloat()) * 100f)
-                            .coerceIn(0f, 100f).toInt()
-                        ProgressKeeper.submitProgress(ProgressLayout.INSTALL_HORIZON_ENGINE, overallPercent, -1, "$stageName ($overallPercent%)")
-                    }
-                })
 
                 ProgressLayout.clearProgress(ProgressLayout.INSTALL_HORIZON_ENGINE)
 
@@ -95,7 +128,43 @@ object HorizonUtils {
                 ProgressLayout.clearProgress(ProgressLayout.INSTALL_HORIZON_ENGINE)
                 postToast(context, "Failed to initialize Horizon engine: ${e.message}")
             }
-        }.start()
+        }.apply { isDaemon = true }.start()
+    }
+
+    /**
+     * Copies the bundled engine data (first run only) and runs the native installer.
+     * Returns the native installer's error string, or null when the engine is ready.
+     * [onProgress] receives (stage label, overall percent) and may be called from this thread.
+     */
+    private fun ensureEngineInstalled(context: Context, onProgress: (String, Int) -> Unit): String? {
+        val home = engineHome(context)
+        val homePath = home.absolutePath
+        val cacheDir = context.cacheDir.absolutePath
+
+        if (!home.isDirectory && !home.mkdirs()) {
+            throw IOException("Cannot create $home")
+        }
+        if (!HorizonInstaller.isReady(homePath)) {
+            Logging.i(TAG, "Copying engine data...")
+            copyEngineData(context, home)
+        }
+        Logging.i(TAG, "Installing Horizon engine resources...")
+        return HorizonInstaller.install(homePath, cacheDir, object : HorizonInstaller.Listener {
+            override fun onProgress(stageIndex: Int, label: String?, done: Long, total: Long) {
+                val stageName = label ?: "Stage ${stageIndex + 1}/${HorizonInstaller.STAGE_COUNT}"
+                val stageRatio = if (total > 0) (done.toFloat() / total.toFloat()).coerceIn(0f, 1f) else 0f
+                val overallPercent = (((stageIndex.toFloat() + stageRatio) / HorizonInstaller.STAGE_COUNT.toFloat()) * 100f)
+                    .coerceIn(0f, 100f).toInt()
+                onProgress(stageName, overallPercent)
+            }
+        })
+    }
+
+    /** True when libhorizon_android.so can be loaded on this device; never throws. */
+    private fun engineLibraryAvailable(): Boolean = try {
+        HorizonInstaller.isAvailable()
+    } catch (e: Throwable) {
+        false
     }
 
     private fun postToast(context: Context, message: String) {
@@ -127,9 +196,13 @@ object HorizonUtils {
 
     private fun startHorizonActivity(context: Context, version: Version, configureIntent: ((Intent) -> Unit)?) {
         try {
+            val gameDir = version.getGameDir().apply { mkdirs() }
             val intent = Intent(context, HorizonActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                putExtra(HorizonActivity.EXTRA_GAME_DIR, version.getGameDir().absolutePath)
+                // Marks a host session that carries a real account hand-off: without it the engine
+                // starts on its built-in placeholder profile regardless of the extras below.
+                putExtra(HorizonActivity.EXTRA_ENGINE_HOME, engineHome(context).absolutePath)
+                putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir.absolutePath)
 
                 try {
                     val account = AccountsManager.currentAccount
@@ -146,9 +219,15 @@ object HorizonUtils {
                         val type = if (account.accountType == AccountType.MICROSOFT.type) "msa" else "legacy"
                         putExtra(HorizonActivity.EXTRA_ACCOUNT_TYPE, type)
 
-                        val skinFile = File(PathManager.DIR_USER_SKIN, account.getUniqueUUID() + ".png")
-                        if (skinFile.exists()) {
+                        // The skin/cape files are the ones the launcher's own skin server serves,
+                        // named by the account's unique UUID (see MinecraftAccount.updateSkin).
+                        val skinFile = File(PathManager.DIR_USER_SKIN, account.uniqueUUID + ".png")
+                        if (skinFile.isFile) {
                             putExtra(HorizonActivity.EXTRA_SKIN_PATH, skinFile.absolutePath)
+                        }
+                        val capeFile = File(PathManager.DIR_USER_SKIN, account.uniqueUUID + "_cape.png")
+                        if (capeFile.isFile) {
+                            putExtra(HorizonActivity.EXTRA_CAPE_PATH, capeFile.absolutePath)
                         }
                     }
                 } catch (e: Throwable) {

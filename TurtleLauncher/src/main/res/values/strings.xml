@@ -431,6 +431,8 @@
     <string name="install_select_jre_environment">Select JRE Environment</string>
     <string name="install_recommend_use_jre8">Within the execution environment, please try to use JRE 8 to ensure stability</string>
     <string name="install_auto_select">Let the launcher decide</string>
+    <!-- Runtime dropdown entry for the bundled native Horizon engine (not a JVM). -->
+    <string name="horizon_runtime">Horizon (Native Rust Engine)</string>
     <string name="multirt_runtime_corrupt">Java Runtime Environment Corrupted</string>
     <string name="multirt_runtime_incompatiblearch">Incompatible architecture: %s</string>
     <string name="multirt_config_title">Java Runtime Environment</string>

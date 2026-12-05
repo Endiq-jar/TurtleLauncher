@@ -75,6 +75,10 @@ class ConversationFragment : FragmentWithAnim(R.layout.fragment_social_conversat
         binding.messageList.adapter = adapter
 
         binding.backButton.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
+        // Stay disabled until the repository has resolved the id. Sending into a missing
+        // conversation used to clear the composer and silently drop the text.
+        binding.sendButton.isEnabled = false
+        binding.messageInput.isEnabled = false
         binding.sendButton.setOnClickListener { send() }
         binding.messageInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -131,6 +135,9 @@ class ConversationFragment : FragmentWithAnim(R.layout.fragment_social_conversat
             } else {
                 getString(R.string.social_conversation_read_only, current.subtitle.orEmpty())
             }
+        } else {
+            binding.sendButton.isEnabled = false
+            binding.messageInput.isEnabled = false
         }
         renderStatus()
         refreshMessages()
@@ -142,6 +149,7 @@ class ConversationFragment : FragmentWithAnim(R.layout.fragment_social_conversat
         // chat every time the session hiccuped - a conversation only ever shows its own state.
         val queued = SocialRepository.messages(conversationId.orEmpty()).any { it.pending }
         val text = when {
+            conversation == null -> getString(R.string.social_conversation_missing)
             conversation?.canSend == false -> getString(
                 R.string.social_conversation_read_only,
                 conversation?.subtitle.orEmpty(),
@@ -176,8 +184,11 @@ class ConversationFragment : FragmentWithAnim(R.layout.fragment_social_conversat
 
     private fun send() {
         val id = conversationId ?: return
-        if (conversation?.canSend == false) {
-            toast(getString(R.string.social_conversation_read_only, conversation?.subtitle.orEmpty()))
+        if (conversation?.canSend != true) {
+            toast(
+                if (conversation == null) getString(R.string.social_conversation_missing)
+                else getString(R.string.social_conversation_read_only, conversation?.subtitle.orEmpty())
+            )
             return
         }
         val text = binding.messageInput.text?.toString().orEmpty()

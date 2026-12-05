@@ -13,6 +13,7 @@ import net.endiq.launcher.Tools
 import net.endiq.launcher.utils.ZipUtils
 import org.apache.commons.io.FileUtils
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.zip.ZipFile
 
 /**
@@ -21,7 +22,7 @@ import java.util.zip.ZipFile
  */
 object DriverPluginManager {
     private const val TAG = "DriverPluginManager"
-    private val driverList: MutableList<Driver> = mutableListOf()
+    private val driverList: MutableList<Driver> = CopyOnWriteArrayList()
 
     /** Optional metadata shipped inside a local driver plugin zip as "meta.json". */
     private data class DriverMeta(
@@ -33,22 +34,29 @@ object DriverPluginManager {
     @JvmStatic
     fun getDriverNameList(): List<String> = driverList.map { it.driver }
 
-    private lateinit var currentDriver: Driver
+    private var currentDriver: Driver? = null
+    private val unavailableDriver = Driver("", "")
 
     @JvmStatic
     fun setDriverByName(driverName: String) {
-        currentDriver = driverList.find { it.driver == driverName } ?: driverList[0]
+        currentDriver = driverList.find { it.driver == driverName } ?: driverList.firstOrNull()
+        if (currentDriver == null) {
+            Logging.w(TAG, "No driver plugins are loaded; using the launcher's default driver path")
+        }
     }
 
     @JvmStatic
-    fun getDriver(): Driver = currentDriver
+    fun getDriver(): Driver = currentDriver ?: unavailableDriver
 
     /**
      * Initialise the drivers.
      * @param reset whether existing plugins should be cleared
      */
     fun initDriver(context: Context, reset: Boolean) {
-        if (reset) driverList.clear()
+        if (reset) {
+            driverList.clear()
+            currentDriver = null
+        }
         driverList.add(Driver("Turnip", context.applicationInfo.nativeLibraryDir))
         setDriverByName(AllSettings.driver.getValue())
     }
@@ -56,18 +64,24 @@ object DriverPluginManager {
     /**
      * Generic FCL plugin.
      */
+    private fun addDriver(driver: Driver): Boolean {
+        if (driver.driver.isBlank() || driver.nativeLibraryDir.isBlank()) return false
+        val existing = driverList.indexOfFirst { it.driver.equals(driver.driver, ignoreCase = true) }
+        if (existing >= 0) {
+            // Keep the picker/selection indices aligned and replace metadata for the same name.
+            driverList[existing] = driver
+            return true
+        }
+        driverList.add(driver)
+        return true
+    }
+
     fun parsePlugin(info: ApplicationInfo) {
         if (info.flags and ApplicationInfo.FLAG_SYSTEM == 0) {
             val metaData = info.metaData ?: return
             if (metaData.getBoolean("fclPlugin", false)) {
                 val driver = metaData.getString("driver") ?: return
-                val nativeLibraryDir = info.nativeLibraryDir
-                driverList.add(
-                    Driver(
-                        driver,
-                        nativeLibraryDir
-                    )
-                )
+                addDriver(Driver(driver.trim(), info.nativeLibraryDir))
             }
         }
     }
@@ -111,9 +125,11 @@ object DriverPluginManager {
             }
         } else DriverMeta()
 
-        val displayName = meta.name?.takeIf { it.isNotBlank() } ?: directory.name
-
-        driverList.add(Driver(displayName, driverDir.absolutePath))
+        val displayName = meta.name?.trim()?.takeIf { it.isNotBlank() } ?: directory.name
+        if (!addDriver(Driver(displayName, driverDir.absolutePath))) {
+            Logging.w(TAG, "Ignored driver plugin with empty metadata: ${directory.name}")
+            return false
+        }
         Logging.i(TAG, "Loaded local driver plugin: $displayName (${meta.driverVersion ?: "unknown version"}) -> ${driverDir.absolutePath}")
         return true
     }

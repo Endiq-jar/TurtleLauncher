@@ -16,6 +16,8 @@ account, an activity Android cannot start - so this pins down:
   * the launch path is reachable from Play: LaunchGame.preLaunch() branches to
     HorizonUtils before any JVM/account prep, the Runtime dropdown offers the sentinel, and
     the sentinel survives as a real stored javaDir value;
+  * HorizonActivity translates the Intent hand-off into the native environment before
+    NativeActivity starts android_main, and keeps Horizon's own touch controls enabled;
   * the engine install progress key is a real ProgressLayout constant, observed by the
     launcher UI (an unobserved key shows no progress at all);
   * the launcher library is only shipped for the ABI it was built for.
@@ -30,6 +32,8 @@ main = repo / "TurtleLauncher/src/main"
 java = main / "java"
 
 horizon_utils = java / "com/endiq/turtlelauncher/launch/horizon/HorizonUtils.kt"
+horizon_account = java / "com/endiq/turtlelauncher/launch/horizon/HorizonAccountPolicy.kt"
+horizon_session = java / "com/endiq/turtlelauncher/launch/horizon/HorizonSessionFile.kt"
 horizon_activity = java / "dev/horizon/android/HorizonActivity.kt"
 horizon_installer = java / "dev/horizon/android/HorizonInstaller.kt"
 launch_game = java / "com/endiq/turtlelauncher/launch/LaunchGame.kt"
@@ -67,6 +71,40 @@ else:
             errors.append(f"engine-data.zip: missing {required} (not a Horizon engine-data bundle)")
 
 utils_src = read(horizon_utils)
+account_src = read(horizon_account)
+session_src = read(horizon_session)
+
+# Online authentication is not carried by the host's account environment alone. The native
+# AuthSession loader requires a fresh, owner-only JSON file and deletes it after reading.
+for needle, what in (
+    ('put("name", playerName)', "the session name"),
+    ('put("uuid", profileUuid)', "the Minecraft profile UUID"),
+    ('put("access_token", token)', "the access token"),
+    ('put("user_type", provider)', "the native account provider"),
+    ('provider in setOf("msa", "ely")', "only providers supported by the bundled engine"),
+    ("120_000L", "the native 120-second freshness limit"),
+    ("0b110000000", "owner-only session permissions (0600)"),
+    ('file.name.startsWith("session-")', "a dedicated one-shot session namespace"),
+    ("output.fd.sync()", "a completely written session before launch"),
+):
+    if needle not in session_src:
+        errors.append(f"HorizonSessionFile.kt: missing {what} (`{needle}`)")
+if "HorizonSessionFile.write(" not in utils_src:
+    errors.append("HorizonUtils.kt: authenticated launches must create a native session file")
+if "HorizonActivity.EXTRA_SESSION_FILE" not in utils_src:
+    errors.append("HorizonUtils.kt: the generated session must be passed to HorizonActivity")
+if 'accountType == AccountType.MICROSOFT.type -> MICROSOFT' not in account_src:
+    errors.append("HorizonAccountPolicy.kt: Microsoft accounts must use the native msa provider")
+if 'isOtherLogin(baseUrl) && isElyBy(accountType, baseUrl) -> ELY_BY' not in account_src:
+    errors.append("HorizonAccountPolicy.kt: Ely.by Other Login accounts must use the native ely provider")
+if "HorizonAccountPolicy.provider(" not in utils_src:
+    errors.append("HorizonUtils.kt: account hand-off must use HorizonAccountPolicy")
+if 'putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, "0")' not in utils_src:
+    errors.append("HorizonUtils.kt: offline fallback must not forward a third-party access token")
+if "horizon_other_login_offline" not in utils_src:
+    errors.append("HorizonUtils.kt: unsupported authlib providers need an explicit offline warning")
+if "generatedSession?.delete()" not in utils_src:
+    errors.append("HorizonUtils.kt: a failed activity start must delete the generated session")
 
 # The engine home must be a writable app directory; cache contents may be evicted by Android.
 if 'File(context.filesDir, "horizon")' not in utils_src:
@@ -108,9 +146,10 @@ EXTRA_KEYS = {
     "EXTRA_SKIN_PATH": "dev.horizon.android.extra.SKIN_PATH",
     "EXTRA_CAPE_PATH": "dev.horizon.android.extra.CAPE_PATH",
     "EXTRA_GAME_DIR": "dev.horizon.android.extra.GAME_DIR",
+    "EXTRA_SESSION_FILE": "dev.horizon.android.extra.SESSION_FILE",
     "EXTRA_ENGINE_HOME": "dev.horizon.android.extra.ENGINE_HOME",
-    "EXTRA_QUICK_PLAY_WORLD": "dev.horizon.android.extra.QUICK_PLAY_WORLD",
-    "EXTRA_QUICK_PLAY_SERVER": "dev.horizon.android.extra.QUICK_PLAY_SERVER",
+    "EXTRA_HOST_CONTROLS": "dev.horizon.android.extra.HOST_CONTROLS",
+    "EXTRA_GRAPHICS_API": "dev.horizon.android.extra.GRAPHICS_API",
 }
 for constant, value in EXTRA_KEYS.items():
     if not re.search(rf'const val {constant}\s*=\s*"{re.escape(value)}"', activity_src):
@@ -127,6 +166,70 @@ if "HorizonActivity.EXTRA_ENGINE_HOME" not in utils_src:
     errors.append("HorizonUtils.kt: the launch intent must pass EXTRA_ENGINE_HOME (marks the engine home)")
 if "HorizonActivity.EXTRA_GAME_DIR" not in utils_src:
     errors.append("HorizonUtils.kt: the launch intent must pass the version's game directory")
+if "HorizonActivity.EXTRA_HOST_CONTROLS" not in utils_src or "EXTRA_HOST_CONTROLS, false" not in utils_src:
+    errors.append("HorizonUtils.kt: the bare host must disable Hyper_Launcher-owned controls")
+if "HorizonActivity.EXTRA_GRAPHICS_API" not in utils_src or "graphicsApiFor(version)" not in utils_src:
+    errors.append("HorizonUtils.kt: the selected renderer must be translated to Horizon's graphics API")
+if '"vulkan"' not in utils_src or '"opengl"' not in utils_src:
+    errors.append("HorizonUtils.kt: the renderer mapping must cover Vulkan and OpenGL choices")
+if ('"local"' not in utils_src and "HorizonAccountPolicy.LOCAL" not in utils_src) or '"legacy"' in utils_src:
+    errors.append("HorizonUtils.kt: TurtleLauncher's offline account type must be 'local', not 'legacy'")
+
+# The bundled engine reads these environment variables. Setting them after super.onCreate()
+# is too late: NativeActivity starts the native game thread during that call.
+if "setupHorizonHandoffEnvironment()" not in activity_src:
+    errors.append("HorizonActivity.kt: the native environment hand-off is missing")
+else:
+    setup_at = activity_src.find("setupHorizonHandoffEnvironment()")
+    super_at = activity_src.find("super.onCreate(savedInstanceState)")
+    if super_at >= 0 and setup_at > super_at:
+        errors.append("HorizonActivity.kt: the environment must be set before super.onCreate()")
+if "Os.setenv" not in activity_src or "Os.unsetenv" not in activity_src:
+    errors.append("HorizonActivity.kt: the hand-off must set and clear native environment variables")
+for env_key in (
+    "HYPER_HORIZON_HOME",
+    "HYPER_HORIZON_ACCOUNT_NAME",
+    "HYPER_HORIZON_ACCOUNT_UUID",
+    "HYPER_HORIZON_ACCOUNT_TOKEN",
+    "HYPER_HORIZON_ACCOUNT_TYPE",
+    "HYPER_HORIZON_HOST_CONTROLS",
+    "HYPER_HORIZON_LOCK_DIR",
+    "HORIZON_PLAYER_NAME",
+    "HORIZON_SESSION_FILE",
+    "HORIZON_GRAPHICS_API",
+):
+    if env_key not in activity_src:
+        errors.append(f"HorizonActivity.kt: missing native hand-off variable {env_key}")
+if '"ely", "ely.by" -> "ely"' not in activity_src:
+    errors.append("HorizonActivity.kt: Ely.by sessions must keep their native provider type")
+if 'setEnv("HORIZON_HOME", gameHome.absolutePath)' not in activity_src:
+    errors.append("HorizonActivity.kt: the selected instance must be the client game home")
+if 'if (hostControls) "1" else "0"' not in activity_src:
+    errors.append("HorizonActivity.kt: host controls must default to 0 for the bare NativeActivity")
+if "Log.d(TAG" in activity_src and "ACCOUNT_TOKEN" in activity_src:
+    errors.append("HorizonActivity.kt: never log the account token")
+
+# These names belong to newer/different Horizon hosts. The bundled .so does not contain
+# them, so setting them creates a false impression that the native build honors the hand-off.
+engine_bytes = engine_so.read_bytes() if engine_so.is_file() else b""
+for env_key in (
+    "HYPER_HORIZON_GAME_DIR",
+    "HYPER_HORIZON_SESSION",
+    "HYPER_HORIZON_QUICK_PLAY_WORLD",
+    "HYPER_HORIZON_QUICK_PLAY_SERVER",
+    "HYPER_HORIZON_AUTOPLAY",
+    "HYPER_HORIZON_RENDERER",
+    "HORIZON_PRIVATE",
+    "HORIZON_LAUNCHER_HOME",
+    "TMPDIR",
+    "HORIZON_TELEMETRY_URL",
+    "HORIZON_NO_HEARTBEAT",
+    "HORIZON_NO_DISCORD",
+):
+    if env_key.encode() in engine_bytes:
+        errors.append(f"bundled engine unexpectedly contains {env_key}; update the host contract test")
+    if f'"{env_key}"' in activity_src:
+        errors.append(f"HorizonActivity.kt: {env_key} is not supported by the bundled engine")
 
 # ── 4. The manifest declares the NativeActivity host ──────────────────────────────────
 manifest_src = read(manifest)
@@ -161,17 +264,15 @@ if "fun launchHorizon(" not in utils_src:
 
 # ── 6. The Runtime dropdown offers the sentinel, and it survives storage ──────────────
 config_src = read(version_config)
-if "HorizonUtils.HORIZON_RUNTIME" not in config_src:
-    errors.append("VersionConfigFragment.kt: the Runtime dropdown must offer the Horizon entry")
-    errors.append("VersionConfigFragment.kt: missing the horizon_runtime string")
-elif "R.string.horizon_runtime" not in config_src:
+runtime_options_src = read(java / "com/endiq/turtlelauncher/feature/version/RuntimeOptions.kt")
+if "RuntimeOptions(" not in config_src or "RuntimeOption.Kind.HORIZON" not in config_src:
+    errors.append("VersionConfigFragment.kt: the Runtime dropdown must offer the Horizon entry through RuntimeOptions")
+if "R.string.horizon_runtime" not in config_src:
     errors.append("VersionConfigFragment.kt: the Horizon entry needs a string resource label")
-if "config.setJavaDir(HorizonUtils.HORIZON_RUNTIME)" not in config_src:
-    errors.append("VersionConfigFragment.kt: picking Horizon must store the sentinel in javaDir")
-# VersionConfig (not Version) is what the dropdown edits: it has no Version wrapper, so a
-# isHorizonVersion(Version?) call there is a compile error.
-if "isHorizonVersion(config)" in config_src:
-    errors.append("VersionConfigFragment.kt: use isHorizonRuntime(VersionConfig), not isHorizonVersion(Version)")
+if "config.setJavaDir(option.javaDir)" not in config_src:
+    errors.append("VersionConfigFragment.kt: picking a runtime must store that row's exact javaDir value")
+if 'const val HORIZON_RUNTIME = "horizon"' not in runtime_options_src:
+    errors.append("RuntimeOptions.kt: the canonical Horizon sentinel must remain the lowercase value 'horizon'")
 if "fun isHorizonRuntime(config: VersionConfig?)" not in utils_src:
     errors.append("HorizonUtils.kt: isHorizonRuntime(VersionConfig?) is missing")
 
@@ -181,8 +282,8 @@ phone_src = read(java / "com/endiq/turtlelauncher/ui/fragment/settings/PhoneSett
 for stale in ("renderEngineState(", "setupEngineSection(", "GameEngineManager.", "HorizonEngine."):
     if stale in phone_src:
         errors.append(f"PhoneSettingsFragment.kt: still references the removed engine card ({stale})")
-if 'const val HORIZON_RUNTIME = "horizon"' not in utils_src:
-    errors.append("HorizonUtils.kt: the HORIZON_RUNTIME sentinel constant is missing")
+if "const val HORIZON_RUNTIME = RuntimeOption.HORIZON_RUNTIME" not in utils_src:
+    errors.append("HorizonUtils.kt: HORIZON_RUNTIME must alias the canonical RuntimeOptions sentinel")
 
 strings_src = read(strings)
 for name in ("horizon_runtime",):
@@ -215,5 +316,5 @@ if errors:
         print(f"  - {error}", file=sys.stderr)
     raise SystemExit(1)
 
-print("Horizon engine checks passed: bundled payload, NativeActivity host, host extras, "
-      "Play branch, progress key, Runtime sentinel")
+print("Horizon engine checks passed: bundled payload, native environment hand-off, "
+      "NativeActivity host, Play branch, progress key, Runtime sentinel")

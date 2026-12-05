@@ -43,7 +43,15 @@ object LinkedChannelManager {
     fun attach() {
         if (loaded) return
         loaded = true
-        channel = SocialStorage.read(FILE_NAME, LinkedChannelFile::class.java)?.channel
+        channel = SocialStorage.read(FILE_NAME, LinkedChannelFile::class.java)?.channel?.let { linked ->
+            if (linked.channelId.isNullOrBlank() || linked.channelName.isNullOrBlank()) null
+            else linked.copy(
+                channelId = linked.channelId,
+                channelName = linked.channelName,
+                guildId = linked.guildId.orEmpty(),
+                guildName = linked.guildName.orEmpty(),
+            )
+        }
     }
 
     fun addListener(listener: (LinkedChannel?) -> Unit) {
@@ -76,6 +84,7 @@ object LinkedChannelManager {
     }
 
     /** Links [channelId] after verifying it is a text channel the account can see. */
+    @Synchronized
     fun link(channelId: String): Result<LinkedChannel> = runCatching {
         val token = DiscordOAuthClient.accessToken()
             ?: throw IllegalStateException("Link your Discord account first.")
@@ -95,13 +104,16 @@ object LinkedChannelManager {
             guildName = guildName,
             linkedAtMs = System.currentTimeMillis(),
         )
+        if (!SocialStorage.write(FILE_NAME, LinkedChannelFile(linked))) {
+            throw IllegalStateException("Could not save the linked channel. Please try again.")
+        }
         channel = linked
-        SocialStorage.write(FILE_NAME, LinkedChannelFile(linked))
         publish()
         Logging.i(TAG, "Linked #${linked.channelName} in ${linked.guildName}")
         linked
     }
 
+    @Synchronized
     fun unlink() {
         channel = null
         SocialStorage.write(FILE_NAME, LinkedChannelFile(null))
@@ -109,12 +121,18 @@ object LinkedChannelManager {
     }
 
     /** Recent messages from the linked channel, oldest first. */
-    fun messages(limit: Int = 50): Result<List<SocialMessage>> = runCatching {
+    fun messages(limit: Int = 50, selfUserId: String? = null): Result<List<SocialMessage>> = runCatching {
         val linked = current() ?: throw IllegalStateException("No channel is linked.")
         val token = DiscordOAuthClient.accessToken()
             ?: throw IllegalStateException("Link your Discord account first.")
+        val selfId = selfUserId?.takeIf { it.isNotBlank() } ?: SocialIdentityStore.current().discordUserId
         DiscordRestClient.messages(token, linked.channelId, limit)
-            .map { it.toSocialMessage(conversationId = conversationId(linked)) }
+            .map { message ->
+                message.toSocialMessage(
+                    conversationId = conversationId(linked),
+                    fromSelf = selfId != null && message.authorId == selfId,
+                )
+            }
             .sortedBy { it.sentAtMs }
     }
 
@@ -140,7 +158,10 @@ object LinkedChannelManager {
 
     private fun publish() {
         val snapshot = channel
-        for (listener in listeners) runCatching { listener(snapshot) }
+        for (listener in listeners) {
+            runCatching { listener(snapshot) }
+                .onFailure { error -> Logging.w(TAG, "Channel listener failed", error) }
+        }
     }
 }
 

@@ -68,7 +68,7 @@ internal object DiscordTokenStore {
 
     fun load(): DiscordTokenFile? = SocialStorage.read(FILE_NAME, DiscordTokenFile::class.java)
 
-    fun save(token: DiscordTokenFile) = SocialStorage.write(FILE_NAME, token)
+    fun save(token: DiscordTokenFile): Boolean = SocialStorage.write(FILE_NAME, token)
 
     fun clear() = SocialStorage.delete(FILE_NAME)
 }
@@ -179,10 +179,11 @@ object DiscordOAuthClient {
         val state = randomToken(32)
         val redirectUri = redirectUri()
 
-        SocialStorage.write(
+        val saved = SocialStorage.write(
             PENDING_FILE,
             PendingAuth(verifier, state, redirectUri, System.currentTimeMillis()),
         )
+        if (!saved) throw IllegalStateException("Could not save the Discord sign-in state.")
 
         val url = Uri.parse(DiscordConfig.AUTHORIZE_URL).buildUpon()
             .appendQueryParameter("client_id", DiscordConfig.APPLICATION_ID)
@@ -229,14 +230,17 @@ object DiscordOAuthClient {
             ?: throw IllegalStateException("No Discord sign-in was in progress.")
         val returnedState = uri.getQueryParameter("state")
         if (returnedState != pending.state) {
-            SocialStorage.delete(PENDING_FILE)
+            // Do not delete the pending entry here: a late callback from an older sign-in
+            // must not cancel a newer flow that the user has already started.
             throw IllegalStateException("Discord sign-in state did not match - please try again.")
         }
         val code = uri.getQueryParameter("code")
             ?: throw IllegalStateException("Discord did not return an authorization code.")
 
         val token = exchangeCode(code, pending)
-        DiscordTokenStore.save(token)
+        if (!DiscordTokenStore.save(token)) {
+            throw IllegalStateException("Could not save the Discord sign-in. Please try again.")
+        }
         SocialStorage.delete(PENDING_FILE)
 
         val accessToken = token.accessToken
@@ -317,7 +321,9 @@ object DiscordOAuthClient {
 
             return runCatching {
                 val refreshed = refreshToken(stored.refreshToken)
-                DiscordTokenStore.save(refreshed)
+                if (!DiscordTokenStore.save(refreshed)) {
+                    error("Could not persist the refreshed Discord token.")
+                }
                 lastRefreshFailureMs = 0L
                 refreshed.accessToken
             }.onFailure { e ->

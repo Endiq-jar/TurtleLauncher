@@ -78,18 +78,22 @@ object TerracottaChat {
 
     /**
      * Sends a structured payload to everyone on the tunnel (DMs filter on the receiving
-     * side). Returns false when the tunnel isn't up, so callers can mark a message as
-     * queued instead of pretending it was delivered.
+     * side). Returns false when the tunnel has no peer or the socket write fails, so callers can
+     * mark a message as queued instead of pretending it was delivered. The small control frame
+     * is written synchronously to make that result accurate.
      */
     fun sendPayload(payload: JsonObject): Boolean {
         if (!running) return false
         val line = payload.toString() + "\n"
-        when (Terracotta.getMode()) {
-            Terracotta.TerracottaMode.HOST -> executor.execute { broadcastFromHost(line, exclude = null) }
-            Terracotta.TerracottaMode.GUEST -> executor.execute { writeLine(guestSocket, line) }
-            null -> return false
+        return when (Terracotta.getMode()) {
+            Terracotta.TerracottaMode.HOST -> broadcastFromHost(line, exclude = null)
+            Terracotta.TerracottaMode.GUEST -> {
+                val socket = guestSocket ?: return false
+                if (!socket.isConnected || socket.isClosed) return false
+                return writeLine(socket, line)
+            }
+            null -> false
         }
-        return true
     }
 
     private val stateListener = Terracotta.StateListener { state ->
@@ -108,8 +112,13 @@ object TerracottaChat {
         Terracotta.addStateListener(stateListener)
     }
 
-    /** True once a chat transport (host or guest) is actually connected. */
-    val isActive: Boolean get() = running
+    /** True once a chat transport (host or guest) actually has a peer, not merely a listening socket. */
+    val isActive: Boolean
+        get() = running && when (Terracotta.getMode()) {
+            Terracotta.TerracottaMode.HOST -> hostClientWriters.isNotEmpty()
+            Terracotta.TerracottaMode.GUEST -> guestSocket?.let { it.isConnected && !it.isClosed } == true
+            null -> false
+        }
 
     /** Sends a chat message as the local player. No-op if chat isn't connected. */
     fun sendMessage(text: String) {
@@ -164,7 +173,14 @@ object TerracottaChat {
     }
 
     private fun handleHostClient(client: Socket) {
-        hostClientWriters.add(client.getOutputStream())
+        val output = try {
+            client.getOutputStream()
+        } catch (t: Throwable) {
+            Logging.w("TerracottaChat", "Could not open chat client output", t)
+            runCatching { client.close() }
+            return
+        }
+        hostClientWriters.add(output)
         executor.execute {
             try {
                 BufferedReader(InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8)).use { reader ->
@@ -173,24 +189,28 @@ object TerracottaChat {
                         val message = parseLine(line) ?: continue
                         notifyListeners(message)
                         // Relay to every other connected guest, not back to the sender.
-                        broadcastFromHost(line + "\n", exclude = client.getOutputStream())
+                        broadcastFromHost(line + "\n", exclude = output)
                     }
                 }
             } catch (t: Throwable) {
                 Logging.w("TerracottaChat", "Chat client connection dropped", t)
             } finally {
-                hostClientWriters.remove(client.getOutputStream())
+                hostClientWriters.remove(output)
                 runCatching { client.close() }
             }
         }
     }
 
-    private fun broadcastFromHost(line: String, exclude: OutputStream?) {
+    /** Returns true only when at least one peer existed and every write succeeded. */
+    private fun broadcastFromHost(line: String, exclude: OutputStream?): Boolean {
+        val targets = hostClientWriters.filter { it !== exclude }
+        if (targets.isEmpty()) return false
         val bytes = line.toByteArray(StandardCharsets.UTF_8)
-        for (writer in hostClientWriters) {
-            if (writer === exclude) continue
-            runCatching { writer.write(bytes); writer.flush() }
+        var delivered = true
+        for (writer in targets) {
+            if (!writeLine(writer, bytes)) delivered = false
         }
+        return delivered
     }
 
     @Synchronized
@@ -226,11 +246,26 @@ object TerracottaChat {
         }
     }
 
-    private fun writeLine(socket: Socket?, line: String) {
-        val target = socket ?: return
-        runCatching {
-            target.getOutputStream().let { it.write(line.toByteArray(StandardCharsets.UTF_8)); it.flush() }
-        }.onFailure { e -> Logging.w("TerracottaChat", "Failed to send chat message", e) }
+    private fun writeLine(socket: Socket?, line: String): Boolean {
+        val target = socket ?: return false
+        return try {
+            writeLine(target.getOutputStream(), line.toByteArray(StandardCharsets.UTF_8))
+        } catch (t: Throwable) {
+            Logging.w("TerracottaChat", "Failed to send chat message", t)
+            false
+        }
+    }
+
+    private fun writeLine(output: OutputStream, bytes: ByteArray): Boolean = try {
+        // Frames are small, but concurrent voice/DM calls must never interleave their JSON.
+        synchronized(output) {
+            output.write(bytes)
+            output.flush()
+        }
+        true
+    } catch (t: Throwable) {
+        Logging.w("TerracottaChat", "Failed to send chat message", t)
+        false
     }
 
     private fun parseLine(line: String): ChatMessage? {
@@ -267,7 +302,10 @@ object TerracottaChat {
     }
 
     private fun notifyListeners(message: ChatMessage) {
-        for (listener in listeners) listener.onMessage(message)
+        for (listener in listeners) {
+            runCatching { listener.onMessage(message) }
+                .onFailure { error -> Logging.w("TerracottaChat", "Chat listener failed", error) }
+        }
     }
 
     private fun notifyPayloadListeners(payload: JsonObject) {

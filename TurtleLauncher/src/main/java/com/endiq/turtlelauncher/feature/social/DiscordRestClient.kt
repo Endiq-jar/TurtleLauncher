@@ -177,7 +177,8 @@ object DiscordRestClient {
             .addQueryParameter("limit", limit.coerceIn(1, 100).toString())
             .build()
         val response = execute(Request.Builder().url(url).get(), token)
-        val array = JsonParser.parseString(response).takeIf { it.isJsonArray }?.asJsonArray ?: JsonArray()
+        val array = JsonParser.parseString(response).takeIf { it.isJsonArray }?.asJsonArray
+            ?: throw DiscordApiException(200, "Discord returned an unexpected message list.")
         return array.mapNotNull { element ->
             val message = element.asJsonObjectOrNull() ?: return@mapNotNull null
             messageOf(message, channelId)
@@ -202,7 +203,7 @@ object DiscordRestClient {
     private fun messageOf(json: JsonObject, channelId: String): DiscordMessage? {
         val id = json.string("id") ?: return null
         val author = json.obj("author")
-        val attachments = json.getAsJsonArray("attachments")?.mapNotNull { element ->
+        val attachments = json.array("attachments")?.mapNotNull { element ->
             val attachment = element.asJsonObjectOrNull() ?: return@mapNotNull null
             val url = attachment.string("url") ?: return@mapNotNull null
             SocialAttachment(
@@ -279,7 +280,8 @@ object DiscordRestClient {
 
     private fun getArray(token: String, path: String): JsonArray {
         val body = execute(Request.Builder().url(apiUrl(path)).get(), token)
-        return JsonParser.parseString(body).takeIf { it.isJsonArray }?.asJsonArray ?: JsonArray()
+        return JsonParser.parseString(body).takeIf { it.isJsonArray }?.asJsonArray
+            ?: throw DiscordApiException(200, "Discord returned an unexpected list.")
     }
 
     private fun post(token: String, path: String, body: okhttp3.RequestBody): JsonObject {
@@ -305,7 +307,10 @@ private fun JsonElement.asJsonObjectOrNull(): JsonObject? =
     takeIf { it.isJsonObject }?.asJsonObject
 
 private fun JsonObject.obj(name: String): JsonObject? =
-    get(name)?.takeIf { !it.isJsonNull }?.asJsonObject
+    get(name)?.takeIf { it.isJsonObject }?.asJsonObject
+
+private fun JsonObject.array(name: String): JsonArray? =
+    get(name)?.takeIf { it.isJsonArray }?.asJsonArray
 
 private fun JsonObject.string(name: String): String? =
     runCatching { get(name)?.takeIf { !it.isJsonNull }?.asString }.getOrNull()

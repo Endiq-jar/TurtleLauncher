@@ -63,10 +63,10 @@ class SocialRowAdapter(private val listener: Listener) : RecyclerView.Adapter<Re
 
     override fun getItemCount(): Int = rows.size
 
-    override fun getItemViewType(position: Int): Int = when (rows[position]) {
+    override fun getItemViewType(position: Int): Int = when (rows.getOrNull(position)) {
         is SocialRow.Friend, is SocialRow.Participant -> TYPE_PERSON
         is SocialRow.Request -> TYPE_REQUEST
-        is SocialRow.Conversation, is SocialRow.Party, is SocialRow.Channel -> TYPE_THREAD
+        is SocialRow.Conversation, is SocialRow.Party, is SocialRow.Channel, null -> TYPE_THREAD
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -79,13 +79,14 @@ class SocialRowAdapter(private val listener: Listener) : RecyclerView.Adapter<Re
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val row = rows[position]) {
+        when (val row = rows.getOrNull(position)) {
             is SocialRow.Friend -> (holder as PersonHolder).bindFriend(row.friend, listener)
             is SocialRow.Participant -> (holder as PersonHolder).bindParticipant(row.participant, listener)
             is SocialRow.Request -> (holder as RequestHolder).bind(row.request, listener)
             is SocialRow.Conversation -> (holder as ThreadHolder).bindConversation(row.conversation, listener)
             is SocialRow.Party -> (holder as ThreadHolder).bindParty(row.lobby, listener)
             is SocialRow.Channel -> (holder as ThreadHolder).bindChannel(row.channel, listener)
+            null -> Unit
         }
     }
 

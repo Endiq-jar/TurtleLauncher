@@ -22,9 +22,10 @@ import com.endiq.turtlelauncher.feature.version.Version
 import com.endiq.turtlelauncher.feature.version.VersionConfig
 import com.endiq.turtlelauncher.feature.version.VersionConfig.CREATOR.getIsolationString
 import com.endiq.turtlelauncher.feature.version.VersionConfig.IsolationType
+import com.endiq.turtlelauncher.feature.version.RuntimeOption
+import com.endiq.turtlelauncher.feature.version.RuntimeOptions
 import com.endiq.turtlelauncher.feature.version.VersionsManager.getCurrentVersion
 import com.endiq.turtlelauncher.feature.version.utils.VersionIconUtils
-import com.endiq.turtlelauncher.launch.horizon.HorizonUtils
 import com.endiq.turtlelauncher.plugins.driver.DriverPluginManager
 import com.endiq.turtlelauncher.renderer.Renderers
 import com.endiq.turtlelauncher.setting.AllSettings.Companion.versionIsolation
@@ -36,7 +37,6 @@ import com.endiq.turtlelauncher.utils.ZHTools
 import com.endiq.turtlelauncher.utils.file.FileTools.Companion.copyFileInBackground
 import net.endiq.launcher.Tools
 import net.endiq.launcher.multirt.MultiRTUtils
-import net.endiq.launcher.multirt.Runtime
 import org.greenrobot.eventbus.EventBus
 import kotlin.enums.EnumEntries
 
@@ -283,10 +283,8 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
 
                 // Renderer.
                 val renderersList = Renderers.getCompatibleRenderers(context).first
-                val rendererNames: MutableList<String> = ArrayList(renderersList.rendererIdentifier)
-                val renderList: MutableList<String> = ArrayList(renderersList.rendererNames.size + 1)
-                renderList.addAll(renderersList.rendererNames)
-                renderList.add(context.getString(R.string.generic_default))
+                val rendererNames: List<String> = renderersList.rendererIdentifier.toList()
+                val renderList: List<String> = renderersList.rendererNames + context.getString(R.string.generic_default)
                 var rendererIndex = renderList.size - 1
                 if (config.getRenderer().isNotEmpty()) {
                     val index = rendererNames.indexOf(config.getRenderer())
@@ -307,16 +305,15 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                         renderList,
                         selectedIndex
                     ) { index ->
-                        rendererSpinner.text = renderList[index]
-                        if (index == renderList.lastIndex) config.setRenderer("")
-                        else config.setRenderer(rendererNames[index])
+                        val selected = renderList.getOrNull(index) ?: return@showChoiceDialog
+                        rendererSpinner.text = selected
+                        config.setRenderer(rendererNames.getOrNull(index).orEmpty())
                     }
                 }
 
                 // Driver.
                 val driverNames = DriverPluginManager.getDriverNameList()
-                val driverList = ArrayList(driverNames)
-                driverList.add(context.getString(R.string.generic_default))
+                val driverList: List<String> = driverNames + context.getString(R.string.generic_default)
                 var driverIndex = driverList.size - 1
                 if (config.getDriver().isNotEmpty()) {
                     val index = driverNames.indexOf(config.getDriver())
@@ -335,9 +332,9 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                         driverList,
                         selectedIndex
                     ) { index ->
-                        driverSpinner.text = driverList[index]
-                        if (index == driverList.lastIndex) config.setDriver("")
-                        else config.setDriver(driverNames[index])
+                        val selected = driverList.getOrNull(index) ?: return@showChoiceDialog
+                        driverSpinner.text = selected
+                        config.setDriver(driverNames.getOrNull(index).orEmpty())
                     }
                 }
 
@@ -350,47 +347,33 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                     config.getCpuCoreOverride().takeIf { it > 0 }?.toString() ?: ""
                 )
 
-                // Java runtime.
-                val runtimes = MultiRTUtils.getRuntimes()
-                val runtimeNames: MutableList<String> = ArrayList()
-                runtimes.forEach { v: Runtime ->
-                    runtimeNames.add(String.format("%s - %s", v.name, v.versionString ?: getString(R.string.multirt_runtime_corrupt)))
+                // Java runtime. Picker rows and stored values travel together; never use a
+                // display index to index MultiRTUtils.getRuntimes() (Auto/Horizon are not JVMs).
+                val runtimeOptions = RuntimeOptions(MultiRTUtils.getRuntimes(), Tools.LAUNCHERPROFILES_RTPREFIX)
+                val runtimeNames = runtimeOptions.options.map { option ->
+                    when (option.kind) {
+                        RuntimeOption.Kind.AUTO -> getString(R.string.install_auto_select)
+                        RuntimeOption.Kind.HORIZON -> getString(R.string.horizon_runtime)
+                        RuntimeOption.Kind.RUNTIME -> getString(
+                            R.string.multirt_runtime_label,
+                            option.runtimeName.orEmpty(),
+                            option.versionString ?: getString(R.string.multirt_runtime_corrupt),
+                        )
+                    }
                 }
-                runtimeNames.add(getString(R.string.install_auto_select))
-                // Horizon is not a JVM runtime, so it cannot be listed with the MultiRT entries:
-                // its row stores a sentinel in javaDir instead. LaunchGame.preLaunch() checks for
-                // it and starts the bundled native engine before any JVM prep.
-                val horizonIndex = runtimeNames.size
-                runtimeNames.add(getString(R.string.horizon_runtime))
-                var jvmIndex = runtimeNames.size - 1
-                val javaDir = config.getJavaDir()
-                if (javaDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) {
-                    val selectedRuntime = javaDir.substring(Tools.LAUNCHERPROFILES_RTPREFIX.length)
-                    val index = runtimes.indexOf(Runtime(selectedRuntime))
-                    if (index != -1) jvmIndex = index
-                } else if (HorizonUtils.isHorizonRuntime(config)) {
-                    jvmIndex = horizonIndex
-                }
-                runtimeSpinner.text = runtimeNames[jvmIndex]
+                runtimeSpinner.text = runtimeNames[runtimeOptions.selectedIndex(config.getJavaDir())]
                 runtimeSpinner.setOnClickListener {
-                    val selectedIndex = if (config.getJavaDir().startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) {
-                        val selectedRuntime = config.getJavaDir().substring(Tools.LAUNCHERPROFILES_RTPREFIX.length)
-                        runtimes.indexOf(Runtime(selectedRuntime)).takeIf { it >= 0 } ?: runtimeNames.lastIndex
-                    } else if (HorizonUtils.isHorizonRuntime(config)) horizonIndex
-                    else runtimeNames.lastIndex
                     showChoiceDialog(
                         context,
                         getString(R.string.multirt_config_title),
                         runtimeNames,
-                        selectedIndex
+                        runtimeOptions.selectedIndex(config.getJavaDir()),
+                        runtimeOptions.options.indices.filterTo(mutableSetOf<Int>()) { runtimeOptions.options[it].isSelectable },
                     ) { index ->
+                        val option = runtimeOptions.optionAt(index) ?: return@showChoiceDialog
+                        if (!option.isSelectable) return@showChoiceDialog
                         runtimeSpinner.text = runtimeNames[index]
-                        if (index == runtimeNames.lastIndex) config.setJavaDir("")
-                        else if (index == horizonIndex) config.setJavaDir(HorizonUtils.HORIZON_RUNTIME)
-                        else {
-                            val runtime = runtimes[index]
-                            config.setJavaDir(if (runtime.versionString == null) "" else Tools.LAUNCHERPROFILES_RTPREFIX + runtime.name)
-                        }
+                        config.setJavaDir(option.javaDir)
                     }
                 }
             }
@@ -403,10 +386,11 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
         title: CharSequence,
         options: List<String>,
         selectedIndex: Int,
+        enabledIndices: Set<Int>? = null,
         onSelected: (Int) -> Unit
     ) {
         activeChoiceDialog?.dismiss()
-        val dialog = ChoicePickerDialog(context, title, options, selectedIndex, onSelected)
+        val dialog = ChoicePickerDialog(context, title, options, selectedIndex, enabledIndices, onSelected)
         activeChoiceDialog = dialog
         dialog.setOnDismissListener {
             if (activeChoiceDialog === dialog) activeChoiceDialog = null

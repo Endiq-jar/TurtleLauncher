@@ -113,4 +113,15 @@
     <string name="xml_shizuku_auto_performance">Apply tweaks before each launch</string>
     <string name="xml_shizuku_auto_performance_summary">Disables Android 14 phantom-process limits and raises the game process priority automatically.</string>
     <string name="xml_settings_shizuku">Shizuku</string>
+
+    <!-- Renderer page -->
+    <string name="generic_default">Default</string>
+    <string name="generic_none">None</string>
+    <string name="renderer_config_sfpew_relaxed_title">SFPEW Relaxed Context</string>
+    <string name="renderer_config_sfpew_relaxed_summary">Compatibility mode for games that fail to create a shared GL context through SimpleFPEWrapper</string>
+    <string name="renderer_page_graphics_api_title">Graphics API</string>
+    <string name="renderer_page_graphics_api_summary">Force the game to use a specific graphics API</string>
+    <string name="renderer_page_custom_resolution_title">Custom Resolution</string>
+    <string name="renderer_page_vulkan_driver_summary">Vulkan driver bundled with the launcher or supplied by a driver plugin</string>
+    <string name="renderer_page_config_summary">Per-renderer environment, driver and compatibility-layer options</string>
 </resources>

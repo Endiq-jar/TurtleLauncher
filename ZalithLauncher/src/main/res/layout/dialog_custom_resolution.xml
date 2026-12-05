@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - exact render width/height for ResolutionRule.CUSTOM. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/tl_space_xl"
+    android:paddingTop="@dimen/tl_space_s">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_renderer_resolution_custom_summary"
+        android:textAppearance="@style/TextAppearance.Turtle.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Turtle.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tl_space_m"
+        android:hint="@string/settings_renderer_resolution_custom_width">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/input_resolution_width"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:maxLines="1"
+            tools:text="1280" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Turtle.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tl_space_s"
+        android:hint="@string/settings_renderer_resolution_custom_height">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/input_resolution_height"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:maxLines="1"
+            tools:text="720" />
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

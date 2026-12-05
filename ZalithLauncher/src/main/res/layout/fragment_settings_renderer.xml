@@ -2,6 +2,13 @@
 <!--
   Turtle Launcher - renderer settings (nav_settings_renderer).
   Replaces the Compose SettingsScreen > Renderer tab.
+
+  Kept:  MobileGlues and SimpleFPEWrapper are already present in the base as
+         libs/MobileGlues-release.aar (libmobileglues.so) and
+         libs/SimpleFPEWrapper-release.aar (libSimpleFPEWrapper.so), registered in
+         Renderers.init() and driven through the declarative RendererConfigSpec.
+         The renderer-config dialog edits every spec entry, so MobileGlues gets its
+         full ANGLE / MultiDraw / GL-version surface without a bespoke screen.
 -->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -38,42 +45,39 @@
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_video_settings"
                     app:rowShowDivider="true"
-                    app:rowSummary="OpenGL / Vulkan translation layer"
-                    app:rowTitle="@string/settings_tab_renderer"
+                    app:rowSummary="@string/settings_renderer_global_renderer_summary"
+                    app:rowTitle="@string/settings_renderer_global_renderer_title"
                     app:rowType="value" />
-
                 <com.endiq.turtlelauncher.ui.widget.SettingsRowView
                     android:id="@+id/row_renderer_sfpew_layer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_build_outlined"
                     app:rowShowDivider="true"
-                    app:rowSummary="Overlay SimpleFPEWrapper on renderer plugins"
-                    app:rowTitle="SFPEW compatibility layer"
+                    app:rowSummary="@string/settings_renderer_sfpew_plugin_layer_summary"
+                    app:rowTitle="@string/settings_renderer_sfpew_plugin_layer_title"
                     app:rowType="toggle" />
-
                 <com.endiq.turtlelauncher.ui.widget.SettingsRowView
-                    android:id="@+id/row_renderer_sustained"
+                    android:id="@+id/row_renderer_sfpew_relaxed"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:rowIcon="@drawable/ic_autorenew"
+                    app:rowIcon="@drawable/ic_build_outlined"
                     app:rowShowDivider="true"
-                    app:rowSummary="Keeps clocks pinned to reduce thermal throttling"
-                    app:rowTitle="Sustained performance mode"
+                    app:rowSummary="@string/renderer_config_sfpew_relaxed_summary"
+                    app:rowTitle="@string/renderer_config_sfpew_relaxed_title"
                     app:rowType="toggle" />
-
                 <com.endiq.turtlelauncher.ui.widget.SettingsRowView
-                    android:id="@+id/row_renderer_fullscreen"
+                    android:id="@+id/row_renderer_config"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:rowIcon="@drawable/ic_fullscreen_filled"
+                    app:rowIcon="@drawable/ic_tune"
                     app:rowShowDivider="false"
-                    app:rowTitle="Fullscreen game surface"
-                    app:rowType="toggle" />
+                    app:rowSummary="@string/renderer_page_config_summary"
+                    app:rowTitle="@string/settings_renderer_config_title"
+                    app:rowType="navigate" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Rendering quality -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Turtle.Card.Settings"
             android:layout_width="match_parent"
@@ -86,25 +90,134 @@
                 android:orientation="vertical">
 
                 <com.endiq.turtlelauncher.ui.widget.SettingsRowView
-                    android:id="@+id/row_resolution_scale"
+                    android:id="@+id/row_renderer_vulkan_driver"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:rowIcon="@drawable/ic_fullscreen_filled"
+                    app:rowIcon="@drawable/ic_memory_filled"
                     app:rowShowDivider="true"
-                    app:rowSummary="100%"
-                    app:rowTitle="Resolution scale"
-                    app:rowType="slider" />
-
+                    app:rowSummary="@string/renderer_page_vulkan_driver_summary"
+                    app:rowTitle="@string/settings_renderer_global_vulkan_driver_title"
+                    app:rowType="value" />
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_renderer_zink_system_driver"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_memory_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/settings_renderer_vulkan_driver_system_summary"
+                    app:rowTitle="@string/settings_renderer_vulkan_driver_system_title"
+                    app:rowType="toggle" />
                 <com.endiq.turtlelauncher.ui.widget.SettingsRowView
                     android:id="@+id/row_graphics_api"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowIcon="@drawable/ic_code"
                     app:rowShowDivider="false"
-                    app:rowSummary="OpenGL"
-                    app:rowTitle="Graphics API"
+                    app:rowSummary="@string/renderer_page_graphics_api_summary"
+                    app:rowTitle="@string/renderer_page_graphics_api_title"
                     app:rowType="value" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card.Settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_card_gap">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_resolution_rule"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_fullscreen_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/settings_renderer_resolution_rule_summary"
+                    app:rowTitle="@string/settings_renderer_resolution_rule_title"
+                    app:rowType="value" />
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_resolution_scale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_fullscreen_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/settings_renderer_resolution_scale_summary"
+                    app:rowTitle="@string/settings_renderer_resolution_scale_title"
+                    app:rowType="slider" />
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_resolution_custom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_fullscreen_filled"
+                    app:rowShowDivider="false"
+                    app:rowSummary="@string/settings_renderer_resolution_custom_summary"
+                    app:rowTitle="@string/renderer_page_custom_resolution_title"
+                    app:rowType="value" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card.Settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_card_gap">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_renderer_fullscreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_fullscreen_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/settings_renderer_full_screen_summary"
+                    app:rowTitle="@string/settings_renderer_full_screen_title"
+                    app:rowType="toggle" />
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_renderer_sustained"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_autorenew"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/settings_renderer_sustained_performance_summary"
+                    app:rowTitle="@string/settings_renderer_sustained_performance_title"
+                    app:rowType="toggle" />
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_renderer_max_refresh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_speed_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/settings_renderer_max_refresh_rate_summary"
+                    app:rowTitle="@string/settings_renderer_max_refresh_rate_title"
+                    app:rowType="toggle" />
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_renderer_vsync_zink"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_autorenew"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/settings_renderer_vsync_in_zink_summary"
+                    app:rowTitle="@string/settings_renderer_vsync_in_zink_title"
+                    app:rowType="toggle" />
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_renderer_dump_shaders"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_science_filled"
+                    app:rowShowDivider="false"
+                    app:rowSummary="@string/settings_renderer_shader_dump_summary"
+                    app:rowTitle="@string/settings_renderer_shader_dump_title"
+                    app:rowType="toggle" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

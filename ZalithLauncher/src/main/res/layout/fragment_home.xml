@@ -322,4 +322,5 @@
                     android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
 </FrameLayout>

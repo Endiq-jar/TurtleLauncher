@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - small section header inside grouped settings containers. -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/tl_space_l"
+    android:paddingTop="@dimen/tl_space_m"
+    android:paddingBottom="@dimen/tl_space_xs"
+    android:textAppearance="@style/TextAppearance.Turtle.LabelMedium"
+    android:textColor="?attr/colorPrimary"
+    tools:text="Renderer Configuration" />

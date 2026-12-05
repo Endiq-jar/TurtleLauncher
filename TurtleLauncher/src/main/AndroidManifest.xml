@@ -24756,6 +24756,24 @@
             android:enableOnBackInvokedCallback="false"
             android:screenOrientation="sensorLandscape" />
 
+        <!-- Horizon engine HostControls. A plain android.app.NativeActivity host: the framework
+             loads libhorizon_android.so through the android.app.lib_name meta-data below (standard
+             NativeActivity/android_native_app_glue), so touch/key events reach the engine with no
+             Kotlin-side forwarding. It runs in the same :game process the JVM engine uses, and the
+             launch hand-off (launch/horizon/HorizonUtils.kt) starts it directly from inside the
+             app, so it is not exported. configChanges must cover orientation/screen size: a
+             recreate would tear down the native GL/Vulkan surface mid-game. -->
+        <activity
+            android:name="dev.horizon.android.HorizonActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode"
+            android:exported="false"
+            android:process=":game"
+            android:screenOrientation="sensorLandscape">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="horizon_android" />
+        </activity>
+
         <provider
             android:name="net.endiq.launcher.scoped.FolderProvider"
             android:authorities="@string/storageProviderAuthorities"

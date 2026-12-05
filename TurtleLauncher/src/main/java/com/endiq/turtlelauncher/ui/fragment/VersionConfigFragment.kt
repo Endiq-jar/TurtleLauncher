@@ -24,6 +24,7 @@ import com.endiq.turtlelauncher.feature.version.VersionConfig.CREATOR.getIsolati
 import com.endiq.turtlelauncher.feature.version.VersionConfig.IsolationType
 import com.endiq.turtlelauncher.feature.version.VersionsManager.getCurrentVersion
 import com.endiq.turtlelauncher.feature.version.utils.VersionIconUtils
+import com.endiq.turtlelauncher.launch.horizon.HorizonUtils
 import com.endiq.turtlelauncher.plugins.driver.DriverPluginManager
 import com.endiq.turtlelauncher.renderer.Renderers
 import com.endiq.turtlelauncher.setting.AllSettings.Companion.versionIsolation
@@ -356,19 +357,27 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                     runtimeNames.add(String.format("%s - %s", v.name, v.versionString ?: getString(R.string.multirt_runtime_corrupt)))
                 }
                 runtimeNames.add(getString(R.string.install_auto_select))
+                // Horizon is not a JVM runtime, so it cannot be listed with the MultiRT entries:
+                // its row stores a sentinel in javaDir instead. LaunchGame.preLaunch() checks for
+                // it and starts the bundled native engine before any JVM prep.
+                val horizonIndex = runtimeNames.size
+                runtimeNames.add(getString(R.string.horizon_runtime))
                 var jvmIndex = runtimeNames.size - 1
                 val javaDir = config.getJavaDir()
                 if (javaDir.startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) {
                     val selectedRuntime = javaDir.substring(Tools.LAUNCHERPROFILES_RTPREFIX.length)
                     val index = runtimes.indexOf(Runtime(selectedRuntime))
                     if (index != -1) jvmIndex = index
+                } else if (HorizonUtils.isHorizonRuntime(config)) {
+                    jvmIndex = horizonIndex
                 }
                 runtimeSpinner.text = runtimeNames[jvmIndex]
                 runtimeSpinner.setOnClickListener {
                     val selectedIndex = if (config.getJavaDir().startsWith(Tools.LAUNCHERPROFILES_RTPREFIX)) {
                         val selectedRuntime = config.getJavaDir().substring(Tools.LAUNCHERPROFILES_RTPREFIX.length)
                         runtimes.indexOf(Runtime(selectedRuntime)).takeIf { it >= 0 } ?: runtimeNames.lastIndex
-                    } else runtimeNames.lastIndex
+                    } else if (HorizonUtils.isHorizonRuntime(config)) horizonIndex
+                    else runtimeNames.lastIndex
                     showChoiceDialog(
                         context,
                         getString(R.string.multirt_config_title),
@@ -377,6 +386,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                     ) { index ->
                         runtimeSpinner.text = runtimeNames[index]
                         if (index == runtimeNames.lastIndex) config.setJavaDir("")
+                        else if (index == horizonIndex) config.setJavaDir(HorizonUtils.HORIZON_RUNTIME)
                         else {
                             val runtime = runtimes[index]
                             config.setJavaDir(if (runtime.versionString == null) "" else Tools.LAUNCHERPROFILES_RTPREFIX + runtime.name)

@@ -168,6 +168,19 @@ elif "R.string.horizon_runtime" not in config_src:
     errors.append("VersionConfigFragment.kt: the Horizon entry needs a string resource label")
 if "config.setJavaDir(HorizonUtils.HORIZON_RUNTIME)" not in config_src:
     errors.append("VersionConfigFragment.kt: picking Horizon must store the sentinel in javaDir")
+# VersionConfig (not Version) is what the dropdown edits: it has no Version wrapper, so a
+# isHorizonVersion(Version?) call there is a compile error.
+if "isHorizonVersion(config)" in config_src:
+    errors.append("VersionConfigFragment.kt: use isHorizonRuntime(VersionConfig), not isHorizonVersion(Version)")
+if "fun isHorizonRuntime(config: VersionConfig?)" not in utils_src:
+    errors.append("HorizonUtils.kt: isHorizonRuntime(VersionConfig?) is missing")
+
+# The removed Phone-settings engine card left helpers behind that call sites still referenced
+# (this broke the build once); nothing may reference them any more.
+phone_src = read(java / "com/endiq/turtlelauncher/ui/fragment/settings/PhoneSettingsFragment.kt")
+for stale in ("renderEngineState(", "setupEngineSection(", "GameEngineManager.", "HorizonEngine."):
+    if stale in phone_src:
+        errors.append(f"PhoneSettingsFragment.kt: still references the removed engine card ({stale})")
 if 'const val HORIZON_RUNTIME = "horizon"' not in utils_src:
     errors.append("HorizonUtils.kt: the HORIZON_RUNTIME sentinel constant is missing")
 

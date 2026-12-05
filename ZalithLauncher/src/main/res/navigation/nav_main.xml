@@ -85,6 +85,27 @@
         <action
             android:id="@+id/action_settings_to_launcher"
             app:destination="@id/nav_settings_launcher" />
+        <action
+            android:id="@+id/action_settings_to_performance"
+            app:destination="@id/nav_settings_performance" />
+        <action
+            android:id="@+id/action_settings_to_cpu"
+            app:destination="@id/nav_settings_cpu" />
+        <action
+            android:id="@+id/action_settings_to_hud"
+            app:destination="@id/nav_settings_hud" />
+        <action
+            android:id="@+id/action_settings_to_recording"
+            app:destination="@id/nav_settings_recording" />
+        <action
+            android:id="@+id/action_settings_to_accessibility"
+            app:destination="@id/nav_settings_accessibility" />
+        <action
+            android:id="@+id/action_settings_to_appearance"
+            app:destination="@id/nav_settings_appearance" />
+        <action
+            android:id="@+id/action_settings_to_experimental"
+            app:destination="@id/nav_settings_experimental" />
     </fragment>
 
     <!-- Settings sub-pages (were nested Compose NavBackStacks) -->
@@ -111,6 +132,50 @@
         android:name="com.endiq.turtlelauncher.ui.screens.settings.LauncherSettingsFragment"
         android:label="@string/settings_tab_launcher"
         tools:layout="@layout/fragment_settings_launcher" />
+
+
+    <!-- Ported from the old TurtleLauncher settings catalogue -->
+    <fragment
+        android:id="@+id/nav_settings_performance"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.PerformanceSettingsFragment"
+        android:label="@string/xml_settings_performance"
+        tools:layout="@layout/fragment_settings_page" />
+
+    <fragment
+        android:id="@+id/nav_settings_cpu"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.CpuSettingsFragment"
+        android:label="@string/xml_settings_cpu"
+        tools:layout="@layout/fragment_settings_page" />
+
+    <fragment
+        android:id="@+id/nav_settings_hud"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.HudSettingsFragment"
+        android:label="@string/xml_settings_hud_modules"
+        tools:layout="@layout/fragment_settings_page" />
+
+    <fragment
+        android:id="@+id/nav_settings_recording"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.RecordingSettingsFragment"
+        android:label="@string/xml_settings_recording"
+        tools:layout="@layout/fragment_settings_page" />
+
+    <fragment
+        android:id="@+id/nav_settings_accessibility"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.AccessibilitySettingsFragment"
+        android:label="@string/xml_settings_accessibility"
+        tools:layout="@layout/fragment_settings_page" />
+
+    <fragment
+        android:id="@+id/nav_settings_appearance"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.AppearanceSettingsFragment"
+        android:label="@string/xml_settings_theme"
+        tools:layout="@layout/fragment_settings_page" />
+
+    <fragment
+        android:id="@+id/nav_settings_experimental"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.ExperimentalSettingsFragment"
+        android:label="@string/xml_settings_experimental"
+        tools:layout="@layout/fragment_settings_page" />
 
     <fragment
         android:id="@+id/nav_about"

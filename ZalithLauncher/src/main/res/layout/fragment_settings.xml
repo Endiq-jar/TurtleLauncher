@@ -138,6 +138,69 @@
                     app:rowShowDivider="false"
                     app:rowTitle="@string/settings_tab_launcher"
                     app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_performance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_speed_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_performance"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_cpu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_memory_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_cpu"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_hud"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_dashboard_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_hud_modules"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_recording"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_screen_record_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_recording"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_accessibility"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_accessibility_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_accessibility"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_appearance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_palette_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_theme"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_experimental"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_science_filled"
+                    app:rowShowDivider="false"
+                    app:rowTitle="@string/xml_settings_experimental"
+                    app:rowType="navigate" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

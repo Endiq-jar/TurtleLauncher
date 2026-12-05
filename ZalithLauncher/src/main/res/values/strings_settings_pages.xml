@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - settings pages ported from the old TurtleLauncher.
+  Kept in a dedicated file so the ported pages are easy to review as a unit.
+-->
+<resources>
+
+    <!-- Performance -->
+    <string name="xml_settings_performance">Performance</string>
+    <string name="xml_settings_unlimited_fps">Unlimited frame rate</string>
+    <string name="xml_settings_unlimited_fps_summary">Stop capping the frame rate at the display\'s nominal refresh rate. Fixes games stuck at 60 fps on high-refresh screens.</string>
+    <string name="xml_settings_low_latency">Low-latency rendering</string>
+    <string name="xml_settings_low_latency_summary">Prefer the shortest swap path over raw throughput. Can reduce perceived input lag.</string>
+    <string name="xml_settings_frame_pacing">Frame pacing</string>
+    <string name="xml_settings_frame_skipping">Frame skipping</string>
+    <string name="xml_settings_adaptive_frame_timing">Adaptive frame timing</string>
+    <string name="xml_settings_max_refresh_rate">Request peak refresh rate</string>
+    <string name="xml_settings_max_refresh_rate_summary">Ask the display for its highest refresh rate while a game is in the foreground.</string>
+    <string name="xml_settings_auto_memory_cleanup">Automatic memory cleanup</string>
+
+    <!-- CPU / memory -->
+    <string name="xml_settings_cpu">CPU</string>
+    <string name="xml_settings_auto_detect_cores">Detect CPU cores automatically</string>
+    <string name="xml_settings_manual_core_override">Override core count</string>
+    <string name="xml_settings_core_count">Cores exposed to the JVM</string>
+    <string name="xml_settings_big_core_affinity">Prefer big cores</string>
+    <string name="xml_settings_big_core_affinity_summary">Pin the game process to the performance cores. Requires Shizuku.</string>
+    <string name="xml_settings_per_instance_cpu">Per-instance CPU override</string>
+    <string name="xml_settings_scheduler_tuning">Scheduler tuning</string>
+    <string name="xml_settings_memory">Memory</string>
+    <string name="xml_settings_auto_ram">Calculate heap size automatically</string>
+    <string name="xml_settings_equal_heap">Equal initial and maximum heap</string>
+    <string name="xml_settings_equal_heap_summary">Avoids heap resizing pauses at the cost of reserving the full amount up front.</string>
+    <string name="xml_settings_ram_preset">Memory preset</string>
+    <string name="xml_settings_memory_pressure_monitor">Watch memory pressure</string>
+    <string name="xml_settings_gc_statistics">Collect GC statistics</string>
+
+    <!-- HUD -->
+    <string name="xml_settings_hud_modules">HUD modules</string>
+    <string name="xml_settings_hud_cps">Clicks per second</string>
+    <string name="xml_settings_hud_keystrokes">Keystrokes</string>
+    <string name="xml_settings_hud_mousestrokes">Mouse strokes</string>
+    <string name="xml_settings_hud_stopwatch">Stopwatch</string>
+    <string name="xml_settings_hud_playtime">Play time</string>
+    <string name="xml_settings_hud_resources">System resources</string>
+    <string name="xml_settings_hud_time">Clock</string>
+    <string name="xml_settings_hud_ram_graph">RAM graph</string>
+    <string name="xml_settings_hud_ping">Ping</string>
+    <string name="xml_settings_hud_screenshot">Screenshot button</string>
+    <string name="xml_settings_hud_scale">HUD scale</string>
+
+    <!-- Recording -->
+    <string name="xml_settings_recording">Screen recording</string>
+    <string name="xml_settings_recording_fps">Frame rate</string>
+    <string name="xml_settings_recording_bitrate">Bitrate</string>
+    <string name="xml_settings_recording_scale">Resolution scale</string>
+    <string name="xml_settings_recording_max_duration">Maximum duration</string>
+    <string name="xml_settings_recording_max_duration_summary">0 records until you stop it manually.</string>
+    <string name="xml_settings_recording_audio">Capture audio</string>
+
+    <!-- Accessibility -->
+    <string name="xml_settings_accessibility">Accessibility</string>
+    <string name="xml_settings_compact_mode">Compact layout</string>
+    <string name="xml_settings_left_handed">Left-handed mode</string>
+    <string name="xml_settings_font_scale">Text scale</string>
+    <string name="xml_settings_high_contrast">High contrast</string>
+    <string name="xml_settings_font_family">Font</string>
+
+    <!-- Appearance -->
+    <string name="xml_settings_theme">Theme</string>
+    <string name="xml_settings_theme_mode">Theme mode</string>
+    <string name="xml_settings_transitions">Transitions</string>
+    <string name="xml_settings_animations">Screen transitions</string>
+    <string name="xml_settings_animation_speed">Transition duration</string>
+    <string name="xml_settings_enter_animation">Enter animation</string>
+    <string name="xml_settings_exit_animation">Exit animation</string>
+    <string name="xml_settings_page_opacity">Page opacity</string>
+    <string name="xml_settings_background">Background</string>
+    <string name="xml_settings_background_image">Background image</string>
+    <string name="xml_settings_background_video">Use video background</string>
+    <string name="xml_settings_background_video_summary">Loops the file above instead of drawing it once.</string>
+    <string name="xml_settings_icon_pack">Icon pack</string>
+
+    <!-- Experimental -->
+    <string name="xml_settings_experimental">Experimental</string>
+    <string name="xml_settings_dump_shaders">Dump compiled shaders</string>
+    <string name="xml_settings_dump_shaders_summary">Writes shader sources to the launcher directory for inspection.</string>
+    <string name="xml_settings_fast_boot">Fast boot</string>
+    <string name="xml_settings_background_prefetch">Prefetch resources in background</string>
+    <string name="xml_settings_smart_warm_start">Smart warm start</string>
+    <string name="xml_settings_offline_fallback">Offline fallback</string>
+    <string name="xml_settings_offline_fallback_summary">Launch with the last known profile when the authentication servers cannot be reached.</string>
+    <string name="xml_settings_diagnostics">Diagnostics</string>
+    <string name="xml_settings_anr_detector">ANR detector</string>
+    <string name="xml_settings_anr_timeout">ANR threshold</string>
+
+</resources>

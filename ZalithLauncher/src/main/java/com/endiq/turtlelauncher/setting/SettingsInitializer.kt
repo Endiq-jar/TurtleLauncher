@@ -38,6 +38,14 @@ fun loadAllSettings(context: Context, reloadAll: Boolean = false) {
         LauncherSettings.reloadAll()
         GameUiSettings.reloadAll()
         MiscSettings.reloadAll()
+        PerformanceSettings.reloadAll()
+        CpuSettings.reloadAll()
+        HudSettings.reloadAll()
+        RecordingSettings.reloadAll()
+        AccessibilitySettings.reloadAll()
+        AppearanceSettings.reloadAll()
+        ExperimentalSettings.reloadAll()
+        GameMaintenanceSettings.reloadAll()
         return
     }
 

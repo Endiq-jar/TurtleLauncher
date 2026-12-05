@@ -104,3 +104,67 @@ control editor.
 - (b) Notices: `xml_main_footer_unofficial` shown on splash, home and about.
 - (c) Source headers preserved on every copied file.
 - (d) No proprietary legal documents bundled (`legal-docs.sha256` intentionally absent).
+
+---
+
+# Round 2 — features from the old TurtleLauncher
+
+## Done and committed (`614f800`)
+
+### Java runtimes are downloaded, not bundled ✅
+- Deleted `assets/runtimes/jre-{8,17,21,25}` — **147 MB** gone; assets went 178 MB → 32 MB.
+- `components/jre/RuntimeDownloader.kt` — OkHttp downloader for `universal.tar.xz` +
+  `bin-<arch>.tar.xz`, exact MC→Java mapping (8 / 17 / 21 / 25), 3-day re-check window,
+  progress callbacks.
+- `UnpackJreTask` rewritten: resolve pack → fetch `version` → download → stream both
+  archives into `RuntimesManager.installRuntimeBinPack` (same call the asset path used) →
+  `postPrepare` → delete the cached archives.
+- `Jre` enum lost its dead `jrePath`.
+
+### Dependency stack ✅
+Already present and kept: OkHttp, Coil, Hilt, Room, Navigation Component, Coroutines/Flow,
+ViewModel. Added this round: **Glide, Timber (planted in `ZLApplication`), Lottie,
+DataStore-Preferences, LiveData + SavedState, LeakCanary (debug only), Firebase
+Crashlytics + Analytics**. Crashlytics/Google-services plugins are applied only when
+`google-services.json` exists, so a bare checkout still builds; `recordException` is
+wrapped in `runCatching` so it is a no-op without the plugin.
+
+## Not done — and why
+
+### ⚠️ "old turtle launcher" is a *different codebase*
+`Endiq-jar/TurtleLauncher` is **PojavLauncher-based** (`net.endiq.launcher`,
+`com.endiq.mcgui`, `:jre_lwjgl3glfw`), while this repo is **Zalith Launcher 2**
+(`com.movtery.layer_controller`, `RuntimesManager`, `ControlLayout`). They share no
+framework: the old feature code does not drop in, it has to be re-implemented against
+Zalith's APIs. The old repo also has none of the libraries now requested (no Glide/Hilt/
+Room/DataStore/Crashlytics/Lottie/Timber/LeakCanary in its Gradle files) — that list is a
+new addition, not a port.
+
+### Feature-by-feature status
+
+| Feature | Status | What it needs |
+|---|---|---|
+| All settings from old launcher | ❌ | old has ~20 settings screens (Video, Java, Shizuku, Recording, Phone, Optimization, Mouse/Keyboard, HUD, Experimental, Discord…) driven by its own `SettingsWrapper` framework; Zalith's settings registry is a different model |
+| All account options | ⚠️ partial | state models extracted (`AccountOperations.kt`, `SkinOperations.kt`); the login sheets/screens are still in `legacy-compose/` |
+| Discord RPC | ❌ | needs a new `:DiscordRPC` module + JNI bridge + Discord Social SDK AAR (the old repo's approach); SDK is proprietary — licence review required before bundling |
+| Shizuku support | ❌ | small port: `dev.rikka.shizuku:api` + `provider`, and the 4 `feature/shizuku/*.kt` files map cleanly |
+| Skin & Cape Browser | ❌ | old uses LittleSkin/LabyMod APIs (`feature/skin/*.kt`); needs Zalith-side UI |
+| Control switch Wheel | ❌ | old is a custom View wheel over Pojav's control layout |
+| Cursor editor | ❌ | not isolated in the old repo either |
+| Fix FPS capped | ❌ | old fix lives in `patch_glfw_idle.py` + a GLFW class overlay; Zalith uses ANGLE/Mesa/VirGL renderer plugins, so the fix does not transfer |
+| Fix cursor after resolution change | ❌ | ditto — old is Pojav GLFW, Zalith drives SDL/TextureView (`VMActivity`) |
+| New renderer | ❌ | needs to be named: Zalith already ships ANGLE, Mesa/GL4ES, NG-GL4ES, Kopper-Zink, VirGL. Old repo added MobileGlues + SimpleFPEWrapper + LTW |
+
+### ❌ Push + merge — blocked
+No credentials in this environment:
+```
+fatal: could not read Username for 'https://github.com'
+```
+Also `origin` is `ZalithLauncher/ZalithLauncher2.git` (**upstream**, push denied), not your
+fork. To land this:
+
+```bash
+git remote set-url origin https://github.com/Endiq-jar/TurtleLauncher2.git   # or your fork
+git push origin main
+```
+The commit `614f800` is ready locally (1128 files, +16.7k/−8.6k).

@@ -78,6 +78,29 @@ class SettingsFragment : BaseScreenFragment() {
             findNavController().navigate(R.id.action_settings_to_launcher)
         }
 
+        // ---- Pages ported from the old TurtleLauncher ----
+        binding.rowPerformance.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_performance)
+        }
+        binding.rowCpu.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_cpu)
+        }
+        binding.rowHud.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_hud)
+        }
+        binding.rowRecording.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_recording)
+        }
+        binding.rowAccessibility.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_accessibility)
+        }
+        binding.rowAppearance.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_appearance)
+        }
+        binding.rowExperimental.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_experimental)
+        }
+
         // ---- About ------------------------------------------------------------
         binding.rowVersion.setValueText(BuildConfig.VERSION_NAME)
         binding.rowAbout.setOnClickListener {

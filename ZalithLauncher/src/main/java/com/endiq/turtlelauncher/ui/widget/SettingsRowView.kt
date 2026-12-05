@@ -56,7 +56,10 @@ class SettingsRowView @JvmOverloads constructor(
     private val dividerView: View
 
     var rowType: RowType = RowType.NAVIGATE
-        private set
+        set(value) {
+            field = value
+            if (::switchView.isInitialized) applyRowType()
+        }
 
     /** Listener fired when the switch is toggled (TOGGLE rows). */
     var onCheckedChange: ((Boolean) -> Unit)? = null
@@ -108,7 +111,19 @@ class SettingsRowView @JvmOverloads constructor(
         sliderView.isVisible = rowType == RowType.SLIDER
         chevronView.isVisible = rowType == RowType.NAVIGATE
         valueView.isVisible = rowType == RowType.VALUE
-        isClickable = rowType == RowType.NAVIGATE
+        isClickable = rowType == RowType.NAVIGATE || rowType == RowType.TOGGLE
+    }
+
+    /** @return current switch state (TOGGLE rows). */
+    fun isSwitchChecked(): Boolean = switchView.isChecked
+
+    /**
+     * Flips the switch and fires [onCheckedChange], as if the user tapped it.
+     *
+     * Used when the whole row is clickable for a TOGGLE entry.
+     */
+    fun performToggle() {
+        switchView.isChecked = !switchView.isChecked
     }
 
     /** Programmatically update the trailing value label (VALUE rows). */

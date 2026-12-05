@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - Material 3 dark color roles -->
+<resources>
+    <!-- Primary -->
+    <color name="m3_primary">#89CEFF</color>
+    <color name="m3_on_primary">#00344C</color>
+    <color name="m3_primary_container">#004C6C</color>
+    <color name="m3_on_primary_container">#C8E6FF</color>
+
+    <!-- Secondary -->
+    <color name="m3_secondary">#B7C9D9</color>
+    <color name="m3_on_secondary">#22323F</color>
+    <color name="m3_secondary_container">#384956</color>
+    <color name="m3_on_secondary_container">#D3E5F5</color>
+
+    <!-- Tertiary -->
+    <color name="m3_tertiary">#CFBFE8</color>
+    <color name="m3_on_tertiary">#362B49</color>
+    <color name="m3_tertiary_container">#4D4161</color>
+    <color name="m3_on_tertiary_container">#EBDCFF</color>
+
+    <!-- Error -->
+    <color name="m3_error">#FFB4AB</color>
+    <color name="m3_on_error">#690005</color>
+    <color name="m3_error_container">#93000A</color>
+    <color name="m3_on_error_container">#FFDAD6</color>
+
+    <!-- Surfaces -->
+    <color name="m3_background">#101417</color>
+    <color name="m3_on_background">#E1E3E6</color>
+    <color name="m3_surface">#101417</color>
+    <color name="m3_on_surface">#E1E3E6</color>
+    <color name="m3_surface_variant">#41474D</color>
+    <color name="m3_on_surface_variant">#C1C7CE</color>
+    <color name="m3_surface_container">#1C2023</color>
+    <color name="m3_surface_container_high">#272B2E</color>
+    <color name="m3_surface_container_highest">#323639</color>
+    <color name="m3_surface_container_low">#191C1F</color>
+    <color name="m3_surface_container_lowest">#0B0F11</color>
+    <color name="m3_inverse_surface">#E1E3E6</color>
+    <color name="m3_inverse_on_surface">#2E3133</color>
+
+    <!-- Outlines -->
+    <color name="m3_outline">#8B9198</color>
+    <color name="m3_outline_variant">#41474D</color>
+    <color name="m3_scrim">#000000</color>
+
+    <!-- Semantic accents -->
+    <color name="tl_success">#81C784</color>
+    <color name="tl_on_success">#00390A</color>
+    <color name="tl_warning">#FFB74D</color>
+    <color name="tl_on_warning">#3E2600</color>
+
+    <!-- Launcher background scrim -->
+    <color name="tl_background_scrim">#99000000</color>
+    <color name="tl_card_stroke">#33FFFFFF</color>
+</resources>

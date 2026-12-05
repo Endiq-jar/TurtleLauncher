@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - about screen (nav_about).
+
+  Keeps the upstream GPL-3.0 attribution visible, as required by the licence.
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/about_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingHorizontal="@dimen/tl_screen_padding_h"
+    tools:context=".ui.screens.settings.AboutFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/tl_space_xl"
+        android:paddingBottom="@dimen/tl_space_xxl">
+
+        <ImageView
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:contentDescription="@null"
+            android:src="@mipmap/ic_launcher" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:text="@string/xml_main_title"
+            android:textAppearance="@style/TextAppearance.Turtle.HeadlineSmall"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/about_version"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_xs"
+            android:textAppearance="@style/TextAppearance.Turtle.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="2.9.1-turtle (200051)" />
+
+        <TextView
+            style="@style/Widget.Turtle.StatusLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_s"
+            android:text="@string/xml_main_footer_unofficial" />
+
+        <!-- Attribution -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_xl">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/tl_card_padding">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Turtle Launcher is an unofficial fork of Zalith Launcher 2, licensed under the GNU General Public License v3.0."
+                    android:textAppearance="@style/TextAppearance.Turtle.BodyMedium"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_s"
+                    android:text="Copyright © 2025-2026 MovTery and contributors (Zalith Launcher 2).\nCopyright © 2025-2026 Endiq (Turtle Launcher modifications)."
+                    android:textAppearance="@style/TextAppearance.Turtle.BodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Links -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card.Settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_m">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_source_code"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_code"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_source_code"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_license"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_copyright_outlined"
+                    app:rowShowDivider="true"
+                    app:rowTitle="Licences"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_upstream"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_open_in_new_filled"
+                    app:rowShowDivider="false"
+                    app:rowTitle="Zalith Launcher 2 project"
+                    app:rowType="navigate" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - crash report screen.
+  Replaces the Compose ErrorScreen.
+-->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/error_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:fillViewport="true"
+    tools:context=".ui.activities.ErrorActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/tl_screen_padding_h">
+
+        <ImageView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/tl_space_xl"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_error_outlined"
+            app:tint="?attr/colorError" />
+
+        <TextView
+            android:id="@+id/error_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.Turtle.HeadlineSmall"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Minecraft crashed" />
+
+        <TextView
+            android:id="@+id/error_crash_type"
+            style="@style/Widget.Turtle.StatusLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/tl_space_s"
+            tools:text="Game crash" />
+
+        <!-- Message -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_xl">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/tl_card_padding">
+
+                <TextView
+                    android:id="@+id/error_message"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Turtle.TitleSmall"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="The game exited with code 1" />
+
+                <TextView
+                    android:id="@+id/error_message_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_s"
+                    android:fontFamily="monospace"
+                    android:textAppearance="@style/TextAppearance.Turtle.BodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="java.lang.RuntimeException: ..." />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Actions -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:orientation="vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/error_button_upload"
+                style="@style/Widget.Turtle.Button.Tonal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/generic_share"
+                app:icon="@drawable/ic_download" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/error_button_share_logs"
+                style="@style/Widget.Turtle.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tl_space_s"
+                android:text="@string/generic_share"
+                app:icon="@drawable/ic_content_copy_filled" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/error_button_restart"
+                style="@style/Widget.Turtle.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tl_space_s"
+                android:text="@string/generic_retry"
+                app:icon="@drawable/ic_autorenew" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/error_button_exit"
+                style="@style/Widget.Turtle.Button.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tl_space_s"
+                android:text="@string/generic_close" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/error_upload_progress"
+            style="@style/Widget.Turtle.LinearProgressIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:indeterminate="true"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

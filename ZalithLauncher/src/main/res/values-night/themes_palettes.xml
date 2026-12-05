@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - fixed palette overlays, night variants -->
+<resources>
+
+    <style name="Theme.Turtle.Embermire" parent="AppTheme.TurtleLauncher">
+        <item name="colorPrimary">#FFB599</item>
+        <item name="colorOnPrimary">#5F1600</item>
+        <item name="colorPrimaryContainer">#872E00</item>
+        <item name="colorOnPrimaryContainer">#FFDBCD</item>
+        <item name="colorSecondary">#E7BEAF</item>
+        <item name="colorOnSecondary">#442A20</item>
+        <item name="colorSecondaryContainer">#5C4034</item>
+        <item name="colorOnSecondaryContainer">#FFDBCD</item>
+        <item name="colorTertiary">#D8C58D</item>
+        <item name="colorOnTertiary">#3B2F05</item>
+        <item name="colorTertiaryContainer">#534619</item>
+        <item name="colorOnTertiaryContainer">#F5E1A7</item>
+    </style>
+
+    <style name="Theme.Turtle.VelvetRose" parent="AppTheme.TurtleLauncher">
+        <item name="colorPrimary">#FFB0C9</item>
+        <item name="colorOnPrimary">#5F1139</item>
+        <item name="colorPrimaryContainer">#7D2851</item>
+        <item name="colorOnPrimaryContainer">#FFD9E4</item>
+        <item name="colorSecondary">#E0BDCA</item>
+        <item name="colorOnSecondary">#402731</item>
+        <item name="colorSecondaryContainer">#583D47</item>
+        <item name="colorOnSecondaryContainer">#FFD9E4</item>
+        <item name="colorTertiary">#E8BE94</item>
+        <item name="colorOnTertiary">#462A08</item>
+        <item name="colorTertiaryContainer">#603F1C</item>
+        <item name="colorOnTertiaryContainer">#FFDCC1</item>
+    </style>
+
+    <style name="Theme.Turtle.Mistwave" parent="AppTheme.TurtleLauncher">
+        <item name="colorPrimary">#96CDF6</item>
+        <item name="colorOnPrimary">#003350</item>
+        <item name="colorPrimaryContainer">#0A4A6B</item>
+        <item name="colorOnPrimaryContainer">#C9E6FF</item>
+        <item name="colorSecondary">#B7C9D9</item>
+        <item name="colorOnSecondary">#22323F</item>
+        <item name="colorSecondaryContainer">#384956</item>
+        <item name="colorOnSecondaryContainer">#D3E5F5</item>
+        <item name="colorTertiary">#CFBFE8</item>
+        <item name="colorOnTertiary">#362B49</item>
+        <item name="colorTertiaryContainer">#4D4161</item>
+        <item name="colorOnTertiaryContainer">#ECDCFF</item>
+    </style>
+
+    <style name="Theme.Turtle.Glacier" parent="AppTheme.TurtleLauncher">
+        <item name="colorPrimary">#80D4DA</item>
+        <item name="colorOnPrimary">#003739</item>
+        <item name="colorPrimaryContainer">#004F53</item>
+        <item name="colorOnPrimaryContainer">#9CF1F7</item>
+        <item name="colorSecondary">#B0CCCE</item>
+        <item name="colorOnSecondary">#1B3437</item>
+        <item name="colorSecondaryContainer">#324B4D</item>
+        <item name="colorOnSecondaryContainer">#CCE8EA</item>
+        <item name="colorTertiary">#B3C8E8</item>
+        <item name="colorOnTertiary">#1C314B</item>
+        <item name="colorTertiaryContainer">#334863</item>
+        <item name="colorOnTertiaryContainer">#D3E4FF</item>
+    </style>
+
+    <style name="Theme.Turtle.VerdantField" parent="AppTheme.TurtleLauncher">
+        <item name="colorPrimary">#A0D693</item>
+        <item name="colorOnPrimary">#0A3905</item>
+        <item name="colorPrimaryContainer">#22511D</item>
+        <item name="colorOnPrimaryContainer">#BBF2AE</item>
+        <item name="colorSecondary">#B9CCB4</item>
+        <item name="colorOnSecondary">#243424</item>
+        <item name="colorSecondaryContainer">#3A4B39</item>
+        <item name="colorOnSecondaryContainer">#D5E8CF</item>
+        <item name="colorTertiary">#A0CFD4</item>
+        <item name="colorOnTertiary">#00363B</item>
+        <item name="colorTertiaryContainer">#1F4E53</item>
+        <item name="colorOnTertiaryContainer">#BCEBF0</item>
+    </style>
+
+    <style name="Theme.Turtle.UrbanAsh" parent="AppTheme.TurtleLauncher">
+        <item name="colorPrimary">#BEC9C4</item>
+        <item name="colorOnPrimary">#28332F</item>
+        <item name="colorPrimaryContainer">#3E4946</item>
+        <item name="colorOnPrimaryContainer">#DAE5E0</item>
+        <item name="colorSecondary">#C0C9C3</item>
+        <item name="colorOnSecondary">#2A332F</item>
+        <item name="colorSecondaryContainer">#404944</item>
+        <item name="colorOnSecondaryContainer">#DCE5DF</item>
+        <item name="colorTertiary">#C5C5DC</item>
+        <item name="colorOnTertiary">#2E303F</item>
+        <item name="colorTertiaryContainer">#444757</item>
+        <item name="colorOnTertiaryContainer">#E1E1F9</item>
+    </style>
+
+    <style name="Theme.Turtle.VerdantDawn" parent="AppTheme.TurtleLauncher">
+        <item name="colorPrimary">#F2C048</item>
+        <item name="colorOnPrimary">#402D00</item>
+        <item name="colorPrimaryContainer">#5C4300</item>
+        <item name="colorOnPrimaryContainer">#FFDF9B</item>
+        <item name="colorSecondary">#D6C5A0</item>
+        <item name="colorOnSecondary">#3A2F18</item>
+        <item name="colorSecondaryContainer">#52472D</item>
+        <item name="colorOnSecondaryContainer">#F3E1B8</item>
+        <item name="colorTertiary">#AFCFA6</item>
+        <item name="colorOnTertiary">#1B3719</item>
+        <item name="colorTertiaryContainer">#324E2F</item>
+        <item name="colorOnTertiaryContainer">#CCEBC3</item>
+    </style>
+
+    <style name="Theme.Turtle.Custom" parent="AppTheme.TurtleLauncher" />
+</resources>

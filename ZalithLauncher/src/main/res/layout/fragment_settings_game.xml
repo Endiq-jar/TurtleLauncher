@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - game settings (nav_settings_game) -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/game_settings_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:clipToPadding="false"
+    android:paddingHorizontal="@dimen/tl_screen_padding_h"
+    tools:context=".ui.screens.settings.GameSettingsFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/tl_space_s"
+        android:paddingBottom="@dimen/tl_space_xxl">
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card.Settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_java_runtime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_code"
+                    app:rowShowDivider="true"
+                    app:rowSummary="Java 17"
+                    app:rowTitle="@string/settings_tab_java_manage"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_memory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_dashboard_outlined"
+                    app:rowShowDivider="true"
+                    app:rowSummary="2048 MB"
+                    app:rowTitle="Allocated memory"
+                    app:rowType="slider" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_jvm_args"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_code"
+                    app:rowShowDivider="true"
+                    app:rowTitle="JVM arguments"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_game_directory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_create_new_folder_filled"
+                    app:rowShowDivider="false"
+                    app:rowTitle="Game directory"
+                    app:rowType="value" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

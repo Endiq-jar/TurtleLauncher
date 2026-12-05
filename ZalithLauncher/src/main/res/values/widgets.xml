@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - reusable Material 3 widget styles.
+
+  These mirror the Compose component library that the original app used
+  (BackgroundCard, CardTitleLayout, IconTextButton, OwnOutlinedTextField,
+  LittleTextLabel, ...) so screens can be assembled from XML only.
+-->
+<resources>
+
+    <!-- ===================== Cards ===================== -->
+    <!-- The launcher's standard content card -->
+    <style name="Widget.Turtle.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/tl_card_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="contentPadding">0dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="rippleColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- Card drawn over a launcher background image (translucent) -->
+    <style name="Widget.Turtle.Card.Glass" parent="Widget.Turtle.Card">
+        <item name="cardBackgroundColor">@color/m3_surface_container</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <!-- Elevated card for lists of versions / accounts -->
+    <style name="Widget.Turtle.Card.Elevated" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
+    <!-- Settings row container -->
+    <style name="Widget.Turtle.Card.Settings" parent="Widget.Turtle.Card">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <!-- ===================== Buttons ===================== -->
+    <style name="Widget.Turtle.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelLarge</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <style name="Widget.Turtle.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelLarge</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <style name="Widget.Turtle.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelLarge</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <style name="Widget.Turtle.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelLarge</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <!-- Square icon-only button used in toolbars and card corners -->
+    <style name="Widget.Turtle.Button.Icon" parent="Widget.Material3.Button.IconButton">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="iconTint">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.Turtle.Button.Icon.Filled" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:minWidth">44dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="iconTint">?attr/colorOnPrimaryContainer</item>
+    </style>
+
+    <!-- Extended FAB: e.g. "launch game" -->
+    <style name="Widget.Turtle.ExtendedFloatingActionButton" parent="Widget.Material3.ExtendedFloatingActionButton.Primary">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelLarge</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <!-- ===================== Inputs ===================== -->
+    <style name="Widget.Turtle.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextAppearance">@style/TextAppearance.Turtle.BodyMedium</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.BodyLarge</item>
+    </style>
+
+    <style name="Widget.Turtle.TextInputLayout.Search" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxCornerRadiusTopStart">24dp</item>
+        <item name="boxCornerRadiusTopEnd">24dp</item>
+        <item name="boxCornerRadiusBottomStart">24dp</item>
+        <item name="boxCornerRadiusBottomEnd">24dp</item>
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="startIconDrawable">@drawable/ic_search</item>
+    </style>
+
+    <style name="Widget.Turtle.ExposedDropdownMenu" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
+
+    <!-- ===================== Selection controls ===================== -->
+    <style name="Widget.Turtle.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+    </style>
+
+    <style name="Widget.Turtle.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
+    </style>
+
+    <style name="Widget.Turtle.RadioButton" parent="Widget.Material3.CompoundButton.RadioButton">
+    </style>
+
+    <style name="Widget.Turtle.Slider" parent="Widget.Material3.Slider">
+        <item name="android:stepSize">0</item>
+    </style>
+
+    <style name="Widget.Turtle.ProgressIndicator" parent="Widget.Material3.CircularProgressIndicator">
+        <item name="indicatorSize">40dp</item>
+        <item name="trackThickness">4dp</item>
+    </style>
+
+    <style name="Widget.Turtle.LinearProgressIndicator" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+    </style>
+
+    <!-- ===================== Chips / labels ===================== -->
+    <style name="Widget.Turtle.Chip.Assist" parent="Widget.Material3.Chip.Assist">
+        <item name="chipCornerRadius">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelMedium</item>
+    </style>
+
+    <style name="Widget.Turtle.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelMedium</item>
+    </style>
+
+    <!-- Small rounded status label, e.g. version type "Forge" / "Fabric" -->
+    <style name="Widget.Turtle.StatusLabel" parent="">
+        <item name="android:background">@drawable/bg_status_label</item>
+        <item name="android:textAppearance">@style/TextAppearance.Turtle.LabelSmall</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- ===================== Layout helpers ===================== -->
+    <style name="Widget.Turtle.Toolbar.Screen" parent="Widget.Material3.Toolbar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">?attr/actionBarSize</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Turtle.TitleLarge</item>
+        <item name="navigationIconTint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Turtle.BottomSheet" parent="Widget.Material3.BottomSheet">
+        <item name="android:background">@color/m3_surface_container_low</item>
+    </style>
+
+</resources>

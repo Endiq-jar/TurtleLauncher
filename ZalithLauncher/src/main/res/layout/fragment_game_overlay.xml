@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - in-game overlay stack:
+  game surface (TextureView host) -> handler chrome -> control layout -> menus.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    tools:context=".ui.fragments.GameOverlayFragment">
+
+    <!-- The TextureView that receives the game's rendered frames. -->
+    <FrameLayout
+        android:id="@+id/game_surface_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Loading placeholder shown until the first frame arrives. -->
+    <ProgressBar
+        android:id="@+id/game_loading"
+        style="?android:attr/progressBarStyleLarge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminate="true" />
+
+    <!-- Handler-provided chrome: log panel and info box. -->
+    <FrameLayout
+        android:id="@+id/game_handler_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Draggable control layout drawn over the game. -->
+    <FrameLayout
+        android:id="@+id/game_control_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

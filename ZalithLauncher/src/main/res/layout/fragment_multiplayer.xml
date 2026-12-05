@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - multiplayer screen (nav_multiplayer).
+  Replaces the Compose MultiplayerScreen (Terracotta rooms).
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/multiplayer_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:fillViewport="true"
+    android:paddingHorizontal="@dimen/tl_screen_padding_h"
+    tools:context=".ui.screens.multiplayer.MultiplayerFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/tl_space_m"
+        android:paddingBottom="@dimen/tl_space_xl">
+
+        <!-- Create room -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/tl_card_padding">
+
+                <TextView
+                    style="@style/Text.Turtle.SectionHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/xml_multiplayer_action_create" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/create_room_name_layout"
+                    style="@style/Widget.Turtle.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_m"
+                    android:hint="@string/xml_multiplayer_room_name">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/create_room_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_create_room"
+                    style="@style/Widget.Turtle.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_m"
+                    android:text="@string/xml_multiplayer_action_create"
+                    app:icon="@drawable/ic_add" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Join room -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_card_gap">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/tl_card_padding">
+
+                <TextView
+                    style="@style/Text.Turtle.SectionHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/xml_multiplayer_action_join" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/join_room_code_layout"
+                    style="@style/Widget.Turtle.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_m"
+                    android:hint="@string/xml_multiplayer_room_code">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/join_room_code"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapCharacters"
+                        android:maxLength="8"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_join_room"
+                    style="@style/Widget.Turtle.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tl_space_m"
+                    android:text="@string/xml_multiplayer_action_join" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Connection state -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/multiplayer_progress"
+            style="@style/Widget.Turtle.LinearProgressIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/multiplayer_status"
+            style="@style/Text.Turtle.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_m"
+            android:gravity="center"
+            tools:text="Connected to room ABC123" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

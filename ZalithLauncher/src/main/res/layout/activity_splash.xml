@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - splash screen.
+
+  Replaces the Compose SplashScreen + UnpackScreen + WelcomeScreen flow.
+  The unpack progress is bound to the LinearProgressIndicator below.
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splash_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorBackground"
+    tools:context=".ui.activities.SplashActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/tl_space_xxl">
+
+        <ImageView
+            android:id="@+id/splash_logo"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:contentDescription="@string/xml_main_title"
+            android:src="@drawable/splash_launcher" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:text="@string/xml_main_title"
+            android:textAppearance="@style/TextAppearance.Turtle.HeadlineSmall"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/splash_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_xs"
+            android:text="@string/generic_unpacking"
+            android:textAppearance="@style/TextAppearance.Turtle.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/splash_progress"
+            style="@style/Widget.Turtle.LinearProgressIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_xl"
+            android:indeterminate="true" />
+
+        <TextView
+            android:id="@+id/splash_detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_s"
+            android:ellipsize="middle"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Turtle.BodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Extracting runtimes… 42%" />
+
+        <!-- GPL §7(c) notice shown on the start screen -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_xxl"
+            android:text="@string/xml_main_footer_unofficial"
+            android:textAppearance="@style/TextAppearance.Turtle.LabelSmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <!-- Fatal-error state, toggled from SplashActivity -->
+    <LinearLayout
+        android:id="@+id/splash_error_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/colorSurface"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/tl_space_xl"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_error_outlined"
+            app:tint="?attr/colorError" />
+
+        <TextView
+            android:id="@+id/splash_error_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_m"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.Turtle.TitleMedium"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Failed to extract runtimes" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/tl_space_m"
+            android:layout_weight="1">
+
+            <TextView
+                android:id="@+id/splash_error_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textAppearance="@style/TextAppearance.Turtle.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="java.io.IOException: ..." />
+        </ScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/splash_error_retry"
+            style="@style/Widget.Turtle.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_m"
+            android:text="@string/generic_retry" />
+    </LinearLayout>
+</FrameLayout>

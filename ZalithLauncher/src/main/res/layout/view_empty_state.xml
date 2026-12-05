@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inflated by EmptyStateView -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <ImageView
+        android:id="@+id/empty_icon"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:alpha="0.45"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_box"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/empty_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tl_space_l"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Turtle.TitleMedium"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="No versions yet" />
+
+    <TextView
+        android:id="@+id/empty_summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tl_space_xs"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/tl_space_l"
+        android:textAppearance="@style/TextAppearance.Turtle.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Download and install a Minecraft version to get started." />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/empty_action"
+        style="@style/Widget.Turtle.Button.Tonal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tl_space_l"
+        android:visibility="gone"
+        tools:text="Install new version"
+        tools:visibility="visible" />
+</merge>

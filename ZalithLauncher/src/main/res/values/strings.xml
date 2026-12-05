@@ -3242,4 +3242,8 @@
     <string name="note_weaver_room_size">Room size</string>
     <!-- Parameter slider in the NoteWeaver reverb effect -->
     <string name="note_weaver_damping">Damping</string>
+    <string name="unpack_screen_downloading_runtime">Downloading %1$s\u2026</string>
+    <string name="unpack_screen_downloading_runtime_progress">Downloading %1$s\u2026 %2$d%%</string>
+    <string name="unpack_screen_unpacking_runtime">Installing %1$s\u2026</string>
+    <string name="unpack_screen_runtime_download_failed">Could not download the Java runtime. Check your connection and try again.</string>
 </resources>

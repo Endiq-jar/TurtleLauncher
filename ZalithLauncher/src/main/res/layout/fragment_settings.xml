@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - settings hub (nav_settings).
+
+  Grouped Material 3 cards of SettingsRowView entries. Each entry either navigates
+  to a child screen, flips a switch, or shows the current value inline.
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/settings_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingHorizontal="@dimen/tl_screen_padding_h"
+    tools:context=".ui.screens.settings.SettingsFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/tl_space_s"
+        android:paddingBottom="@dimen/tl_space_xxl">
+
+        <!-- ===== Appearance ===== -->
+        <TextView
+            style="@style/Text.Turtle.SectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_s"
+            android:layout_marginBottom="@dimen/tl_space_s"
+            android:text="@string/xml_settings_header_appearance" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card.Settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_dark_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_light_mode_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/generic_follow_system"
+                    app:rowTitle="@string/xml_settings_dark_mode"
+                    app:rowType="value" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_color_theme"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_palette_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_color_theme"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_language"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_translate_filled"
+                    app:rowShowDivider="false"
+                    app:rowTitle="@string/xml_settings_language"
+                    app:rowType="value" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== Launcher ===== -->
+        <TextView
+            style="@style/Text.Turtle.SectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:layout_marginBottom="@dimen/tl_space_s"
+            android:text="@string/xml_settings_header_launcher" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card.Settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_fullscreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_fullscreen_filled"
+                    app:rowShowDivider="true"
+                    app:rowSummary="@string/xml_settings_fullscreen"
+                    app:rowTitle="@string/xml_settings_fullscreen"
+                    app:rowType="toggle" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_renderer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_video_settings"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/settings_tab_renderer"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_game"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_android_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/settings_tab_game"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_control"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_gamepad_filled"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/settings_tab_control"
+                    app:rowType="navigate" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_launcher_options"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_setting_launcher"
+                    app:rowShowDivider="false"
+                    app:rowTitle="@string/settings_tab_launcher"
+                    app:rowType="navigate" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== About ===== -->
+        <TextView
+            style="@style/Text.Turtle.SectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_l"
+            android:layout_marginBottom="@dimen/tl_space_s"
+            android:text="@string/settings_tab_info_about" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Turtle.Card.Settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_version"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_article_outlined"
+                    app:rowShowDivider="true"
+                    app:rowTitle="@string/xml_settings_version"
+                    app:rowType="value" />
+
+                <com.endiq.turtlelauncher.ui.widget.SettingsRowView
+                    android:id="@+id/row_about"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowIcon="@drawable/ic_copyright_outlined"
+                    app:rowShowDivider="false"
+                    app:rowTitle="@string/settings_tab_info_about"
+                    app:rowType="navigate" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/Text.Turtle.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/tl_space_xl"
+            android:gravity="center"
+            android:text="@string/xml_main_footer_unofficial"
+            android:textAppearance="@style/TextAppearance.Turtle.LabelSmall" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

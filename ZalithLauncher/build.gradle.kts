@@ -10,7 +10,6 @@ import java.util.*
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     id("com.google.devtools.ksp")
     id("kotlinx-serialization")
@@ -18,7 +17,17 @@ plugins {
     id("com.movtery.buildkeys")
 }
 
-val zalithPackageName = "com.movtery.zalithlauncher"
+/*
+ * Firebase Crashlytics + Google Services are applied conditionally: the `plugins {}` block
+ * cannot contain runtime logic, and a build without `google-services.json` must still work.
+ * Both plugins are declared `apply false` in the root build script.
+ */
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
+val turtlePackageName = "com.endiq.turtlelauncher"
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
 val launcherShortName = project.findProperty("launcher_short_name") as? String ?: error("The \"launcher_short_name\" property is not set in gradle.properties.")
@@ -210,7 +219,7 @@ androidComponents {
 }
 
 android {
-    namespace = zalithPackageName
+    namespace = turtlePackageName
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -219,21 +228,21 @@ android {
 
     signingConfigs {
         create("releaseBuild") {
-            storeFile = file("zalith_launcher.jks")
+            storeFile = file("turtle_launcher.jks")
             storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
-            keyAlias = "movtery_zalith"
+            keyAlias = "endiq_turtle"
             keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
         }
         create("debugBuild") {
-            storeFile = file("zalith_launcher_debug.jks")
+            storeFile = file("turtle_launcher_debug.jks")
             storePassword = defaultStorePassword
-            keyAlias = "movtery_zalith_debug"
+            keyAlias = "endiq_turtle_debug"
             keyPassword = defaultKeyPassword
         }
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
+        applicationId = turtlePackageName
         applicationIdSuffix = ".v2"
         minSdk = 26
         targetSdk = 34
@@ -301,7 +310,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
-        compose = true
+        // The whole UI is XML + ViewBinding; Compose is no longer used.
+        compose = false
+        viewBinding = true
         buildConfig = true
         prefab = true
     }
@@ -394,7 +405,7 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         optIn.addAll(
-            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "androidx.appcompat.app.AppCompatDelegate",
         )
     }
 }
@@ -410,28 +421,49 @@ buildKeys {
 }
 
 dependencies {
+    // --- Image loading: Coil (new screens) + Glide (legacy/old-launcher parity) ---
+    implementation(libs.glide)
+
+    // --- Logging ---
+    implementation(libs.timber)
+
+    // --- Animations ---
+    implementation(libs.lottie)
+
+    // --- DataStore ---
+    implementation(libs.androidx.datastore.preferences)
+
+    // --- ViewModel + LiveData ---
+    implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
+    implementation(libs.androidx.lifecycle.process)
+
+    // --- Firebase Crashlytics (BOM-pinned; no-op when the plugin is not applied) ---
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.analytics)
+
+    // --- Memory leak detection in debug builds only ---
+    debugImplementation(libs.leakcanary)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.nav3)
-    implementation(libs.androidx.activity.compose)
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    debugImplementation(libs.androidx.ui.tooling)
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.constraintlayout.compose)
-    implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
+    // --- View system UI ---
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.navigation.fragment.ktx)
+    implementation(libs.androidx.navigation.ui.ktx)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.viewpager2)
+    implementation(libs.androidx.preference.ktx)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.webkit)
     implementation(libs.documentfile)
-    implementation(libs.coil.compose)
+    implementation(libs.coil)
     implementation(libs.coil.gif)
     implementation(libs.coil.svg)
     implementation(libs.coil.network.ktor3)
@@ -440,9 +472,6 @@ dependencies {
     implementation(libs.material.color.utilities)
     implementation(libs.materialKolor)
     implementation(libs.reorderable)
-    implementation(libs.richtext.commonmark)
-    implementation(libs.richtext.ui)
-    implementation(libs.richtext.ui.material3)
     implementation(platform(libs.editor.bom))
     implementation(libs.editor)
     implementation(libs.editor.language.textmate)
@@ -496,12 +525,11 @@ dependencies {
     //Hilt
     implementation(libs.dagger.hilt.android)
     ksp(libs.dagger.hilt.android.compiler)
-    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.navigation.fragment)
     //Test
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver3)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
 }

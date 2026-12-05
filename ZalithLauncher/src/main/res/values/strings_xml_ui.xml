@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - strings introduced by the View (XML) UI.
+
+  The bulk of the UI text still lives in strings.xml (Weblate source). These are the
+  few labels the new Material 3 layouts need that had no equivalent before.
+-->
+<resources>
+
+    <!-- Navigation / main screen -->
+    <string name="nav_home">Home</string>
+    <string name="nav_versions">Versions</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="nav_download">Download</string>
+    <string name="nav_multiplayer">Multiplayer</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="xml_main_title">Turtle Launcher</string>
+    <string name="xml_main_footer_unofficial">Unofficial Modified Version</string>
+    <string name="xml_main_no_version">No version installed</string>
+    <string name="xml_main_no_version_summary">Open Versions to install Minecraft: Java Edition</string>
+    <string name="xml_main_no_account">Not signed in</string>
+    <string name="xml_main_no_account_summary">Tap to add a Minecraft account</string>
+    <string name="xml_main_version_section">Installed versions</string>
+    <string name="xml_main_quick_actions">Quick actions</string>
+
+    <!-- Versions -->
+    <string name="xml_versions_empty_title">No versions yet</string>
+    <string name="xml_versions_empty_summary">Download and install a Minecraft version to get started.</string>
+    <string name="xml_versions_action_install">Install new version</string>
+    <string name="xml_versions_action_import">Import from file</string>
+    <string name="xml_versions_filter_all">All</string>
+    <string name="xml_versions_item_play">Play</string>
+    <string name="xml_versions_item_manage">Manage</string>
+
+    <!-- Accounts -->
+    <string name="xml_accounts_empty_title">No accounts</string>
+    <string name="xml_accounts_empty_summary">Add a Microsoft or offline account to launch the game.</string>
+    <string name="xml_accounts_action_add">Add account</string>
+
+    <!-- Download -->
+    <string name="xml_download_search_hint">Search versions</string>
+    <string name="xml_download_type_release">Release</string>
+    <string name="xml_download_type_snapshot">Snapshot</string>
+    <string name="xml_download_type_old">Old</string>
+
+    <!-- Multiplayer -->
+    <string name="xml_multiplayer_room_name">Room name</string>
+    <string name="xml_multiplayer_room_code">Room code</string>
+    <string name="xml_multiplayer_action_create">Create room</string>
+    <string name="xml_multiplayer_action_join">Join room</string>
+
+    <!-- Settings -->
+    <string name="xml_settings_header_appearance">Appearance</string>
+    <string name="xml_settings_header_launcher">Launcher</string>
+    <string name="xml_settings_dark_mode">Dark theme</string>
+    <string name="xml_settings_color_theme">Color theme</string>
+    <string name="xml_settings_language">Language</string>
+    <string name="xml_settings_fullscreen">Fullscreen mode</string>
+    <string name="xml_settings_version">Version</string>
+    <string name="xml_settings_source_code">Source code</string>
+
+    <!-- Common UI -->
+    <string name="xml_loading">Loading…</string>
+    <string name="xml_empty">Nothing here yet</string>
+    <string name="xml_retry">Retry</string>
+    <string name="xml_version_tag_unknown">Unknown</string>
+
+    <!-- Splash / log panel / editor additions -->
+    <string name="xml_save">Save</string>
+    <string name="xml_game_log">Game log</string>
+    <string name="xml_log_autoscroll">Auto-scroll</string>
+    <string name="xml_loading">Loading\u2026</string>
+</resources>

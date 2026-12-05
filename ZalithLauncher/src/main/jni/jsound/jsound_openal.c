@@ -325,7 +325,7 @@ INT32 DAUDIO_GetDirectAudioDeviceDescription(INT32 mixerIndex, DirectAudioDevice
     description->deviceID = 0;
     description->maxSimulLines = 0;
     strncpy(description->name, "OpenAL Device", DAUDIO_STRING_LENGTH);
-    strncpy(description->vendor, "Zalith Launcher", DAUDIO_STRING_LENGTH);
+    strncpy(description->vendor, "Turtle Launcher", DAUDIO_STRING_LENGTH);
     strncpy(description->description, "OpenAL Soft output via libjsound", DAUDIO_STRING_LENGTH);
     strncpy(description->version, "1.0", DAUDIO_STRING_LENGTH);
     return TRUE;

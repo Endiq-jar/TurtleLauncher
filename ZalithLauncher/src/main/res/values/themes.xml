@@ -1,16 +1,166 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="AppTheme.ZalithLauncher" parent="Theme.Material3.Light.NoActionBar">
+<!--
+  Turtle Launcher - application themes.
+
+  Every activity is a plain AppCompatActivity hosting Material 3 Views
+  (MaterialToolbar, MaterialCardView, MaterialButton, TextInputLayout, ...).
+  Jetpack Compose is not used anywhere in this build.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ===================== Base theme ===================== -->
+    <style name="Base.Theme.TurtleLauncher" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Material 3 color roles -->
+        <item name="colorPrimary">@color/m3_primary</item>
+        <item name="colorOnPrimary">@color/m3_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_on_primary_container</item>
+
+        <item name="colorSecondary">@color/m3_secondary</item>
+        <item name="colorOnSecondary">@color/m3_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/m3_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_on_tertiary_container</item>
+
+        <item name="colorError">@color/m3_error</item>
+        <item name="colorOnError">@color/m3_on_error</item>
+        <item name="colorErrorContainer">@color/m3_error_container</item>
+        <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
+
+        <item name="android:colorBackground">@color/m3_background</item>
+        <item name="colorOnBackground">@color/m3_on_background</item>
+        <item name="colorSurface">@color/m3_surface</item>
+        <item name="colorOnSurface">@color/m3_on_surface</item>
+        <item name="colorSurfaceVariant">@color/m3_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/m3_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/m3_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/m3_inverse_on_surface</item>
+
+        <item name="colorOutline">@color/m3_outline</item>
+        <item name="colorOutlineVariant">@color/m3_outline_variant</item>
+        <item name="colorScrim">@color/m3_scrim</item>
+
+        <!-- Shape scale -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Turtle.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Turtle.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Turtle.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Turtle.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Turtle.ExtraLarge</item>
+
+        <!-- Typography -->
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Turtle.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Turtle.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Turtle.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Turtle.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Turtle.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Turtle.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Turtle.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Turtle.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Turtle.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Turtle.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Turtle.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Turtle.LabelSmall</item>
+
+        <!-- Window -->
+        <item name="android:windowBackground">@color/m3_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="29">false</item>
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
+
+        <!-- Material widgets -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Turtle.AlertDialog</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Turtle.BottomSheet</item>
+        <item name="toolbarStyle">@style/Widget.Turtle.Toolbar</item>
+        <item name="snackbarStyle">@style/Widget.Turtle.Snackbar</item>
+    </style>
+
+    <!-- The theme referenced by AndroidManifest -->
+    <style name="AppTheme.TurtleLauncher" parent="Base.Theme.TurtleLauncher">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
     </style>
-    <style name="AppTheme.SplashScreen" parent="@style/Theme.SplashScreen">
-        <item name="postSplashScreenTheme">@style/AppTheme.ZalithLauncher</item>
+
+    <!-- Splash screen theme (androidx.core:core-splashscreen) -->
+    <style name="AppTheme.SplashScreen" parent="Theme.SplashScreen">
+        <item name="postSplashScreenTheme">@style/AppTheme.TurtleLauncher</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_launcher</item>
         <item name="windowSplashScreenAnimationDuration">200</item>
+        <item name="windowSplashScreenBackground">@color/m3_background</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowContentOverlay">@null</item>
+    </style>
+
+    <!-- Theme used inside game / fullscreen activities with no system bars -->
+    <style name="AppTheme.FullScreen" parent="Base.Theme.TurtleLauncher">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- Theme for activities that show a MaterialToolbar -->
+    <style name="AppTheme.Toolbar" parent="Base.Theme.TurtleLauncher">
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- ===================== Overlays ===================== -->
+    <style name="ThemeOverlay.Turtle.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Turtle</item>
+    </style>
+
+    <style name="MaterialAlertDialog.Turtle" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.Turtle.ExtraLarge</item>
+    </style>
+
+    <style name="ThemeOverlay.Turtle.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Turtle.BottomSheet</item>
+    </style>
+
+    <style name="Widget.Turtle.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/ShapeAppearance.Turtle.ExtraLarge</item>
+        <item name="backgroundTint">@color/m3_surface_container_low</item>
+    </style>
+
+    <style name="Widget.Turtle.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.Turtle.TitleLarge</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.Turtle.BodyMedium</item>
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <style name="Widget.Turtle.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/m3_inverse_surface</item>
+        <item name="android:textColor">@color/m3_inverse_on_surface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Turtle.Small</item>
+    </style>
+
+    <!-- ===================== Shapes ===================== -->
+    <style name="ShapeAppearance.Turtle.ExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">4dp</item>
+    </style>
+    <style name="ShapeAppearance.Turtle.Small" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+    <style name="ShapeAppearance.Turtle.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.Turtle.Large" parent="ShapeAppearance.Material3.Corner.Large">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="ShapeAppearance.Turtle.ExtraLarge" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
     </style>
 </resources>

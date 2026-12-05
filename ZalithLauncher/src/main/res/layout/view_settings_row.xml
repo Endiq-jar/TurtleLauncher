@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - settings row.
+  Inflated by SettingsRowView (compute view), never used directly.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/tl_list_item_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/tl_card_padding"
+        android:paddingVertical="@dimen/tl_space_m">
+
+        <ImageView
+            android:id="@+id/row_icon"
+            android:layout_width="@dimen/tl_list_icon_size"
+            android:layout_height="@dimen/tl_list_icon_size"
+            android:contentDescription="@null"
+            app:tint="?attr/colorOnSurfaceVariant"
+            tools:src="@drawable/ic_settings_filled" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/tl_space_l"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/row_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Turtle.TitleMedium"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Dark theme" />
+
+            <TextView
+                android:id="@+id/row_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tl_space_xxs"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Turtle.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Follow the system setting" />
+        </LinearLayout>
+
+        <!-- Switch variant -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/row_switch"
+            style="@style/Widget.Turtle.Switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/tl_space_m"
+            android:visibility="gone" />
+
+        <!-- Trailing value variant -->
+        <TextView
+            android:id="@+id/row_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/tl_space_m"
+            android:maxWidth="140dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Turtle.BodyMedium"
+            android:textColor="?attr/colorPrimary"
+            android:visibility="gone"
+            tools:text="Material You"
+            tools:visibility="visible" />
+
+        <!-- Navigate chevron -->
+        <ImageView
+            android:id="@+id/row_chevron"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="@dimen/tl_space_s"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_arrow_right_rounded"
+            app:tint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <!-- Slider variant, sits below the title block -->
+    <com.google.android.material.slider.Slider
+        android:id="@+id/row_slider"
+        style="@style/Widget.Turtle.Slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/tl_card_padding"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <View
+        android:id="@+id/row_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="56dp"
+        android:background="@drawable/bg_divider" />
+</merge>

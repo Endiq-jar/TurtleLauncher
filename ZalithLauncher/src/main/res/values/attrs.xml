@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - custom view attributes for the compound views -->
+<resources>
+
+    <!-- SettingsRowView -->
+    <declare-styleable name="SettingsRowView">
+        <attr name="rowTitle" format="string" />
+        <attr name="rowSummary" format="string" />
+        <attr name="rowIcon" format="reference" />
+        <attr name="rowType" format="enum">
+            <!-- Plain row: shows a chevron, selection opens a sub screen -->
+            <enum name="navigate" value="0" />
+            <!-- Switch row -->
+            <enum name="toggle" value="1" />
+            <!-- Slider row, value shown on the trailing edge -->
+            <enum name="slider" value="2" />
+            <!-- Row with a trailing value label (e.g. current selection) -->
+            <enum name="value" value="3" />
+        </attr>
+        <attr name="rowShowDivider" format="boolean" />
+    </declare-styleable>
+
+    <!-- VersionCardView (hero card on the home screen) -->
+    <declare-styleable name="VersionCardView">
+        <attr name="cardVersionName" format="string" />
+        <attr name="cardVersionSummary" format="string" />
+    </declare-styleable>
+
+    <!-- EmptyStateView -->
+    <declare-styleable name="EmptyStateView">
+        <attr name="emptyIcon" format="reference" />
+        <attr name="emptyTitle" format="string" />
+        <attr name="emptySummary" format="string" />
+        <attr name="emptyActionText" format="string" />
+    </declare-styleable>
+</resources>

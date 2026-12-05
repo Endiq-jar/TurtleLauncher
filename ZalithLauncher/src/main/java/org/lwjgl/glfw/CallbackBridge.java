@@ -1,7 +1,7 @@
 package org.lwjgl.glfw;
 
-import static com.movtery.zalithlauncher.bridge.ZLBridgeStatesKt.CURSOR_DISABLED;
-import static com.movtery.zalithlauncher.bridge.ZLBridgeStatesKt.CURSOR_ENABLED;
+import static com.endiq.turtlelauncher.bridge.ZLBridgeStatesKt.CURSOR_DISABLED;
+import static com.endiq.turtlelauncher.bridge.ZLBridgeStatesKt.CURSOR_ENABLED;
 
 import android.content.ClipData;
 import android.content.ClipDescription;
@@ -17,16 +17,16 @@ import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
 import com.movtery.inputmap.keycodes.LwjglGlfwKeycode;
-import com.movtery.zalithlauncher.BuildKeys;
-import com.movtery.zalithlauncher.bridge.CursorShape;
-import com.movtery.zalithlauncher.bridge.LoggerBridge;
-import com.movtery.zalithlauncher.bridge.NativeLibraryLoader;
-import com.movtery.zalithlauncher.bridge.ZLBridgeStates;
-import com.movtery.zalithlauncher.bridge.ZLNativeInvoker;
-import com.movtery.zalithlauncher.context.ContextsKt;
-import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode;
-import com.movtery.zalithlauncher.game.sdl.DirectGamepadEnableHandler;
-import com.movtery.zalithlauncher.game.sdl.SdlBridge;
+import com.endiq.turtlelauncher.BuildKeys;
+import com.endiq.turtlelauncher.bridge.CursorShape;
+import com.endiq.turtlelauncher.bridge.LoggerBridge;
+import com.endiq.turtlelauncher.bridge.NativeLibraryLoader;
+import com.endiq.turtlelauncher.bridge.ZLBridgeStates;
+import com.endiq.turtlelauncher.bridge.ZLNativeInvoker;
+import com.endiq.turtlelauncher.context.ContextsKt;
+import com.endiq.turtlelauncher.game.input.EfficientAndroidLWJGLKeycode;
+import com.endiq.turtlelauncher.game.sdl.DirectGamepadEnableHandler;
+import com.endiq.turtlelauncher.game.sdl.SdlBridge;
 
 import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;
@@ -92,7 +92,7 @@ public class CallbackBridge {
     @Keep
     public static boolean notifyLauncher(int type, int... action) {
         if (action == null || action.length == 0) {
-            LoggerBridge.append("ZalithLauncher: SDL notification has no action");
+            LoggerBridge.append("TurtleLauncher: SDL notification has no action");
             return false;
         }
         switch (type) {
@@ -102,13 +102,13 @@ public class CallbackBridge {
                         return true;
                     }
                     try {
-                        LoggerBridge.append("ZalithLauncher: loading SDL3");
+                        LoggerBridge.append("TurtleLauncher: loading SDL3");
                         System.loadLibrary("SDL3");
-                        LoggerBridge.append("ZalithLauncher: loading SDL2");
+                        LoggerBridge.append("TurtleLauncher: loading SDL2");
                         System.loadLibrary("SDL2");
-                        LoggerBridge.append("ZalithLauncher: setting up SDL JNI");
+                        LoggerBridge.append("TurtleLauncher: setting up SDL JNI");
                         SdlBridge.setupJNI();
-                        LoggerBridge.append("ZalithLauncher: binding SDL surface");
+                        LoggerBridge.append("TurtleLauncher: binding SDL surface");
                         SdlBridge.setSdlEnabled(true);
                         SDLSurface surface = SDLActivity.getSDLSurface();
                         if (surface != null) {
@@ -117,14 +117,14 @@ public class CallbackBridge {
                                 surface.nativeResize(windowWidth, windowHeight);
                             }
                         }
-                        LoggerBridge.append("ZalithLauncher: SDL support enabled!");
+                        LoggerBridge.append("TurtleLauncher: SDL support enabled!");
                         return true;
                     } catch (Throwable e) {
                         SdlBridge.setSdlEnabled(false);
                         SdlBridge.clearSdlInitialized();
                         StringWriter trace = new StringWriter();
                         e.printStackTrace(new PrintWriter(trace));
-                        LoggerBridge.append("ZalithLauncher: SDL launcher integration is unavailable:\n" + trace);
+                        LoggerBridge.append("TurtleLauncher: SDL launcher integration is unavailable:\n" + trace);
                     }
                 }
                 if (action[0] == ACTION_SEND_TEXTBOX_RECT) {
@@ -442,7 +442,7 @@ public class CallbackBridge {
     @SuppressWarnings("unused")
     @Keep
     private static void onDirectInputEnable() {
-        LoggerBridge.append("ZalithLauncher: Direct gamepad input enabled");
+        LoggerBridge.append("TurtleLauncher: Direct gamepad input enabled");
         sGamepadDirectInput = true;
         DirectGamepadEnableHandler enableHandler =
                 sDirectGamepadEnableHandler == null ? null : sDirectGamepadEnableHandler.get();

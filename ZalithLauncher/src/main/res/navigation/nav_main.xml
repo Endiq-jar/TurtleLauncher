@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - navigation graph.
+
+  Mirrors the Compose NormalNavKey / TitledNavKey model of the original app,
+  collapsed onto the Navigation Component. Nested Compose sub-stacks are now
+  child fragments (settings pages) or plain destinations.
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_main"
+    app:startDestination="@id/nav_home">
+
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="com.endiq.turtlelauncher.ui.screens.home.HomeFragment"
+        android:label="@string/nav_home"
+        tools:layout="@layout/fragment_home">
+
+        <action
+            android:id="@+id/action_home_to_versions"
+            app:destination="@id/nav_versions" />
+        <action
+            android:id="@+id/action_home_to_download"
+            app:destination="@id/nav_download" />
+        <action
+            android:id="@+id/action_home_to_multiplayer"
+            app:destination="@id/nav_multiplayer" />
+        <action
+            android:id="@+id/action_home_to_settings"
+            app:destination="@id/nav_settings" />
+        <action
+            android:id="@+id/action_home_to_accounts"
+            app:destination="@id/nav_accounts" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_versions"
+        android:name="com.endiq.turtlelauncher.ui.screens.versions.VersionsFragment"
+        android:label="@string/page_title_version_list"
+        tools:layout="@layout/fragment_versions">
+
+        <action
+            android:id="@+id/action_versions_to_download"
+            app:destination="@id/nav_download" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/nav_accounts"
+        android:name="com.endiq.turtlelauncher.ui.screens.accounts.AccountsFragment"
+        android:label="@string/page_title_account_list"
+        tools:layout="@layout/fragment_accounts" />
+
+    <fragment
+        android:id="@+id/nav_download"
+        android:name="com.endiq.turtlelauncher.ui.screens.download.DownloadFragment"
+        android:label="@string/nav_download"
+        tools:layout="@layout/fragment_download" />
+
+    <fragment
+        android:id="@+id/nav_multiplayer"
+        android:name="com.endiq.turtlelauncher.ui.screens.multiplayer.MultiplayerFragment"
+        android:label="@string/nav_multiplayer"
+        tools:layout="@layout/fragment_multiplayer" />
+
+    <fragment
+        android:id="@+id/nav_settings"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.SettingsFragment"
+        android:label="@string/nav_settings"
+        tools:layout="@layout/fragment_settings">
+
+        <action
+            android:id="@+id/action_settings_to_about"
+            app:destination="@id/nav_about" />
+        <action
+            android:id="@+id/action_settings_to_renderer"
+            app:destination="@id/nav_settings_renderer" />
+        <action
+            android:id="@+id/action_settings_to_game"
+            app:destination="@id/nav_settings_game" />
+        <action
+            android:id="@+id/action_settings_to_control"
+            app:destination="@id/nav_settings_control" />
+        <action
+            android:id="@+id/action_settings_to_launcher"
+            app:destination="@id/nav_settings_launcher" />
+    </fragment>
+
+    <!-- Settings sub-pages (were nested Compose NavBackStacks) -->
+    <fragment
+        android:id="@+id/nav_settings_renderer"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.RendererSettingsFragment"
+        android:label="@string/settings_tab_renderer"
+        tools:layout="@layout/fragment_settings_renderer" />
+
+    <fragment
+        android:id="@+id/nav_settings_game"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.GameSettingsFragment"
+        android:label="@string/settings_tab_game"
+        tools:layout="@layout/fragment_settings_game" />
+
+    <fragment
+        android:id="@+id/nav_settings_control"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.ControlSettingsFragment"
+        android:label="@string/settings_tab_control"
+        tools:layout="@layout/fragment_settings_control" />
+
+    <fragment
+        android:id="@+id/nav_settings_launcher"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.LauncherSettingsFragment"
+        android:label="@string/settings_tab_launcher"
+        tools:layout="@layout/fragment_settings_launcher" />
+
+    <fragment
+        android:id="@+id/nav_about"
+        android:name="com.endiq.turtlelauncher.ui.screens.settings.AboutFragment"
+        android:label="@string/settings_tab_info_about"
+        tools:layout="@layout/fragment_about" />
+
+    <dialog
+        android:id="@+id/nav_web"
+        android:name="com.endiq.turtlelauncher.ui.screens.common.WebScreenFragment"
+        android:label="@string/generic_open_link"
+        tools:layout="@layout/dialog_web" />
+</navigation>

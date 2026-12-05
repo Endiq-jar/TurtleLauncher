@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - installed version row.
+
+  Bound by VersionListAdapter (RecyclerView / ListAdapter).
+-->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/version_card"
+    style="@style/Widget.Turtle.Card.Elevated"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/tl_card_gap"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/tl_version_card_height"
+        android:orientation="horizontal"
+        android:padding="@dimen/tl_space_m">
+
+        <!-- Version icon / loader avatar -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/version_icon"
+            android:layout_width="@dimen/tl_version_icon_size"
+            android:layout_height="@dimen/tl_version_icon_size"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_box"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Turtle.Medium" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/tl_space_m"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/version_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Turtle.TitleMedium"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="1.21.4 — Fabric" />
+
+            <TextView
+                android:id="@+id/version_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tl_space_xxs"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Turtle.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Fabric 0.16.9 · installed 14 Nov 2026" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tl_space_xs"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/version_tag"
+                    style="@style/Widget.Turtle.StatusLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Fabric" />
+
+                <TextView
+                    android:id="@+id/version_tag_secondary"
+                    style="@style/Widget.Turtle.StatusLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/tl_space_xs"
+                    android:visibility="gone"
+                    tools:text="Modded"
+                    tools:visibility="visible" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/version_play"
+            style="@style/Widget.Turtle.Button.Tonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/tl_space_s"
+            android:minWidth="0dp"
+            android:text="@string/xml_versions_item_play"
+            app:icon="@drawable/ic_play_arrow_filled" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/version_more"
+            style="@style/Widget.Turtle.Button.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/generic_more"
+            app:icon="@drawable/ic_more_vert" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

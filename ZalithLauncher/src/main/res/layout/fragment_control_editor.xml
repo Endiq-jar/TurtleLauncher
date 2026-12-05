@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - control layout editor.
+  The draggable widget canvas is drawn by ControlCanvasView.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    tools:context=".ui.fragments.ControlEditorFragment">
+
+    <com.endiq.turtlelauncher.ui.widget.ControlCanvasView
+        android:id="@+id/control_editor_canvas"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/control_editor_save"
+        style="@style/Widget.Turtle.ExtendedFloatingActionButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/tl_space_l"
+        android:text="@string/xml_save"
+        app:icon="@drawable/ic_check" />
+</FrameLayout>

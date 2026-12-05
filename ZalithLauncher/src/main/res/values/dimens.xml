@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - dimens -->
+<resources>
+    <!-- Spacing scale (4dp grid) -->
+    <dimen name="tl_space_xxs">2dp</dimen>
+    <dimen name="tl_space_xs">4dp</dimen>
+    <dimen name="tl_space_s">8dp</dimen>
+    <dimen name="tl_space_m">12dp</dimen>
+    <dimen name="tl_space_l">16dp</dimen>
+    <dimen name="tl_space_xl">24dp</dimen>
+    <dimen name="tl_space_xxl">32dp</dimen>
+
+    <!-- Screen padding -->
+    <dimen name="tl_screen_padding_h">16dp</dimen>
+    <dimen name="tl_screen_padding_v">12dp</dimen>
+
+    <!-- Cards -->
+    <dimen name="tl_card_corner">16dp</dimen>
+    <dimen name="tl_card_padding">16dp</dimen>
+    <dimen name="tl_card_gap">8dp</dimen>
+
+    <!-- Lists -->
+    <dimen name="tl_list_item_height">64dp</dimen>
+    <dimen name="tl_list_icon_size">24dp</dimen>
+    <dimen name="tl_list_thumb_size">48dp</dimen>
+
+    <!-- Toolbar -->
+    <dimen name="tl_toolbar_height">64dp</dimen>
+    <dimen name="tl_toolbar_icon">24dp</dimen>
+
+    <!-- Dialogs -->
+    <dimen name="tl_dialog_max_width">480dp</dimen>
+    <dimen name="tl_dialog_max_height">0.85</dimen>
+
+    <!-- Version card -->
+    <dimen name="tl_version_card_height">88dp</dimen>
+    <dimen name="tl_version_icon_size">56dp</dimen>
+
+    <!-- Touch targets -->
+    <dimen name="tl_touch_target">48dp</dimen>
+
+    <!-- Radii -->
+    <dimen name="tl_radius_small">8dp</dimen>
+    <dimen name="tl_radius_medium">12dp</dimen>
+    <dimen name="tl_radius_large">16dp</dimen>
+    <dimen name="tl_radius_xlarge">28dp</dimen>
+
+    <!-- Elevation -->
+    <dimen name="tl_elevation_card">1dp</dimen>
+    <dimen name="tl_elevation_fab">6dp</dimen>
+</resources>

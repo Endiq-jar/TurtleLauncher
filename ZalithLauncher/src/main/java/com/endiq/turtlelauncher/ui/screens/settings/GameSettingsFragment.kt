@@ -60,7 +60,7 @@ class GameSettingsFragment : BaseScreenFragment() {
         binding.rowJvmArgs.setOnClickListener { showJvmArgsDialog() }
 
         // Game directory
-        binding.rowGameDirectory.setValueText(getGameHome().absolutePath)
+        binding.rowGameDirectory.setValueText(getGameHome())
     }
 
     private fun showJavaRuntimeDialog() {

@@ -45,7 +45,6 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.jakewharton.processphoenix.ProcessPhoenix
@@ -85,6 +84,7 @@ import com.endiq.turtlelauncher.ui.fragments.GameOverlayFragment
 import com.endiq.turtlelauncher.setting.enums.ResolutionRule
 import com.endiq.turtlelauncher.terracotta.TerracottaVPNService
 import com.endiq.turtlelauncher.ui.base.BaseAppCompatActivity
+import com.endiq.turtlelauncher.ui.base.BaseViewActivity
 import com.endiq.turtlelauncher.ui.control.input.InputMagnifierState
 import com.endiq.turtlelauncher.ui.control.input.TextInputMode
 import com.endiq.turtlelauncher.ui.screens.game.elements.OpenFolderOperation
@@ -94,7 +94,6 @@ import com.endiq.turtlelauncher.utils.computeGameRenderSize
 import com.endiq.turtlelauncher.utils.device.PhysicalMouseChecker
 import com.endiq.turtlelauncher.utils.getDisplayFriendlyRes
 import com.endiq.turtlelauncher.utils.getParcelableSafely
-import com.endiq.turtlelauncher.utils.rememberGameRenderSize
 import com.endiq.turtlelauncher.viewmodel.ErrorViewModel
 import com.endiq.turtlelauncher.viewmodel.EventViewModel
 import com.endiq.turtlelauncher.viewmodel.GamepadViewModel
@@ -445,6 +444,73 @@ class VMActivity : BaseViewActivity(), SurfaceTextureListener {
 
         magnifierFrame = captured.copy(captured.config ?: Bitmap.Config.ARGB_8888, true)
         magnifierFrameVersion++
+    }
+
+    /** 已请求的目标刷新率，0 表示未请求 */
+    private var requestedRefreshRate = 0f
+
+    /** 显示模式变化且当前刷新率低于请求档位时重新选档（如切换分辨率后，同分辨率的最高档位变了） */
+    private val displayListener = object : DisplayManager.DisplayListener {
+        private var lastRequestAt = 0L
+
+        override fun onDisplayAdded(displayId: Int) {}
+
+        override fun onDisplayRemoved(displayId: Int) {}
+
+        override fun onDisplayChanged(displayId: Int) {
+            if (SystemClock.uptimeMillis() - lastRequestAt < 1000L) return // 1 秒冷却防御部分 ROM 频繁回调
+            val display = currentDisplay() ?: return
+            if (
+                display.displayId != displayId ||
+                requestedRefreshRate <= 0f ||
+                display.mode.refreshRate >= requestedRefreshRate - 0.1f
+            ) return
+            lastRequestAt = SystemClock.uptimeMillis()
+            applyMaxRefreshRatePolicy()
+        }
+    }
+
+    /** 应用“请求最高刷新率”策略 */
+    fun applyMaxRefreshRatePolicy() {
+        val display = currentDisplay() ?: return
+        if (!RendererSettings.requestMaxRefreshRate.getValue()) {
+            requestedRefreshRate = 0f
+            setPreferredDisplayModeId(0)
+            return
+        }
+        val best = maxRefreshRateMode(display)
+        requestedRefreshRate = best.refreshRate
+        setPreferredDisplayModeId(best.modeId)
+    }
+
+    /** 当前关联的 Display；API 30 前走已废弃的 getDefaultDisplay */
+    private fun currentDisplay(): Display? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display
+        else @Suppress("DEPRECATION") windowManager.defaultDisplay
+    }
+
+    /** 在与当前模式同分辨率的档位中取最高刷新率档（只比同分辨率，避免选到低分辨率高刷档） */
+    private fun maxRefreshRateMode(display: Display): Display.Mode {
+        val current = display.mode
+        return display.supportedModes.fold(current) { best, mode ->
+            if (mode.physicalWidth == current.physicalWidth &&
+                mode.physicalHeight == current.physicalHeight &&
+                mode.refreshRate > best.refreshRate
+            ) mode else best
+        }
+    }
+
+    /** modeId 传 0 表示清除窗口的显示模式偏好 */
+    private fun setPreferredDisplayModeId(modeId: Int) {
+        val attributes = window.attributes
+        if (attributes.preferredDisplayModeId == modeId) return
+        attributes.preferredDisplayModeId = modeId
+        window.attributes = attributes
+    }
+
+    override fun onDestroy() {
+        getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener)
+        super.onDestroy()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -36,7 +36,7 @@ sealed interface AndroidStringText {
 
     /** A string resource, optionally with format arguments (which may be nested). */
     data class StringRes(
-        @param:StringRes val key: Int,
+        @param:androidx.annotation.StringRes val key: Int,
         val args: Array<out Any>?
     ) : AndroidStringText {
         override fun equals(other: Any?): Boolean {

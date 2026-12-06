@@ -100,18 +100,18 @@ class SplashActivity : BaseViewActivity() {
      */
     private fun switchScreen(screen: SplashOperation) {
         if (!::splashProgress.isInitialized) return
-        splashErrorContainer.isVisible = screen is SplashOperation.ArchMismatch
+        splashErrorContainer.isVisible = screen == SplashOperation.ArchMismatch
         when (screen) {
-            is SplashOperation.Loading -> {
+            SplashOperation.Loading -> {
                 splashProgress.isIndeterminate = true
                 splashStatus.text = getString(R.string.xml_loading)
                 splashDetail.text = ""
             }
-            is SplashOperation.Unpacking -> {
+            SplashOperation.Unpacking -> {
                 splashProgress.isIndeterminate = false
                 splashStatus.text = getString(R.string.generic_unpacking)
             }
-            is SplashOperation.ArchMismatch -> {
+            SplashOperation.ArchMismatch -> {
                 splashErrorTitle.text = getString(R.string.generic_error)
                 splashErrorDetail.text = getString(R.string.generic_warning)
             }

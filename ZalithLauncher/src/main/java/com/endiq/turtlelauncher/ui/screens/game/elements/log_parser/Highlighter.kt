@@ -154,7 +154,7 @@ class LogHighlighter(
                     if (LogParseCore.isIndependentNumber(logText, i, segment.length)) {
                         builder.styled(segment, numberColor)
                     } else {
-                        append(segment)
+                        builder.append(segment)
                     }
                     i += segment.length
                     continue
@@ -169,7 +169,7 @@ class LogHighlighter(
                 continue
             }
 
-            append(logText[i])
+            builder.append(logText[i])
             i++
         }
     }

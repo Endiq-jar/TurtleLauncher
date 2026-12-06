@@ -57,6 +57,7 @@ import com.endiq.turtlelauncher.ui.screens.main.control_editor.edit_widget.Selec
 import com.endiq.turtlelauncher.ui.screens.main.control_editor.style_cabinet.OpenCabinetSource
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -864,14 +865,17 @@ class EditorViewModel : ViewModel() {
         val height: Float
     )
 
+    /** Bumped whenever widget geometry or selection changes so views can redraw. */
+    val revision = MutableStateFlow(0)
+
     /** Widgets of the active layer, top layer first. */
     fun layoutWidgets(): List<CanvasWidget> {
         val layer = selectedLayer ?: observableLayout.layers.value.firstOrNull() ?: return emptyList()
         val out = mutableListOf<CanvasWidget>()
 
         layer.normalButtons.value.forEach { button ->
-            val position = button.renderPosition
-            val size = button.renderSize
+            val position = button.position
+            val size = button.buttonSize
             out += CanvasWidget(
                 label = "Button",
                 left = position.xPercentage(),
@@ -881,8 +885,8 @@ class EditorViewModel : ViewModel() {
             )
         }
         layer.joystickButtons.value.forEach { joystick ->
-            val position = joystick.renderPosition
-            val size = joystick.renderSize
+            val position = joystick.position
+            val size = joystick.buttonSize
             out += CanvasWidget(
                 label = "Joystick",
                 left = position.xPercentage(),
@@ -892,8 +896,8 @@ class EditorViewModel : ViewModel() {
             )
         }
         layer.textBoxes.value.forEach { textBox ->
-            val position = textBox.renderPosition
-            val size = textBox.renderSize
+            val position = textBox.position
+            val size = textBox.buttonSize
             out += CanvasWidget(
                 label = "Text",
                 left = position.xPercentage(),
@@ -908,6 +912,7 @@ class EditorViewModel : ViewModel() {
     /** Picks the widget at [index] so its handles are shown. */
     fun selectWidget(index: Int) {
         selectedWidgetIndex = index
+        revision.value++
     }
 
     /** Moves the widget at [index] to the given normalised position. */
@@ -924,11 +929,13 @@ class EditorViewModel : ViewModel() {
     fun resizeWidget(index: Int, width: Float, height: Float) {
         updateWidgetGeometry(index) { position, size ->
             position to ButtonSize(
-                type = ButtonSize.Type.PERCENTAGE,
+                type = ButtonSize.Type.Percentage,
                 widthDp = size.widthDp,
                 heightDp = size.heightDp,
                 widthPercentage = (width.coerceIn(0f, 1f) * 10000f).toInt(),
-                heightPercentage = (height.coerceIn(0f, 1f) * 10000f).toInt()
+                heightPercentage = (height.coerceIn(0f, 1f) * 10000f).toInt(),
+                widthReference = ButtonSize.Reference.ScreenWidth,
+                heightReference = ButtonSize.Reference.ScreenHeight
             )
         }
     }
@@ -951,21 +958,22 @@ class EditorViewModel : ViewModel() {
         val (position, size) = when {
             index < buttons.size -> {
                 val widget = buttons[index]
-                block(widget.renderPosition, widget.renderSize)
+                block(widget.position, widget.buttonSize)
             }
             index < buttons.size + joysticks.size -> {
                 val widget = joysticks[index - buttons.size]
-                block(widget.renderPosition, widget.renderSize)
+                block(widget.position, widget.buttonSize)
             }
             index < buttons.size + joysticks.size + texts.size -> {
                 val widget = texts[index - buttons.size - joysticks.size]
-                block(widget.renderPosition, widget.renderSize)
+                block(widget.position, widget.buttonSize)
             }
             else -> return
         }
         // The renderer reads geometry straight from the observable widget, so the editor
         // only has to publish the new values back.
         applyGeometry(layer, index, position, size)
+        revision.value++
     }
 
     private fun applyGeometry(
@@ -979,16 +987,16 @@ class EditorViewModel : ViewModel() {
         val texts = layer.textBoxes.value
         when {
             index < buttons.size -> {
-                buttons[index].putRenderPosition(position)
-                size?.let { buttons[index].putWidgetSize(it) }
+                buttons[index].position = position
+                size?.let { buttons[index].buttonSize = it }
             }
             index < buttons.size + joysticks.size -> {
-                joysticks[index - buttons.size].putRenderPosition(position)
-                size?.let { joysticks[index - buttons.size].putWidgetSize(it) }
+                joysticks[index - buttons.size].position = position
+                size?.let { joysticks[index - buttons.size].buttonSize = it }
             }
             index < buttons.size + joysticks.size + texts.size -> {
-                texts[index - buttons.size - joysticks.size].putRenderPosition(position)
-                size?.let { texts[index - buttons.size - joysticks.size].putWidgetSize(it) }
+                texts[index - buttons.size - joysticks.size].position = position
+                size?.let { texts[index - buttons.size - joysticks.size].buttonSize = it }
             }
         }
     }

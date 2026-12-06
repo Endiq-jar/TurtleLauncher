@@ -49,7 +49,7 @@ class SettingsRowView @JvmOverloads constructor(
     private val iconView: ImageView
     private val titleView: TextView
     private val summaryView: TextView
-    private val switchView: MaterialSwitch
+    private lateinit var switchView: MaterialSwitch
     private val valueView: TextView
     private val chevronView: ImageView
     private val sliderView: Slider

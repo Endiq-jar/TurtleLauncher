@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 class DownloadFragment : BaseScreenFragment() {
 
     private lateinit var binding: FragmentDownloadBinding
-    private val adapter = DownloadVersionAdapter()
+    private val adapter by lazy { DownloadVersionAdapter() }
 
     private var allVersions: List<MinecraftVersion> = emptyList()
     private var query: String = ""

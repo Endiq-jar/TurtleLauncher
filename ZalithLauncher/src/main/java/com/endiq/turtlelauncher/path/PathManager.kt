@@ -66,6 +66,7 @@ class PathManager {
         lateinit var FILE_LAUNCHER_BACKGROUND: File
         lateinit var FILE_TERRACOTTA_LOG: File
         lateinit var FILE_SPONSORS_CACHE: File
+        lateinit var FILE_CTRLDEF_FILE: String
 
         fun refreshPaths(context: Context) {
             DIR_FILES_PRIVATE = context.filesDir
@@ -112,6 +113,7 @@ class PathManager {
             FILE_LAUNCHER_BACKGROUND = File(DIR_BACKGROUND, "background01.file")
             FILE_TERRACOTTA_LOG = File(DIR_FILES_EXTERNAL, "terracotta.log")
             FILE_SPONSORS_CACHE = File(DIR_CACHE, "monthly_sponsors.json")
+            FILE_CTRLDEF_FILE = File(DIR_CONTROL_LAYOUTS, "default_layout.json").absolutePath
 
             createDirs()
             handleLegacy()

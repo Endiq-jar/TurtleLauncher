@@ -32,7 +32,7 @@ import com.google.android.material.textfield.TextInputEditText
 sealed class SettingsEntry {
 
     /** Title shown as the row label. */
-    @StringRes
+    @get:StringRes
     abstract val titleRes: Int
 
     /** Optional secondary line. */
@@ -85,7 +85,8 @@ sealed class SettingsEntry {
      */
     data class IntSlider(
         @StringRes override val titleRes: Int,
-        val unit: AbstractSettingUnit<Int?>,
+        /** Accepts both IntSettingUnit (Int) and NullableIntSettingUnit (Int?). */
+        val unit: AbstractSettingUnit<*>,
         val from: Int,
         val to: Int,
         val step: Int = 1,
@@ -94,7 +95,7 @@ sealed class SettingsEntry {
         val suffix: String = ""
     ) : SettingsEntry() {
         override fun valueText(context: Context): CharSequence =
-            (unit.getValue() ?: from).toString() + suffix
+            ((unit.getValue() as? Int) ?: from).toString() + suffix
     }
 
     /**
@@ -244,7 +245,7 @@ object SettingsRenderer {
 
             is SettingsEntry.IntSlider -> {
                 row.rowType = SettingsRowView.RowType.SLIDER
-                val current = (entry.unit.getValue() ?: entry.from).toFloat()
+                val current = ((entry.unit.getValue() as? Int) ?: entry.from).toFloat()
                 row.configureSlider(
                     valueFrom = entry.from.toFloat(),
                     valueTo = entry.to.toFloat(),
@@ -253,7 +254,8 @@ object SettingsRenderer {
                 )
                 row.setValueText(entry.valueText(context))
                 row.onSliderChange = { value ->
-                    entry.unit.save(value.toInt())
+                    @Suppress("UNCHECKED_CAST")
+                    (entry.unit as AbstractSettingUnit<Int>).save(value.toInt())
                     row.setValueText("${value.toInt()}${entry.suffix}")
                 }
             }

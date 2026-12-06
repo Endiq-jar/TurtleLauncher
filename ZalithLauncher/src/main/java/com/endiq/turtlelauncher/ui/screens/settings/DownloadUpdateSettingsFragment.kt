@@ -34,7 +34,11 @@ class DownloadUpdateSettingsFragment : SettingsPageFragment() {
         SettingsEntry.Toggle(R.string.xml_setting_quit_launcher, LauncherDownloadSettings.quitLauncher),
         SettingsEntry.Toggle(R.string.xml_setting_accept_pre_release_updates, LauncherDownloadSettings.acceptPreReleaseUpdates),
         SettingsEntry.Toggle(R.string.xml_setting_auto_check_plugin_updates, LauncherDownloadSettings.autoCheckPluginUpdates),
-        SettingsEntry.Text(R.string.xml_setting_last_plugin_update_check, LauncherDownloadSettings.lastPluginUpdateCheck),
+        SettingsEntry.Info(R.string.xml_setting_last_plugin_update_check) { _ ->
+            val timestamp = LauncherDownloadSettings.lastPluginUpdateCheck.getValue()
+            if (timestamp <= 0L) "-"
+            else java.text.DateFormat.getDateTimeInstance().format(java.util.Date(timestamp))
+        },
         SettingsEntry.Toggle(R.string.xml_setting_auto_check_for_updates, LauncherDownloadSettings.autoCheckForUpdates),
 
         SettingsEntry.Header(R.string.xml_download_update_settings_gestures_controls),

@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 class AccountsFragment : BaseScreenFragment() {
 
     private lateinit var binding: FragmentAccountsBinding
-    private val adapter = AccountAdapter()
+    private val adapter by lazy { AccountAdapter() }
 
     override fun createBinding(inflater: LayoutInflater, container: ViewGroup?) =
         FragmentAccountsBinding.inflate(inflater, container, false).also { binding = it }

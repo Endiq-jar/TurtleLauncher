@@ -136,7 +136,7 @@ class GameHandler(
     }
 
     override fun onResume() {
-        refreshControls()
+        ControlManager.refresh()
         eventViewModel.sendEvent(EventViewModel.Event.Game.OnResume)
     }
 
@@ -235,3 +235,4 @@ class GameHandler(
             onLogStateChange = { logState = it }
         }
     }
+}

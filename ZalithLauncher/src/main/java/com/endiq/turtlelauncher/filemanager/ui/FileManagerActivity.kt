@@ -57,7 +57,7 @@ sealed interface FileManagerInitResult {
  */
 @AndroidEntryPoint
 class FileManagerActivity : ComponentActivity() {
-    private var initResult by observable(FileManagerInitResult.Pending)
+    private var initResult by observable<FileManagerInitResult>(FileManagerInitResult.Pending)
 
     /** Intent 中的可访问范围目录（仅字符串，作用域校验交给 ViewModel 初始化） */
     private var rootPathStr: String? = null

@@ -106,6 +106,14 @@ abstract class BaseViewActivity : AppCompatActivity() {
         }
     }
 
+    /** Recents-screen task label; subclasses override when they want a custom one. */
+    protected open fun getTaskDescriptionTitle(): String? = null
+
+    /** Finishes the whole task rather than just this activity (legacy behaviour). */
+    protected fun runFinish() {
+        finishAndRemoveTask()
+    }
+
     protected fun updateSystemBarIcons() {
         val darkTheme = (resources.configuration.uiMode and
                 android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==

@@ -18,7 +18,7 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
 import androidx.core.content.ContextCompat
-import androidx.core.content.withStyledAttributes
+import androidx.core.view.withStyledAttributes
 import com.endiq.turtlelauncher.R
 
 /**
@@ -42,7 +42,7 @@ class WeeklyPlaytimeChartView @JvmOverloads constructor(
     /** Hours per day, oldest (Monday) first. Always seven entries. */
     private var hoursPerDay = FloatArray(7)
 
-    private val accentColor = resolveThemeColor(com.google.android.material.R.attr.colorPrimary)
+    private val accentColor = resolveThemeColor(androidx.appcompat.R.attr.colorPrimary)
     private val trackColor = resolveThemeColor(com.google.android.material.R.attr.colorSurfaceVariant)
     private val labelColor =
         resolveThemeColor(com.google.android.material.R.attr.colorOnSurfaceVariant)

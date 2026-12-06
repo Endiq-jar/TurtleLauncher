@@ -42,7 +42,6 @@
 
         <item name="colorOutline">@color/m3_outline</item>
         <item name="colorOutlineVariant">@color/m3_outline_variant</item>
-        <item name="colorScrim">@color/m3_scrim</item>
 
         <!-- Shape scale -->
         <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Turtle.ExtraSmall</item>

@@ -55,7 +55,7 @@ class WebScreenFragment : BaseScreenFragment() {
                     binding.webProgress.isVisible = newProgress < 100
                 }
             }
-            if (url.isNotBlank()) loadUrl(url)
+            if (!url.isNullOrEmpty()) loadUrl(url)
         }
     }
 

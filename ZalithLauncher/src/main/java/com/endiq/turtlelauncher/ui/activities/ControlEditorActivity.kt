@@ -28,6 +28,7 @@ import com.movtery.layer_controller.layout.loadLayoutFromFile
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.setting.RendererSettings
 import com.endiq.turtlelauncher.ui.base.BaseViewActivity
+import com.endiq.turtlelauncher.ui.fragments.ControlEditorFragment
 import com.endiq.turtlelauncher.viewmodel.EditorViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File

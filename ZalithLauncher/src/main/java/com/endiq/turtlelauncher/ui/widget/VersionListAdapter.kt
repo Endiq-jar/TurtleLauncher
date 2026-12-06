@@ -97,7 +97,7 @@ class VersionListAdapter(
                     (1 * resources.displayMetrics.density).toInt()
                 strokeColor = if (isSelected)
                     com.google.android.material.color.MaterialColors.getColor(this,
-                        com.google.android.material.R.attr.colorPrimary)
+                        androidx.appcompat.R.attr.colorPrimary)
                 else
                     com.google.android.material.color.MaterialColors.getColor(this,
                         com.google.android.material.R.attr.colorOutlineVariant)

@@ -128,9 +128,21 @@ class MainActivity : BaseViewActivity() {
                         openLink(event.url)
                     }
                     is EventViewModel.Event.KeepScreen -> keepScreen(event.on)
-                    is EventViewModel.Event.ImportControls -> runCatching {
-                        ControlManager.importControlFiles(this@MainActivity, event.uris)
-                    }.onFailure { Logger.warning(TAG, "Control import failed", it) }
+                    is EventViewModel.Event.ImportControls -> event.uris.forEach { uri ->
+                        runCatching {
+                            contentResolver.openInputStream(uri)?.let { stream ->
+                                ControlManager.importControl(
+                                    inputStream = stream,
+                                    onSerializationError = {
+                                        Logger.warning(TAG, "Control import: invalid layout", it)
+                                    },
+                                    catchedError = {
+                                        Logger.warning(TAG, "Control import failed", it)
+                                    }
+                                )
+                            }
+                        }.onFailure { Logger.warning(TAG, "Control import failed", it) }
+                    }
                     is EventViewModel.Event.Launch.Game -> launchGameViewModel.tryLaunch(event.version)
                     is EventViewModel.Event.Launch.PlayServer ->
                         launchGameViewModel.quickPlayServer(event.version, event.address)

@@ -82,14 +82,14 @@ fun computeGameRenderSize(
             return getDisplayFriendlyRes(sanitized.coerceIn(customResolutionRange(screenSide)), 1f)
         }
         Size(
-            width = fixCustomSide(customWidth, screenSize.width),
-            height = fixCustomSide(customHeight, screenSize.height)
+            fixCustomSide(customWidth, screenSize.width),
+            fixCustomSide(customHeight, screenSize.height)
         )
     } else {
         val scale = percentage / 100f
         Size(
-            width = getDisplayFriendlyRes(screenSize.width, scale),
-            height = getDisplayFriendlyRes(screenSize.height, scale)
+            getDisplayFriendlyRes(screenSize.width, scale),
+            getDisplayFriendlyRes(screenSize.height, scale)
         )
     }
 }
@@ -156,15 +156,15 @@ fun computeGameDisplayLayout(screenSize: Size, renderSize: Size): GameDisplayLay
         screenSize.height / renderSize.height.toFloat()
     )
     val displaySize = Size(
-        width = (renderSize.width * scale).roundToInt().coerceIn(1, screenSize.width),
-        height = (renderSize.height * scale).roundToInt().coerceIn(1, screenSize.height)
+        (renderSize.width * scale).roundToInt().coerceIn(1, screenSize.width),
+        (renderSize.height * scale).roundToInt().coerceIn(1, screenSize.height)
     )
     return GameDisplayLayout(
         renderSize = renderSize,
         displaySize = displaySize,
         offset = Point2D(
-            x = (screenSize.width - displaySize.width) / 2,
-            y = (screenSize.height - displaySize.height) / 2
+            x = (screenSize.width - displaySize.width) / 2f,
+            y = (screenSize.height - displaySize.height) / 2f
         )
     )
 }

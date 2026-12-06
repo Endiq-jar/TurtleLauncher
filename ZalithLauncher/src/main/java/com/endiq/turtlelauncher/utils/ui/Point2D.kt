@@ -45,7 +45,7 @@ value class Point2D(val packed: Long) : Parcelable {
     override fun describeContents(): Int = 0
 
     companion object {
-        @JvmField val Zero = Point2D(0f, 0f)
+        val Zero = Point2D(0f, 0f)
 
         private fun pack(x: Float, y: Float): Long =
             (x.toRawBits().toLong() shl 32) or (y.toRawBits().toLong() and 0xFFFFFFFFL)

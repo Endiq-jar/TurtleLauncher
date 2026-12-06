@@ -65,7 +65,7 @@ import com.endiq.turtlelauncher.ui.screens.content.elements.ChangeCape
 import com.endiq.turtlelauncher.ui.screens.content.elements.ChangeSkin
 import com.endiq.turtlelauncher.ui.screens.content.elements.LocalLoginOperation
 import com.endiq.turtlelauncher.ui.screens.content.elements.LoginMenuOperation
-import com.endiq.turtlelauncher.ui.screens.content.elements.MicrosoftLoginOperation
+import com.endiq.turtlelauncher.game.account.MicrosoftLoginOperation
 import com.endiq.turtlelauncher.ui.screens.content.elements.OtherLoginOperation
 import com.endiq.turtlelauncher.ui.screens.content.elements.ServerOperation
 import com.endiq.turtlelauncher.utils.network.toLocal

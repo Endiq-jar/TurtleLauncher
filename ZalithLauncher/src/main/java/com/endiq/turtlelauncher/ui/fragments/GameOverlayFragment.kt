@@ -19,7 +19,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.ui.activities.VMActivity
-import com.endiq.turtlelauncher.viewmodel.VMOperation
+import com.endiq.turtlelauncher.ui.activities.VMOperation
 
 /**
  * In-game overlay.

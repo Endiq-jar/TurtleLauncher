@@ -139,3 +139,4 @@ class JVMHandler(
             onLogStateChange = { logState = it }
         }
     }
+}

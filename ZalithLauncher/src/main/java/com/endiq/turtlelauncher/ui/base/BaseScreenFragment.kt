@@ -28,8 +28,6 @@ import androidx.viewbinding.ViewBinding
 abstract class BaseScreenFragment : Fragment() {
 
     private var _binding: ViewBinding? = null
-    protected val binding: ViewBinding
-        get() = requireNotNull(_binding) { "Binding accessed outside of the view lifecycle" }
 
     /** Provide the inflated view binding for this screen. */
     protected abstract fun createBinding(inflater: LayoutInflater, container: ViewGroup?): ViewBinding

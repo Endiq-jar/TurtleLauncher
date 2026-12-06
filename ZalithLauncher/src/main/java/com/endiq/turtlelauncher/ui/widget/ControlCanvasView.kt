@@ -19,6 +19,14 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.map
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.utils.ui.Point2D
 import com.endiq.turtlelauncher.viewmodel.EditorViewModel
@@ -44,6 +52,8 @@ class ControlCanvasView @JvmOverloads constructor(
 
     /** Bound editor state; the canvas is inert until [bind] is called. */
     private var editor: EditorViewModel? = null
+    private val viewScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var redrawJob: Job? = null
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -82,10 +92,18 @@ class ControlCanvasView @JvmOverloads constructor(
     /** Attaches the editor state and starts observing it. */
     fun bind(viewModel: EditorViewModel) {
         editor = viewModel
-        viewModel.observableLayout.observe {
-            postInvalidate()
-        }
+        redrawJob?.cancel()
+        redrawJob = merge(
+            viewModel.revision,
+            viewModel.observableLayout.layers.map { 0 }
+        ).onEach { postInvalidate() }.launchIn(viewScope)
         invalidate()
+    }
+
+    override fun onDetachedFromWindow() {
+        redrawJob?.cancel()
+        redrawJob = null
+        super.onDetachedFromWindow()
     }
 
     // ---------------------------------------------------------------- drawing

@@ -101,7 +101,7 @@ class ShizukuSettingsFragment : Fragment() {
         }
 
         view.findViewById<View>(R.id.shizuku_install).setOnClickListener {
-            openLink(SHIZUKU_SITE)
+            openLink(requireContext(), SHIZUKU_SITE)
         }
 
         view.findViewById<View>(R.id.shizuku_grant_permissions).setOnClickListener {

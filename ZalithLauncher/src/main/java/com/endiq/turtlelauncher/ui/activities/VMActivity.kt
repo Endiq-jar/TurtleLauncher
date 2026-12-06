@@ -446,6 +446,41 @@ class VMActivity : BaseViewActivity(), SurfaceTextureListener {
         magnifierFrameVersion++
     }
 
+    // --- TextureView.SurfaceTextureListener --------------------------------
+
+    override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
+        surfaceGeneration++
+        availableSurfaceTexture = surface
+        val nativeSurface = Surface(surface)
+        SdlBridge.prepareSurface(this, nativeSurface, gameTextureView?.parent as? ViewGroup, surface)
+        vmViewModel.currentLayout?.session?.handler?.mIsSurfaceDestroyed = false
+    }
+
+    override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {
+        // Window-size refreshes are driven by EventViewModel.Event.Game.RefreshSize.
+    }
+
+    override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+        surfaceGeneration++
+        if (availableSurfaceTexture === surface) availableSurfaceTexture = null
+        surfaceLaunchJob?.cancel()
+        surfaceLaunchJob = null
+
+        val nativeSurface = SDLSurface.getNativeSurface()
+        if (SdlBridge.beginSurfaceDestroy(surface, nativeSurface)) {
+            if (SdlBridge.sdlEnabled) {
+                SDLActivity.getSDLSurface()?.surfaceDestroyed()
+            }
+            SdlBridge.unregisterSurface(nativeSurface)
+        }
+        vmViewModel.currentLayout?.session?.handler?.mIsSurfaceDestroyed = true
+        return true
+    }
+
+    override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
+        captureMagnifierFrame()
+    }
+
     /** 已请求的目标刷新率，0 表示未请求 */
     private var requestedRefreshRate = 0f
 

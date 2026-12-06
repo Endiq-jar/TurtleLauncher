@@ -43,6 +43,14 @@ import kotlinx.coroutines.launch
  * XML/View replacement for the Compose `AccountManageScreen`. Selecting a row makes it the
  * active account; the overflow menu offers delete.
  */
+        private val DIFF = object : DiffUtil.ItemCallback<Account>() {
+            override fun areItemsTheSame(oldItem: Account, newItem: Account) =
+                oldItem.uniqueUUID == newItem.uniqueUUID
+
+            override fun areContentsTheSame(oldItem: Account, newItem: Account) =
+                oldItem == newItem
+        }
+
 class AccountsFragment : BaseScreenFragment() {
 
     private lateinit var binding: FragmentAccountsBinding
@@ -174,12 +182,5 @@ class AccountsFragment : BaseScreenFragment() {
             }
         }
 
-        private val DIFF = object : DiffUtil.ItemCallback<Account>() {
-            override fun areItemsTheSame(oldItem: Account, newItem: Account) =
-                oldItem.uniqueUUID == newItem.uniqueUUID
-
-            override fun areContentsTheSame(oldItem: Account, newItem: Account) =
-                oldItem == newItem
-        }
     }
 }

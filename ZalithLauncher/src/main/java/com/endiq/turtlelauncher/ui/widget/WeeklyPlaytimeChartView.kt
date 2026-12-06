@@ -18,7 +18,6 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
 import androidx.core.content.ContextCompat
-import androidx.core.view.withStyledAttributes
 import com.endiq.turtlelauncher.R
 
 /**
@@ -75,11 +74,6 @@ class WeeklyPlaytimeChartView @JvmOverloads constructor(
     private val cornerPx = density * 3f
     private val labelGapPx = density * 4f
     private val rect = RectF()
-
-    init {
-        withStyledAttributes(attrs, R.styleable.WeeklyPlaytimeChartView) {
-        }
-    }
 
     /**
      * @param hours exactly seven entries, oldest (Monday) first; anything else is

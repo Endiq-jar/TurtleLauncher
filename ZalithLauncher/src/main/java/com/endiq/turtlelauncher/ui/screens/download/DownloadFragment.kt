@@ -39,6 +39,14 @@ import kotlinx.coroutines.launch
  * The version manifest is fetched through the same downloader the Compose screen used;
  * the other tabs (mods, resource packs, shaders, modpacks) reuse the download sub-screens.
  */
+        private val DIFF = object : DiffUtil.ItemCallback<MinecraftVersion>() {
+            override fun areItemsTheSame(a: MinecraftVersion, b: MinecraftVersion) =
+                a.version.id == b.version.id
+
+            override fun areContentsTheSame(a: MinecraftVersion, b: MinecraftVersion) =
+                a.version.id == b.version.id
+        }
+
 class DownloadFragment : BaseScreenFragment() {
 
     private lateinit var binding: FragmentDownloadBinding
@@ -136,12 +144,5 @@ class DownloadFragment : BaseScreenFragment() {
             }
         }
 
-        private val DIFF = object : DiffUtil.ItemCallback<MinecraftVersion>() {
-            override fun areItemsTheSame(a: MinecraftVersion, b: MinecraftVersion) =
-                a.version.id == b.version.id
-
-            override fun areContentsTheSame(a: MinecraftVersion, b: MinecraftVersion) =
-                a.version.id == b.version.id
-        }
     }
 }

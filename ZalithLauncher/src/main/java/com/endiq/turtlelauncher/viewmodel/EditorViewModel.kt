@@ -886,13 +886,12 @@ class EditorViewModel : ViewModel() {
         }
         layer.joystickButtons.value.forEach { joystick ->
             val position = joystick.position
-            val size = joystick.buttonSize
             out += CanvasWidget(
                 label = "Joystick",
                 left = position.xPercentage(),
                 top = position.yPercentage(),
-                width = size.widthPercentage / 10000f,
-                height = size.heightPercentage / 10000f
+                width = joystick.sizePercentage / 10000f,
+                height = joystick.sizePercentage / 10000f
             )
         }
         layer.textBoxes.value.forEach { textBox ->
@@ -962,7 +961,7 @@ class EditorViewModel : ViewModel() {
             }
             index < buttons.size + joysticks.size -> {
                 val widget = joysticks[index - buttons.size]
-                block(widget.position, widget.buttonSize)
+                block(widget.position, widget.joystickSize())
             }
             index < buttons.size + joysticks.size + texts.size -> {
                 val widget = texts[index - buttons.size - joysticks.size]
@@ -975,6 +974,18 @@ class EditorViewModel : ViewModel() {
         applyGeometry(layer, index, position, size)
         revision.value++
     }
+
+    /** Joystick size as a [ButtonSize], built from the public observable fields. */
+    private fun com.movtery.layer_controller.observable.ObservableJoystickData.joystickSize() =
+        ButtonSize(
+            type = sizeType,
+            widthDp = sizeDp,
+            heightDp = sizeDp,
+            widthPercentage = sizePercentage,
+            heightPercentage = sizePercentage,
+            widthReference = ButtonSize.Reference.ScreenHeight,
+            heightReference = ButtonSize.Reference.ScreenHeight
+        )
 
     private fun applyGeometry(
         layer: ObservableControlLayer,
@@ -991,8 +1002,13 @@ class EditorViewModel : ViewModel() {
                 size?.let { buttons[index].buttonSize = it }
             }
             index < buttons.size + joysticks.size -> {
-                joysticks[index - buttons.size].position = position
-                size?.let { joysticks[index - buttons.size].buttonSize = it }
+                val joystick = joysticks[index - buttons.size]
+                joystick.position = position
+                size?.let { s ->
+                    joystick.sizeType = s.type
+                    joystick.sizeDp = s.widthDp
+                    joystick.sizePercentage = s.widthPercentage
+                }
             }
             index < buttons.size + joysticks.size + texts.size -> {
                 texts[index - buttons.size - joysticks.size].position = position

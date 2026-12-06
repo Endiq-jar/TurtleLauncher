@@ -40,6 +40,8 @@ class WebScreenFragment : BaseScreenFragment() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onViewReady(savedInstanceState: Bundle?) {
+        // Captured outside `apply` so WebView.getUrl() (String?) cannot shadow it.
+        val targetUrl = url
         binding.webView.apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -55,7 +57,7 @@ class WebScreenFragment : BaseScreenFragment() {
                     binding.webProgress.isVisible = newProgress < 100
                 }
             }
-            if (!url.isNullOrEmpty()) loadUrl(url)
+            if (targetUrl.isNotEmpty()) loadUrl(targetUrl)
         }
     }
 

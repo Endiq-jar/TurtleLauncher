@@ -111,9 +111,13 @@ jobs:
           LOG=build.log
 
           if [ -f "$LOG" ]; then
-            # Channel 1: workflow-command annotations (always readable via API).
-            grep -E '(^e: |^error: |What went wrong|Execution failed for task|FAILURE: Build failed)' "$LOG" \
-              | sed 's/^[[:space:]]*//' | head -n 8 \
+            # Channel 1: workflow-command annotations (readable via API even
+            # when the token cannot patch check runs).
+            {
+              grep -E '^(e: |error: )' "$LOG"
+              grep -A3 'What went wrong' "$LOG"
+              grep -E 'Execution failed for task|FAILURE: Build failed' "$LOG"
+            } | sed 's/^[[:space:]]*//' | awk 'NF && !seen[$0]++' | head -n 8 \
               | while IFS= read -r line; do echo "::error::${line}"; done
           fi
 

@@ -235,7 +235,10 @@ android {
         }
         create("debugBuild") {
             storeFile = file("turtle_launcher_debug.jks")
-            storePassword = defaultStorePassword
+            // The committed debug keystore is a PKCS12 container (despite the .jks
+            // extension) whose single password is the key password, not the store one.
+            storeType = "PKCS12"
+            storePassword = defaultKeyPassword
             keyAlias = "endiq_turtle_debug"
             keyPassword = defaultKeyPassword
         }

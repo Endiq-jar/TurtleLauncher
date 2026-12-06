@@ -178,8 +178,4 @@
         <item name="navigationIconTint">?attr/colorOnSurface</item>
     </style>
 
-    <style name="Widget.Turtle.BottomSheet" parent="Widget.Material3.BottomSheet">
-        <item name="android:background">@color/m3_surface_container_low</item>
-    </style>
-
 </resources>

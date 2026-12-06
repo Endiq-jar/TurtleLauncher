@@ -70,5 +70,4 @@
     <string name="xml_save">Save</string>
     <string name="xml_game_log">Game log</string>
     <string name="xml_log_autoscroll">Auto-scroll</string>
-    <string name="xml_loading">Loading\u2026</string>
 </resources>

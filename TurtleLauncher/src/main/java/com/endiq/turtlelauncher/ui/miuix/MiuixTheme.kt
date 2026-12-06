@@ -80,7 +80,7 @@ object MiuixTheme {
         disabledOnPrimary = 0xFF8B9BB4.toInt(),
         disabledPrimaryButton = 0xFF6B2D55.toInt(),
         disabledOnPrimaryButton = 0xFF8B9BB4.toInt(),
-        disabledPrimarySlider = 0xFF4D00D9FF,
+        disabledPrimarySlider = 0x4D00D9FF.toInt(),
         secondary = 0xFF232E3A.toInt(),
         onSecondary = 0xFFF5F7FA.toInt(),
         secondaryVariant = 0xFF1A232E.toInt(),

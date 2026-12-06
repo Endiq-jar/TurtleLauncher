@@ -89,6 +89,12 @@ interface RendererInterface {
     fun getRendererEnv(): Lazy<Map<String, String>>
 
     /**
+     * Build environment variables for a resolved launch configuration. Renderers that
+     * support per-launch options can override this; others use the supplied environment.
+     */
+    fun getConfiguredEnv(config: ResolvedRendererConfig): Map<String, String> = config.environment
+
+    /**
      * Get the libraries that need dlopen.
      */
     fun getDlopenLibrary(): Lazy<List<String>>

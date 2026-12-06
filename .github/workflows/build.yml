@@ -136,8 +136,22 @@ jobs:
             echo "::warning::./gradlew is not usable - building with the provisioned Gradle instead."
             GRADLE_CMD=gradle
           fi
-          $GRADLE_CMD :TurtleLauncher:testDebugUnitTest :TurtleLauncher:assembleRelease --no-daemon --stacktrace 2>&1 \
-            | tee /tmp/gradle-build.log
+          # Maven Central occasionally responds with HTTP 429 when the runner resolves
+          # AGP/KAPT transitive dependencies. Retry only that transient condition; never
+          # hide a compiler, test, or packaging failure behind blind retries.
+          for attempt in 1 2 3; do
+            : > /tmp/gradle-build.log
+            if $GRADLE_CMD :TurtleLauncher:testDebugUnitTest :TurtleLauncher:assembleRelease --no-daemon --stacktrace 2>&1 \
+              | tee /tmp/gradle-build.log; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -q "Received status code 429" /tmp/gradle-build.log; then
+              exit 1
+            fi
+            delay=$((attempt * 30))
+            echo "::warning::Maven Central returned HTTP 429 (attempt $attempt/3); retrying in ${delay}s."
+            sleep "$delay"
+          done
 
       - name: Verify release APK packaging
         working-directory: ${{ steps.locate.outputs.dir }}

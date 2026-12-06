@@ -20,9 +20,9 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.plugins.driver.DriverPluginManager
 import com.endiq.turtlelauncher.plugins.renderer.RendererPluginManager
 import com.endiq.turtlelauncher.renderer.Renderers
-import com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer
+import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
-import com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer
+import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.AllStaticSettings
 import com.endiq.turtlelauncher.task.Task
@@ -136,8 +136,8 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
         }
 
         val openglRendererId = rendererInstances.find { it.getRendererId() == MobileGluesRenderer.ID }?.getUniqueIdentifier()
-            ?: rendererInstances.find { it.getRendererId() == HolyGL4ESRenderer.ID }?.getUniqueIdentifier()
-        val vulkanRendererId = rendererInstances.find { it.getRendererId() == ZinkRenderer.ID }?.getUniqueIdentifier()
+            ?: rendererInstances.find { it.getRendererId() == GL4ESRenderer.getRendererId() }?.getUniqueIdentifier()
+        val vulkanRendererId = rendererInstances.find { it.getRendererId() == KopperZinkRenderer.getRendererId() }?.getUniqueIdentifier()
         fun applyBackend(rendererId: String?) {
             if (rendererId == null) return
             AllSettings.renderer.put(rendererId).save()

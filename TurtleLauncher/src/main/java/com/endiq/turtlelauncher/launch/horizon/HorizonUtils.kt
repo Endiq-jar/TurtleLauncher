@@ -10,13 +10,12 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.RuntimeOption
 import com.endiq.turtlelauncher.feature.version.Version
 import com.endiq.turtlelauncher.feature.version.VersionConfig
-import com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer
-import com.endiq.turtlelauncher.renderer.renderers.LTWRenderer
+import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
+import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
 import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
+import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
-import com.endiq.turtlelauncher.renderer.renderers.VGPURenderer
-import com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer
 import com.endiq.turtlelauncher.utils.path.PathManager
 import dev.horizon.android.HorizonActivity
 import dev.horizon.android.HorizonInstaller
@@ -219,13 +218,12 @@ object HorizonUtils {
      * alone instead of guessing at an API they may not implement.
      */
     private fun graphicsApiFor(version: Version): String? = when (version.getRenderer()) {
-        ZinkRenderer().getUniqueIdentifier() -> "vulkan"
+        KopperZinkRenderer.getUniqueIdentifier() -> "vulkan"
         MobileGluesRenderer().getUniqueIdentifier(),
-        HolyGL4ESRenderer().getUniqueIdentifier(),
-        LTWRenderer().getUniqueIdentifier(),
+        GL4ESRenderer.getUniqueIdentifier(),
+        NGGL4ESRenderer.getUniqueIdentifier(),
         NWRenderer().getUniqueIdentifier(),
-        SFPEWRenderer().getUniqueIdentifier(),
-        VGPURenderer().getUniqueIdentifier() -> "opengl"
+        SFPEWRenderer().getUniqueIdentifier() -> "opengl"
         else -> null
     }
 

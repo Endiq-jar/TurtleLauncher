@@ -24,9 +24,9 @@ import com.endiq.turtlelauncher.feature.download.SeriesCardAdapter
 object SeriesBannerResolver {
 
     private val PALETTE = intArrayOf(
-        0xFF2D6A4F.toInt(), 0xFF3A6EA5.toInt(), 0xFF6A4C93.toInt(),
-        0xFFB5651D.toInt(), 0xFF1D3557.toInt(), 0xFF2A9D8F.toInt(),
-        0xFF8E4162.toInt(), 0xFF457B9D.toInt()
+        0xFFFF3D7F.toInt(), 0xFF00D9FF.toInt(), 0xFFFF4757.toInt(),
+        0xFFFFB547.toInt(), 0xFF0F1419.toInt(), 0xFF00D9FF.toInt(),
+        0xFF2ED573.toInt(), 0xFF232E3A.toInt()
     )
 
     /** Banner art plus where the series-icon watermark sits inside it (-1: no watermark). */

@@ -65,7 +65,7 @@ class AllSettings {
         @JvmStatic val socialNoiseSuppression = BooleanSettingUnit("socialNoiseSuppression", false)
 
         // ── Video ──────────────────────────────────────────────────────────────
-        @JvmStatic val renderer = StringSettingUnit("renderer", "4b4b8e4b-083d-429c-97e1-5e8239b6dc17")
+        @JvmStatic val renderer = StringSettingUnit("renderer", "acaf8100-bbaf-4d68-b30d-38bf42fcd640")
         @JvmStatic val driver   = StringSettingUnit("driver", "Turnip")
         @JvmStatic val preferOpenGLBackend = BooleanSettingUnit("preferOpenGLBackend", true)
         @JvmStatic val lwjglCompatMode = StringSettingUnit("lwjglCompatMode", "auto")

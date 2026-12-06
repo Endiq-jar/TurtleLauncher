@@ -35,7 +35,7 @@ object WarningTooltip {
             setPadding(pad, pad, pad, pad)
             maxWidth = (260 * dp).toInt()
             background = GradientDrawable().apply {
-                setColor(0xFF303034.toInt())
+                setColor(0xFF232E3A.toInt())
                 cornerRadius = 8 * dp
             }
         }

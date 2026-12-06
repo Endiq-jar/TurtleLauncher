@@ -1,10 +1,12 @@
 <resources>
 
-    <!-- Base Miuix Application Theme -->
+    <!-- Base Application Theme — flat, low-end optimized, landscape -->
     <!-- Dark-only launcher: the base theme is the dark Material theme, not DayNight.
          The night resources in values-night/ still apply, but the app renders dark
          even if a device (or an OEM skin) reports light mode. -->
     <style name="AppTheme" parent="Theme.MaterialComponents.NoActionBar">
+        <!-- MiuixViewInflater kept: Miuix custom views (Switch, Slider, etc.) still
+             rely on it. Re-skinned flat via the drawable tokens below. -->
         <item name="viewInflaterClass">com.endiq.turtlelauncher.ui.miuix.MiuixViewInflater</item>
         <!-- No `preferenceTheme` here: attr/preferenceTheme and
              style/PreferenceThemeOverlay.v14.Material both live in androidx.preference, which is
@@ -25,7 +27,7 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
 
-        <!-- Miuix Accent & Control Tokens -->
+        <!-- Accent & Control Tokens — new coral/teal palette -->
         <item name="colorAccent">@color/miuix_primary</item>
         <item name="colorPrimary">@color/miuix_primary</item>
         <item name="colorPrimaryDark">@color/miuix_surface</item>
@@ -42,7 +44,7 @@
         <item name="android:colorControlActivated">@color/miuix_primary</item>
         <item name="android:colorControlHighlight">@color/turtle_accent_ripple</item>
 
-        <!-- Miuix Widget Styles -->
+        <!-- Widget Styles — flat, no elevation -->
         <item name="android:seekBarStyle">@style/Widget.Turtle.SeekBar</item>
         <item name="seekBarStyle">@style/Widget.Turtle.SeekBar</item>
         <item name="android:switchStyle">@style/Widget.Turtle.Switch</item>
@@ -54,9 +56,7 @@
              full-screen dialog surface all animate instead of hard-cutting). -->
         <item name="android:windowAnimationStyle">@style/TurtleActivityAnimation</item>
 
-        <!-- Dark window chrome: light status/navigation icons (never dark-on-dark) and
-             dark surfaces for the Material widgets that read theme attrs directly
-             (popup menus, tooltips, overflow lists, floating action surfaces). -->
+        <!-- Dark window chrome -->
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:colorBackgroundFloating">@color/miuix_surface_container</item>
@@ -75,27 +75,27 @@
         <item name="android:scrollbarSize">3dp</item>
     </style>
 
-    <!-- Miuix SeekBar / Slider Style -->
+    <!-- Flat SeekBar / Slider Style -->
     <style name="Widget.Turtle.SeekBar" parent="Widget.AppCompat.SeekBar">
         <item name="android:progressDrawable">@drawable/seekbar_progress</item>
         <item name="android:thumb">@drawable/seekbar_thumb</item>
         <item name="android:splitTrack">false</item>
-        <item name="android:minHeight">28dp</item>
-        <item name="android:maxHeight">28dp</item>
+        <item name="android:minHeight">24dp</item>
+        <item name="android:maxHeight">24dp</item>
         <item name="android:paddingStart">0dp</item>
         <item name="android:paddingEnd">0dp</item>
     </style>
 
-    <!-- Miuix Switch Style -->
+    <!-- Flat Switch Style -->
     <style name="Widget.Turtle.Switch" parent="android:Widget.Material.CompoundButton.Switch">
         <item name="android:thumb">@drawable/switch_thumb</item>
         <item name="android:track">@drawable/switch_track_selector</item>
-        <item name="android:switchMinWidth">49dp</item>
-        <item name="android:thumbTextPadding">8dp</item>
+        <item name="android:switchMinWidth">44dp</item>
+        <item name="android:thumbTextPadding">6dp</item>
         <item name="android:showText">false</item>
     </style>
 
-    <!-- Miuix SmallTitle Section Header (`top.yukonga.miuix.kmp.basic.SmallTitle`) -->
+    <!-- Settings Section Header -->
     <style name="SettingsSectionHeader">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -108,35 +108,34 @@
         <item name="android:letterSpacing">0.01</item>
     </style>
 
-    <!-- Miuix Primary Button Style -->
+    <!-- Primary Button — flat coral -->
     <style name="TurtleButton" parent="Widget.AppCompat.Button">
         <item name="android:background">@drawable/bg_launch_button</item>
         <item name="android:textColor">@color/miuix_on_primary</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:minHeight">42dp</item>
+        <item name="android:minHeight">40dp</item>
         <item name="android:paddingStart">18dp</item>
         <item name="android:paddingEnd">18dp</item>
     </style>
 
-    <!-- Miuix Secondary Button Style -->
+    <!-- Secondary Button — flat outline -->
     <style name="TurtleButtonOutline" parent="Widget.AppCompat.Button">
         <item name="android:background">@drawable/background_pill_outline</item>
         <item name="android:textColor">@color/miuix_on_secondary_variant</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:minHeight">40dp</item>
+        <item name="android:minHeight">38dp</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
     </style>
 
     <style name="ThickDivider">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">0.75dp</item>
+        <item name="android:layout_height">1dp</item>
         <item name="android:background">@color/miuix_divider_line</item>
     </style>
 
-    <!-- Shape tokens still referenced by layouts (item_version_series_card, the about/sponsor
-         and mod-download ShapeableImageViews). -->
+    <!-- Shape tokens -->
     <style name="ShapeAppearance.Turtle.SeriesCard" parent="ShapeAppearance.Material3.Corner.Large">
         <item name="cornerSize">@dimen/radius_panel</item>
     </style>
@@ -151,10 +150,7 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- Applied at runtime by AccessibilityHelper for the Settings -> Accessibility options.
-         colorOutline/colorSurfaceVariant are Material3 attributes, so under AppTheme's
-         MaterialComponents parent only textColorSecondary takes effect today - kept as-is so the
-         overlay keeps working if the base theme moves back to Material3. -->
+    <!-- High Contrast overlay -->
     <style name="ThemeOverlay.Turtle.HighContrast" parent="">
         <item name="colorOutline">@color/turtle_hc_border</item>
         <item name="android:textColorSecondary">@color/turtle_hc_text_secondary</item>
@@ -182,12 +178,6 @@
         <item name="tab_indicator_drawable">@drawable/selector_bar_vertical</item>
         <item name="tab_indicator_width">@dimen/_4sdp</item>
         <item name="tab_indicator_height">@dimen/_14sdp</item>
-        <!-- DslTabLayout declares tab_indicator_style as `flags`, so the value has to be one of
-             its own flag names (STYLE_NONE / STYLE_TOP / STYLE_BOTTOM / STYLE_CENTER /
-             STYLE_FOREGROUND) - anything else fails aapt2 linking with
-             "expected flags but got (raw string)". There is no STYLE_LEFT: in a *vertical*
-             DslTabLayout STYLE_TOP is the leading edge, so the bar is drawn on the left of the
-             selected item (DslTabIndicator draws STYLE_TOP at x=0 for vertical layouts). -->
         <item name="tab_indicator_style">STYLE_TOP</item>
         <item name="tab_indicator_y_offset">@dimen/_2sdp</item>
         <item name="tab_indicator_enable_flow">true</item>
@@ -213,7 +203,7 @@
         <item name="colorControlActivated">@color/miuix_primary</item>
     </style>
 
-    <!-- Miuix AlertDialog Theme -->
+    <!-- Alert Dialog Theme — flat -->
     <style name="CustomAlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
         <item name="viewInflaterClass">com.endiq.turtlelauncher.ui.miuix.MiuixViewInflater</item>
         <item name="android:background">@color/miuix_background</item>
@@ -235,8 +225,7 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <!-- Activity transitions: every activity launch, finish and task switch slides and
-         fades instead of cutting. The matching @anim files live in res/anim/. -->
+    <!-- Activity transitions -->
     <style name="TurtleActivityAnimation" parent="@android:style/Animation.Activity">
         <item name="android:activityOpenEnterAnimation">@anim/activity_open_enter</item>
         <item name="android:activityOpenExitAnimation">@anim/activity_open_exit</item>
@@ -252,7 +241,7 @@
         <item name="android:taskToBackExitAnimation">@anim/fade_out</item>
     </style>
 
-    <!-- Alert dialog windows (Material/Miuix): a small pop in, a quicker fade out. -->
+    <!-- Alert dialog windows: a small pop in, a quicker fade out. -->
     <style name="TurtleDialogAnimation" parent="@android:style/Animation.Dialog">
         <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
         <item name="android:windowExitAnimation">@anim/dialog_exit</item>
@@ -292,8 +281,7 @@
         <item name="android:taskToBackExitAnimation">@null</item>
     </style>
 
-    <!-- Invisible, animation-free theme for the share-intent trampoline activity declared in
-         AndroidManifest.xml: it finishes immediately, so it must never paint a window. -->
+    <!-- Invisible, animation-free theme for the share-intent trampoline activity -->
     <style name="ShareTrampolineTheme" parent="AppTheme">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -304,11 +292,10 @@
         <item name="android:windowAnimationStyle">@style/NoAnimations</item>
     </style>
 
-    <!-- Friends screen tab chip. One style so the seven tabs cannot drift apart; the
-         selected state is applied in code (filled pill + primary text). -->
+    <!-- Friends screen tab chip -->
     <style name="SocialTab" parent="Widget.AppCompat.Button.Borderless">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_height">34dp</item>
         <item name="android:layout_marginEnd">@dimen/space_s</item>
         <item name="android:background">@drawable/background_pill_outline</item>
         <item name="android:clickable">true</item>

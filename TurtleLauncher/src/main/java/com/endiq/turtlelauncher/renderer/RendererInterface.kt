@@ -2,6 +2,9 @@ package com.endiq.turtlelauncher.renderer
 
 /**
  * Launcher renderer implementation.
+ *
+ * Ported from Zalith Launcher 2's RendererInterface with extended metadata
+ * (Mesa-based flag, Zink driver override, SFPEW support, MC version ranges).
  */
 interface RendererInterface {
     /**
@@ -15,9 +18,70 @@ interface RendererInterface {
     fun getUniqueIdentifier(): String
 
     /**
+     * Whether the renderer is based on Mesa gallium.
+     */
+    val mesaBased: Boolean get() = false
+
+    /**
+     * Whether the renderer depends on the Mesa zink driver and needs
+     * driver-selection and desktop GL version overrides at launch time.
+     */
+    val needsZinkDriverOverride: Boolean get() = false
+
+    /**
+     * Whether the renderer supports the SimpleFPEWrapper compatibility layer by default.
+     */
+    fun supportsSfpewByDefault(): Boolean = false
+
+    /**
      * Get the renderer name.
      */
     fun getRendererName(): String
+
+    /**
+     * Get the renderer summary (e.g. OpenGL version).
+     */
+    fun getRendererSummary(): String? = null
+
+    /**
+     * Get the minimum compatible Minecraft version, or null for no lower bound.
+     */
+    fun getMinMCVersion(): String? = null
+
+    /**
+     * Get the minimum compatible Minecraft version (config-aware).
+     */
+    fun getMinMCVersion(config: ResolvedRendererConfig?): String? = getMinMCVersion()
+
+    /**
+     * Get the maximum compatible Minecraft version, or null for no upper bound.
+     */
+    fun getMaxMCVersion(): String? = null
+
+    /**
+     * Get the maximum compatible Minecraft version (config-aware).
+     */
+    fun getMaxMCVersion(config: ResolvedRendererConfig?): String? = getMaxMCVersion()
+
+    /**
+     * Get the display minimum MC version.
+     */
+    fun getDisplayMinMCVersion(): String? = getMinMCVersion()
+
+    /**
+     * Get the display minimum MC version (config-aware).
+     */
+    fun getDisplayMinMCVersion(config: ResolvedRendererConfig?): String? = getMinMCVersion(config)
+
+    /**
+     * Get the display maximum MC version.
+     */
+    fun getDisplayMaxMCVersion(): String? = getMaxMCVersion()
+
+    /**
+     * Get the display maximum MC version (config-aware).
+     */
+    fun getDisplayMaxMCVersion(config: ResolvedRendererConfig?): String? = getMaxMCVersion(config)
 
     /**
      * Get the renderer environment variables.
@@ -35,24 +99,13 @@ interface RendererInterface {
     fun getRendererLibrary(): String
 
     /**
-     * The renderer identifier string to send to pojavexec.so's native environment
-     * (POJAV_RENDERER) - NOT necessarily the same as [getRendererId]. That native binary
-     * (prebuilt, no source in this repo - see jni/Android.mk, whose externalNativeBuild
-     * is commented out in build.gradle.kts because the .c files it lists aren't present)
-     * has its own hardcoded, pre-FCL-refactor set of recognized POJAV_RENDERER strings
-     * (found by disassembling pojavInitOpenGL in the per-ABI jniLibs libpojavexec.so - see
-     * Renderers.kt's top-of-file doc comment for the full mapping table). A string it
-     * doesn't recognize falls through its whole strcmp chain into an unguarded call
-     * through an uninitialized function pointer - pc=0x0, guaranteed SIGSEGV, on every
-     * device, every time, regardless of GPU. Default here is [getRendererId] since
-     * plugin-provided renderers (RendererPluginManager) already declare the correct
-     * native string directly as their id; only the six built-in renderer classes need
-     * to override this with their real mapping.
-     */
-    fun getNativeRendererId(): String = getRendererId()
-
-    /**
      * Get the EGL name.
      */
     fun getRendererEGL(): String? = null
+
+    /**
+     * The native renderer identifier string sent to pojavexec.so's native environment
+     * (POJAV_RENDERER). Defaults to [getRendererId].
+     */
+    fun getNativeRendererId(): String = getRendererId()
 }

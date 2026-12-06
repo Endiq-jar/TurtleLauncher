@@ -130,7 +130,7 @@
     <string name="version_select_hint">Select version (Long press to reset)</string>
     <string name="version_series_screen_title">Select a version series</string>
     <string name="setting_renderer_shader_cache_title">Shader Cache</string>
-    <string name="setting_renderer_shader_cache_desc">Reuse compiled shaders between launches (Zink/VirGL/VGPU/Freedreno). Turn off only to rule out a corrupted cache.</string>
+    <string name="setting_renderer_shader_cache_desc">Reuse compiled shaders between launches (Kopper Zink/VirGL/Freedreno). Turn off only to rule out a corrupted cache.</string>
     <string name="setting_renderer_debug_logging_title">Renderer Debug Logging</string>
     <string name="setting_renderer_debug_logging_desc">Log renderer selection and environment variables to the in-app log, for diagnosing a renderer that won\'t start.</string>
     <!-- Graphics benchmark (Optimization settings) -->
@@ -848,7 +848,7 @@
 
     <!-- Phone Settings: JNI Optimization -->
     <string name="setting_category_phone_jni">JNI Optimization</string>
-    <string name="setting_jni_optimization_desc">GL4ES-family renderers only (Holy GL4ES). No effect on LTW, MobileGlues, Zink, VirGL, VGPU, or Freedreno.</string>
+    <string name="setting_jni_optimization_desc">GL4ES-family renderers only (Holy GL4ES). No effect on LTW, MobileGlues, Kopper Zink, VirGL, or Freedreno.</string>
     <string name="setting_category_fps_boost">FPS Boost (Game Performance)</string>
     <string name="setting_fps_unlimited_title">Unlimited FPS Mode</string>
     <string name="setting_fps_unlimited_desc">Sets Minecraft maxFps to 260 and disables V-Sync while enabled. Previous values are backed up and restored when disabled. Hot or battery-saving devices are not uncapped. May increase heat and battery drain.</string>
@@ -868,9 +868,9 @@
     <string name="setting_auto_settings_optimizer_desc">Automatically tunes renderer, driver, RAM allocation, resolution scale, and FPS Boost flags for your device at launch. Recommended for most users.</string>
     <string name="setting_category_support">External Support</string>
     <string name="setting_graphics_backend_title">Graphics Backend</string>
-    <string name="setting_graphics_backend_summary">Quick switch between OpenGL and Vulkan rendering. This is a shortcut for the detailed Renderer option below — OpenGL picks GL4ES, Vulkan picks Zink.</string>
+    <string name="setting_graphics_backend_summary">Quick switch between OpenGL and Vulkan rendering. This is a shortcut for the detailed Renderer option below — OpenGL picks GL4ES, Vulkan picks Kopper Zink.</string>
     <string name="setting_prefer_opengl_title">Prefer OpenGL</string>
-    <string name="setting_prefer_opengl_summary">On uses the OpenGL (GL4ES) renderer. Off switches to Vulkan (Zink). Same shortcut as the detailed Renderer option below — default is On (OpenGL).</string>
+    <string name="setting_prefer_opengl_summary">On uses the OpenGL (GL4ES) renderer. Off switches to Vulkan (Kopper Zink). Same shortcut as the detailed Renderer option below — default is On (OpenGL).</string>
     <string name="setting_renderer_title">Renderer</string>
     <string name="setting_renderer_from_plugins">From %s Plugin</string>
     <string name="setting_renderer_local_import_title">Local Renderer Import</string>

@@ -40,7 +40,7 @@
             android:id="@+id/error_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="#111111"
+            android:textColor="#F5F7FA"
             android:textSize="@dimen/_14ssp"
             android:textStyle="bold"
             android:layout_marginEnd="@dimen/_32sdp"
@@ -56,7 +56,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_chevron_down"
             android:rotation="90"
-            android:tint="#111111"
+            android:tint="#F5F7FA"
             android:contentDescription="@string/generic_confirm"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
@@ -69,7 +69,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4sdp"
-            android:textColor="#555555"
+            android:textColor="#8B9BB4"
             tools:ignore="HardcodedText"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
@@ -83,7 +83,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_2sdp"
-            android:textColor="#555555"
+            android:textColor="#8B9BB4"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -124,7 +124,7 @@
                 android:text="@string/crash_tab_game_logs"
                 android:textStyle="bold"
                 android:textSize="@dimen/_13ssp"
-                android:textColor="#111111"/>
+                android:textColor="#F5F7FA"/>
 
             <TextView
                 android:id="@+id/tab_ai_analysis"
@@ -136,7 +136,7 @@
                 android:text="@string/crash_tab_ai_analysis"
                 android:textStyle="bold"
                 android:textSize="@dimen/_13ssp"
-                android:textColor="#111111"/>
+                android:textColor="#F5F7FA"/>
         </LinearLayout>
 
         <!-- Underline indicator, slid between the two tabs -->
@@ -144,7 +144,7 @@
             android:id="@+id/crash_tab_indicator"
             android:layout_width="0dp"
             android:layout_height="2dp"
-            android:background="#111111"
+            android:background="#F5F7FA"
             app:layout_constraintTop_toBottomOf="@id/crash_tab_row"
             app:layout_constraintStart_toStartOf="@id/tab_game_logs"
             app:layout_constraintEnd_toEndOf="@id/tab_game_logs"/>
@@ -152,7 +152,7 @@
         <View
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:background="#E0E0E0"
+            android:background="#232E3A"
             app:layout_constraintTop_toTopOf="@id/crash_tab_indicator"
             app:layout_constraintBottom_toBottomOf="@id/crash_tab_indicator"
             app:layout_constraintStart_toStartOf="parent"
@@ -181,7 +181,7 @@
                     android:fontFamily="monospace"
                     android:textIsSelectable="true"
                     android:textSize="@dimen/_10ssp"
-                    android:textColor="#333333"
+                    android:textColor="#5A6B80"
                     tools:ignore="HardcodedText"/>
 
                 <com.endiq.turtlelauncher.ui.view.AnimButton
@@ -229,7 +229,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="@dimen/_12ssp"
-                    android:textColor="#333333"
+                    android:textColor="#5A6B80"
                     android:textIsSelectable="true"/>
 
                 <!-- "Inspect with AI" is still loading / hasn't been requested yet -->
@@ -238,7 +238,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="@dimen/_12ssp"
-                    android:textColor="#777777"
+                    android:textColor="#5A6B80"
                     android:text="@string/crash_ai_analysis_placeholder"/>
 
             </LinearLayout>
@@ -279,7 +279,7 @@
             android:paddingVertical="@dimen/_12sdp"
             android:layout_marginTop="@dimen/_10sdp"
             android:background="@drawable/background_pill_outline"
-            android:textColor="#111111"
+            android:textColor="#F5F7FA"
             android:textAllCaps="false"
             android:textSize="@dimen/_12ssp"
             android:visibility="gone"
@@ -293,7 +293,7 @@
             android:paddingVertical="@dimen/_12sdp"
             android:layout_marginTop="@dimen/_10sdp"
             android:background="@drawable/background_pill_outline"
-            android:textColor="#111111"
+            android:textColor="#F5F7FA"
             android:textAllCaps="false"
             android:textSize="@dimen/_12ssp"
             android:text="@string/main_share_logs"/>
@@ -311,7 +311,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/background_pill_outline"
                 android:src="@drawable/ic_copy"
-                android:tint="#111111"
+                android:tint="#F5F7FA"
                 android:contentDescription="@string/crash_show_advanced_log"
                 android:padding="@dimen/_8sdp"/>
 
@@ -323,7 +323,7 @@
                 android:layout_marginStart="@dimen/_10sdp"
                 android:background="@drawable/background_pill_outline"
                 android:src="@drawable/ic_more"
-                android:tint="#111111"
+                android:tint="#F5F7FA"
                 android:contentDescription="@string/crash_more_actions"
                 android:padding="@dimen/_8sdp"/>
 

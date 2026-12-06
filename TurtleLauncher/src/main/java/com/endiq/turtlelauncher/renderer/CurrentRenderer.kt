@@ -7,11 +7,11 @@ import com.endiq.turtlelauncher.setting.AllSettings
  * Resolves the renderer selected in Settings -> Video -> Renderer.
  *
  * The setting stores the renderer's *unique identifier* (a UUID-like string such
- * as `18d93f17-...`), while [RendererCatalog] is keyed by the short renderer id
- * (`ZINK`, `MG`, ...). Passing the setting value straight into
- * `RendererCatalog.supportsShaderPacks()` therefore always answers false, which
- * is exactly the kind of silent false negative that makes "shaders don't work"
- * impossible to explain. Always go through this object instead.
+ * as `acaf8100-...`), while [RendererCatalog] is keyed by the short renderer id
+ * (`opengles3_mobileglues`, `gallium_freedreno`, ...). Passing the setting value
+ * straight into `RendererCatalog.supportsShaderPacks()` therefore always answers
+ * false, which is exactly the kind of silent false negative that makes "shaders
+ * don't work" impossible to explain. Always go through this object instead.
  */
 object CurrentRenderer {
 

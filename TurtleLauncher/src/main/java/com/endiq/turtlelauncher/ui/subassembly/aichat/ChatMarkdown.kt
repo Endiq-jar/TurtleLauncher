@@ -24,8 +24,8 @@ import android.text.style.UnderlineSpan
  */
 object ChatMarkdown {
 
-    private const val CODE_BG = 0x33808080
-    private const val QUOTE_COLOR = 0xFF9AA0A6.toInt()
+    private const val CODE_BG = 0x331A232E
+    private const val QUOTE_COLOR = 0xFF8B9BB4.toInt()
 
     private val HEADING = Regex("^(#{1,6})\\s+(.*)$")
     private val BULLET = Regex("^(\\s*)[-*+•]\\s+(.*)$")

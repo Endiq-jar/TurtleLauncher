@@ -4,7 +4,7 @@ import com.endiq.turtlelauncher.renderer.RendererCatalog
 import com.endiq.turtlelauncher.renderer.RendererInterface
 import com.endiq.turtlelauncher.renderer.renderers.FreedrenoRenderer
 import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
-import com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer
+import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
 
 /**
  * Pure decision logic for the automatic graphics picker.
@@ -108,23 +108,23 @@ object GraphicsTuning {
             GpuFamily.ADRENO -> listOf(
                 // Freedreno is written for Adreno specifically, but it is only useful
                 // with Turnip (Vulkan); without Vulkan the Mesa path cannot start.
-                if (profile.hasVulkan) FreedrenoRenderer.ID else "",
+                if (profile.hasVulkan) FreedrenoRenderer.getRendererId() else "",
                 MobileGluesRenderer.ID,
-                ZinkRenderer.ID
+                KopperZinkRenderer.getRendererId()
             )
             GpuFamily.MALI -> listOf(
-                if (profile.hasVulkan) ZinkRenderer.ID else "",
+                if (profile.hasVulkan) KopperZinkRenderer.getRendererId() else "",
                 MobileGluesRenderer.ID
             )
-            GpuFamily.POWERVR -> listOf(MobileGluesRenderer.ID, ZinkRenderer.ID)
+            GpuFamily.POWERVR -> listOf(MobileGluesRenderer.ID, KopperZinkRenderer.getRendererId())
             GpuFamily.UNKNOWN -> if (profile.hasVulkan) {
-                listOf(ZinkRenderer.ID, MobileGluesRenderer.ID)
+                listOf(KopperZinkRenderer.getRendererId(), MobileGluesRenderer.ID)
             } else emptyList()
         }
         for (id in preferences.filter { it.isNotEmpty() }) {
             if (!isAvailable(id)) continue
             if (!inVersionRange(id, profile.minecraftVersion)) continue
-            val driver = if (id == FreedrenoRenderer.ID && profile.hasVulkan) "Turnip" else "default"
+            val driver = if (id == FreedrenoRenderer.getRendererId() && profile.hasVulkan) "Turnip" else "default"
             return id to driver
         }
         return null
@@ -213,7 +213,7 @@ object GraphicsTuning {
      * drift from the renderer classes the way a copied UUID literal would.
      */
     private val BUILT_IN_RENDERERS: Map<String, RendererInterface> = listOf(
-        FreedrenoRenderer(), MobileGluesRenderer(), ZinkRenderer()
+        FreedrenoRenderer, MobileGluesRenderer(), KopperZinkRenderer
     ).associateBy { it.getRendererId() }
 
     /** The setting stores a unique identifier; the catalog and picker use short ids. */

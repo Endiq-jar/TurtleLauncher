@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - home screen surface tokens.
+
+  These mirror the old TurtleLauncher's palette so the dashboard reads the same in
+  both light and dark: translucent #171717/#202020 cards over a #0D0D0D backdrop,
+  #C7E8B0 accent, #F2F5F0 / #A8B0A6 text. Dark values live in values-night.
+-->
+<resources>
+    <color name="home_card_fill">#F2FFFFFF</color>
+    <color name="home_tile_fill">#F7FFFFFF</color>
+    <color name="home_tile_stroke">#1F4E7A42</color>
+    <color name="home_ripple">#334E7A42</color>
+    <color name="home_icon_tint">#4E7A42</color>
+</resources>

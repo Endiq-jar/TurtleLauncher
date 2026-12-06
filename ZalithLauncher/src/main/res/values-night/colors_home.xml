@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turtle Launcher - home screen surface tokens (dark / old-launcher native look). -->
+<resources>
+    <color name="home_card_fill">#AA171717</color>
+    <color name="home_tile_fill">#CC171717</color>
+    <color name="home_tile_stroke">#33C7E8B0</color>
+    <color name="home_ripple">#33C7E8B0</color>
+    <color name="home_icon_tint">#C7E8B0</color>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded tile behind the home quick-action rail icons (old turtle palette). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/home_ripple">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/home_tile_fill" />
+            <corners android:radius="12dp" />
+            <stroke android:width="1dp" android:color="@color/home_tile_stroke" />
+        </shape>
+    </item>
+</ripple>

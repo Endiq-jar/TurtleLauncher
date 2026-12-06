@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Turtle Launcher - home dashboard strings, taken from the old TurtleLauncher so the
+  ported screen keeps its original wording.
+-->
+<resources>
+    <string name="home_top_bar_title">TurtleLauncher</string>
+    <string name="home_top_bar_subtitle">Smooth \u2022 Fast \u2022 Modern</string>
+
+    <!-- Top bar quick actions -->
+    <string name="home_nav_logo">Launcher logo</string>
+    <string name="home_nav_account">Account</string>
+    <string name="home_nav_files">Files</string>
+    <string name="home_nav_download">Download</string>
+    <string name="home_nav_tasks">Running tasks</string>
+    <string name="home_nav_music">Music</string>
+    <string name="home_nav_cursor">Cursor editor</string>
+    <string name="home_nav_assistant">Assistant</string>
+    <string name="home_nav_settings">Settings</string>
+
+    <!-- Section headers -->
+    <string name="home_section_statistics">Today\'s statistics</string>
+    <string name="home_section_community">Community</string>
+    <string name="home_section_selected_version">Selected version</string>
+
+    <!-- Quick action rail -->
+    <string name="home_action_mods">Browse mods</string>
+    <string name="home_action_controls">Manage control layouts</string>
+    <string name="home_action_install_jar">Execute .jar file</string>
+    <string name="home_action_friends">Friends</string>
+    <string name="home_action_share_logs">Share log files</string>
+    <string name="home_action_modpack">Import modpack</string>
+
+    <!-- Stats / cards -->
+    <string name="home_stats_weekly_label">Play time (last 7 days)</string>
+    <string name="home_stats_no_data">No play time recorded yet</string>
+    <string name="home_terracotta">Friends / LAN play</string>
+    <string name="home_last_log_label">Last game log</string>
+    <string name="home_last_log_none">No log available yet</string>
+
+    <!-- Play panel -->
+    <string name="home_launch">Launch game</string>
+    <string name="home_version_none">No versions installed</string>
+    <string name="home_manage_version">Manage this version</string>
+    <string name="home_open_versions">All versions</string>
+
+    <!-- Footer -->
+    <string name="home_footer_github">GitHub</string>
+    <string name="home_community_discord">Discord</string>
+    <string name="home_community_website">Website</string>
+    <string name="home_community_youtube">YouTube</string>
+</resources>

@@ -11,140 +11,231 @@
 
 package com.endiq.turtlelauncher.ui.screens.home
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.endiq.turtlelauncher.BuildConfig
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.FragmentHomeBinding
-import com.endiq.turtlelauncher.game.account.AccountsManager
 import com.endiq.turtlelauncher.game.version.installed.VersionsManager
-import com.endiq.turtlelauncher.ui.activities.MainActivity
 import com.endiq.turtlelauncher.ui.base.BaseScreenFragment
-import com.endiq.turtlelauncher.ui.widget.VersionListAdapter
+import com.endiq.turtlelauncher.utils.logging.Logger
 import com.endiq.turtlelauncher.viewmodel.EventViewModel
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val TAG = "HomeFragment"
 
 /**
- * Home screen.
+ * Home dashboard.
  *
- * XML/View replacement for the Compose `LauncherScreen` + `MainScreen` home content:
- * shows the selected version hero card, the active account, the installed version list
- * and quick navigation chips.
+ * XML/View port of the old TurtleLauncher's `MainMenuFragment` + `fragment_launcher.xml`:
+ * top-bar quick actions, a left quick-action rail, today's-statistics cards (weekly
+ * playtime chart, Friends/LAN, community links), the last-game-log preview, and a right
+ * play panel with the selected version and launch button.
+ *
+ * The old screen's in-house animated views (`AnimatedIconButton`, `AnimButton`,
+ * `AnimRelativeLayout`, `AnimPlayer`) have no counterpart here, so interaction is plain
+ * ripple-backed Views. The weekly chart is a genuine port — see
+ * [com.endiq.turtlelauncher.ui.widget.WeeklyPlaytimeChartView].
+ *
+ * Playtime history and task counting are not yet backed by a data source in this
+ * codebase; the chart renders the seven-day window with zeroes and the task badge stays
+ * hidden until those features land. Nothing here fabricates numbers.
  */
 class HomeFragment : BaseScreenFragment() {
 
     private lateinit var binding: FragmentHomeBinding
     private val eventViewModel: EventViewModel by activityViewModels()
 
-    private val versionsAdapter by lazy {
-        VersionListAdapter(
-            onPlay = { version ->
-                eventViewModel.sendEvent(EventViewModel.Event.Launch.Game(version))
-            },
-            onManage = { findNavController().navigate(R.id.nav_versions) },
-            onSelected = { version ->
-                VersionsManager.saveCurrentVersion(version.getVersionName())
-            }
-        )
-    }
-
     override fun createBinding(inflater: LayoutInflater, container: ViewGroup?) =
         FragmentHomeBinding.inflate(inflater, container, false).also { binding = it }
 
     override fun onViewReady(savedInstanceState: Bundle?) {
-        binding.versionList.adapter = versionsAdapter
-        binding.versionList.itemAnimator = null
+        bindTopBar()
+        bindQuickActionRail()
+        bindPlayPanel()
+        bindCommunityCards()
+        bindFooter()
 
-        setupNavigation()
         observeVersions()
-        observeAccount()
+        loadPlaytimeChart()
+        loadLastLogPreview()
     }
 
-    private fun setupNavigation() {
-        binding.buttonLaunch.setOnClickListener {
-            val version = selectedVersion()
+    // ------------------------------------------------------------------ top bar
+
+    private fun bindTopBar() {
+        binding.topBarAccountButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_accounts)
+        }
+        binding.topBarStorageButton.setOnClickListener {
+            // Files has no dedicated destination yet; versions is the closest browser.
+            findNavController().navigate(R.id.nav_versions)
+        }
+        binding.topBarDownloadButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_download)
+        }
+        binding.topBarTasksButton.setOnClickListener {
+            openUrl(GITHUB_URL)
+        }
+        binding.topBarMusicButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_settings_discord_music)
+        }
+        binding.topBarCursorButton.setOnClickListener {
+            // The cursor editor lives in the control settings group.
+            findNavController().navigate(R.id.nav_settings_control)
+        }
+        binding.topBarAiButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_settings_ai)
+        }
+        binding.topBarSettingsButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_settings)
+        }
+    }
+
+    // ------------------------------------------------------------------ rail
+
+    private fun bindQuickActionRail() {
+        binding.railModsButton.setOnClickListener {
+            // No mod browser destination yet — versions is where mods are managed.
+            findNavController().navigate(R.id.nav_versions)
+        }
+        binding.railControlsButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_settings_control)
+        }
+        binding.railInstallJarButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_download)
+        }
+        binding.railFriendsButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_multiplayer)
+        }
+        binding.railShareLogsButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_settings_misc_advanced)
+        }
+        binding.railModpackButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_download)
+        }
+    }
+
+    // ------------------------------------------------------------------ play panel
+
+    private fun bindPlayPanel() {
+        binding.playButton.setOnClickListener {
+            val version = VersionsManager.currentVersion.value
             if (version != null) {
                 eventViewModel.sendEvent(EventViewModel.Event.Launch.Game(version))
             } else {
-                findNavController().navigate(R.id.nav_versions)
+                findNavController().navigate(R.id.nav_download)
             }
         }
-
-        binding.buttonSwitchAccount.setOnClickListener {
-            findNavController().navigate(R.id.nav_accounts)
-        }
-        binding.accountCard.setOnClickListener { findNavController().navigate(R.id.nav_accounts) }
-
-        binding.chipVersions.setOnClickListener { findNavController().navigate(R.id.nav_versions) }
-        binding.chipDownload.setOnClickListener { findNavController().navigate(R.id.nav_download) }
-        binding.chipMultiplayer.setOnClickListener { findNavController().navigate(R.id.nav_multiplayer) }
-        binding.chipSettings.setOnClickListener { findNavController().navigate(R.id.nav_settings) }
-
-        binding.buttonEmptyInstall.setOnClickListener {
-            findNavController().navigate(R.id.nav_download)
-        }
-        binding.selectedVersionCard.setOnClickListener {
-            findNavController().navigate(R.id.nav_versions)
+        binding.versionSelector.setOnClickListener { findNavController().navigate(R.id.nav_versions) }
+        binding.versionName.setOnClickListener { findNavController().navigate(R.id.nav_versions) }
+        binding.managerProfileButton.setOnClickListener {
+            findNavController().navigate(R.id.nav_settings_game_launch)
         }
     }
 
-    private fun selectedVersion() = VersionsManager.currentVersion.value
+    // ------------------------------------------------------------------ cards
+
+    private fun bindCommunityCards() {
+        binding.terracottaButton.setOnClickListener { findNavController().navigate(R.id.nav_multiplayer) }
+        binding.linkDiscordButton.setOnClickListener { openUrl(DISCORD_URL) }
+        binding.linkWebsiteButton.setOnClickListener { openUrl(WEBSITE_URL) }
+        binding.linkYoutubeButton.setOnClickListener { openUrl(YOUTUBE_URL) }
+        binding.lastLogCard.setOnClickListener { findNavController().navigate(R.id.nav_settings_misc_advanced) }
+    }
+
+    private fun bindFooter() {
+        binding.footerAppName.text = getString(R.string.home_top_bar_title)
+        binding.footerVersionText.text = BuildConfig.VERSION_NAME
+        binding.footerGithubButton.setOnClickListener { openUrl(GITHUB_URL) }
+    }
+
+    private fun openUrl(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            Logger.warning(TAG, "No activity for $url")
+        }
+    }
+
+    // ------------------------------------------------------------------ data
 
     private fun observeVersions() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    VersionsManager.versions.collect { versions ->
-                        versionsAdapter.submitList(versions)
-                        val empty = versions.isEmpty()
-                        binding.versionList.isVisible = !empty
-                        binding.versionEmptyState.isVisible = empty
-                    }
-                }
-                launch {
-                    VersionsManager.currentVersion.collect { version ->
-                        binding.selectedVersionName.text = version?.getVersionName()
-                            ?: getString(R.string.xml_main_no_version)
-                        binding.selectedVersionSummary.text = version?.let {
-                            runCatching { it.getVersionSummary() }.getOrDefault("")
-                        }?.takeIf { it.isNotBlank() }
-                            ?: getString(R.string.xml_main_no_version_summary)
-                        binding.buttonLaunch.isEnabled = version != null
-                        versionsAdapter.setSelected(version?.getVersionName())
-                    }
+                VersionsManager.currentVersion.collect { version ->
+                    binding.versionName.text = version?.getVersionName()
+                        ?: getString(R.string.home_version_none)
+
+                    val summary = version?.let {
+                        runCatching { it.getVersionSummary() }.getOrNull()
+                    }.orEmpty()
+                    binding.versionInfo.isVisible = summary.isNotBlank()
+                    binding.versionInfo.text = summary
+
+                    binding.playButton.isEnabled = version != null
                 }
             }
         }
     }
 
-    private fun observeAccount() {
+    /**
+     * Feeds the seven-day chart. Playtime is not persisted yet, so this fills the
+     * window with zeroes — the chart's own "no data" rendering — rather than inventing
+     * a history. Swap in the real source here once it exists.
+     */
+    private fun loadPlaytimeChart() {
+        binding.statsChart.setData(FloatArray(7))
+    }
+
+    /**
+     * Shows the tail of the most recent game log, if one is on disk.
+     */
+    private fun loadLastLogPreview() {
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    AccountsManager.currentAccountFlow.collect { account ->
-                        binding.accountName.text = account?.username
-                            ?: getString(R.string.xml_main_no_account)
-                        binding.accountSummary.text = account?.accountType
-                            ?: getString(R.string.xml_main_no_account_summary)
-                    }
-                }
-                launch {
-                    AccountsManager.accountsFlow.collect { accounts ->
-                        binding.buttonSwitchAccount.text =
-                            if (accounts.isEmpty()) getString(R.string.xml_accounts_action_add)
-                            else getString(R.string.nav_accounts)
-                    }
-                }
+            val preview = withContext(Dispatchers.IO) {
+                runCatching { readLatestLogTail() }.getOrNull()
             }
+            binding.lastLogPreview.text = preview
+                ?: getString(R.string.home_last_log_none)
         }
+    }
+
+    /** @return the last few non-blank lines of the newest `latest.log`, or null. */
+    private fun readLatestLogTail(): String? {
+        val candidates = listOfNotNull(
+            VersionsManager.currentVersion.value?.let {
+                runCatching { File(it.getVersionPath(), "logs/latest.log") }.getOrNull()
+            }
+        )
+        val log = candidates.firstOrNull { it.isFile }
+            ?: candidates.firstOrNull { it.parentFile?.isDirectory == true }
+            ?: return null
+        if (!log.isFile) return null
+
+        val lines = log.useLines { seq -> seq.toList() }
+            .filter { it.isNotBlank() }
+        if (lines.isEmpty()) return null
+        return lines.takeLast(LOG_PREVIEW_LINES).joinToString("\n")
+    }
+
+    private companion object {
+        const val LOG_PREVIEW_LINES = 3
+        const val GITHUB_URL = "https://github.com/Endiq-jar/TurtleLauncher"
+        const val DISCORD_URL = "https://discord.gg/turtlelauncher"
+        const val WEBSITE_URL = "https://github.com/Endiq-jar/TurtleLauncher"
+        const val YOUTUBE_URL = "https://www.youtube.com/@turtlelauncher"
     }
 }

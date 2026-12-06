@@ -21,6 +21,8 @@ package com.endiq.turtlelauncher.ui.activities
 
 import android.content.Intent
 import android.os.Bundle
+
+import androidx.core.view.isVisible
 import android.view.MotionEvent
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -88,10 +90,19 @@ class MainActivity : BaseViewActivity() {
         findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
             .setupWithNavController(navController)
 
-        // Keep the toolbar title in sync with the current destination label.
+        // Keep the toolbar title in sync with the current destination label, and hide the
+        // shared chrome on the home dashboard: the ported turtle home screen brings its own
+        // top bar, footer and side rail, so the app bar and bottom nav would double up.
+        val appBar = findViewById<com.google.android.material.appbar.AppBarLayout>(R.id.app_bar)
+        val bottomNav =
+            findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
         navController.addOnDestinationChangedListener { _, destination, _ ->
             findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbar)
                 .setTitle(destination.label ?: getString(R.string.xml_main_title))
+
+            val isHome = destination.id == R.id.nav_home
+            appBar.isVisible = !isHome
+            bottomNav.isVisible = !isHome
         }
 
         // --- Unchanged launcher start-up sequence ---------------------------------

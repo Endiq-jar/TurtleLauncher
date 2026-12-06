@@ -33,4 +33,7 @@
         <attr name="emptySummary" format="string" />
         <attr name="emptyActionText" format="string" />
     </declare-styleable>
+
+    <!-- WeeklyPlaytimeChartView (home dashboard) -->
+    <declare-styleable name="WeeklyPlaytimeChartView" />
 </resources>

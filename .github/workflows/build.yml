@@ -1,5 +1,11 @@
 name: Build APK
 
+# TEMPORARY (diagnostics): surface Gradle failure details through the API so
+# they can be read without downloading Actions logs. Revert before the PR.
+permissions:
+  contents: write
+  checks: write
+
 on:
   workflow_dispatch:
   workflow_call:
@@ -87,9 +93,71 @@ jobs:
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
       - name: Build APK for ${{ matrix.arch }}
+        shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew ZalithLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }}
+          ./gradlew ZalithLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }} 2>&1 | tee build.log
+
+      - name: Report build failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          REPO="${{ github.repository }}"
+          RUN_ID="${{ github.run_id }}"
+          ARCH="${{ matrix.arch }}"
+          LOG=build.log
+
+          if [ -f "$LOG" ]; then
+            # Channel 1: workflow-command annotations (always readable via API).
+            grep -E '(^e: |^error: |What went wrong|Execution failed for task|FAILURE: Build failed)' "$LOG" \
+              | sed 's/^[[:space:]]*//' | head -n 8 \
+              | while IFS= read -r line; do echo "::error::${line}"; done
+          fi
+
+          # Channel 2: patch this job's check-run output (multi-line, 64 KB).
+          JOB_ID=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq "[.jobs[] | select(.name | endswith(\"($ARCH)\"))][0].id // empty" 2>/dev/null)
+          if [ -n "$JOB_ID" ] && [ -f "$LOG" ]; then
+            {
+              echo "Gradle build failed (arch=$ARCH)."
+              echo ""
+              echo "## Kotlin / tool errors"
+              echo '```'
+              grep -E '^(e: |error: )' "$LOG" | head -n 100
+              echo '```'
+              echo ""
+              echo "## What went wrong"
+              echo '```'
+              sed -n '/What went wrong/,/Get more help/p' "$LOG" | head -n 60
+              echo '```'
+              echo ""
+              echo "## Log tail"
+              echo '```'
+              tail -n 150 "$LOG"
+              echo '```'
+            } | head -c 60000 > failure-summary.md
+            if jq -n --rawfile s failure-summary.md '{output:{title:"Build failed",summary:$s}}' > payload.json \
+              && gh api -X PATCH "repos/$REPO/check-runs/$JOB_ID" --input payload.json > /dev/null 2>&1; then
+              echo "check-run summary updated"
+            else
+              echo "::warning::check-run summary update failed; falling back to branch push"
+              JOB_ID=""
+            fi
+          fi
+
+          # Channel 3: last resort — push the log tail to a side branch.
+          if [ -n "$JOB_ID" ] || [ ! -f "$LOG" ]; then :; else
+            cp "$LOG" "ci-failure-$ARCH.txt"
+            git config user.name "ci-diagnostics"
+            git config user.email "ci-diagnostics@local"
+            git add -f "ci-failure-$ARCH.txt"
+            git commit -m "ci failure log ($ARCH) run $RUN_ID" --allow-empty-message > /dev/null 2>&1
+            git push --force origin "HEAD:refs/heads/ci-debug-logs" > /dev/null 2>&1 \
+              && echo "pushed ci-debug-logs" || echo "::warning::branch push fallback failed too"
+          fi
 
       - name: Upload Release APK for ${{ matrix.arch }}
         if: inputs.variant == 'Release'

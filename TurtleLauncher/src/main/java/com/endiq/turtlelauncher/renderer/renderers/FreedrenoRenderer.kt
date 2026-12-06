@@ -3,22 +3,23 @@ package com.endiq.turtlelauncher.renderer.renderers
 import com.endiq.turtlelauncher.renderer.RendererInterface
 
 /**
- * Freedreno - optimized primarily for Qualcomm Adreno GPUs. Library names and the unique
- * identifier are taken directly from FCL-Team/FoldCraftLauncher's own RendererManager.kt
- * (ID_FREEDRENO), not guessed.
+ * Freedreno renderer — ported from Zalith Launcher 2's FreedrenoRenderer.
+ * Mesa gallium freedreno backend, optimized primarily for Qualcomm Adreno GPUs.
  */
-class FreedrenoRenderer : RendererInterface {
-    companion object {
-        const val ID = "FREEDRENO"
-    }
+object FreedrenoRenderer : RendererInterface {
+    override fun getRendererId(): String = "gallium_freedreno"
 
-    override fun getRendererId(): String = ID
+    override fun getUniqueIdentifier(): String = "1ad7249f-5784-4f00-bc72-174b3578ee46"
 
-    override fun getNativeRendererId(): String = "gallium_freedreno"
+    override val mesaBased: Boolean = true
 
-    override fun getUniqueIdentifier(): String = "8d427e6c-9d22-2d19-db0c-3b9ac2c1543f"
+    override fun getRendererName(): String = "Freedreno (Adreno)"
 
-    override fun getRendererName(): String = "Freedreno"
+    override fun getRendererSummary(): String = "OpenGL 4.6 (Adreno)"
+
+    override fun getMaxMCVersion(): String = "26.3-snapshot-3"
+
+    override fun getDisplayMaxMCVersion(): String = "26.2"
 
     override fun getRendererEnv(): Lazy<Map<String, String>> = lazy { emptyMap() }
 
@@ -27,4 +28,6 @@ class FreedrenoRenderer : RendererInterface {
     override fun getRendererLibrary(): String = "libOSMesa_8.so"
 
     override fun getRendererEGL(): String = "libEGL.so"
+
+    override fun getNativeRendererId(): String = "gallium_freedreno"
 }

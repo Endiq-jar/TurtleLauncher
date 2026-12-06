@@ -2,20 +2,25 @@ package com.endiq.turtlelauncher.renderer
 
 import android.content.Context
 import com.endiq.turtlelauncher.feature.log.Logging
-import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.FreedrenoRenderer
-import com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer
-import com.endiq.turtlelauncher.renderer.renderers.LTWRenderer
+import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
+import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
 import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
+import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
-import com.endiq.turtlelauncher.renderer.renderers.VGPURenderer
+import com.endiq.turtlelauncher.renderer.renderers.PanfrostRenderer
+import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.VirGLRenderer
-import com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer
 import com.endiq.turtlelauncher.utils.path.PathManager
 import net.endiq.launcher.Tools
 import java.io.File
 
+private const val TAG = "Renderers"
 
+/**
+ * Launcher renderer registry — ported from Zalith Launcher 2's Renderers.
+ * Manages all built-in renderers and plugin-provided renderers.
+ */
 object Renderers {
     private val renderers: MutableList<RendererInterface> = mutableListOf()
     private var compatibleRenderers: Pair<RenderersList, MutableList<RendererInterface>>? = null
@@ -33,29 +38,35 @@ object Renderers {
         }
 
         addRenderers(
+            NGGL4ESRenderer,
+            GL4ESRenderer,
+            KopperZinkRenderer,
             MobileGluesRenderer(),
-            LTWRenderer(),
-            HolyGL4ESRenderer(),
+            VirGLRenderer,
+            FreedrenoRenderer,
+            PanfrostRenderer,
             NWRenderer(),
-            SFPEWRenderer(),
-            VirGLRenderer(),
-            ZinkRenderer(),
-            FreedrenoRenderer(),
-            VGPURenderer()
+            SFPEWRenderer()
         )
     }
 
+    /**
+     * Get all registered renderers.
+     */
+    fun getRenderers(): List<RendererInterface> = renderers
 
+    /**
+     * Get compatible renderers for the current device.
+     */
     fun getCompatibleRenderers(context: Context): Pair<RenderersList, List<RendererInterface>> = compatibleRenderers ?: run {
         val deviceHasVulkan = Tools.checkVulkanSupport(context.packageManager)
 
         val compatibleRenderers1: MutableList<RendererInterface> = mutableListOf()
         renderers.forEach { renderer ->
-         
-            if (renderer.getRendererId() == ZinkRenderer.ID && !deviceHasVulkan) return@forEach
+            if (renderer.getRendererId() == KopperZinkRenderer.getRendererId() && !deviceHasVulkan) return@forEach
 
             if (!hasRequiredLibrary(renderer)) {
-                Logging.w("Renderers", "${renderer.getRendererName()} (${renderer.getRendererId()}) references a library not found in this ABI's jniLibs - excluding it from the picker")
+                Logging.w(TAG, "${renderer.getRendererName()} (${renderer.getRendererId()}) references a library not found in this ABI's jniLibs - excluding it from the picker")
                 return@forEach
             }
             compatibleRenderers1.add(renderer)
@@ -81,34 +92,38 @@ object Renderers {
         if (renderer.getRendererId() == SFPEWRenderer.ID &&
             (!exists("libSimpleFPEWrapper.so") || !exists("libmobileglues.so"))) return false
         renderer.getRendererEGL()?.let { eglName ->
-
             if (eglName != "libEGL.so" && !exists(eglName)) return false
         }
         return true
     }
 
-
-    @JvmStatic
+    /**
+     * Add multiple renderers.
+     */
     fun addRenderers(vararg renderers: RendererInterface) {
         renderers.forEach { renderer ->
             addRenderer(renderer)
         }
     }
 
-
-    @JvmStatic
+    /**
+     * Add a single renderer.
+     */
     fun addRenderer(renderer: RendererInterface): Boolean {
-        return if (this.renderers.any { it.getUniqueIdentifier() == renderer.getUniqueIdentifier() }) {
-            Logging.w("Renderers", "The unique identifier of this renderer (${renderer.getRendererName()} - ${renderer.getUniqueIdentifier()}) conflicts with an already loaded renderer. " +
+        return if (renderers.any { it.getUniqueIdentifier() == renderer.getUniqueIdentifier() }) {
+            Logging.w(TAG, "The unique identifier of this renderer (${renderer.getRendererName()} - ${renderer.getUniqueIdentifier()}) conflicts with an already loaded renderer. " +
                     "Normally, this shouldn't happen. You deliberately caused this conflict, didn't you, user?")
             false
         } else {
-            this.renderers.add(renderer)
-            Logging.i("Renderers", "Renderer loaded: ${renderer.getRendererName()} (${renderer.getRendererId()} - ${renderer.getUniqueIdentifier()})")
+            renderers.add(renderer)
+            Logging.i(TAG, "Renderer loaded: ${renderer.getRendererName()} (${renderer.getRendererId()} - ${renderer.getUniqueIdentifier()})")
             true
         }
     }
 
+    /**
+     * Set the current renderer by unique identifier.
+     */
     fun setCurrentRenderer(context: Context, uniqueIdentifier: String, retryToFirstOnFailure: Boolean = true) {
         if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
         val compatibleRenderers = getCompatibleRenderers(context).second
@@ -116,10 +131,10 @@ object Renderers {
             if (retryToFirstOnFailure) {
                 val renderer = compatibleRenderers.firstOrNull()
                 if (renderer != null) {
-                    Logging.w("Renderers", "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
+                    Logging.w(TAG, "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
                     renderer
                 } else {
-                    Logging.w("Renderers", "No compatible renderers are installed; renderer $uniqueIdentifier cannot be selected")
+                    Logging.w(TAG, "No compatible renderers are installed; renderer $uniqueIdentifier cannot be selected")
                     null
                 }
             } else null

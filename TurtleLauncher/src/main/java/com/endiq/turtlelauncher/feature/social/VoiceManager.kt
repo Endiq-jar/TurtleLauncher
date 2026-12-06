@@ -262,9 +262,14 @@ object VoiceManager {
     fun setSpeaking(speaking: Boolean) {
         if (state.connection != VoiceConnectionState.CONNECTED) return
         if (state.muted || state.deafened) {
-            if (state.speaking == speaking) return
+            // Muted/deafened players cannot speak. If a stale speaking=true is still set
+            // (e.g. the user muted after PTT was held), the early return on state.speaking ==
+            // speaking would leave it true and keep broadcasting a speaking indicator that
+            // should be false - so only skip when already correctly not speaking.
+            if (!state.speaking) return
             state = state.copy(speaking = false, participants = updateSelf { it.copy(speaking = false) })
         } else {
+            if (state.speaking == speaking) return
             state = state.copy(speaking = speaking, participants = updateSelf { it.copy(speaking = speaking) })
         }
         broadcastSpeaking()

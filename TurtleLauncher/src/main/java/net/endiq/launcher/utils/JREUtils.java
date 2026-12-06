@@ -28,8 +28,8 @@ import com.endiq.turtlelauncher.plugins.renderer.RendererPluginManager;
 import com.endiq.turtlelauncher.plugins.renderer.RendererPlugin;
 import com.endiq.turtlelauncher.renderer.RendererInterface;
 import com.endiq.turtlelauncher.renderer.Renderers;
-import com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer;
-import com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer;
+import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer;
+import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer;
 import com.endiq.turtlelauncher.setting.AllSettings;
 import com.endiq.turtlelauncher.ui.activity.ErrorActivity;
 import com.endiq.turtlelauncher.utils.ZHTools;
@@ -266,7 +266,7 @@ public final class JREUtils {
         RendererInterface currentRenderer = Renderers.INSTANCE.getCurrentRenderer();
         String rendererId = currentRenderer.getRendererId();
 
-        boolean isGl4esRenderer = rendererId.equals(HolyGL4ESRenderer.ID);
+        boolean isGl4esRenderer = rendererId.equals(GL4ESRenderer.INSTANCE.getRendererId());
 
         if (isGl4esRenderer) {
             envMap.put("LIBGL_ES", "2");
@@ -295,7 +295,7 @@ public final class JREUtils {
 
         if (RendererPluginManager.getSelectedRendererPlugin() != null) return;
 
-        boolean isZinkRenderer = rendererId.equals(ZinkRenderer.ID);
+        boolean isZinkRenderer = rendererId.equals(KopperZinkRenderer.INSTANCE.getRendererId());
         boolean shaderCacheEnabled = com.endiq.turtlelauncher.setting.AllSettings.getRendererShaderCacheEnabled().getValue();
 
         if (isZinkRenderer) {
@@ -307,7 +307,7 @@ public final class JREUtils {
             envMap.put("allow_glsl_extension_directive_midshader", "true");
             envMap.put("LIB_MESA_NAME", loadGraphicsLibrary());
         } else if (!isGl4esRenderer) {
-            // VirGL, VGPU, Freedreno - Mesa-gallium-based, need the cache dir/compat flags
+            // VirGL, Freedreno, Panfrost - Mesa-gallium-based, need the cache dir/compat flags
             // but not the Zink driver override.
             if (shaderCacheEnabled) envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
             else envMap.put("MESA_GLSL_CACHE_DISABLE", "true");

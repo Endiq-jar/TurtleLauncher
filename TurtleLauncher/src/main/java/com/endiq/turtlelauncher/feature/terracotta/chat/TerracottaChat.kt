@@ -64,6 +64,7 @@ object TerracottaChat {
     @Volatile private var serverSocket: ServerSocket? = null
     @Volatile private var guestSocket: Socket? = null
     private val hostClientWriters = CopyOnWriteArrayList<OutputStream>()
+    private val hostClientSockets = CopyOnWriteArrayList<Socket>()
 
     @Volatile private var running = false
 
@@ -105,11 +106,22 @@ object TerracottaChat {
     }
 
     /** Call once (idempotent) before relying on chat - typically alongside
-     *  Terracotta.initialize(). Safe to call from any thread. */
+     *  Terracotta.initialize(). Safe to call from any thread.
+     *
+     *  The state listener only fires on *changes*, so if Terracotta is already in a live
+     *  HostOK/GuestOK state when this is called (e.g. the Friends screen opens after a party
+     *  is already connected), the chat transport would never start. Reconcile with the
+     *  current state explicitly so attach always reflects reality.
+     */
     @Synchronized
     fun attach() {
         Terracotta.removeStateListener(stateListener) // avoid double-registration
         Terracotta.addStateListener(stateListener)
+        when (val state = Terracotta.getState()) {
+            is TerracottaState.HostOK -> startHost()
+            is TerracottaState.GuestOK -> startGuest(state)
+            else -> stop()
+        }
     }
 
     /** True once a chat transport (host or guest) actually has a peer, not merely a listening socket. */
@@ -181,14 +193,20 @@ object TerracottaChat {
             return
         }
         hostClientWriters.add(output)
+        hostClientSockets.add(client)
         executor.execute {
             try {
                 BufferedReader(InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8)).use { reader ->
                     while (running) {
                         val line = reader.readLine() ?: break
-                        val message = parseLine(line) ?: continue
-                        notifyListeners(message)
-                        // Relay to every other connected guest, not back to the sender.
+                        val message = parseLine(line)
+                        // Surface incoming chat locally. A `t` field marks a Friends-feature
+                        // envelope (dm/lobby/presence/voice); parseLine already fanned it out to
+                        // the payload listeners and returned null, but it must still be relayed to
+                        // every other connected guest below - otherwise a DM or presence signal
+                        // from one guest never reaches the others in a multi-guest party.
+                        if (message != null) notifyListeners(message)
+                        // Relay the raw line to every other connected guest, not back to the sender.
                         broadcastFromHost(line + "\n", exclude = output)
                     }
                 }
@@ -196,6 +214,7 @@ object TerracottaChat {
                 Logging.w("TerracottaChat", "Chat client connection dropped", t)
             } finally {
                 hostClientWriters.remove(output)
+                hostClientSockets.remove(client)
                 runCatching { client.close() }
             }
         }
@@ -298,6 +317,12 @@ object TerracottaChat {
         serverSocket = null
         runCatching { guestSocket?.close() }
         guestSocket = null
+        // Close every connected guest's socket, not just drop the references: a client read
+        // loop blocked on readLine() only returns when the peer closes, so leaving them open
+        // would leak sockets (and their executor threads) until the guest disconnects on its
+        // own after a timeout that may never come.
+        hostClientSockets.forEach { runCatching { it.close() } }
+        hostClientSockets.clear()
         hostClientWriters.clear()
     }
 

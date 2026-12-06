@@ -58,7 +58,7 @@ class GraphicsTuningTest {
     fun `Adreno with Vulkan prefers Freedreno and Turnip`() {
         val pick = GraphicsTuning.recommendRenderer(profile(ramMb = 8192, vulkan = true))
         assertNotNull(pick)
-        assertEquals("FREEDRENO", pick!!.first)
+        assertEquals("gallium_freedreno", pick!!.first)
         assertEquals("Turnip", pick.second)
     }
 
@@ -66,7 +66,7 @@ class GraphicsTuningTest {
     fun `Adreno without Vulkan falls back to MobileGlues`() {
         val pick = GraphicsTuning.recommendRenderer(profile(vulkan = false))
         assertNotNull(pick)
-        assertEquals("MOBILEGLUES", pick!!.first)
+        assertEquals("opengles3_mobileglues", pick!!.first)
         assertEquals("default", pick.second)
     }
 
@@ -74,7 +74,7 @@ class GraphicsTuningTest {
     fun `Mali without Vulkan uses MobileGlues`() {
         val pick = GraphicsTuning.recommendRenderer(profile(gpu = "Mali-G52", vulkan = false))
         assertNotNull(pick)
-        assertEquals("MOBILEGLUES", pick!!.first)
+        assertEquals("opengles3_mobileglues", pick!!.first)
     }
 
     @Test
@@ -87,20 +87,20 @@ class GraphicsTuningTest {
     fun `unavailable renderers are skipped instead of being recommended blindly`() {
         val pick = GraphicsTuning.recommendRenderer(
             profile(vulkan = true),
-            isAvailable = { id -> id != "FREEDRENO" && id != "ZINK" }
+            isAvailable = { id -> id != "gallium_freedreno" && id != "opengles3_desktopgl_zink_kopper" }
         )
         // Adreno + Vulkan: Freedreno is preferred but missing from this APK, so
         // MobileGlues (which is installed) must still be suggested.
-        assertEquals("MOBILEGLUES", pick!!.first)
+        assertEquals("opengles3_mobileglues", pick!!.first)
     }
 
     @Test
     fun `renderers outside their Minecraft version range are skipped`() {
         val pick = GraphicsTuning.recommendRenderer(
             profile(version = "1.21.5", vulkan = true),
-            inVersionRange = { id, _ -> id != "FREEDRENO" }
+            inVersionRange = { id, _ -> id != "gallium_freedreno" }
         )
-        assertEquals("MOBILEGLUES", pick!!.first)
+        assertEquals("opengles3_mobileglues", pick!!.first)
     }
 
     // ── Manual choices are respected per field ───────────────────────────────
@@ -127,7 +127,7 @@ class GraphicsTuningTest {
             mayChangeRenderer = true,
             mayChangeDriver = false
         )
-        assertEquals("FREEDRENO", recommendation.rendererId)
+        assertEquals("gallium_freedreno", recommendation.rendererId)
         assertNull(recommendation.driver)
     }
 
@@ -141,7 +141,7 @@ class GraphicsTuningTest {
             mayChangeRenderer = true,
             mayChangeDriver = true
         )
-        assertEquals("FREEDRENO", recommendation.rendererId)
+        assertEquals("gallium_freedreno", recommendation.rendererId)
     }
 
     // ── Resolution policy ────────────────────────────────────────────────────
@@ -204,13 +204,13 @@ class GraphicsTuningTest {
 
     @Test
     fun `renderer catalog ranges are enforced`() {
-        // Holy GL4ES is capped at 1.21.4 in RendererCatalog.
-        assertFalse(GraphicsTuning.withinCatalogRange("GL4ES", "1.21.5"))
-        assertTrue(GraphicsTuning.withinCatalogRange("GL4ES", "1.20.1"))
+        // GL4ES (rendererId "opengles2") is capped at 1.21.4 in RendererCatalog.
+        assertFalse(GraphicsTuning.withinCatalogRange("opengles2", "1.21.5"))
+        assertTrue(GraphicsTuning.withinCatalogRange("opengles2", "1.20.1"))
         // Unknown renderers and unknown/snapshot versions are allowed.
         assertTrue(GraphicsTuning.withinCatalogRange("NOT_A_RENDERER", "1.21.5"))
-        assertTrue(GraphicsTuning.withinCatalogRange("GL4ES", ""))
-        assertTrue(GraphicsTuning.withinCatalogRange("GL4ES", "24w09a"))
+        assertTrue(GraphicsTuning.withinCatalogRange("opengles2", ""))
+        assertTrue(GraphicsTuning.withinCatalogRange("opengles2", "24w09a"))
     }
 
     @Test
@@ -233,12 +233,13 @@ class GraphicsTuningTest {
 
     @Test
     fun `stored setting values map back to renderer ids`() {
-        assertEquals("ZINK", GraphicsTuning.rendererIdOf("18d93f17-ff53-a319-fa61-58709a77bf87"))
-        assertEquals("MOBILEGLUES", GraphicsTuning.rendererIdOf("4b4b8e4b-083d-429c-97e1-5e8239b6dc17"))
+        assertEquals("opengles3_desktopgl_zink_kopper", GraphicsTuning.rendererIdOf("0fa435e2-46df-45c9-906c-b29606aaef00"))
+        assertEquals("opengles3_mobileglues", GraphicsTuning.rendererIdOf("acaf8100-bbaf-4d68-b30d-38bf42fcd640"))
+        assertEquals("gallium_freedreno", GraphicsTuning.rendererIdOf("1ad7249f-5784-4f00-bc72-174b3578ee46"))
         assertNull(GraphicsTuning.rendererIdOf("not-a-real-identifier"))
         assertEquals(
-            "18d93f17-ff53-a319-fa61-58709a77bf87",
-            GraphicsTuning.uniqueIdOf("ZINK")
+            "0fa435e2-46df-45c9-906c-b29606aaef00",
+            GraphicsTuning.uniqueIdOf("opengles3_desktopgl_zink_kopper")
         )
     }
 

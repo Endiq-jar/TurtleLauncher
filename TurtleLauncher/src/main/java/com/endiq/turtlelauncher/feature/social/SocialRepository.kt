@@ -438,28 +438,30 @@ object SocialRepository {
             return@enqueue
         }
 
+        // A merged friend exists on both sides. Remove the Turtle side unconditionally - the
+        // user asked for the row gone, and keeping it because Discord is offline would make
+        // Remove appear broken. Only the Discord row is held back when the remote delete fails,
+        // so Refresh can retry it later instead of silently resurrecting it.
+        var discordRemoved = discord == null
         if (discord != null) {
-            // Keep the row when Discord rejects the deletion; otherwise Refresh would silently
-            // bring it back and the user would think Remove is broken.
             val token = DiscordOAuthClient.accessToken()
             if (token.isNullOrBlank()) {
                 markDiscordOffline("Discord is unreachable right now - retrying in the background.")
-                publish()
-                return@enqueue
-            }
-            val userId = discord.discordUserId
-            if (userId.isNullOrBlank()) {
-                statusMessage = "Discord: that friend has no usable account id."
-                publish()
-                return@enqueue
-            }
-            runCatching { DiscordRestClient.deleteRelationship(token, userId) }
-                .onFailure { error ->
-                    statusMessage = "Discord: ${error.message ?: "Could not remove that friend."}"
-                    publish()
-                    return@enqueue
+            } else {
+                val userId = discord.discordUserId
+                if (userId.isNullOrBlank()) {
+                    statusMessage = "Discord: that friend has no usable account id."
+                } else {
+                    runCatching { DiscordRestClient.deleteRelationship(token, userId) }
+                        .onFailure { error ->
+                            statusMessage = "Discord: ${error.message ?: "Could not remove that friend."}"
+                        }
+                        .onSuccess { discordRemoved = true }
                 }
-            discordFriends = discordFriends.filterNot { it.key == key }
+            }
+            if (discordRemoved) {
+                discordFriends = discordFriends.filterNot { it.key == key }
+            }
         }
         game.friends.removeAll { it.key == key }
         conversations.removeAll { it.peerKey == key }

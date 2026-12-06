@@ -1,10 +1,13 @@
 package com.endiq.turtlelauncher.renderer.renderers
 
-import com.endiq.turtlelauncher.utils.path.PathManager
 import com.endiq.turtlelauncher.renderer.RendererInterface
+import com.endiq.turtlelauncher.utils.path.PathManager
 import java.io.File
 
-
+/**
+ * NW renderer — retained from original TurtleLauncher.
+ * Wrapper renderer (experimental), sits on a plain GLESv2/EGL context.
+ */
 class NWRenderer : RendererInterface {
     companion object {
         const val ID = "NW"
@@ -12,14 +15,13 @@ class NWRenderer : RendererInterface {
 
     override fun getRendererId(): String = ID
 
-    // Same reasoning as Holy GL4ES/LTW/MobileGlues: NW sits on top of a plain GLESv2/EGL
-    // context as far as pojavInitOpenGL's native dispatch is concerned - none of its own
-    // strings match the "custom_gallium"/"vulkan_zink"/"gallium_*" native branches.
     override fun getNativeRendererId(): String = "opengles"
 
     override fun getUniqueIdentifier(): String = "03543a99-7f9b-47ba-8ae3-1e5162db9fa6"
 
     override fun getRendererName(): String = "NW (Wrapper, Experimental)"
+
+    override fun getRendererSummary(): String = "OpenGL ES 2.0 (Wrapper)"
 
     override fun getRendererEnv(): Lazy<Map<String, String>> = lazy {
         val dirPath = File(PathManager.DIR_FILE, "nw").apply { mkdirs() }.absolutePath

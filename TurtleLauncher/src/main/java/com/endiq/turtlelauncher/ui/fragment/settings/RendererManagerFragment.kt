@@ -17,7 +17,7 @@ import com.endiq.turtlelauncher.feature.pluginupdate.PluginKind
 import com.endiq.turtlelauncher.feature.pluginupdate.PluginUpdateManager
 import com.endiq.turtlelauncher.renderer.RendererCatalog
 import com.endiq.turtlelauncher.renderer.Renderers
-import com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer
+import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim
 import com.endiq.turtlelauncher.utils.ZHTools
@@ -50,7 +50,7 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
         fetchAlwaysOfferedRenderers()
 
         binding.rendererManagerReset.setOnClickListener {
-            val defaultUuid = HolyGL4ESRenderer().getUniqueIdentifier()
+            val defaultUuid = GL4ESRenderer.getUniqueIdentifier()
             AllSettings.renderer.put(defaultUuid).save()
             Renderers.setCurrentRenderer(requireContext(), defaultUuid)
             render()
@@ -152,7 +152,7 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
         else !File(com.endiq.turtlelauncher.utils.path.PathManager.DIR_NATIVE_LIB, library).exists()
         if (libMissing) return getString(R.string.renderer_compat_missing_library)
 
-        if (renderer.getRendererId() == com.endiq.turtlelauncher.renderer.renderers.ZinkRenderer.ID && !hasVulkan) {
+        if (renderer.getRendererId() == com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer.getRendererId() && !hasVulkan) {
             return getString(R.string.renderer_compat_requires_vulkan)
         }
 

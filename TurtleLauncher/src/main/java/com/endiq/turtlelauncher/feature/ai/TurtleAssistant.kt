@@ -10,7 +10,7 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.VersionsManager
 import com.endiq.turtlelauncher.renderer.RendererCatalog
 import com.endiq.turtlelauncher.renderer.Renderers
-import com.endiq.turtlelauncher.renderer.renderers.HolyGL4ESRenderer
+import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.ZHTools
 import com.endiq.turtlelauncher.utils.path.PathManager
@@ -1176,7 +1176,7 @@ object TurtleAssistant {
             ),
             answer = { context ->
                 val rendererId = currentRendererId(context)
-                val isGl4es = rendererId == HolyGL4ESRenderer.ID
+                val isGl4es = rendererId == GL4ESRenderer.getRendererId()
                 val shaderCache = runCatching { AllSettings.rendererShaderCacheEnabled.getValue() }
                     .getOrDefault(false)
                 val forceVsync = runCatching { AllSettings.forceVsync.getValue() }.getOrDefault(false)

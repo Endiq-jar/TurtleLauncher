@@ -197,7 +197,12 @@ object LobbyManager {
         lobbies = lobbies.map { lobby ->
             if (lobby.id != lobbyId) return@map lobby
             if (lobby.members.any { it.name.equals(name, ignoreCase = true) }) return@map lobby
-            lobby.copy(members = lobby.members + LobbyMember(name = name))
+            lobby.copy(
+                members = lobby.members + LobbyMember(
+                    name = name,
+                    isSelf = name.equals(SocialTransport.selfName(), ignoreCase = true),
+                )
+            )
         }
         persist()
         publish()
@@ -326,15 +331,22 @@ object LobbyManager {
                 val member = payload.stringField("member").orEmpty().trim().take(64).ifBlank { sender }
                 val existing = lobbies.firstOrNull { it.id == lobbyId }
                     ?: code.takeIf { it.isNotBlank() }?.let { invite -> lobbies.firstOrNull { it.inviteCode == invite } }
+                // The JOIN envelope carries the sender's copy of the lobby, including the real
+                // owner. Only the owner may create a missing lobby: a third guest receiving a
+                // JOIN for a lobby it doesn't know would otherwise claim ownership (isOwner =
+                // true, ownerName = selfName) and then broadcast a SYNC that overwrites the
+                // real owner's member list on every other peer.
+                val payloadOwner = payload.stringField("owner").orEmpty().trim().take(64)
+                val isSelfOwner = payloadOwner.equals(selfName, ignoreCase = true)
                 val lobby = existing ?: if (code.isBlank()) null else PartyLobby(
                     id = lobbyId,
                     name = payload.stringField("name").orEmpty().trim().take(64).ifBlank { "Party $code" },
-                    ownerName = selfName,
+                    ownerName = payloadOwner.ifBlank { selfName },
                     inviteCode = code,
                     hostAddress = currentHostAddress(),
                     minecraftVersion = payload.stringField("version")?.takeIf { it.isNotBlank() },
                     members = listOf(LobbyMember(name = selfName, isSelf = true)),
-                    isOwner = true,
+                    isOwner = isSelfOwner,
                     createdAtMs = System.currentTimeMillis(),
                 )
                 if (lobby == null) return
@@ -343,7 +355,11 @@ object LobbyManager {
                     persist()
                 }
                 addMember(lobby.id, member)
-                lobbies.firstOrNull { it.id == lobby.id }?.let { broadcastSync(it) }
+                // Only the owner broadcasts the authoritative member list; a guest re-broadcasting
+                // SYNC would overwrite the owner's complete roster with its own partial copy.
+                if (lobby.isOwner) {
+                    lobbies.firstOrNull { it.id == lobby.id }?.let { broadcastSync(it) }
+                }
             }
             ACTION_LEAVE -> {
                 if (lobbyId.isBlank()) return

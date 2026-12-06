@@ -48,7 +48,7 @@ class MobileGluesRenderer : RendererInterface {
     }
 
     override fun getConfiguredEnv(config: ResolvedRendererConfig): Map<String, String> {
-        val mgDir = File(PathManager.DIR_FILES_PRIVATE, "mobileglues")
+        val mgDir = File(PathManager.DIR_FILE, "mobileglues")
         writeMobileGluesConfig(mgDir, config.jsonFields)
         return config.environment + ("MG_DIR_PATH" to mgDir.absolutePath)
     }

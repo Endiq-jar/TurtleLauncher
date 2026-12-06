@@ -14,7 +14,7 @@
     <color name="miuix_disabled_on_primary">#FF8B9BB4</color>
     <color name="miuix_disabled_primary_button">#FF6B2D55</color>
     <color name="miuix_disabled_on_primary_button">#FF8B9BB4</color>
-    <color name="miuix_disabled_primary_slider">#FF4D00D9FF</color>
+    <color name="miuix_disabled_primary_slider">#4D00D9FF</color>
 
     <color name="miuix_secondary">#FF232E3A</color>
     <color name="miuix_on_secondary">#FFF5F7FA</color>

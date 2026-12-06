@@ -130,7 +130,7 @@ jobs:
               echo ""
               echo "## Kotlin / tool errors"
               echo '```'
-              grep -E '^(e: |error: )' "$LOG" | head -n 100
+              grep -E '^(e: |error: )' "$LOG" | head -n 500
               echo '```'
               echo ""
               echo "## What went wrong"

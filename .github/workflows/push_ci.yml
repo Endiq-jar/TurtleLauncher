@@ -6,12 +6,6 @@ on:
       - '**'
   workflow_dispatch:
 
-# TEMPORARY (diagnostics): let the reusable build workflow publish failure
-# details through the API. Revert before the PR.
-permissions:
-  checks: write
-  contents: write
-
 jobs:
   Build:
     uses: ./.github/workflows/build.yml

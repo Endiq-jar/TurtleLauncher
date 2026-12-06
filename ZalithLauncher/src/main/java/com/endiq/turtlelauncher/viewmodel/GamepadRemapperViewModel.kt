@@ -49,7 +49,7 @@ class GamepadRemapperViewModel: ViewModel() {
     /**
      * 可视化操作流程
      */
-    var uiOperation by mutableStateOf<GamepadRemapOperation>(GamepadRemapOperation.None)
+    var uiOperation by observable<GamepadRemapOperation>(GamepadRemapOperation.None)
 
     /**
      * 发送一个事件

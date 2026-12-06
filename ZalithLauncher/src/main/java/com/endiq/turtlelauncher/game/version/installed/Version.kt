@@ -98,7 +98,7 @@ class Version(
         private set
 
     @IgnoredOnParcel
-    var rendererInfo by mutableStateOf<SimpleRendererInfo?>(null)
+    var rendererInfo by observable<SimpleRendererInfo?>(null)
         private set
 
     /**

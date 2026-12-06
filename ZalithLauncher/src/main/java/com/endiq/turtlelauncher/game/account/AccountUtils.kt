@@ -384,14 +384,13 @@ fun addOtherServer(
 /**
  * 获取账号类型名称
  */
-@Composable
-fun getAccountTypeName(account: Account): String {
+fun getAccountTypeName(context: Context, account: Account): String {
     return if (account.isMicrosoftAccount()) {
-        stringResource(R.string.account_type_microsoft)
+        context.getString(R.string.account_type_microsoft)
     } else if (account.isAuthServerAccount()) {
         account.accountType ?: "Unknown"
     } else {
-        stringResource(R.string.account_type_local)
+        context.getString(R.string.account_type_local)
     }
 }
 

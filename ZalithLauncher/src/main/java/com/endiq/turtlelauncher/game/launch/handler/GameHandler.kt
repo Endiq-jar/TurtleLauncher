@@ -19,8 +19,12 @@
 package com.endiq.turtlelauncher.game.launch.handler
 
 import android.app.Activity
+import android.graphics.Rect
+import android.util.Size
 import android.view.KeyEvent
 import android.view.Surface
+import android.view.View
+import android.view.ViewGroup
 import com.movtery.inputmap.keycodes.LwjglGlfwKeycode
 import com.endiq.turtlelauncher.bridge.ZLBridge
 import com.endiq.turtlelauncher.game.control.ControlManager
@@ -40,7 +44,6 @@ import com.endiq.turtlelauncher.setting.enums.GamepadInputMode
 import com.endiq.turtlelauncher.terracotta.Terracotta
 import com.endiq.turtlelauncher.ui.control.input.TextInputMode
 import com.endiq.turtlelauncher.ui.screens.game.elements.LogState
-import com.endiq.turtlelauncher.ui.screens.game.elements.mutableStateOfLog
 import com.endiq.turtlelauncher.ui.control.gamepad.isGamepadKeyEvent
 import com.endiq.turtlelauncher.ui.screens.game.elements.LogPanelView
 import com.endiq.turtlelauncher.viewmodel.ErrorViewModel
@@ -84,7 +87,7 @@ class GameHandler(
 
     override suspend fun execute(
         surface: Surface,
-        screenSize: IntSize,
+        screenSize: Size,
         scope: CoroutineScope
     ) {
         ZLBridge.setupBridgeWindow(surface)

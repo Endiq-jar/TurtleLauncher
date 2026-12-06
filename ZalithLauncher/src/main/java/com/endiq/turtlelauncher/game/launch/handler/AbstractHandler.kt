@@ -18,6 +18,7 @@
 
 package com.endiq.turtlelauncher.game.launch.handler
 
+import android.graphics.Rect
 import android.view.KeyEvent
 import android.view.Surface
 import androidx.annotation.CallSuper
@@ -42,7 +43,7 @@ abstract class AbstractHandler(
     val onExit: (code: Int) -> Unit
 ) {
     var mIsSurfaceDestroyed: Boolean = false
-    open val inputArea: StateFlow<IntRect?> = MutableStateFlow(null)
+    open val inputArea: StateFlow<Rect?> = MutableStateFlow(null)
 
     @CallSuper
     open suspend fun execute(

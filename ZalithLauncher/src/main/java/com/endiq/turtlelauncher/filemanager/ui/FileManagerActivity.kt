@@ -25,7 +25,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -58,15 +57,15 @@ sealed interface FileManagerInitResult {
  */
 @AndroidEntryPoint
 class FileManagerActivity : ComponentActivity() {
-    private var initResult by mutableStateOf<FileManagerInitResult>(FileManagerInitResult.Pending)
+    private var initResult by observable(FileManagerInitResult.Pending)
 
     /** Intent 中的可访问范围目录（仅字符串，作用域校验交给 ViewModel 初始化） */
     private var rootPathStr: String? = null
     /** Intent 中的可选初始当前目录（仅字符串） */
     private var currentPathStr: String? = null
 
-    // Compose 可观察，重唤起重建 VM 后自动重组
-    private var _vm by mutableStateOf<FileManagerViewModel?>(null)
+    // 可观察，重唤起重建 VM 后宿主界面自动刷新
+    private var _vm by observable<FileManagerViewModel?>(null)
 
     override val defaultViewModelCreationExtras: CreationExtras
         get() = MutableCreationExtras(super.defaultViewModelCreationExtras).apply {
@@ -83,16 +82,9 @@ class FileManagerActivity : ComponentActivity() {
         enableEdgeToEdge()
         initializeFromIntent()
 
-        setContent {
-            ZalithLauncherTheme {
-                FileManagerRootScreen(
-                    initResult = initResult,
-                    vm = _vm,
-                    onExit = { finish() },
-                    onToggleOrientation = { toggleOrientation() }
-                )
-            }
-        }
+        // The Compose FileManagerRootScreen is still quarantined in legacy-compose/;
+        // show the pending-port screen until its View replacement lands.
+        setContentView(R.layout.activity_file_manager)
     }
 
     /**

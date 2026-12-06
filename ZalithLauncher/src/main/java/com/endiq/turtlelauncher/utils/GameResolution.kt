@@ -144,9 +144,7 @@ fun computeGameDisplayLayoutStateNow(screenSize: Size): GameDisplayLayoutState {
             offset = Point2D.Zero
         )
     }
-    return remember(screenSize) {
-        GameDisplayLayoutState(layout)
-    }.apply { update(layout) }
+    return GameDisplayLayoutState(layout)
 }
 
 /**

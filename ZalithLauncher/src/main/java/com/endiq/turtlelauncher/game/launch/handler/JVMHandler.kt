@@ -20,8 +20,11 @@ package com.endiq.turtlelauncher.game.launch.handler
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.util.Size
 import android.view.KeyEvent
 import android.view.Surface
+import android.view.View
+import android.view.ViewGroup
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
 import com.endiq.turtlelauncher.bridge.ZLBridge
@@ -58,7 +61,7 @@ class JVMHandler(
 
     override suspend fun execute(
         surface: Surface,
-        screenSize: IntSize,
+        screenSize: Size,
         scope: CoroutineScope
     ) {
         val canvasWidth = screenSize.width

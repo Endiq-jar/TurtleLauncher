@@ -48,11 +48,11 @@ class DownloadModViewModel : ViewModel() {
         private set
 
     /** 当前平台下本地已安装的模组项目映射，键为平台项目ID */
-    var installedByProject by mutableStateOf<Map<String, InstalledMod>>(emptyMap())
+    var installedByProject by observable<Map<String, InstalledMod>>(emptyMap())
         private set
 
     /** 当前平台下本地已安装的模组版本映射，键为平台版本ID */
-    private var installedByVersion by mutableStateOf<Map<String, InstalledMod>>(emptyMap())
+    private var installedByVersion by observable<Map<String, InstalledMod>>(emptyMap())
 
     private var scanJob: Job? = null
 

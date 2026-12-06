@@ -64,7 +64,7 @@ class NoteWeaverViewModel : ViewModel() {
     lateinit var soundProvider: MinecraftSoundProvider
         private set
 
-    var operation by mutableStateOf<NoteWeaverOperation>(NoteWeaverOperation.None)
+    var operation by observable<NoteWeaverOperation>(NoteWeaverOperation.None)
         private set
 
     var playbackMode by observable(NoteWeaverConfig.loadPlaybackMode())

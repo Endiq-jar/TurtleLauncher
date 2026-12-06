@@ -2780,6 +2780,8 @@
     <string name="fm_initializing">Initializing…</string>
     <!-- Shown when the file manager fails to initialize; %s is the error message -->
     <string name="fm_init_failed">Failed to initialize: %s</string>
+    <!-- Shown while the file manager screen itself is still pending its View port -->
+    <string name="fm_ui_pending">The file manager interface has not been ported to this build yet.</string>
     <!-- Placeholder shown in the file list when the current directory is empty -->
     <string name="fm_empty_dir">Empty directory</string>
     <!-- Placeholder shown in the trash screen when there are no deleted items -->

@@ -28,7 +28,6 @@ object LauncherDownloadSettings : SettingsRegistry() {
     val enableLogOutput = boolSetting("enableLogOutput", false)
     val quitLauncher = boolSetting("quitLauncher", true)
     val acceptPreReleaseUpdates = boolSetting("acceptPreReleaseUpdates", false)
-    val acceptPreReleaseUpdates = boolSetting("acceptPreReleaseUpdates", false)
     val autoCheckPluginUpdates = boolSetting("autoCheckPluginUpdates", true)
     val lastPluginUpdateCheck = longSetting("lastPluginUpdateCheck", 0L)
     val autoCheckForUpdates = boolSetting("autoCheckForUpdates", true)

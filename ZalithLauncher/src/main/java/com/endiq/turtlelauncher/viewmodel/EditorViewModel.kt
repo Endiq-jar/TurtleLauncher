@@ -85,7 +85,7 @@ class EditorViewModel : ViewModel() {
     /**
      * 当前选中的组件（仅用于编辑组件对话框）
      */
-    var selectedWidget by mutableStateOf<SelectedWidgetData?>(null)
+    var selectedWidget by observable<SelectedWidgetData?>(null)
 
     /**
      * 编辑器菜单状态
@@ -98,19 +98,19 @@ class EditorViewModel : ViewModel() {
     /**
      * 编辑器各种操作项（主操作状态机）
      */
-    var editorOperation by mutableStateOf<EditorOperation>(EditorOperation.None)
+    var editorOperation by observable<EditorOperation>(EditorOperation.None)
         private set
 
     /**
      * 编辑器对于控件的操作项（控件操作状态机，可叠加于主操作之上）
      */
-    var editorWidgetOperation by mutableStateOf<EditorWidgetOperation>(EditorWidgetOperation.None)
+    var editorWidgetOperation by observable<EditorWidgetOperation>(EditorWidgetOperation.None)
         private set
 
     /**
      * 编辑器的一些警告状态项（警告状态机，独立弹出）
      */
-    var editorWarningOperation by mutableStateOf<EditorWarningOperation>(EditorWarningOperation.None)
+    var editorWarningOperation by observable<EditorWarningOperation>(EditorWarningOperation.None)
         private set
 
     /**

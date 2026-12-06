@@ -19,10 +19,21 @@ package com.endiq.turtlelauncher.setting
  */
 object MiscLeftoverSettings : SettingsRegistry() {
 
-    val javaArgs = stringSetting("javaArgs", // No MaxGCPauseMillis here: PerformancePolicy supplies the pause target
-            // (50/100ms)
+    val javaArgs = stringSetting(
+        "javaArgs",
+        // No MaxGCPauseMillis here: PerformancePolicy supplies the pause target
+        // (50/100ms) via the FPS-boost args. The old stock preset pinned 4ms,
+        // which keeps G1 cycling almost constantly (CPU burn + heat, worst on
+        // low-end chips), and forced AlwaysPreTouch unconditionally, bypassing
+        // the isPreTouchSafe() heap-share guard the framePacing toggle applies.
+        "-XX:+UseG1GC -XX:G1HeapRegionSize=32M " +
+            "-XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=40 -XX:G1ReservePercent=15 " +
+            "-XX:+DisableExplicitGC -XX:+PerfDisableSharedMem -XX:+UseStringDeduplication"
+    )
     val hudAlpha = intSetting("hudAlpha", 100)
-    val aiAssistantCloudBrain = boolSetting("aiAssistantCloudBrain", com.endiq.turtlelauncher.feature.ai.TurtleAiGemini.hasBuildKey()
-    val aiWebSearchEnabled = boolSetting("aiWebSearchEnabled", com.endiq.turtlelauncher.feature.ai.TurtleAiGemini.hasBuildKey()
+    // The old launcher defaulted these to TurtleAiGemini.hasBuildKey(); feature/ai
+    // has not been ported yet, so no build here ships a key — default them off.
+    val aiAssistantCloudBrain = boolSetting("aiAssistantCloudBrain", false)
+    val aiWebSearchEnabled = boolSetting("aiWebSearchEnabled", false)
 
 }

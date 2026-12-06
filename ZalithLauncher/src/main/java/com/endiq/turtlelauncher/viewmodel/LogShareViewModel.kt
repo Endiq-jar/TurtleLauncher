@@ -27,7 +27,7 @@ import com.endiq.turtlelauncher.utils.ui.observable
  */
 class LogShareViewModel : ViewModel() {
     /** 当前待分享的日志文件 */
-    var currentLogFile by mutableStateOf<File?>(null)
+    var currentLogFile by observable<File?>(null)
         private set
 
     /** 是否显示日志操作菜单 */

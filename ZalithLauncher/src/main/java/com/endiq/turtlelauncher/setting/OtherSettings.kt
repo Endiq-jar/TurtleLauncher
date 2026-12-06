@@ -11,6 +11,8 @@
 
 package com.endiq.turtlelauncher.setting
 
+import com.endiq.turtlelauncher.path.PathManager
+
 /**
  * Miscellaneous launcher behaviour.
  *

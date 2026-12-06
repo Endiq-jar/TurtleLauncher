@@ -120,6 +120,20 @@ def check_xml(defined):
     return missing
 
 
+def check_color_literals():
+    """Reject malformed Android #RGB/#ARGB/#RRGGBB/#AARRGGBB color literals."""
+    malformed = []
+    literal = re.compile(r"(?<![\w])#([0-9A-Fa-f]+)\b")
+    for path in sorted(res.rglob("*.xml")):
+        for line_number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            for match in literal.finditer(line):
+                if len(match.group(1)) not in (3, 4, 6, 8):
+                    malformed.append(
+                        f"{path.relative_to(root)}:{line_number}: malformed Android color literal #{match.group(1)}"
+                    )
+    return malformed
+
+
 def check_code(defined):
     """Dangling `R.type.name` references in Kotlin/Java sources."""
     reference = re.compile(r"(?<!android\.)(?<![\w.])R\.(\w+)\.(\w+)")
@@ -151,6 +165,7 @@ def main():
             missing.append(f"{path.relative_to(root)}: missing string {name}")
 
     missing += check_xml(defined)
+    missing += check_color_literals()
     missing += check_code(defined)
 
     for style, parent, path in implied_parents:

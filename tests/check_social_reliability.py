@@ -25,9 +25,13 @@ assert "FriendRequestDirection.OUTGOING" in add_friend
 assert "It will be sent when Friends/LAN connects" in add_friend
 assert "private fun retryTurtleRequests()" in repo
 
-# Remote failures must not mutate the local copy as if Discord had accepted the change.
+# Remote failures must not remove the Discord copy as if Discord had accepted the change.
+# The Turtle friend row can still be removed immediately; the Discord row is retained for retry.
 remove_friend = repo.split("fun removeFriend", 1)[1].split("fun setBlocked", 1)[0]
-assert "return@enqueue" in remove_friend.split("runCatching", 1)[1]
+assert "var discordRemoved = discord == null" in remove_friend
+assert ".onFailure { error ->" in remove_friend
+assert "if (discordRemoved)" in remove_friend
+assert "discordFriends = discordFriends.filterNot { it.key == key }" in remove_friend
 reject = repo.split("fun rejectRequest", 1)[1].split("// ── Conversations", 1)[0]
 assert ".onSuccess { discordRequests = discordRequests.filterNot" in reject
 assert ".onFailure" in reject

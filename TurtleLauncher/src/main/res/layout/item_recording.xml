@@ -31,10 +31,10 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="4dp"
-            android:background="#99000000"
+            android:background="#88000000"
             android:paddingHorizontal="4dp"
             android:paddingVertical="1dp"
-            android:textColor="#FFFFFF"
+            android:textColor="#F5F7FA"
             android:textSize="11sp"
             tools:text="2:34"/>
     </FrameLayout>

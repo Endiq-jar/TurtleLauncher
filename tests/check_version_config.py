@@ -22,7 +22,7 @@ assert "if (!option.isSelectable) return@showChoiceDialog" in fragment
 assert "fun optionAt(index: Int): RuntimeOption?" in model
 assert "options.getOrNull(index)" in model
 assert "return autoIndex" in model, "missing saved runtimes must fall back to Auto select"
-assert 'RuntimeOption.Kind.HORIZON, javaDir = RuntimeOption.HORIZON_RUNTIME' in model
+assert 'RuntimeOption.Kind.STARLING, javaDir = RuntimeOption.STARLING_RUNTIME' in model
 assert "options.indexOfFirst" in model
 
 # The dialog owns its row snapshot and rejects stale/out-of-range callbacks.

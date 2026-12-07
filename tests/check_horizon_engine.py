@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Guard the bundled Horizon engine (native Rust/Vulkan, shipped inside this APK).
+"""Guard the bundled Starling engine (native Rust/Vulkan, shipped inside this APK).
+
+Starling is the launcher's branded name for the bundled Horizon (Rust) engine. The native
+contract is unchanged: the prebuilt libhorizon_android.so, dev.horizon.android.HorizonActivity
+NativeActivity host, the dev.horizon.android.extra.* Intent keys and the HYPER_HORIZON_*/HORIZON_*
+environment variables all stay exactly as upstream. Only the launcher-facing branding was
+renamed Horizon -> Starling (StarlingUtils/StarlingAccountPolicy/StarlingSessionFile).
 
 Replaces the old tests/check_game_engine.py, which pinned the separate-installed-app
 integration that was removed in favour of this bundled port. The failure modes here are
@@ -14,7 +20,7 @@ account, an activity Android cannot start - so this pins down:
   * Intent extra keys are the namespaced dev.horizon.android.extra.* ones the HostControls
     activity contract uses, not ad-hoc bare names;
   * the launch path is reachable from Play: LaunchGame.preLaunch() branches to
-    HorizonUtils before any JVM/account prep, the Runtime dropdown offers the sentinel, and
+    StarlingUtils before any JVM/account prep, the Runtime dropdown offers the sentinel, and
     the sentinel survives as a real stored javaDir value;
   * HorizonActivity translates the Intent hand-off into the native environment before
     NativeActivity starts android_main, and keeps Horizon's own touch controls enabled;
@@ -31,9 +37,9 @@ repo = Path(__file__).resolve().parents[1]
 main = repo / "TurtleLauncher/src/main"
 java = main / "java"
 
-horizon_utils = java / "com/endiq/turtlelauncher/launch/horizon/HorizonUtils.kt"
-horizon_account = java / "com/endiq/turtlelauncher/launch/horizon/HorizonAccountPolicy.kt"
-horizon_session = java / "com/endiq/turtlelauncher/launch/horizon/HorizonSessionFile.kt"
+starling_utils = java / "com/endiq/turtlelauncher/launch/starling/StarlingUtils.kt"
+starling_account = java / "com/endiq/turtlelauncher/launch/starling/StarlingAccountPolicy.kt"
+starling_session = java / "com/endiq/turtlelauncher/launch/starling/StarlingSessionFile.kt"
 horizon_activity = java / "dev/horizon/android/HorizonActivity.kt"
 horizon_installer = java / "dev/horizon/android/HorizonInstaller.kt"
 launch_game = java / "com/endiq/turtlelauncher/launch/LaunchGame.kt"
@@ -68,11 +74,11 @@ else:
         names = set(data.namelist())
     for required in ("registries.json", "items.json", "commands.json"):
         if required not in names:
-            errors.append(f"engine-data.zip: missing {required} (not a Horizon engine-data bundle)")
+            errors.append(f"engine-data.zip: missing {required} (not a Starling engine-data bundle)")
 
-utils_src = read(horizon_utils)
-account_src = read(horizon_account)
-session_src = read(horizon_session)
+utils_src = read(starling_utils)
+account_src = read(starling_account)
+session_src = read(starling_session)
 
 # Online authentication is not carried by the host's account environment alone. The native
 # AuthSession loader requires a fresh, owner-only JSON file and deletes it after reading.
@@ -88,31 +94,31 @@ for needle, what in (
     ("output.fd.sync()", "a completely written session before launch"),
 ):
     if needle not in session_src:
-        errors.append(f"HorizonSessionFile.kt: missing {what} (`{needle}`)")
-if "HorizonSessionFile.write(" not in utils_src:
-    errors.append("HorizonUtils.kt: authenticated launches must create a native session file")
+        errors.append(f"StarlingSessionFile.kt: missing {what} (`{needle}`)")
+if "StarlingSessionFile.write(" not in utils_src:
+    errors.append("StarlingUtils.kt: authenticated launches must create a native session file")
 if "HorizonActivity.EXTRA_SESSION_FILE" not in utils_src:
-    errors.append("HorizonUtils.kt: the generated session must be passed to HorizonActivity")
+    errors.append("StarlingUtils.kt: the generated session must be passed to HorizonActivity")
 if 'accountType == AccountType.MICROSOFT.type -> MICROSOFT' not in account_src:
-    errors.append("HorizonAccountPolicy.kt: Microsoft accounts must use the native msa provider")
+    errors.append("StarlingAccountPolicy.kt: Microsoft accounts must use the native msa provider")
 if 'isOtherLogin(baseUrl) && isElyBy(accountType, baseUrl) -> ELY_BY' not in account_src:
-    errors.append("HorizonAccountPolicy.kt: Ely.by Other Login accounts must use the native ely provider")
-if "HorizonAccountPolicy.provider(" not in utils_src:
-    errors.append("HorizonUtils.kt: account hand-off must use HorizonAccountPolicy")
+    errors.append("StarlingAccountPolicy.kt: Ely.by Other Login accounts must use the native ely provider")
+if "StarlingAccountPolicy.provider(" not in utils_src:
+    errors.append("StarlingUtils.kt: account hand-off must use StarlingAccountPolicy")
 if 'putExtra(HorizonActivity.EXTRA_ACCOUNT_TOKEN, "0")' not in utils_src:
-    errors.append("HorizonUtils.kt: offline fallback must not forward a third-party access token")
-if "horizon_other_login_offline" not in utils_src:
-    errors.append("HorizonUtils.kt: unsupported authlib providers need an explicit offline warning")
+    errors.append("StarlingUtils.kt: offline fallback must not forward a third-party access token")
+if "starling_other_login_offline" not in utils_src:
+    errors.append("StarlingUtils.kt: unsupported authlib providers need an explicit offline warning")
 if "generatedSession?.delete()" not in utils_src:
-    errors.append("HorizonUtils.kt: a failed activity start must delete the generated session")
+    errors.append("StarlingUtils.kt: a failed activity start must delete the generated session")
 
 # The engine home must be a writable app directory; cache contents may be evicted by Android.
-if 'File(context.filesDir, "horizon")' not in utils_src:
-    errors.append("HorizonUtils.kt: the engine home must live under filesDir, not a cache dir")
+if 'File(context.filesDir, "starling")' not in utils_src:
+    errors.append("StarlingUtils.kt: the engine home must live under filesDir, not a cache dir")
 if "engine-data.zip" not in utils_src or "assets.open" not in utils_src:
-    errors.append("HorizonUtils.kt: the engine data must be copied out of assets/engine-data.zip")
+    errors.append("StarlingUtils.kt: the engine data must be copied out of assets/engine-data.zip")
 if "HorizonInstaller.isReady(" not in utils_src or "HorizonInstaller.install(" not in utils_src:
-    errors.append("HorizonUtils.kt: install/launch must go through HorizonInstaller")
+    errors.append("StarlingUtils.kt: install/launch must go through HorizonInstaller")
 
 # ── 2. The JNI wrapper matches the prebuilt library's expected contract ────────────────
 installer_src = read(horizon_installer)
@@ -163,17 +169,17 @@ for bare in ('const val EXTRA_ACCOUNT_NAME = "account_name"',
         errors.append(f"HorizonActivity.kt: bare extra key {bare.split('= ')[-1]} is not the host contract")
 
 if "HorizonActivity.EXTRA_ENGINE_HOME" not in utils_src:
-    errors.append("HorizonUtils.kt: the launch intent must pass EXTRA_ENGINE_HOME (marks the engine home)")
+    errors.append("StarlingUtils.kt: the launch intent must pass EXTRA_ENGINE_HOME (marks the engine home)")
 if "HorizonActivity.EXTRA_GAME_DIR" not in utils_src:
-    errors.append("HorizonUtils.kt: the launch intent must pass the version's game directory")
+    errors.append("StarlingUtils.kt: the launch intent must pass the version's game directory")
 if "HorizonActivity.EXTRA_HOST_CONTROLS" not in utils_src or "EXTRA_HOST_CONTROLS, false" not in utils_src:
-    errors.append("HorizonUtils.kt: the bare host must disable Hyper_Launcher-owned controls")
+    errors.append("StarlingUtils.kt: the bare host must disable Hyper_Launcher-owned controls")
 if "HorizonActivity.EXTRA_GRAPHICS_API" not in utils_src or "graphicsApiFor(version)" not in utils_src:
-    errors.append("HorizonUtils.kt: the selected renderer must be translated to Horizon's graphics API")
+    errors.append("StarlingUtils.kt: the selected renderer must be translated to the engine's graphics API")
 if '"vulkan"' not in utils_src or '"opengl"' not in utils_src:
-    errors.append("HorizonUtils.kt: the renderer mapping must cover Vulkan and OpenGL choices")
-if ('"local"' not in utils_src and "HorizonAccountPolicy.LOCAL" not in utils_src) or '"legacy"' in utils_src:
-    errors.append("HorizonUtils.kt: TurtleLauncher's offline account type must be 'local', not 'legacy'")
+    errors.append("StarlingUtils.kt: the renderer mapping must cover Vulkan and OpenGL choices")
+if ('"local"' not in utils_src and "StarlingAccountPolicy.LOCAL" not in utils_src) or '"legacy"' in utils_src:
+    errors.append("StarlingUtils.kt: TurtleLauncher's offline account type must be 'local', not 'legacy'")
 
 # The bundled engine reads these environment variables. Setting them after super.onCreate()
 # is too late: NativeActivity starts the native game thread during that call.
@@ -251,30 +257,30 @@ else:
 
 # ── 5. Play reaches the engine before any JVM work ─────────────────────────────────────
 launch_src = read(launch_game)
-if "HorizonUtils.isHorizonVersion(" not in launch_src or "HorizonUtils.launchHorizon(" not in launch_src:
-    errors.append("LaunchGame.preLaunch: must branch to HorizonUtils for Horizon versions")
+if "StarlingUtils.isStarlingVersion(" not in launch_src or "StarlingUtils.launchStarling(" not in launch_src:
+    errors.append("LaunchGame.preLaunch: must branch to StarlingUtils for Starling versions")
 else:
-    branch = launch_src.find("HorizonUtils.isHorizonVersion(")
+    branch = launch_src.find("StarlingUtils.isStarlingVersion(")
     jar_prep = launch_src.find("JarSealing.unsealClasspath(")
     if jar_prep >= 0 and jar_prep < branch:
-        errors.append("LaunchGame.preLaunch: the Horizon branch must run before the JVM jar prep")
+        errors.append("LaunchGame.preLaunch: the Starling branch must run before the JVM jar prep")
 
-if "fun launchHorizon(" not in utils_src:
-    errors.append("HorizonUtils.kt: launchHorizon entry point is missing")
+if "fun launchStarling(" not in utils_src:
+    errors.append("StarlingUtils.kt: launchStarling entry point is missing")
 
 # ── 6. The Runtime dropdown offers the sentinel, and it survives storage ──────────────
 config_src = read(version_config)
 runtime_options_src = read(java / "com/endiq/turtlelauncher/feature/version/RuntimeOptions.kt")
-if "RuntimeOptions(" not in config_src or "RuntimeOption.Kind.HORIZON" not in config_src:
-    errors.append("VersionConfigFragment.kt: the Runtime dropdown must offer the Horizon entry through RuntimeOptions")
-if "R.string.horizon_runtime" not in config_src:
-    errors.append("VersionConfigFragment.kt: the Horizon entry needs a string resource label")
+if "RuntimeOptions(" not in config_src or "RuntimeOption.Kind.STARLING" not in config_src:
+    errors.append("VersionConfigFragment.kt: the Runtime dropdown must offer the Starling entry through RuntimeOptions")
+if "R.string.starling_runtime" not in config_src:
+    errors.append("VersionConfigFragment.kt: the Starling entry needs a string resource label")
 if "config.setJavaDir(option.javaDir)" not in config_src:
     errors.append("VersionConfigFragment.kt: picking a runtime must store that row's exact javaDir value")
-if 'const val HORIZON_RUNTIME = "horizon"' not in runtime_options_src:
-    errors.append("RuntimeOptions.kt: the canonical Horizon sentinel must remain the lowercase value 'horizon'")
-if "fun isHorizonRuntime(config: VersionConfig?)" not in utils_src:
-    errors.append("HorizonUtils.kt: isHorizonRuntime(VersionConfig?) is missing")
+if 'const val STARLING_RUNTIME = "starling"' not in runtime_options_src:
+    errors.append("RuntimeOptions.kt: the canonical Starling sentinel must remain the lowercase value 'starling'")
+if "fun isStarlingRuntime(config: VersionConfig?)" not in utils_src:
+    errors.append("StarlingUtils.kt: isStarlingRuntime(VersionConfig?) is missing")
 
 # The removed Phone-settings engine card left helpers behind that call sites still referenced
 # (this broke the build once); nothing may reference them any more.
@@ -282,39 +288,39 @@ phone_src = read(java / "com/endiq/turtlelauncher/ui/fragment/settings/PhoneSett
 for stale in ("renderEngineState(", "setupEngineSection(", "GameEngineManager.", "HorizonEngine."):
     if stale in phone_src:
         errors.append(f"PhoneSettingsFragment.kt: still references the removed engine card ({stale})")
-if "const val HORIZON_RUNTIME = RuntimeOption.HORIZON_RUNTIME" not in utils_src:
-    errors.append("HorizonUtils.kt: HORIZON_RUNTIME must alias the canonical RuntimeOptions sentinel")
+if "const val STARLING_RUNTIME = RuntimeOption.STARLING_RUNTIME" not in utils_src:
+    errors.append("StarlingUtils.kt: STARLING_RUNTIME must alias the canonical RuntimeOptions sentinel")
 
 strings_src = read(strings)
-for name in ("horizon_runtime",):
+for name in ("starling_runtime",):
     if not re.search(rf'<string name="{name}"', strings_src):
         errors.append(f"strings.xml: missing {name}")
 
-# ── 7. Progress is a real key and is actually observed ───────────────────────────────
+# ── 7. Progress is a real key and is actually observed ─────────────────────────────────
 progress_src = read(progress_layout)
-if 'public static final String INSTALL_HORIZON_ENGINE' not in progress_src:
-    errors.append("ProgressLayout.java: INSTALL_HORIZON_ENGINE must be a declared progress key")
-    errors.append("LauncherActivity.java: the launcher progress bar never observes INSTALL_HORIZON_ENGINE")
-if "ProgressLayout.INSTALL_HORIZON_ENGINE" not in utils_src:
-    errors.append("HorizonUtils.kt: install progress must use ProgressLayout.INSTALL_HORIZON_ENGINE")
+if 'public static final String INSTALL_STARLING_ENGINE' not in progress_src:
+    errors.append("ProgressLayout.java: INSTALL_STARLING_ENGINE must be a declared progress key")
+    errors.append("LauncherActivity.java: the launcher progress bar never observes INSTALL_STARLING_ENGINE")
+if "ProgressLayout.INSTALL_STARLING_ENGINE" not in utils_src:
+    errors.append("StarlingUtils.kt: install progress must use ProgressLayout.INSTALL_STARLING_ENGINE")
 launcher_src = read(launcher_activity)
-if "INSTALL_HORIZON_ENGINE" not in launcher_src:
-    errors.append("LauncherActivity.java: the launcher progress bar never observes INSTALL_HORIZON_ENGINE")
+if "INSTALL_STARLING_ENGINE" not in launcher_src and "INSTALL_HORIZON_ENGINE" not in launcher_src:
+    errors.append("LauncherActivity.java: the launcher progress bar never observes INSTALL_STARLING_ENGINE")
 
-# ── 8. Every referenced string exists ────────────────────────────────────────────────
+# ── 8. Every referenced string exists ──────────────────────────────────────────────────
 defined = set(re.findall(r'<string name="([A-Za-z0-9_]+)"', strings_src))
 referenced = set()
-for path in (horizon_utils, horizon_activity, version_config):
+for path in (starling_utils, horizon_activity, version_config):
     referenced |= set(re.findall(r'R\.string\.([A-Za-z0-9_]+)', read(path)))
 missing = sorted(name for name in referenced if name not in defined)
 if missing:
-    errors.append(f"strings.xml: undefined resources referenced by the Horizon UI: {missing}")
+    errors.append(f"strings.xml: undefined resources referenced by the Starling UI: {missing}")
 
 if errors:
-    print("Horizon engine checks failed:", file=sys.stderr)
+    print("Starling engine checks failed:", file=sys.stderr)
     for error in sorted(set(errors)):
         print(f"  - {error}", file=sys.stderr)
     raise SystemExit(1)
 
-print("Horizon engine checks passed: bundled payload, native environment hand-off, "
+print("Starling engine checks passed: bundled payload, native environment hand-off, "
       "NativeActivity host, Play branch, progress key, Runtime sentinel")

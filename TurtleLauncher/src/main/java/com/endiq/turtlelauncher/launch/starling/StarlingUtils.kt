@@ -50,7 +50,7 @@ object StarlingUtils {
     private const val TAG = "StarlingUtils"
 
     /** Sentinel stored in [VersionConfig]'s javaDir field in place of a real runtime folder name. */
-    const val STARLING_RUNTIME = "starling"
+    const val STARLING_RUNTIME = RuntimeOption.STARLING_RUNTIME
 
     /** Legacy sentinel from when the engine was branded Horizon; still recognised for saved configs. */
     const val LEGACY_HORIZON_RUNTIME = "horizon"

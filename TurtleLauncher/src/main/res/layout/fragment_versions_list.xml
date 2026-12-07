@@ -24,6 +24,8 @@
             android:layout_marginStart="@dimen/_12sdp"
             android:layout_marginEnd="@dimen/_8sdp"
             android:layout_marginVertical="@dimen/_12sdp"
+            android:background="@drawable/bg_topbar_aurora"
+            android:paddingHorizontal="@dimen/_8sdp"
             app:layout_constraintTop_toTopOf="parent">
 
             <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout

@@ -56,21 +56,21 @@
              full-screen dialog surface all animate instead of hard-cutting). -->
         <item name="android:windowAnimationStyle">@style/TurtleActivityAnimation</item>
 
-        <!-- Dark window chrome -->
+        <!-- Dark window chrome — midnight aurora -->
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:colorBackgroundFloating">@color/miuix_surface_container</item>
-        <item name="colorBackgroundFloating">@color/miuix_surface_container</item>
+        <item name="android:colorBackgroundFloating">@color/miuix_surface_container_highest</item>
+        <item name="colorBackgroundFloating">@color/miuix_surface_container_highest</item>
         <item name="colorSurfaceVariant">@color/miuix_surface_variant</item>
         <item name="colorOnSurfaceVariant">@color/miuix_on_surface_variant_summary</item>
-        <item name="colorOutline">@color/miuix_outline</item>
+        <item name="colorOutline">@color/turtle_border_default</item>
         <item name="colorOnBackground">@color/miuix_on_background</item>
 
         <!-- Fullscreen & Edge-to-Edge -->
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:windowFullscreen">true</item>
-        <item name="android:navigationBarColor">@color/miuix_surface</item>
-        <item name="android:statusBarColor">@color/miuix_surface</item>
+        <item name="android:navigationBarColor">@color/bg_deep</item>
+        <item name="android:statusBarColor">@color/bg_deep</item>
         <item name="android:scrollbarThumbVertical">@drawable/scrollbar_thumb</item>
         <item name="android:scrollbarSize">3dp</item>
     </style>

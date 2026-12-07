@@ -10,6 +10,7 @@
         android:id="@+id/terracotta_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_topbar_aurora"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/space_l"

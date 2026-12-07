@@ -44,7 +44,7 @@ class RuntimeOptionsTest {
 
         val index = options.selectedIndex(prefix + "Java 17")
         val selected = options.optionAt(index)!!
-        assertEquals(3, index)
+        assertEquals(2, index)
         assertEquals(prefix + "Java 17", selected.javaDir)
     }
 

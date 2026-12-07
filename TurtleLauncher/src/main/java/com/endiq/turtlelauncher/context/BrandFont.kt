@@ -2,9 +2,8 @@ package com.endiq.turtlelauncher.context
 
 import android.content.Context
 import android.graphics.Typeface
-import android.util.AttributeSet
-import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 
 /**
@@ -16,13 +15,10 @@ import android.widget.TextView
  * Loading it from assets via [Typeface.createFromAsset] routes through Android's native font
  * loader instead, so the build never touches the TTF and the font applies everywhere.
  *
- * [install] registers a [LayoutInflater.Factory2] on the system LayoutInflater that wraps every
- * inflated [TextView] (and its subclasses: Button, EditText, CheckBox, etc.) with the brand
- * typeface. This is the most reliable way to hardcode a font app-wide without touching every
- * layout or relying on a `@font` resource that may not compile.
- *
- * [install] is idempotent: it only wraps the current factory once per process, so calling it
- * from every [android.app.Activity] does not stack nested wrappers.
+ * [applyTo] walks a view tree and stamps the brand typeface onto every [TextView] (and its
+ * subclasses: Button, EditText, CheckBox, etc.) that still uses the default typeface. This is
+ * wired into [com.endiq.turtlelauncher.ui.activity.BaseActivity.setContentView] so every
+ * activity's layout gets the font, with no AppCompat conflict and no `@font` resource.
  */
 object BrandFont {
 
@@ -32,13 +28,11 @@ object BrandFont {
     /** Lazily loaded, process-wide singleton typeface. */
     private var cached: Typeface? = null
 
-    /** The factory instance we installed, so [install] can detect and skip a redundant wrap. */
-    private var installedFactory: LayoutInflater.Factory2? = null
-
     /**
      * Resolve the brand typeface, loading it from assets on first use. Returns the default
      * sans-serif if the asset is somehow missing, so the app never crashes on a font load.
      */
+    @JvmStatic
     fun typeface(context: Context): Typeface {
         cached?.let { return it }
         val tf = try {
@@ -51,53 +45,29 @@ object BrandFont {
     }
 
     /**
-     * Apply the brand typeface to every [TextView] a [LayoutInflater] creates.
+     * Recursively walk [root] and set the brand typeface on every [TextView] that is still
+     * using the default typeface. Widgets that explicitly set their own typeface (e.g. a
+     * monospace toggle) are left untouched.
      *
-     * Safe to call repeatedly: if this factory is already installed on the system inflater,
-     * it does nothing. Otherwise it captures the current factory (AppCompat's, once
-     * `AppCompatActivity` has run), wraps it, and installs the wrapper - so AppCompat's
-     * custom-view inflation still runs and our typeface is stamped on top.
+     * Safe to call repeatedly; the typeface is cached after the first load.
      */
-    fun install(context: Context) {
-        if (installedFactory != null) return
-
+    @JvmStatic
+    fun applyTo(context: Context, root: View) {
         val brand = typeface(context)
-        val previous = LayoutInflater.from(context).factory2
+        stamp(brand, root)
+    }
 
-        val wrapper = object : LayoutInflater.Factory2 {
-            override fun onCreateView(
-                parent: LayoutInflater?,
-                name: String?,
-                context: Context?,
-                attrs: AttributeSet?
-            ): View? {
-                val view = previous?.onCreateView(parent, name, context, attrs)
-                    ?: run {
-                        // No prior factory - return null so the system inflater handles the tag
-                        // natively. AppCompat always installs a factory before views inflate,
-                        // so in practice `previous` is non-null and this branch is unreachable
-                        // for AppCompat activities.
-                        null
-                    }
-                if (view is TextView) {
-                    // Only stamp the brand font where a default typeface is in place, so any
-                    // widget that explicitly set its own typeface (e.g. a monospace toggle)
-                    // keeps it.
-                    if (view.typeface == null || view.typeface == Typeface.DEFAULT) {
-                        view.typeface = brand
-                    }
-                }
-                return view
+    private fun stamp(brand: Typeface, view: View) {
+        if (view is TextView) {
+            if (view.typeface == null || view.typeface == Typeface.DEFAULT) {
+                view.typeface = brand
             }
-
-            override fun onCreateView(
-                name: String?,
-                context: Context?,
-                attrs: AttributeSet?
-            ): View? = previous?.onCreateView(name, context, attrs)
         }
-
-        installedFactory = wrapper
-        LayoutInflater.setFactory2(wrapper)
+        if (view is ViewGroup) {
+            val count = view.childCount
+            for (i in 0 until count) {
+                stamp(brand, view.getChildAt(i))
+            }
+        }
     }
 }

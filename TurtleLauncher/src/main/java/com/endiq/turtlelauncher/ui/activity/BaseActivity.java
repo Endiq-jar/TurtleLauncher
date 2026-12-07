@@ -43,10 +43,6 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Re-install the brand-font LayoutInflater factory AFTER AppCompat has set its own
-        // factory in super.onCreate(), so our factory wraps (delegates to) AppCompat's and
-        // every TextView inflated by this activity gets the brand typeface.
-        BrandFont.install(this);
         LocaleHelper.Companion.setLocale(this);
         AccessibilityHelper.applyHighContrastOverlay(this);
         AccessibilityHelper.applyFontFamilyOverride(this);
@@ -60,6 +56,32 @@ public abstract class BaseActivity extends AppCompatActivity {
         PluginLoader.loadAllPlugins(this, false);
         // Refresh the game path.
         ProfilePathManager.INSTANCE.refreshPath();
+    }
+
+    @Override
+    public void setContentView(int layoutResID) {
+        super.setContentView(layoutResID);
+        applyBrandFontToContent();
+    }
+
+    @Override
+    public void setContentView(View view) {
+        super.setContentView(view);
+        applyBrandFontToContent();
+    }
+
+    @Override
+    public void setContentView(View view, android.view.ViewGroup.LayoutParams params) {
+        super.setContentView(view, params);
+        applyBrandFontToContent();
+    }
+
+    /** Stamp the brand font (04b_30, loaded from assets) onto every TextView in the content view. */
+    private void applyBrandFontToContent() {
+        View root = getWindow().getDecorView();
+        if (root != null) {
+            BrandFont.applyTo(this, root);
+        }
     }
 
     @Override

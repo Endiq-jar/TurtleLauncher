@@ -10,15 +10,26 @@ class RuntimeOptionsTest {
     private val prefix = "turtle://"
 
     @Test
-    fun `empty runtime list keeps auto and horizon as distinct safe rows`() {
+    fun `empty runtime list keeps auto and starling as distinct safe rows`() {
         val options = RuntimeOptions(prefix, emptyList())
 
         assertEquals(2, options.options.size)
         assertEquals(0, options.selectedIndex(""))
-        assertEquals(1, options.selectedIndex("horizon"))
+        assertEquals(1, options.selectedIndex("starling"))
         assertEquals("", options.optionAt(0)!!.javaDir)
-        assertEquals("horizon", options.optionAt(1)!!.javaDir)
+        assertEquals("starling", options.optionAt(1)!!.javaDir)
         assertNull(options.optionAt(2))
+    }
+
+    @Test
+    fun `legacy horizon sentinel still resolves to the starling engine row`() {
+        val options = RuntimeOptions(prefix, emptyList())
+
+        // Saved configs from before the Starling rebrand carried the "horizon" sentinel;
+        // they must keep resolving to the Starling engine row.
+        assertEquals(1, options.selectedIndex("horizon"))
+        assertEquals(1, options.selectedIndex(" HORIZON "))
+        assertEquals(RuntimeOption.Kind.STARLING, options.optionAt(1)!!.kind)
     }
 
     @Test
@@ -33,7 +44,7 @@ class RuntimeOptionsTest {
 
         val index = options.selectedIndex(prefix + "Java 17")
         val selected = options.optionAt(index)!!
-        assertEquals(2, index)
+        assertEquals(3, index)
         assertEquals(prefix + "Java 17", selected.javaDir)
     }
 
@@ -50,13 +61,13 @@ class RuntimeOptionsTest {
     }
 
     @Test
-    fun `horizon wins over auto even when it is the last row`() {
+    fun `starling wins over auto even when it is the last row`() {
         val options = RuntimeOptions(prefix, emptyList())
 
-        val horizon = options.optionAt(options.selectedIndex(" HORIZON "))!!
-        assertEquals(RuntimeOption.Kind.HORIZON, horizon.kind)
-        assertEquals(RuntimeOption.HORIZON_RUNTIME, horizon.javaDir)
-        assertTrue(horizon.isSelectable)
+        val starling = options.optionAt(options.selectedIndex(" STARLING "))!!
+        assertEquals(RuntimeOption.Kind.STARLING, starling.kind)
+        assertEquals(RuntimeOption.STARLING_RUNTIME, starling.javaDir)
+        assertTrue(starling.isSelectable)
     }
 
     @Test

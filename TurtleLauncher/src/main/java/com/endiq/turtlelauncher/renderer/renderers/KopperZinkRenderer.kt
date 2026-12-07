@@ -20,9 +20,9 @@ object KopperZinkRenderer : RendererInterface {
 
     override fun getRendererSummary(): String = "OpenGL 4.6 (Vulkan)"
 
-    override fun getMaxMCVersion(): String = "26.3-snapshot-3"
+    override fun getMaxMCVersion(): String = "26.4"
 
-    override fun getDisplayMaxMCVersion(): String = "26.2"
+    override fun getDisplayMaxMCVersion(): String = "26.4"
 
     override fun getRendererEnv(): Lazy<Map<String, String>> = lazy {
         mapOf(

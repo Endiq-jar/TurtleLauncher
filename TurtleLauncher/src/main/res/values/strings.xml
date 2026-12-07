@@ -431,9 +431,14 @@
     <string name="install_select_jre_environment">Select JRE Environment</string>
     <string name="install_recommend_use_jre8">Within the execution environment, please try to use JRE 8 to ensure stability</string>
     <string name="install_auto_select">Let the launcher decide</string>
-    <!-- Runtime dropdown entry for the bundled native Horizon engine (not a JVM). -->
-    <string name="horizon_runtime">Horizon (Native Rust Engine)</string>
-    <string name="horizon_other_login_offline">Horizon cannot authenticate this auth server online. It will launch offline with your player name; use the Java engine for authenticated servers.</string>
+    <!-- Runtime dropdown entry for the bundled native Starling (Rust) engine (not a JVM).
+         Starling is the successor/fork of Horizon Android: an Android port of the Horizon
+         Rust rewrite of Minecraft: Java Edition 26.3, sharing the same native engine contract. -->
+    <string name="starling_runtime">Starling (Native Rust Engine)</string>
+    <string name="starling_other_login_offline">Starling cannot authenticate this auth server online. It will launch offline with your player name; use the Java engine for authenticated servers.</string>
+    <!-- Deprecated Horizon-branded aliases, retained so any remaining references keep resolving. -->
+    <string name="horizon_runtime">Starling (Native Rust Engine)</string>
+    <string name="horizon_other_login_offline">Starling cannot authenticate this auth server online. It will launch offline with your player name; use the Java engine for authenticated servers.</string>
     <string name="multirt_runtime_corrupt">Java Runtime Environment Corrupted</string>
     <string name="multirt_runtime_label">%1$s - %2$s</string>
     <string name="multirt_runtime_incompatiblearch">Incompatible architecture: %s</string>

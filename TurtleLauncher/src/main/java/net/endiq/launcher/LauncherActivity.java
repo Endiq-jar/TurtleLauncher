@@ -373,11 +373,11 @@ public class LauncherActivity extends BaseActivity {
         // is established by the Activity lifecycle callbacks and would die with the Activity.
         warmUpSocial();
 
-        // The bundled Horizon engine unpacks its data ahead of the first Play press, so selecting
-        // Horizon in the Runtime dropdown does not make the player watch a ~9 MB asset copy. This
+        // The bundled Starling engine unpacks its data ahead of the first Play press, so selecting
+        // Starling in the Runtime dropdown does not make the player watch a ~9 MB asset copy. This
         // is a no-op when the engine is already ready or this ABI ships no engine; it runs off the
         // main thread and never surfaces failures.
-        com.endiq.turtlelauncher.launch.horizon.HorizonUtils.prepareInBackground(this);
+        com.endiq.turtlelauncher.launch.starling.StarlingUtils.prepareInBackground(this);
 
         // Startup/background music (see the Music screen's "Enable Startup Music" +
         // playback scope). Gated internally on AllSettings.musicEnabled and a track

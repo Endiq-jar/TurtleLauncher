@@ -14,7 +14,7 @@ import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.mod.NanoVGNativesFix
 import com.endiq.turtlelauncher.feature.version.Version
-import com.endiq.turtlelauncher.launch.horizon.HorizonUtils
+import com.endiq.turtlelauncher.launch.starling.StarlingUtils
 import com.endiq.turtlelauncher.renderer.Renderers
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.AllStaticSettings
@@ -54,13 +54,13 @@ class LaunchGame {
          */
         @JvmStatic
         fun preLaunch(context: Context, version: Version) {
-            // Horizon is a bundled native (Rust/Vulkan) engine, not a JVM runtime: a version whose
-            // runtime is the Horizon sentinel goes straight to HorizonActivity, before the
+            // Starling is a bundled native (Rust/Vulkan) engine, not a JVM runtime: a version whose
+            // runtime is the Starling sentinel goes straight to the Starling engine, before the
             // jar/renderer/download prep below. Without this branch the sentinel javaDir would
             // fall through to the JVM path and every launch would fail resolving a runtime.
-            if (HorizonUtils.isHorizonVersion(version)) {
-                Logging.i("LaunchGame", "Launching ${version.getVersionName()} with the bundled Horizon engine")
-                HorizonUtils.launchHorizon(context, version)
+            if (StarlingUtils.isStarlingVersion(version)) {
+                Logging.i("LaunchGame", "Launching ${version.getVersionName()} with the bundled Starling engine")
+                StarlingUtils.launchStarling(context, version)
                 return
             }
 

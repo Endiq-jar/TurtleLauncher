@@ -12,6 +12,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import com.endiq.turtlelauncher.InfoDistributor;
+import com.endiq.turtlelauncher.context.BrandFont;
 import com.endiq.turtlelauncher.context.ContextExecutor;
 import com.endiq.turtlelauncher.context.LocaleHelper;
 import com.endiq.turtlelauncher.feature.log.Logging;
@@ -35,6 +36,12 @@ public class TurtleApplication extends Application {
 		// lookup happens so every window starts from the dark theme and the night colour
 		// resources - no light flash on a light-mode device, no partial theming.
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+
+		// Hardcode the brand font (04b_30) app-wide: load it from assets and stamp it on every
+		// TextView via a LayoutInflater.Factory2. Assets (not a @font resource) so aapt2 never
+		// compiles the TTF - this font's table set trips aapt2's font compiler and breaks the
+		// release build. Install before any Activity/view is created.
+		BrandFont.install(this);
 
 		ContextExecutor.setApplication(this);
 

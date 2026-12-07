@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.endiq.turtlelauncher.context.AccessibilityHelper;
+import com.endiq.turtlelauncher.context.BrandFont;
 import com.endiq.turtlelauncher.context.ContextExecutor;
 import com.endiq.turtlelauncher.context.LocaleHelper;
 import com.endiq.turtlelauncher.event.single.LauncherIgnoreNotchEvent;
@@ -42,6 +43,10 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Re-install the brand-font LayoutInflater factory AFTER AppCompat has set its own
+        // factory in super.onCreate(), so our factory wraps (delegates to) AppCompat's and
+        // every TextView inflated by this activity gets the brand typeface.
+        BrandFont.install(this);
         LocaleHelper.Companion.setLocale(this);
         AccessibilityHelper.applyHighContrastOverlay(this);
         AccessibilityHelper.applyFontFamilyOverride(this);

@@ -214,7 +214,7 @@ class GraphicsTuningTest {
     }
 
     @Test
-    fun `mesa renderers support 26.3 and 26.4 but reject newer`() {
+    fun `mesa renderers support 26-3 and 26-4 but reject newer`() {
         // The Mesa-based renderers (Kopper Zink, NG-GL4ES, VirGL, Freedreno) are the
         // Vulkan-era renderers for the 26.x versioning scheme. They accept 26.3, 26.4
         // and their snapshots, but reject 26.5+ (beyond the tested upper bound).

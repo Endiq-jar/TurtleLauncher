@@ -15,10 +15,18 @@ import android.widget.TextView
  * Loading it from assets via [Typeface.createFromAsset] routes through Android's native font
  * loader instead, so the build never touches the TTF and the font applies everywhere.
  *
- * [applyTo] walks a view tree and stamps the brand typeface onto every [TextView] (and its
- * subclasses: Button, EditText, CheckBox, etc.) that still uses the default typeface. This is
- * wired into [com.endiq.turtlelauncher.ui.activity.BaseActivity.setContentView] so every
- * activity's layout gets the font, with no AppCompat conflict and no `@font` resource.
+ * The font is applied through two complementary hooks, so it covers every UI surface:
+ *
+ *  1. [com.endiq.turtlelauncher.ui.miuix.MiuixViewInflater] — the app's registered
+ *     `viewInflaterClass`. Its `createView` calls [stampTextView] on every TextView it
+ *     inflates, which catches activities, fragments, dialogs, popups and any other view
+ *     inflated from XML anywhere in the app.
+ *  2. [BaseActivity.setContentView] overrides — a walk of the content view catches any
+ *     TextView built programmatically before it is attached.
+ *
+ * [stampTextView] only overrides TextViews that are still on a *default* system typeface
+ * ([Typeface.DEFAULT] or [Typeface.DEFAULT_BOLD]), so the accessibility font-family setting
+ * (sans-serif, serif, monospace, …) still wins when explicitly picked.
  */
 object BrandFont {
 
@@ -45,9 +53,9 @@ object BrandFont {
     }
 
     /**
-     * Recursively walk [root] and set the brand typeface on every [TextView] that is still
-     * using the default typeface. Widgets that explicitly set their own typeface (e.g. a
-     * monospace toggle) are left untouched.
+     * Recursively walk [root] and stamp the brand typeface on every [TextView] still using a
+     * default system typeface. Widgets that explicitly set their own typeface (e.g. the
+     * accessibility serif/monospace overlays) are left untouched.
      *
      * Safe to call repeatedly; the typeface is cached after the first load.
      */
@@ -57,10 +65,28 @@ object BrandFont {
         stamp(brand, root)
     }
 
+    /**
+     * Stamp the brand typeface onto a single [TextView] if it is still using a default system
+     * typeface ([Typeface.DEFAULT] or [Typeface.DEFAULT_BOLD]). The TextView's own style
+     * (bold/italic) is preserved on the brand face.
+     *
+     * This is the single choke point used by the view inflater, so every TextView inflated
+     * from XML anywhere in the app gets the brand font.
+     */
+    @JvmStatic
+    fun stampTextView(context: Context, tv: TextView) {
+        val brand = typeface(context)
+        val current = tv.typeface
+        if (current == null || current == Typeface.DEFAULT || current == Typeface.DEFAULT_BOLD) {
+            tv.setTypeface(brand, current?.style ?: Typeface.NORMAL)
+        }
+    }
+
     private fun stamp(brand: Typeface, view: View) {
         if (view is TextView) {
-            if (view.typeface == null || view.typeface == Typeface.DEFAULT) {
-                view.typeface = brand
+            val current = view.typeface
+            if (current == null || current == Typeface.DEFAULT || current == Typeface.DEFAULT_BOLD) {
+                view.setTypeface(brand, current?.style ?: Typeface.NORMAL)
             }
         }
         if (view is ViewGroup) {

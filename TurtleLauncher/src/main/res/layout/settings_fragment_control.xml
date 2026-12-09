@@ -9,6 +9,7 @@
 
     <LinearLayout
         android:id="@+id/sub_settings_header"
+        android:background="@drawable/bg_topbar_aurora"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"

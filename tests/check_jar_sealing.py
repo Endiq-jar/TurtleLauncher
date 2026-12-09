@@ -83,7 +83,7 @@ if "JarSealing.unsealClasspath(" not in cp_block:
 if "getLWJGL3ClassPath()" not in cp_block or "launchClassPath" not in cp_block:
     errors.append("LaunchArgs.kt: the unsealed classpath must still contain the bridge and game jars")
 
-warm = game.split("fun preLaunch(", 1)[-1][:1200] if "fun preLaunch(" in game else ""
+warm = game.split("fun preLaunch(", 1)[-1] if "fun preLaunch(" in game else ""
 if "JarSealing.unsealClasspath(" not in warm:
     errors.append("LaunchGame.preLaunch must warm the unsealed-jar cache")
 if "TaskExecutors.getDefault().execute" not in warm:

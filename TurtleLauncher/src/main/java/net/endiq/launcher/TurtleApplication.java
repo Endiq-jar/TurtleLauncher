@@ -36,6 +36,9 @@ public class TurtleApplication extends Application {
 		// resources - no light flash on a light-mode device, no partial theming.
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 
+		// The brand font (04b_30) is loaded from assets and applied to each activity's view
+		// tree by BaseActivity.setContentView - see BrandFont. Assets (not a @font resource) so
+		// aapt2 never compiles the TTF, which its font compiler rejects.
 		ContextExecutor.setApplication(this);
 
 		Thread.setDefaultUncaughtExceptionHandler((thread, th) -> {

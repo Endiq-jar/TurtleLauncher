@@ -6,11 +6,13 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.endiq.turtlelauncher.context.AccessibilityHelper;
+import com.endiq.turtlelauncher.context.BrandFont;
 import com.endiq.turtlelauncher.context.ContextExecutor;
 import com.endiq.turtlelauncher.context.LocaleHelper;
 import com.endiq.turtlelauncher.event.single.LauncherIgnoreNotchEvent;
@@ -55,6 +57,32 @@ public abstract class BaseActivity extends AppCompatActivity {
         PluginLoader.loadAllPlugins(this, false);
         // Refresh the game path.
         ProfilePathManager.INSTANCE.refreshPath();
+    }
+
+    @Override
+    public void setContentView(int layoutResID) {
+        super.setContentView(layoutResID);
+        applyBrandFontToContent();
+    }
+
+    @Override
+    public void setContentView(View view) {
+        super.setContentView(view);
+        applyBrandFontToContent();
+    }
+
+    @Override
+    public void setContentView(View view, android.view.ViewGroup.LayoutParams params) {
+        super.setContentView(view, params);
+        applyBrandFontToContent();
+    }
+
+    /** Stamp the brand font (04b_30, loaded from assets) onto every TextView in the content view. */
+    private void applyBrandFontToContent() {
+        View root = getWindow().getDecorView();
+        if (root != null) {
+            BrandFont.applyTo(this, root);
+        }
     }
 
     @Override

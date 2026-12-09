@@ -44,6 +44,7 @@ object RendererCatalog {
             usesAndroidOpenGlTranslationLayer = true
         ),
         NGGL4ESRenderer.getRendererId() to Entry(
+            maxMinecraftVersion = "26.4",
             badge = Badge.STABLE,
             usesAndroidOpenGlTranslationLayer = true
         ),
@@ -53,14 +54,17 @@ object RendererCatalog {
         ),
         NWRenderer.ID to Entry(badge = Badge.EXPERIMENTAL),
         VirGLRenderer.getRendererId() to Entry(
+            maxMinecraftVersion = "26.4",
             badge = Badge.EXPERIMENTAL,
             supportsShaderPacks = true
         ),
         KopperZinkRenderer.getRendererId() to Entry(
+            maxMinecraftVersion = "26.4",
             badge = Badge.STABLE,
             supportsShaderPacks = true
         ),
         FreedrenoRenderer.getRendererId() to Entry(
+            maxMinecraftVersion = "26.4",
             badge = Badge.EXPERIMENTAL
         ),
         PanfrostRenderer.getRendererId() to Entry(

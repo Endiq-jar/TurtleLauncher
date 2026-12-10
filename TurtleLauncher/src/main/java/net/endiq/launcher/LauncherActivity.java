@@ -598,6 +598,8 @@ public class LauncherActivity extends BaseActivity {
                 }
             });
         }
+        setupSidebarNav();
+
         binding.appTitleText.setText(InfoDistributor.APP_NAME);
         binding.appTitleText.setOnClickListener(v -> {
             String shiftedString = StringUtils.shiftString(binding.appTitleText.getText().toString(), ShiftDirection.RIGHT, 1);
@@ -645,6 +647,121 @@ public class LauncherActivity extends BaseActivity {
         // April Fools easter egg.
         if (ZHTools.checkDate(4, 1)) binding.hair.setVisibility(View.VISIBLE);
         else binding.hair.setVisibility(View.GONE);
+    }
+
+    /**
+     * Persistent left sidebar (Home/Versions/Downloads/Library/Friends/Tools/Settings/About/Help).
+     * Each row swaps the content fragment the same way the existing top-bar/quick-action
+     * buttons already do; {@link #syncSidebarSelection()} keeps the highlighted row in sync
+     * with whatever fragment is actually showing, including navigation triggered from inside
+     * the content itself (e.g. MainMenuFragment's own About/Friends buttons).
+     */
+    private void setupSidebarNav() {
+        binding.sidebarHomeButton.setOnClickListener(v -> Tools.backToMainMenu(this));
+
+        binding.sidebarVersionsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.VersionsListFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.VersionsListFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarDownloadsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null && !(fragment instanceof DownloadFragment || fragment instanceof DownloadModFragment)) {
+                ZHTools.swapFragmentWithAnim(fragment, DownloadFragment.class, DownloadFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarLibraryButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                Bundle bundle = new Bundle();
+                bundle.putString(com.endiq.turtlelauncher.ui.fragment.FilesFragment.BUNDLE_LIST_PATH,
+                        com.endiq.turtlelauncher.utils.path.PathManager.DIR_GAME_HOME);
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.FilesFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.FilesFragment.TAG, bundle);
+            }
+        });
+
+        binding.sidebarFriendsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarToolsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.ControlButtonFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.ControlButtonFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarSettingsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment, SettingsFragment.class, SettingsFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarAboutButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.AboutFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.AboutFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarHelpButton.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://discord.gg/8TfuMhM8tD")));
+            } catch (Throwable t) {
+                Logging.w("LauncherActivity", "Could not open Help link", t);
+            }
+        });
+
+        // Keep the active row highlighted in sync with whatever fragment is actually showing,
+        // including navigation triggered from inside the content (not just the sidebar itself).
+        getSupportFragmentManager().addOnBackStackChangedListener(this::syncSidebarSelection);
+        binding.getRoot().post(this::syncSidebarSelection);
+    }
+
+    private void syncSidebarSelection() {
+        Fragment current = getCurrentFragment();
+        View[] rows = new View[]{
+                binding.sidebarHomeButton, binding.sidebarVersionsButton, binding.sidebarDownloadsButton,
+                binding.sidebarLibraryButton, binding.sidebarFriendsButton, binding.sidebarToolsButton,
+                binding.sidebarSettingsButton, binding.sidebarAboutButton, binding.sidebarHelpButton
+        };
+        for (View row : rows) row.setSelected(false);
+
+        if (current instanceof MainMenuFragment) {
+            binding.sidebarHomeButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.VersionsListFragment) {
+            binding.sidebarVersionsButton.setSelected(true);
+        } else if (current instanceof DownloadFragment || current instanceof DownloadModFragment) {
+            binding.sidebarDownloadsButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.FilesFragment) {
+            binding.sidebarLibraryButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment) {
+            binding.sidebarFriendsButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.ControlButtonFragment) {
+            binding.sidebarToolsButton.setSelected(true);
+        } else if (current instanceof SettingsFragment) {
+            binding.sidebarSettingsButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.AboutFragment) {
+            binding.sidebarAboutButton.setSelected(true);
+        }
     }
 
     @Override

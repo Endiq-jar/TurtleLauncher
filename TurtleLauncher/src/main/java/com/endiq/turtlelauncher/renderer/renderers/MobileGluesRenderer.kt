@@ -33,6 +33,17 @@ class MobileGluesRenderer : RendererInterface {
         fun requiresFixedFunctionWrapper(mcVersionId: String?): Boolean {
             val cleaned = mcVersionId?.trim().orEmpty()
             if (cleaned.isEmpty()) return false
+            // Legacy weekly snapshots ("20w51a" < "21w10a" when OpenGL 3.2 core landed in 1.17)
+            if (cleaned.length >= 5 && !cleaned.contains('.') &&
+                cleaned[0].isDigit() && cleaned[1].isDigit() &&
+                cleaned[2].lowercaseChar() == 'w' && cleaned[3].isDigit()
+            ) {
+                val year = cleaned.substring(0, 2).toIntOrNull() ?: return false
+                if (year < 21) return true
+                if (year > 21) return false
+                val week = cleaned.substring(3).takeWhile { it.isDigit() }.toIntOrNull() ?: return false
+                return week < 10
+            }
             if (LaunchArgs.isMinecraftVersionAtLeast(cleaned, 1, 17, 0)) return false
             if (cleaned.startsWith("1.") || cleaned.startsWith("0.") ||
                 cleaned.startsWith("a1.") || cleaned.startsWith("b1.") ||
@@ -40,16 +51,6 @@ class MobileGluesRenderer : RendererInterface {
                 cleaned.startsWith("in-") || cleaned.startsWith("rd-")
             ) {
                 return true
-            }
-            // Legacy snapshots (e.g. "20w51a" < "21w10a" when OpenGL 3.2 core landed in 1.17)
-            if (cleaned.length >= 5 && cleaned[0].isDigit() && cleaned[1].isDigit() &&
-                cleaned[2].lowercaseChar() == 'w'
-            ) {
-                val year = cleaned.substring(0, 2).toIntOrNull() ?: return false
-                if (year < 21) return true
-                if (year > 21) return false
-                val week = cleaned.substring(3).takeWhile { it.isDigit() }.toIntOrNull() ?: return false
-                return week < 10
             }
             return runCatching {
                 VersionNumber.compare(VersionNumber.asVersion(cleaned).canonical, "1.17") < 0

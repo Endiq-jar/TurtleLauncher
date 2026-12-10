@@ -119,23 +119,30 @@ object CrashAnalyzer {
                 )
             ),
             // Checked before "native_library_path" below: this crash ALSO ends in
-            // "Failed to locate library: liblwjgl-legacy.so", but the library was
-            // never missing - clearing the natives cache cannot help.
+            // "Failed to locate library: liblwjgl*.so", but the library was never
+            // missing - clearing the natives cache cannot help. Also matches the MC
+            // 26.3+ Fabric Knot SDL signature where LWJGL suppresses the underlying
+            // "already loaded in another classloader" error while SdlMainReadyBootstrap
+            // or guest libpojavexec ran on the system classloader ahead of KnotClient.
             Rule(
                 title = "lwjgl_native_wrong_classloader",
-                matches = { has(it, "already loaded in another classloader") && has(it, "libpojavexec", "liblwjgl") },
+                matches = {
+                    (has(it, "already loaded in another classloader") && has(it, "libpojavexec", "liblwjgl")) ||
+                        (has(it, "Failed to locate library: liblwjgl") &&
+                            has(it, "knot//org.lwjgl.system.Library.loadSystem") &&
+                            has(it, "SdlMainReadyBootstrap.main", "guest libpojavexec loaded"))
+                },
                 diagnosis = fixed(
                     "LWJGL natives were bound to the wrong classloader before the mod loader started (fixed)",
-                    "The guest bootstrap (GameFileDialogs, running on the system classloader) loaded " +
-                        "libpojavexec/liblwjgl before handing over to the real main class. Mod loaders " +
-                        "(Fabric's Knot, Forge, Launchwrapper) load their own copy of LWJGL in a child " +
-                        "classloader, and the JVM forbids loading one native library into two " +
-                        "classloaders - so the game's GLFW init failed with 'already loaded in another " +
-                        "classloader', which LWJGL then masked as the misleading 'Failed to locate " +
-                        "library: liblwjgl-legacy.so' even though the file was present on " +
-                        "java.library.path the whole time.",
+                    "The guest bootstrap (running on the system classloader) loaded libpojavexec/liblwjgl " +
+                        "or touched org.lwjgl.sdl.SDLMain before handing over to the real main class. Mod " +
+                        "loaders (Fabric's Knot, Forge, Launchwrapper) load their own copy of LWJGL in a " +
+                        "child classloader, and the JVM forbids loading one native library into two " +
+                        "classloaders - so the game's LWJGL/GLFW init failed with 'already loaded in another " +
+                        "classloader', which LWJGL then masked as the misleading 'Failed to locate library: " +
+                        "liblwjgl.so' even though the file was present on java.library.path the whole time.",
                     listOf(
-                        "Update to the latest TurtleLauncher build - GameFileDialogs no longer touches LWJGL natives for mod-loader launches; the game classloader loads them itself.",
+                        "Update to the latest TurtleLauncher build - GameFileDialogs now applies SDL_SetMainReady and the LWJGL dlopen hook via a classloader-neutral bridge without loading LWJGL or libpojavexec on the system classloader.",
                         "Don't clear the natives cache for this one - no files are missing or corrupted."
                     )
                 )

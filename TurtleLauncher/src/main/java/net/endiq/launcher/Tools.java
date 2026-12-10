@@ -504,7 +504,21 @@ public final class Tools {
         return versionUsesLwjglSdl(info) ? LwjglMode.NEW_SDL : LwjglMode.LEGACY;
     }
 
+    private static boolean isLwjglNativesCoordinate(String libName) {
+        if (libName == null) return false;
+        // Mojang 26.x lists separate 4-part coordinates such as
+        // `org.lwjgl:lwjgl:3.4.3:natives-linux` / `:natives-windows` / `:natives-macos`.
+        // Those desktop native jars contain x86_64/glibc/PE binaries that must never enter
+        // the Android classpath (LWJGL's SharedLibraryLoader would otherwise see mismatched
+        // desktop platforms or extract incompatible glibc .so files).
+        int first = libName.indexOf(':');
+        int second = first >= 0 ? libName.indexOf(':', first + 1) : -1;
+        int third = second >= 0 ? libName.indexOf(':', second + 1) : -1;
+        return third >= 0 || libName.contains(":natives-");
+    }
+
     private static boolean isLwjglAbiCriticalModule(String libName, boolean versionUsesSdl) {
+        if (isLwjglNativesCoordinate(libName)) return false;
         if (libName.startsWith("org.lwjgl:lwjgl-sdl:")) return true;
         return versionUsesSdl && libName.startsWith("org.lwjgl:lwjgl:");
     }
@@ -518,7 +532,11 @@ public final class Tools {
             String libName = libItem.name;
             if (libName == null) continue;
 
-            if ((libName.startsWith("org.lwjgl:") && !isLwjglAbiCriticalModule(libName, versionUsesSdl)) ||
+            // ABI-critical LWJGL modules (e.g. lwjgl-sdl, lwjgl core on SDL versions) are
+            // already placed once right after the bridge jar by getLwjglAbiOverrideClasspath();
+            // all other org.lwjgl:* jars (including :natives-* jars) are provided by the
+            // launcher's Android LWJGL bundle and must stay off the guest classpath.
+            if (libName.startsWith("org.lwjgl:") ||
                 libName.contains("jinput-platform") ||
                 libName.contains("twitch-platform")
             ) {
@@ -550,7 +568,8 @@ public final class Tools {
     }
 
     public static String getLwjglNativeLibraryOverride(JMinecraftVersionList.Version info) {
-        return resolveLwjglMode(info) == LwjglMode.NEW_SDL ? null : "lwjgl-legacy";
+        if (resolveLwjglMode(info) == LwjglMode.NEW_SDL) return null;
+        return new File(PathManager.DIR_NATIVE_LIB, "liblwjgl-legacy.so").isFile() ? "lwjgl-legacy" : null;
     }
 
     public static JMinecraftVersionList.Version getVersionInfo(Version version) {

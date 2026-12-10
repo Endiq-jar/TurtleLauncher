@@ -1,10 +1,11 @@
 package com.endiq.turtlelauncher.renderer.renderers
 
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.launch.LaunchArgs
 import com.endiq.turtlelauncher.renderer.RendererInterface
 import com.endiq.turtlelauncher.renderer.ResolvedRendererConfig
 import com.endiq.turtlelauncher.renderer.mobileglues.MobileGluesSettings
-import com.endiq.turtlelauncher.utils.path.PathManager
+import org.jackhuang.hmcl.util.versioning.VersionNumber
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -21,6 +22,39 @@ private const val TAG = "MobileGluesRenderer"
 class MobileGluesRenderer : RendererInterface {
     companion object {
         const val ID = "opengles3_mobileglues"
+
+        /**
+         * Minecraft < 1.17 relies on the OpenGL fixed-function pipeline (glBegin/glEnd,
+         * display lists, matrix stacks), which MobileGlues stubs out natively. Route
+         * legacy versions through SimpleFPEWrapper over MobileGlues while keeping 1.17+
+         * on direct MobileGlues.
+         */
+        @JvmStatic
+        fun requiresFixedFunctionWrapper(mcVersionId: String?): Boolean {
+            val cleaned = mcVersionId?.trim().orEmpty()
+            if (cleaned.isEmpty()) return false
+            if (LaunchArgs.isMinecraftVersionAtLeast(cleaned, 1, 17, 0)) return false
+            if (cleaned.startsWith("1.") || cleaned.startsWith("0.") ||
+                cleaned.startsWith("a1.") || cleaned.startsWith("b1.") ||
+                cleaned.startsWith("c0.") || cleaned.startsWith("inf-") ||
+                cleaned.startsWith("in-") || cleaned.startsWith("rd-")
+            ) {
+                return true
+            }
+            // Legacy snapshots (e.g. "20w51a" < "21w10a" when OpenGL 3.2 core landed in 1.17)
+            if (cleaned.length >= 5 && cleaned[0].isDigit() && cleaned[1].isDigit() &&
+                cleaned[2].lowercaseChar() == 'w'
+            ) {
+                val year = cleaned.substring(0, 2).toIntOrNull() ?: return false
+                if (year < 21) return true
+                if (year > 21) return false
+                val week = cleaned.substring(3).takeWhile { it.isDigit() }.toIntOrNull() ?: return false
+                return week < 10
+            }
+            return runCatching {
+                VersionNumber.compare(VersionNumber.asVersion(cleaned).canonical, "1.17") < 0
+            }.getOrDefault(false)
+        }
     }
 
     override fun getRendererId(): String = ID
@@ -37,27 +71,47 @@ class MobileGluesRenderer : RendererInterface {
         // Without the SFPEW compatibility layer, versions before 1.17 lose FPE support
         if (config?.sfpewLayerEnabled == false) "1.17" else null
 
+    @Volatile
+    private var sfpewActive: Boolean = false
+
+    fun prepareForGame(directory: File, mcVersionId: String?) {
+        val angelica = File(directory, "mods").listFiles()?.any {
+            it.isFile && it.extension.equals("jar", true) && it.name.contains("angelica", true)
+        } == true
+        sfpewActive = !angelica && requiresFixedFunctionWrapper(mcVersionId)
+    }
+
     override fun getRendererEnv(): Lazy<Map<String, String>> = lazy {
+        val baseEnv = buildMap {
+            put("LIBGL_ES", "3")
+            if (sfpewActive) {
+                put("SFPEW_EGL", "libmobileglues.so")
+            } else {
+                put("LIBGL_EGL", "libmobileglues.so")
+            }
+        }
         getConfiguredEnv(ResolvedRendererConfig(
-            environment = mapOf(
-                "LIBGL_ES" to "3",
-                "LIBGL_EGL" to "libmobileglues.so"
-            ),
-            sfpewLayerEnabled = true
+            environment = baseEnv,
+            sfpewLayerEnabled = sfpewActive
         ))
     }
 
     override fun getConfiguredEnv(config: ResolvedRendererConfig): Map<String, String> {
-        val mgDir = File(PathManager.DIR_FILE, "mobileglues")
+        val mgDirPath = MobileGluesSettings.prepareDirectory()
+        val mgDir = File(mgDirPath)
         writeMobileGluesConfig(mgDir, config.jsonFields)
-        return config.environment + ("MG_DIR_PATH" to mgDir.absolutePath)
+        return config.environment + ("MG_DIR_PATH" to mgDirPath)
     }
 
-    override fun getDlopenLibrary(): Lazy<List<String>> = lazy { emptyList() }
+    override fun getDlopenLibrary(): Lazy<List<String>> = lazy {
+        if (sfpewActive) listOf("libmobileglues.so") else emptyList()
+    }
 
-    override fun getRendererLibrary(): String = "libmobileglues.so"
+    override fun getRendererLibrary(): String =
+        if (sfpewActive) "libSimpleFPEWrapper.so" else "libmobileglues.so"
 
-    override fun getRendererEGL(): String = "libmobileglues.so"
+    override fun getRendererEGL(): String =
+        if (sfpewActive) "libSimpleFPEWrapper.so" else "libmobileglues.so"
 
     override fun getNativeRendererId(): String = "opengles"
 

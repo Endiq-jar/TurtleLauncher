@@ -36,10 +36,19 @@ class LaunchArgs(
         argsList.addAll(getMinecraftJVMArgs())
         argsList.addAll(getCdsArgs())
 
-        argsList.removeAll { it.startsWith("-Djava.library.path=") || it.startsWith("-Djna.boot.library.path=") }
+        argsList.removeAll {
+            it.startsWith("-Djava.library.path=") ||
+                it.startsWith("-Djna.boot.library.path=") ||
+                it.startsWith("-Dorg.lwjgl.librarypath=")
+        }
         val nativeLibraryPath = resolveNativeLibraryPath()
         argsList.add("-Djava.library.path=$nativeLibraryPath")
         argsList.add("-Djna.boot.library.path=$nativeLibraryPath")
+        // Mojang's NativeLibrariesBootstrap (MC 26.3+) inspects org.lwjgl.librarypath as a
+        // single directory when diagnosing native loads, and LWJGL checks it first before
+        // falling back to java.library.path. Pointing it directly at DIR_NATIVE_LIB ensures
+        // bundled liblwjgl.so / libSDL3.so / libopenal.so are found immediately.
+        argsList.add("-Dorg.lwjgl.librarypath=${PathManager.DIR_NATIVE_LIB}")
 
         // The bridge jar (jre_lwjgl3glfw -> lwjgl-glfw-classes.jar) carries an
         // Android-patched org.lwjgl.system.Library/LibFFI that knows how to load
@@ -241,9 +250,9 @@ class LaunchArgs(
                 return if (jsonMajorVersion > 0) jsonMajorVersion else 25
             }
 
-            // 1.x branch
+            // 1.x branch (1.17 switched to Java 16/17; bundled tier is Java 17)
             if (isMinecraftVersionAtLeast(mcVersionId, 1, 20, 5)) return 21
-            if (isMinecraftVersionAtLeast(mcVersionId, 1, 18, 0)) return 17
+            if (isMinecraftVersionAtLeast(mcVersionId, 1, 17, 0)) return 17
             if (isMinecraftVersionAtLeast(mcVersionId, 1, 0, 0)) return 8
 
             // Unrecognised/non-numeric version id (e.g. custom modpack labels)

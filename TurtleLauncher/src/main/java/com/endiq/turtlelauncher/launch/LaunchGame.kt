@@ -286,7 +286,8 @@ class LaunchGame {
             var autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
             if (autoInstalled != null) {
                 val rt = MultiRTUtils.read(autoInstalled)
-                if (rt.javaVersion >= targetJavaVersion) {
+                val satisfies = if (targetJavaVersion == 8) rt.javaVersion == 8 else rt.javaVersion >= targetJavaVersion
+                if (satisfies) {
                     Logging.i("LaunchGame", "Auto-installed Java runtime: $autoInstalled")
                     return autoInstalled
                 }
@@ -294,7 +295,8 @@ class LaunchGame {
                 autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
                 if (autoInstalled != null) {
                     val retryRt = MultiRTUtils.read(autoInstalled)
-                    if (retryRt.javaVersion >= targetJavaVersion) {
+                    val retrySatisfies = if (targetJavaVersion == 8) retryRt.javaVersion == 8 else retryRt.javaVersion >= targetJavaVersion
+                    if (retrySatisfies) {
                         Logging.i("LaunchGame", "Auto-installed Java runtime on retry: $autoInstalled")
                         return autoInstalled
                     }
@@ -304,9 +306,17 @@ class LaunchGame {
             }
 
             // If the version has no Java runtime set, pick a suitable one automatically.
+            if (targetJavaVersion == 8) {
+                MultiRTUtils.getExactJreName(8)?.let { return it }
+            }
             var runtime = AllSettings.defaultRuntime.getValue()
             val pickedRuntime = MultiRTUtils.read(runtime)
-            if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+            val defaultSatisfies = if (targetJavaVersion == 8) {
+                pickedRuntime.javaVersion == 8
+            } else {
+                pickedRuntime.javaVersion >= targetJavaVersion
+            }
+            if (pickedRuntime.javaVersion == 0 || !defaultSatisfies) {
                 runtime = MultiRTUtils.getNearestJreName(targetJavaVersion) ?: run {
                     Logging.e("LaunchGame", "No installed runtime satisfies Java $targetJavaVersion (installed: '$runtime' is Java ${pickedRuntime.javaVersion}) and auto-install failed - launch will very likely crash with UnsupportedClassVersionError")
                     activity.runOnUiThread {

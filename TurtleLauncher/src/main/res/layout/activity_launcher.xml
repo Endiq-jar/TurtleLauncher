@@ -65,7 +65,6 @@
             android:gravity="center_vertical"
             android:paddingHorizontal="@dimen/space_s"
             android:background="@drawable/background_sidebar_item"
-            android:selected="true"
             android:clickable="true"
             android:focusable="true">
             <com.endiq.turtlelauncher.ui.view.AnimatedIconView

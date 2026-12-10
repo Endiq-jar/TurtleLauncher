@@ -657,6 +657,7 @@ public class LauncherActivity extends BaseActivity {
      * the content itself (e.g. MainMenuFragment's own About/Friends buttons).
      */
     private void setupSidebarNav() {
+        binding.sidebarHomeButton.setSelected(true);
         binding.sidebarHomeButton.setOnClickListener(v -> Tools.backToMainMenu(this));
 
         binding.sidebarVersionsButton.setOnClickListener(v -> {

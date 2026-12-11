@@ -122,7 +122,7 @@ public class ControlListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
             // Set the text font.
             binding.name.setTextColor(Color.rgb(255, 60, 60));
-            binding.name.setTypeface(BrandFont.typeface(mContext, Typeface.BOLD));
+            binding.name.setTypeface(BrandFont.typeface(context, Typeface.BOLD));
             binding.name.setTextSize(14);
         }
     }

@@ -186,7 +186,8 @@ class EmotesFragment : FragmentWithAnim(R.layout.settings_fragment_emotes) {
             // A WebView that cannot initialize (missing provider on some ROMs) must not
             // take the launcher down - the Open-in-browser button still works.
             Logging.e(TAG, "WebView setup failed; use the browser button instead", e)
-            TurtleToast.make(context, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
+            val host = context ?: return@onFailure
+            TurtleToast.make(host, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
         }
     }
 

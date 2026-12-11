@@ -29,7 +29,8 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <!-- Brand mark -->
+        <!-- Brand mark - explicit fontFamily so BrandFont's pixel typeface (which only stamps
+             TextViews still on the DEFAULT system typeface) leaves this one alone. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -50,248 +51,345 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:text="@string/main_top_bar_title"
+                android:fontFamily="sans-serif-medium"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:textColor="@color/turtle_primary_text"/>
         </LinearLayout>
 
-        <!-- Home -->
-        <LinearLayout
-            android:id="@+id/sidebar_home_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_menu_home"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_home"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
-
-        <!-- Versions -->
-        <LinearLayout
-            android:id="@+id/sidebar_versions_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_minecraft"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_versions"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
-
-        <!-- Downloads -->
-        <LinearLayout
-            android:id="@+id/sidebar_downloads_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_download"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_download"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
-
-        <!-- Library -->
-        <LinearLayout
-            android:id="@+id/sidebar_library_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_folder"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_files"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
-
-        <!-- Friends -->
-        <LinearLayout
-            android:id="@+id/sidebar_friends_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_friends_network"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/social_title"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
-
-        <!-- Tools -->
-        <LinearLayout
-            android:id="@+id/sidebar_tools_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_gamepad"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_tools"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
-
-        <!-- Spacer pushes Settings/About/Help to the bottom, like the reference -->
-        <View
+        <!-- All nav rows scroll together, so Settings/About/Help are always reachable even
+             when the extra rows below push the list taller than the screen. -->
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"/>
+            android:layout_weight="1"
+            android:scrollbars="none"
+            android:fillViewport="true">
 
-        <!-- Settings -->
-        <LinearLayout
-            android:id="@+id/sidebar_settings_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_menu_settings"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_settings"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
+                android:orientation="vertical">
 
-        <!-- About -->
-        <LinearLayout
-            android:id="@+id/sidebar_about_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="2dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_puzzle_piece"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_about"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
+                <!-- Home -->
+                <LinearLayout
+                    android:id="@+id/sidebar_home_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_menu_home"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_home"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
 
-        <!-- Help -->
-        <LinearLayout
-            android:id="@+id/sidebar_help_button"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_s"
-            android:background="@drawable/background_sidebar_item"
-            android:clickable="true"
-            android:focusable="true">
-            <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:src="@drawable/ic_help"
-                android:tint="@color/selector_sidebar_content"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:text="@string/main_nav_help"
-                android:textSize="13sp"
-                android:textColor="@color/selector_sidebar_content"/>
-        </LinearLayout>
+                <!-- Versions -->
+                <LinearLayout
+                    android:id="@+id/sidebar_versions_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_minecraft"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_versions"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Downloads -->
+                <LinearLayout
+                    android:id="@+id/sidebar_downloads_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_download"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_download"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Library -->
+                <LinearLayout
+                    android:id="@+id/sidebar_library_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_folder"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_files"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Friends -->
+                <LinearLayout
+                    android:id="@+id/sidebar_friends_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_friends_network"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/social_title"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Tools -->
+                <LinearLayout
+                    android:id="@+id/sidebar_tools_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_gamepad"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_tools"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Run JAR (was the floating rail's coffee-cup icon) -->
+                <LinearLayout
+                    android:id="@+id/sidebar_run_jar_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_java"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_install_jar_file"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Import Modpack (was the floating rail's zip icon) -->
+                <LinearLayout
+                    android:id="@+id/sidebar_import_modpack_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_zip"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_modpack_import"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Share Logs (was the floating rail's share icon) -->
+                <LinearLayout
+                    android:id="@+id/sidebar_share_logs_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_share"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_share_logs"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Pushes Settings/About/Help down within the scrollable list on tall screens -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/space_m"/>
+
+                <!-- Settings -->
+                <LinearLayout
+                    android:id="@+id/sidebar_settings_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_menu_settings"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_settings"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- About -->
+                <LinearLayout
+                    android:id="@+id/sidebar_about_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginBottom="2dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_puzzle_piece"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_about"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+                <!-- Help -->
+                <LinearLayout
+                    android:id="@+id/sidebar_help_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_s"
+                    android:background="@drawable/background_sidebar_item"
+                    android:clickable="true"
+                    android:focusable="true">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_help"
+                        android:tint="@color/selector_sidebar_content"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="@string/main_nav_help"
+                        android:textSize="13sp"
+                        android:textColor="@color/selector_sidebar_content"/>
+                </LinearLayout>
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
     </LinearLayout>
 

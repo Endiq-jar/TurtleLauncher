@@ -706,6 +706,41 @@ public class LauncherActivity extends BaseActivity {
             }
         });
 
+        binding.sidebarRunJarButton.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainMenuFragment) {
+                ((MainMenuFragment) current).triggerInstallJar();
+            } else {
+                Tools.backToMainMenu(this);
+                binding.getRoot().post(() -> {
+                    Fragment f = getCurrentFragment();
+                    if (f instanceof MainMenuFragment) ((MainMenuFragment) f).triggerInstallJar();
+                });
+            }
+        });
+
+        binding.sidebarImportModpackButton.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainMenuFragment) {
+                ((MainMenuFragment) current).triggerModpackImport();
+            } else {
+                Tools.backToMainMenu(this);
+                binding.getRoot().post(() -> {
+                    Fragment f = getCurrentFragment();
+                    if (f instanceof MainMenuFragment) ((MainMenuFragment) f).triggerModpackImport();
+                });
+            }
+        });
+
+        binding.sidebarShareLogsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.TAG, null);
+            }
+        });
+
         binding.sidebarSettingsButton.setOnClickListener(v -> {
             Fragment fragment = getCurrentFragment();
             if (fragment != null) {

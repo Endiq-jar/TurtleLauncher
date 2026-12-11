@@ -512,6 +512,16 @@ public class MainMenuFragment extends FragmentWithAnim {
         addDelayed(animPlayer, binding.launcherFooter, Animations.FadeOut, 40L);
     }
 
+    /** Invoked by the sidebar's "Run JAR" row; reuses the exact tap handling (incl. the long-press confirm flow is skipped on purpose - that's still only reachable from this fragment's own button). */
+    public void triggerInstallJar() {
+        if (binding != null) binding.installJarButton.performClick();
+    }
+
+    /** Invoked by the sidebar's "Import Modpack" row; reuses the existing task-in-progress check. */
+    public void triggerModpackImport() {
+        if (binding != null) binding.modpackImportButton.performClick();
+    }
+
     /** Adds [animations] for [view], delayed so several entries form one sequence. */
     private static void addDelayed(AnimPlayer player, android.view.View view,
                                    Animations animations, long delayMs) {

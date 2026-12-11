@@ -226,11 +226,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <!-- Quick actions rail: floating glass squares -->
+            <!-- Quick actions rail: now lives in the left sidebar (see activity_launcher.xml) -->
             <androidx.core.widget.NestedScrollView
                 android:id="@+id/quick_actions_rail"
                 android:layout_width="56dp"
                 android:layout_height="0dp"
+                android:visibility="gone"
                 android:scrollbars="none"
                 android:paddingTop="@dimen/space_m"
                 app:layout_constraintTop_toTopOf="parent"
@@ -406,7 +407,7 @@
                 android:scrollbars="none"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/quick_actions_rail"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 
                 <LinearLayout

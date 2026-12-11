@@ -147,8 +147,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         binding.versionName.setSelected(true);
         binding.versionInfo.setSelected(true);
 
-        // Top app bar: title/subtitle + quick-action icon row
-        binding.homeTopBarTitle.setText(com.endiq.turtlelauncher.InfoDistributor.LAUNCHER_NAME);
+        // Top app bar: quick-action icon row (brand title now lives only in the sidebar)
         binding.topBarLogoButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
             com.endiq.turtlelauncher.ui.fragment.LogoPickerFragment.class,
             com.endiq.turtlelauncher.ui.fragment.LogoPickerFragment.TAG, null));

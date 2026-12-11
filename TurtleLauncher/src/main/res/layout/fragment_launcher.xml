@@ -22,54 +22,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Brand mark: glowing turtle icon + app title -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_vertical"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/home_top_bar_actions">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:src="@drawable/ic_turtle_logo"
-                    android:tint="@color/accent_primary"
-                    android:contentDescription="@string/main_nav_logo"/>
-
-                <TextView
-                    android:id="@+id/home_top_bar_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/main_top_bar_title"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/turtle_primary_text"
-                    android:letterSpacing="0.02"/>
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/home_top_bar_subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/main_top_bar_subtitle"
-                android:textSize="11sp"
-                android:textColor="@color/turtle_text_secondary"
-                android:letterSpacing="0.05"/>
-        </LinearLayout>
-
-        <!-- Quick-action icon cluster, right-aligned -->
+        <!-- Quick-action icon cluster, right-aligned (brand title removed - sidebar has it) -->
         <LinearLayout
             android:id="@+id/home_top_bar_actions"
             android:layout_width="wrap_content"
@@ -496,68 +449,6 @@
                                 android:textColor="@color/turtle_text_secondary"
                                 android:gravity="center"/>
                         </LinearLayout>
-
-                        <!-- Community card -->
-                        <LinearLayout
-                            android:id="@+id/community_card"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:padding="@dimen/space_m"
-                            android:background="@drawable/bg_glow_card">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/main_section_community"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                android:letterSpacing="0.08"
-                                android:textColor="@color/turtle_text_secondary"/>
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="0dp"
-                                android:layout_weight="1"
-                                android:layout_marginTop="@dimen/space_s"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
-                                    android:id="@+id/link_discord_button"
-                                    android:layout_width="0dp"
-                                    android:layout_height="36dp"
-                                    android:layout_weight="1"
-                                    android:background="?attr/selectableItemBackgroundBorderless"
-                                    android:src="@drawable/ic_git_branch"
-                                    android:padding="7dp"
-                                    android:tint="@color/accent_primary"
-                                    android:contentDescription="Discord"/>
-
-                                <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
-                                    android:id="@+id/link_website_button"
-                                    android:layout_width="0dp"
-                                    android:layout_height="36dp"
-                                    android:layout_weight="1"
-                                    android:background="?attr/selectableItemBackgroundBorderless"
-                                    android:src="@drawable/ic_globe"
-                                    android:padding="7dp"
-                                    android:tint="@color/turtle_success"
-                                    android:contentDescription="Website"/>
-
-                                <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
-                                    android:id="@+id/link_youtube_button"
-                                    android:layout_width="0dp"
-                                    android:layout_height="36dp"
-                                    android:layout_weight="1"
-                                    android:background="?attr/selectableItemBackgroundBorderless"
-                                    android:src="@drawable/ic_play_circle"
-                                    android:padding="7dp"
-                                    android:tint="@color/turtle_error"
-                                    android:contentDescription="YouTube"/>
-                            </LinearLayout>
-                        </LinearLayout>
                     </LinearLayout>
 
                     <!-- Row 2: last game log -->
@@ -642,6 +533,39 @@
                 android:textSize="12sp"
                 android:textColor="@color/turtle_text_secondary"
                 tools:text="v1.0.0.0"/>
+
+            <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                android:id="@+id/link_discord_button"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/background_icon_chip"
+                android:src="@drawable/ic_git_branch"
+                android:padding="6dp"
+                android:tint="@color/accent_primary"
+                android:contentDescription="Discord"/>
+
+            <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                android:id="@+id/link_website_button"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/background_icon_chip"
+                android:src="@drawable/ic_globe"
+                android:padding="6dp"
+                android:tint="@color/turtle_success"
+                android:contentDescription="Website"/>
+
+            <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                android:id="@+id/link_youtube_button"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/background_icon_chip"
+                android:src="@drawable/ic_play_circle"
+                android:padding="6dp"
+                android:tint="@color/turtle_error"
+                android:contentDescription="YouTube"/>
 
             <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
                 android:id="@+id/footer_github_button"

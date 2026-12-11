@@ -18,7 +18,7 @@
     <!-- ── LEFT SIDEBAR: persistent app-wide navigation ── -->
     <LinearLayout
         android:id="@+id/sidebar_panel"
-        android:layout_width="196dp"
+        android:layout_width="160dp"
         android:layout_height="0dp"
         android:orientation="vertical"
         android:background="@color/turtle_surface"
@@ -93,6 +93,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_home"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -118,6 +119,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_versions"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -144,6 +146,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_download"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -170,6 +173,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_files"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -196,6 +200,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/social_title"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -222,6 +227,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_tools"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -248,6 +254,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_install_jar_file"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -274,6 +281,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_modpack_import"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -300,6 +308,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_share_logs"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -333,6 +342,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_settings"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -359,6 +369,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_about"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
@@ -384,6 +395,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_nav_help"
+                        android:fontFamily="sans-serif-medium"
                         android:textSize="13sp"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>

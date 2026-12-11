@@ -1,4 +1,6 @@
 package net.endiq.launcher.fragments;
+
+import com.endiq.turtlelauncher.context.TurtleToast;
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions;
 
 import static com.endiq.turtlelauncher.event.single.RefreshVersionsEvent.MODE.END;
@@ -110,7 +112,7 @@ public class MainMenuFragment extends FragmentWithAnim {
             if (ProgressKeeper.getTaskCount() == 0) {
                 modpackImportLauncher.launch(null);
             } else {
-                Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+                TurtleToast.make(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             }
         });
         // Footer: launcher name, version string, and GitHub link
@@ -124,7 +126,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                 ZHTools.swapFragmentWithAnim(this, VersionsListFragment.class, VersionsListFragment.TAG, null);
             } else {
                 ViewAnimUtils.setViewAnim(binding.version, Animations.Shake);
-                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> Toast.makeText(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
+                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
             }
         });
         binding.managerProfileButton.setOnClickListener(v -> {
@@ -133,7 +135,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                 new VersionManagerDropdown(this).show(binding.managerProfileButton);
             } else {
                 ViewAnimUtils.setViewAnim(binding.managerProfileButton, Animations.Shake);
-                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> Toast.makeText(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
+                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
             }
         });
 
@@ -282,7 +284,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                     try {
                         startActivity(launchIntent);
                     } catch (Exception e) {
-                        Toast.makeText(requireContext(), plugin.getPackageName(), Toast.LENGTH_LONG).show();
+                        TurtleToast.make(requireContext(), plugin.getPackageName(), Toast.LENGTH_LONG).show();
                     }
                 }
             });
@@ -459,7 +461,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            Toast.makeText(requireContext(), url, Toast.LENGTH_LONG).show();
+            TurtleToast.make(requireContext(), url, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -467,7 +469,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         if (ProgressKeeper.getTaskCount() == 0)
             Tools.installMod(requireActivity(), isCustomArgs);
         else
-            Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            TurtleToast.make(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
     }
 
     private void importModpackFromUri(Uri uri) {
@@ -481,7 +483,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                 EventBus.getDefault().post(new InstallLocalModpackEvent(new InstallExtra(true, copiedFile.getAbsolutePath())));
             } catch (Exception e) {
                 TaskExecutors.runInUIThread(() ->
-                    Toast.makeText(appContext, R.string.modpack_install_download_failed, Toast.LENGTH_LONG).show());
+                    TurtleToast.make(appContext, R.string.modpack_install_download_failed, Toast.LENGTH_LONG).show());
             }
         });
     }

@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment.download.resource
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
@@ -46,7 +47,7 @@ class ResourcePackDownloadFragment(parentFragment: Fragment? = null) : AbstractR
     override fun initInstallButton(installButton: Button) {
         installButton.setOnClickListener {
             val suffix = ".zip"
-            Toast.makeText(
+            TurtleToast.make(
                 requireActivity(),
                 String.format(getString(R.string.file_add_file_tip), suffix),
                 Toast.LENGTH_SHORT

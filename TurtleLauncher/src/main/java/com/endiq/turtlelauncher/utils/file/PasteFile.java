@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.utils.file;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
 import android.app.Activity;
 import android.widget.Toast;
 
@@ -41,7 +42,7 @@ public class PasteFile {
 
     public void pasteFiles(Activity activity, File target, FileCopyHandler.FileExtensionGetter fileExtensionGetter, Task<?> endTask) {
         if (copyFiles.isEmpty()) {
-            TaskExecutors.runInUIThread(() -> Toast.makeText(activity, activity.getString(R.string.file_does_not_exist), Toast.LENGTH_SHORT).show());
+            TaskExecutors.runInUIThread(() -> TurtleToast.make(activity, activity.getString(R.string.file_does_not_exist), Toast.LENGTH_SHORT).show());
             return;
         }
         new FileCopyHandler(activity, pasteType, copyFiles, mRoot, target, fileExtensionGetter, endTask.beforeStart(this::resetState)).start();

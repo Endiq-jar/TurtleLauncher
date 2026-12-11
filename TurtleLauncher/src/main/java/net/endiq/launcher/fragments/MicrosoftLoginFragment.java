@@ -1,5 +1,6 @@
 package net.endiq.launcher.fragments;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
 import android.annotation.SuppressLint;
 import android.net.Uri;
 import android.os.Bundle;
@@ -128,7 +129,7 @@ public class MicrosoftLoginFragment extends BaseFragment {
             if (url.startsWith("ms-xal-00000000402b5328")) {
                 // Should be captured by the activity to kill the fragment and get
                 EventBus.getDefault().post(new MicrosoftLoginEvent(Uri.parse(url)));
-                Toast.makeText(view.getContext(), getString(R.string.account_login_start), Toast.LENGTH_SHORT).show();
+                TurtleToast.make(view.getContext(), getString(R.string.account_login_start), Toast.LENGTH_SHORT).show();
                 forceBack();
 
                 return true;

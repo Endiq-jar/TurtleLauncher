@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.net.Uri
@@ -63,7 +65,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                     FileTools.copyFileInBackground(appContext, uri, destPath)
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (!isAdded) return@ended
-                    Toast.makeText(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
                     binding.fileRecyclerView.listFileAt(backgroundPath())
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
@@ -120,7 +122,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                             BackgroundManager.saveProperties(backgroundMap)
                             refreshBackground()
 
-                            Toast.makeText(requireActivity(),
+                            TurtleToast.make(requireActivity(),
                                 StringUtils.insertSpace(getString(R.string.custom_background_selected, currentStatusName), fileName),
                                 Toast.LENGTH_SHORT
                             ).show()
@@ -170,7 +172,7 @@ class CustomBackgroundFragment : FragmentWithAnim(R.layout.fragment_custom_backg
                 pasteButton.setOnClickListener { _: View? ->
                     backgroundMap[backgroundType] = NULL
                     BackgroundManager.saveProperties(backgroundMap)
-                    Toast.makeText(requireActivity(), getString(R.string.custom_background_reset, currentStatusName), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(requireActivity(), getString(R.string.custom_background_reset, currentStatusName), Toast.LENGTH_SHORT).show()
                     refreshBackground()
                 }
 

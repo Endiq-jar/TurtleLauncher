@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -108,7 +110,7 @@ class ExperimentalSettingsFragment :
                 "TurtleLauncher_settings_backup.json"
             )
             val ok = com.endiq.turtlelauncher.feature.turtle.SettingsBackupManager.exportToFile(destFile)
-            Toast.makeText(
+            TurtleToast.make(
                 context,
                 getString(if (ok) R.string.export_settings_success else R.string.export_settings_failure),
                 Toast.LENGTH_LONG
@@ -121,7 +123,7 @@ class ExperimentalSettingsFragment :
                 "TurtleLauncher_settings_backup.json"
             )
             val ok = com.endiq.turtlelauncher.feature.turtle.SettingsBackupManager.importFromFile(srcFile)
-            Toast.makeText(
+            TurtleToast.make(
                 context,
                 getString(if (ok) R.string.import_settings_success else R.string.import_settings_failure),
                 Toast.LENGTH_LONG
@@ -220,9 +222,9 @@ class ExperimentalSettingsFragment :
         BaseSettingsWrapper(context, binding.dependencyGraphLayout) {
             val version = com.endiq.turtlelauncher.feature.version.VersionsManager.getCurrentVersion()
             if (version == null) {
-                Toast.makeText(context, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, R.string.setting_dependency_graph_title, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.setting_dependency_graph_title, Toast.LENGTH_SHORT).show()
                 Thread {
                     val graphText = com.endiq.turtlelauncher.feature.turtle.DependencyGraphExporter.buildTextTree(version)
                     com.endiq.turtlelauncher.task.TaskExecutors.runInUIThread {
@@ -242,7 +244,7 @@ class ExperimentalSettingsFragment :
         BaseSettingsWrapper(context, binding.configEditorLayout) {
             val version = com.endiq.turtlelauncher.feature.version.VersionsManager.getCurrentVersion()
             if (version == null) {
-                Toast.makeText(context, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
             } else {
                 val intent = android.content.Intent(context, com.endiq.turtlelauncher.ui.activity.ConfigEditorActivity::class.java)
                 intent.putExtra(com.endiq.turtlelauncher.ui.activity.ConfigEditorActivity.EXTRA_VERSION_NAME, version.getVersionName())
@@ -254,17 +256,17 @@ class ExperimentalSettingsFragment :
             context,
             binding.checkPluginUpdatesLayout
         ) {
-            Toast.makeText(context, getString(R.string.setting_plugin_update_checking), Toast.LENGTH_SHORT).show()
+            TurtleToast.make(context, getString(R.string.setting_plugin_update_checking), Toast.LENGTH_SHORT).show()
             PluginUpdateManager.checkForUpdates(context, force = true) { updates, error ->
                 when {
-                    error != null -> Toast.makeText(context, error, Toast.LENGTH_LONG).show()
-                    updates.isEmpty() -> Toast.makeText(context, getString(R.string.setting_plugin_update_none), Toast.LENGTH_SHORT).show()
+                    error != null -> TurtleToast.make(context, error, Toast.LENGTH_LONG).show()
+                    updates.isEmpty() -> TurtleToast.make(context, getString(R.string.setting_plugin_update_none), Toast.LENGTH_SHORT).show()
                     else -> {
                         // Install everything that changed; each plugin is independent so a
                         // partial failure on one shouldn't block the others.
                         updates.forEach { asset ->
                             PluginUpdateManager.downloadAndInstall(context, asset) { success, message ->
-                                Toast.makeText(context, message, if (success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
+                                TurtleToast.make(context, message, if (success) Toast.LENGTH_SHORT else Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -309,7 +311,7 @@ class ExperimentalSettingsFragment :
             )
             .setConfirmListener { editText, _ ->
                 AllSettings.aiGeminiApiKey.put(editText.text.toString().trim()).save()
-                Toast.makeText(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
                 true
             }
             .showDialog()
@@ -325,7 +327,7 @@ class ExperimentalSettingsFragment :
         val labels = tasks.map { task ->
             task.settingLabel + "\n" + com.endiq.turtlelauncher.feature.ai.TurtleAiModels.summary(task)
         }.toTypedArray()
-        android.app.AlertDialog.Builder(context)
+        androidx.appcompat.app.AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
             .setTitle(R.string.setting_ai_model_title)
             .setItems(labels) { _, which -> promptSetAiTaskModel(context, tasks[which]) }
             .setNeutralButton(R.string.setting_ai_models_help) { _, _ ->
@@ -368,7 +370,7 @@ class ExperimentalSettingsFragment :
 
         val labels = entries.map { it.second }.toTypedArray()
         val checked = entries.indexOfFirst { it.first == current }.coerceAtLeast(0)
-        android.app.AlertDialog.Builder(context)
+        androidx.appcompat.app.AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
             .setTitle(task.settingLabel)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 com.endiq.turtlelauncher.feature.ai.TurtleAiModels.settingFor(task)
@@ -396,7 +398,7 @@ class ExperimentalSettingsFragment :
             .setConfirmListener { editText, _ ->
                 com.endiq.turtlelauncher.feature.ai.TurtleAiModels.settingFor(task)
                     .put(editText.text.toString().trim()).save()
-                Toast.makeText(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
                 true
             }
             .showDialog()
@@ -412,7 +414,7 @@ class ExperimentalSettingsFragment :
         if (entries.none { it == current }) entries.add(current)
         val labels = entries.toTypedArray()
         val checked = entries.indexOfFirst { it == current }.coerceAtLeast(0)
-        android.app.AlertDialog.Builder(context)
+        androidx.appcompat.app.AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
             .setTitle(R.string.setting_ai_voice_title)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 AllSettings.aiVoice.put(entries[which]).save()
@@ -429,7 +431,7 @@ class ExperimentalSettingsFragment :
         val current = runCatching { AllSettings.aiLanguage.getValue() }
             .getOrDefault(com.endiq.turtlelauncher.feature.ai.TurtleAiLanguage.AUTO)
         val checked = entries.indexOfFirst { it.first == current }.coerceAtLeast(0)
-        android.app.AlertDialog.Builder(context)
+        androidx.appcompat.app.AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
             .setTitle(R.string.setting_ai_language_title)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 AllSettings.aiLanguage.put(entries[which].first).save()
@@ -446,7 +448,7 @@ class ExperimentalSettingsFragment :
         val current = runCatching { AllSettings.aiSearchProvider.getValue() }
             .getOrDefault(com.endiq.turtlelauncher.feature.ai.TurtleAiWebSearch.PROVIDER_AUTO)
         val checked = entries.indexOfFirst { it.first == current }.coerceAtLeast(0)
-        android.app.AlertDialog.Builder(context)
+        androidx.appcompat.app.AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
             .setTitle(R.string.setting_ai_search_provider_title)
             .setSingleChoiceItems(labels, checked) { dialog, which ->
                 AllSettings.aiSearchProvider.put(entries[which].first).save()
@@ -465,7 +467,7 @@ class ExperimentalSettingsFragment :
             .setInputType(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
             .setConfirmListener { editText, _ ->
                 AllSettings.aiSearchUrl.put(editText.text.toString().trim()).save()
-                Toast.makeText(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
                 true
             }
             .showDialog()
@@ -480,7 +482,7 @@ class ExperimentalSettingsFragment :
             .setInputType(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
             .setConfirmListener { editText, _ ->
                 AllSettings.aiSearchApiKey.put(editText.text.toString().trim()).save()
-                Toast.makeText(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
                 true
             }
             .showDialog()
@@ -524,7 +526,7 @@ class ExperimentalSettingsFragment :
             .setAsRequired()
             .setConfirmListener { editText, _ ->
                 com.endiq.turtlelauncher.feature.log.CrashAnalyzer.addCustomRule(pattern, editText.text.toString())
-                Toast.makeText(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, R.string.generic_ok, Toast.LENGTH_SHORT).show()
                 showCrashRuleEditor(context)
                 true
             }

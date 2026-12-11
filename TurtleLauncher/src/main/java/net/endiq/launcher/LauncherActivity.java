@@ -1,5 +1,7 @@
 package net.endiq.launcher;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static com.endiq.turtlelauncher.launch.LaunchGame.preLaunch;
 import static net.endiq.launcher.Tools.currentDisplayMetrics;
 import android.Manifest;
@@ -174,18 +176,18 @@ public class LauncherActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void event(LaunchGameEvent event) {
         if (binding.progressLayout.hasProcesses()) {
-            Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
 
         Version version = VersionsManager.INSTANCE.getCurrentVersion();
         if (version == null) {
-            Toast.makeText(this, R.string.error_no_version, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.error_no_version, Toast.LENGTH_LONG).show();
             return;
         }
 
         if (AccountsManager.INSTANCE.getAllAccounts().isEmpty()) {
-            Toast.makeText(this, R.string.account_no_saved_accounts, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.account_no_saved_accounts, Toast.LENGTH_LONG).show();
             EventBus.getDefault().post(new SwapToLoginEvent());
             return;
         }
@@ -257,7 +259,7 @@ public class LauncherActivity extends BaseActivity {
         if (!installExtra.startInstall) return;
 
         if (binding.progressLayout.hasProcesses()) {
-            Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -291,7 +293,7 @@ public class LauncherActivity extends BaseActivity {
                             InstallTask downloadTask = modLoaderWrapper.getDownloadTask();
 
                             if (downloadTask != null) {
-                                runOnUiThread(() -> Toast.makeText(this, getString(R.string.modpack_prepare_mod_loader_installation), Toast.LENGTH_SHORT).show());
+                                runOnUiThread(() -> TurtleToast.make(this, getString(R.string.modpack_prepare_mod_loader_installation), Toast.LENGTH_SHORT).show());
 
                                 Logging.i("Install Version", "Installing ModLoader: " + modLoaderWrapper.getModLoaderVersion());
                                 File file = downloadTask.run(customName);
@@ -447,7 +449,7 @@ public class LauncherActivity extends BaseActivity {
                         final String message = success
                                 ? getString(R.string.social_linked)
                                 : getString(R.string.social_link_failed, error == null ? "" : error);
-                        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                        TurtleToast.make(this, message, Toast.LENGTH_LONG).show();
                         openFriendsScreen();
                     });
         } else if (openFriends) {
@@ -1016,7 +1018,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void handleNoNotificationPermission() {
         AllSettings.getSkipNotificationPermissionCheck().put(true).save();
-        Toast.makeText(this, R.string.notification_permission_toast, Toast.LENGTH_LONG).show();
+        TurtleToast.make(this, R.string.notification_permission_toast, Toast.LENGTH_LONG).show();
     }
 
     public void askForNotificationPermission(Runnable onSuccessRunnable) {

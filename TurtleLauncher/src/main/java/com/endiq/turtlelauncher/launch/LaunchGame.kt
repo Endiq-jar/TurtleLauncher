@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.launch
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.Context
 import android.os.Build
@@ -117,7 +118,7 @@ class LaunchGame {
                     val displayName = rendererInstance?.getRendererName() ?: rendererUniqueId
                     Logging.w("LaunchGame", "Renderer $displayName is outside its documented range " +
                             "(max=$maxVersion, min=$minVersion) for MC $mcVersion - warning shown, launch not blocked")
-                    Toast.makeText(context, context.getString(warningRes, displayName, boundary, mcVersion), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(context, context.getString(warningRes, displayName, boundary, mcVersion), Toast.LENGTH_LONG).show()
                 }
             }.onFailure { e -> Logging.e("LaunchGame", "Renderer/MC-version compatibility check failed", e) }
 
@@ -126,7 +127,7 @@ class LaunchGame {
                 val isLtw = rendererUniqueId == com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer.getUniqueIdentifier()
                 val isPowerVr = File("/vendor/lib64/libsrv_um.so").exists() || File("/vendor/lib/libsrv_um.so").exists()
                 if (isLtw && isPowerVr) {
-                    Toast.makeText(context, "LTW may fail on PowerVR GPUs. Try MobileGlues or KopperZink if no GL context is created.", Toast.LENGTH_LONG).show()
+                    TurtleToast.make(context, "LTW may fail on PowerVR GPUs. Try MobileGlues or KopperZink if no GL context is created.", Toast.LENGTH_LONG).show()
                 }
             }.onFailure { e -> Logging.e("LaunchGame", "PowerVR/LTW check failed", e) }
 
@@ -159,7 +160,7 @@ class LaunchGame {
             if (!networkAvailable) {
                 // No network: login is impossible, but the player can still launch the game
 				// (a temporary offline account with the same name is created).
-                Toast.makeText(context, context.getString(R.string.account_login_no_network), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, context.getString(R.string.account_login_no_network), Toast.LENGTH_SHORT).show()
                 launch(true)
                 return
             }
@@ -175,7 +176,7 @@ class LaunchGame {
                 { _ ->
                     EventBus.getDefault().post(AccountUpdateEvent())
                     TaskExecutors.runInUIThread {
-                        Toast.makeText(context, context.getString(R.string.account_login_done), Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(context, context.getString(R.string.account_login_done), Toast.LENGTH_SHORT).show()
                     }
                     // Login done, launch the game for real!
                     launch()
@@ -320,7 +321,7 @@ class LaunchGame {
                 runtime = MultiRTUtils.getNearestJreName(targetJavaVersion) ?: run {
                     Logging.e("LaunchGame", "No installed runtime satisfies Java $targetJavaVersion (installed: '$runtime' is Java ${pickedRuntime.javaVersion}) and auto-install failed - launch will very likely crash with UnsupportedClassVersionError")
                     activity.runOnUiThread {
-                        Toast.makeText(
+                        TurtleToast.make(
                             activity,
                             activity.getString(R.string.game_autopick_runtime_failed) + " (" + activity.getString(R.string.game_requires_java_version, targetJavaVersion) + ")",
                             Toast.LENGTH_LONG

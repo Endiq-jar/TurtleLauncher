@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.subassembly.version
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -298,7 +299,7 @@ class VersionAdapter(
         }
 
         private fun getInfoTextView(string: String, setRed: Boolean = false): TextView {
-            val textView = TextView(mContext)
+            val textView = BrandFont.newTextView(mContext)
             textView.text = string
             val layoutParams = FlexboxLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,

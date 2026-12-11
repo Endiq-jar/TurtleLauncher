@@ -1,5 +1,6 @@
 package net.endiq.launcher;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
 import android.annotation.SuppressLint;
 import android.content.ClipboardManager;
 import android.graphics.drawable.Drawable;
@@ -439,7 +440,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     public void toggleVirtualMouse(View v) {
         mIsVirtualMouseEnabled = !mIsVirtualMouseEnabled;
         binding.mainTouchpad.setVisibility(mIsVirtualMouseEnabled ? View.VISIBLE : View.GONE);
-        Toast.makeText(this,
+        TurtleToast.make(this,
                 mIsVirtualMouseEnabled ? R.string.control_mouseon : R.string.control_mouseoff,
                 Toast.LENGTH_SHORT).show();
     }

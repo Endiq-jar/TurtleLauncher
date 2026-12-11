@@ -1,5 +1,7 @@
 package net.endiq.launcher.customcontrols;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static android.content.Context.INPUT_METHOD_SERVICE;
 import static net.endiq.launcher.Tools.currentDisplayMetrics;
 import static org.lwjgl.glfw.CallbackBridge.isGrabbing;
@@ -538,7 +540,7 @@ public class ControlLayout extends FrameLayout {
 		infoDialog.setOnConfirmClickListener((fileName, controlInfoData) -> {
 			try {
 				String jsonPath = saveToDirectory(fileName);
-				Toast.makeText(getContext(), getContext().getString(R.string.generic_save) + ": " + jsonPath, Toast.LENGTH_SHORT).show();
+				TurtleToast.make(getContext(), getContext().getString(R.string.generic_save) + ": " + jsonPath, Toast.LENGTH_SHORT).show();
 				if (confirmTask != null) confirmTask.execute();
 			} catch (Throwable th) {
 				Tools.showError(getContext(), th, true);

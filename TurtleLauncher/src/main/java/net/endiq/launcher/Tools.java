@@ -1,5 +1,7 @@
 package net.endiq.launcher;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static android.os.Build.VERSION.SDK_INT;
 import static android.os.Build.VERSION_CODES.P;
 import static com.endiq.turtlelauncher.setting.AllStaticSettings.notchSize;
@@ -860,7 +862,7 @@ public final class Tools {
 
     public static void installMod(Activity activity, boolean customJavaArgs) {
         if (MultiRTUtils.getExactJreName(8) == null) {
-            Toast.makeText(activity, R.string.multirt_nojava8rt, Toast.LENGTH_LONG).show();
+            TurtleToast.make(activity, R.string.multirt_nojava8rt, Toast.LENGTH_LONG).show();
             return;
         }
 

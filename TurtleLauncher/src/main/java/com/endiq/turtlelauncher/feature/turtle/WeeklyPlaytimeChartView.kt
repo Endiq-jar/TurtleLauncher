@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import com.endiq.turtlelauncher.context.BrandFont
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme
 import java.util.Locale
 
@@ -26,11 +27,13 @@ class WeeklyPlaytimeChartView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
     private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = BrandFont.typeface(context)
         color = MiuixTheme.colors(context).onSurfaceVariantSummary
         textAlign = Paint.Align.CENTER
         textSize = resources.displayMetrics.scaledDensity * 10.5f
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = BrandFont.typeface(context)
         color = MiuixTheme.colors(context).onSurfaceVariantSummary
         textAlign = Paint.Align.CENTER
         textSize = resources.displayMetrics.scaledDensity * 10.5f

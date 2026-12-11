@@ -1,5 +1,7 @@
 package net.endiq.launcher;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static net.endiq.launcher.Tools.currentDisplayMetrics;
 import static org.lwjgl.glfw.CallbackBridge.sendKeyPress;
 import static org.lwjgl.glfw.CallbackBridge.windowHeight;
@@ -570,7 +572,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (CallbackBridge.isGrabbing()) return;
 
         if (binding != null) {
-            Toast.makeText(ctx, binding.mainTouchpad.switchState()
+            TurtleToast.make(ctx, binding.mainTouchpad.switchState()
                             ? R.string.control_mouseon : R.string.control_mouseoff,
                     Toast.LENGTH_SHORT).show();
         }
@@ -1137,7 +1139,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 // bundled dark GUI resource pack, then auto-run F3+T so it applies now.
                 DarkModeManager.INSTANCE.setEnabled(MainActivity.this, isChecked);
                 triggerResourcePackReload();
-                Toast.makeText(MainActivity.this,
+                TurtleToast.make(MainActivity.this,
                         getString(isChecked ? R.string.setting_dark_mode_enabled_toast
                                             : R.string.setting_dark_mode_disabled_toast),
                         Toast.LENGTH_SHORT).show();
@@ -1186,7 +1188,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             View[] pages = { binding.tabPageDebug, binding.tabPageRecording, binding.tabPageControl, binding.tabPageHotbar };
             for (int i = 0; i < buttons.length; i++) {
                 boolean isSelected = buttons[i] == selected;
-                buttons[i].setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+                buttons[i].setTypeface(com.endiq.turtlelauncher.context.BrandFont.typeface(
+                        MainActivity.this, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL));
                 pages[i].setVisibility(isSelected ? View.VISIBLE : View.GONE);
             }
         }

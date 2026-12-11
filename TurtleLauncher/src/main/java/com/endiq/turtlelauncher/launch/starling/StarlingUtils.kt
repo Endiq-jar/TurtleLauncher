@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.launch.starling
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -198,7 +199,7 @@ object StarlingUtils {
 
     private fun postToast(context: Context, message: String) {
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, message, Toast.LENGTH_LONG).show()
         }
     }
 

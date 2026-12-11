@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -548,7 +549,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
             binding.joinCodeInput.requestFocus()
             if (!hasShownJoinNotice) {
                 hasShownJoinNotice = true
-                Toast.makeText(requireContext(), R.string.terracotta_join_known_issue, Toast.LENGTH_LONG).show()
+                TurtleToast.make(requireContext(), R.string.terracotta_join_known_issue, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -573,7 +574,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
     private fun onJoinSubmit() {
         val code = binding.joinCodeInput.text?.toString()?.trim().orEmpty()
         if (code.isEmpty() || Terracotta.parseRoomCode(code) == null) {
-            Toast.makeText(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -595,7 +596,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
             if (!accepted) {
                 joiningCode = null
                 if (!isAdded || view == null) return@launch
-                Toast.makeText(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
                 setButtonsEnabled(true)
                 renderState(Terracotta.getState())
             }
@@ -610,7 +611,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
     private fun copyToClipboard(value: String, toastRes: Int) {
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("terracotta", value))
-        Toast.makeText(requireContext(), toastRes, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireContext(), toastRes, Toast.LENGTH_SHORT).show()
     }
 
     private fun playerName(): String =
@@ -624,7 +625,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
                 if (!isAdded || view == null) return@launch
                 val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("terracotta_logs", logs))
-                Toast.makeText(requireContext(), R.string.terracotta_export_logs, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireContext(), R.string.terracotta_export_logs, Toast.LENGTH_SHORT).show()
             }
         }
     }

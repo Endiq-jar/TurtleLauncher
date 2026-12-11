@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -64,10 +65,10 @@ class EmotesFragment : FragmentWithAnim(R.layout.settings_fragment_emotes) {
     private fun handleInstallEmotecraft() {
         val (_, loader) = Emotes.getCurrentVersionInfo()
         if (loader == null) {
-            Toast.makeText(requireContext(), R.string.emotes_install_no_loader, Toast.LENGTH_LONG).show()
+            TurtleToast.make(requireContext(), R.string.emotes_install_no_loader, Toast.LENGTH_LONG).show()
             return
         }
-        Toast.makeText(requireContext(), R.string.emotes_installing, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireContext(), R.string.emotes_installing, Toast.LENGTH_SHORT).show()
         binding.installEmotecraftButton.isEnabled = false
 
         Task.runTask {
@@ -80,14 +81,14 @@ class EmotesFragment : FragmentWithAnim(R.layout.settings_fragment_emotes) {
             // success string only if it came back empty.
             val message = outcome?.takeIf { it.isNotBlank() }
                 ?: getString(R.string.emotes_install_success)
-            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+            TurtleToast.make(requireContext(), message, Toast.LENGTH_LONG).show()
             refreshStatus()
         }.onThrowable { error ->
             TaskExecutors.runInUIThread {
                 if (!isAdded) return@runInUIThread
                 binding.installEmotecraftButton.isEnabled = true
                 val msg = error.message ?: error.toString()
-                Toast.makeText(requireContext(), getString(R.string.emotes_install_failed, msg), Toast.LENGTH_LONG).show()
+                TurtleToast.make(requireContext(), getString(R.string.emotes_install_failed, msg), Toast.LENGTH_LONG).show()
             }
         }.execute()
     }
@@ -185,7 +186,7 @@ class EmotesFragment : FragmentWithAnim(R.layout.settings_fragment_emotes) {
             // A WebView that cannot initialize (missing provider on some ROMs) must not
             // take the launcher down - the Open-in-browser button still works.
             Logging.e(TAG, "WebView setup failed; use the browser button instead", e)
-            Toast.makeText(context, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -196,7 +197,7 @@ class EmotesFragment : FragmentWithAnim(R.layout.settings_fragment_emotes) {
             .getOrNull() ?: url.substringAfterLast('/').substringBefore('?').ifEmpty { "emote.emote" }
         val destDir = runCatching { Emotes.emotesDir() }.getOrNull()
         if (destDir == null) {
-            Toast.makeText(context, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
             return
         }
         val destFile = File(destDir, fileName)
@@ -209,12 +210,12 @@ class EmotesFragment : FragmentWithAnim(R.layout.settings_fragment_emotes) {
             // or a Toast with a null context must not crash (crash-audit rule).
             if (!isAdded) return@ended
             binding.emotesProgress.visibility = View.GONE
-            Toast.makeText(context, getString(R.string.emotes_saved, fileName), Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, getString(R.string.emotes_saved, fileName), Toast.LENGTH_LONG).show()
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 if (!isAdded) return@runInUIThread
                 binding.emotesProgress.visibility = View.GONE
-                Toast.makeText(context, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
+                TurtleToast.make(context, R.string.emotes_save_failed, Toast.LENGTH_LONG).show()
                 Logging.e(TAG, "Emote download failed: $url", e)
             }
         }.execute()

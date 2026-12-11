@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -38,7 +39,7 @@ class DiscordSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_disc
             val intent = requireContext().packageManager.getLaunchIntentForPackage("com.discord")
                 ?: android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://discord.com/download"))
             runCatching { startActivity(intent) }
-                .onFailure { Toast.makeText(requireContext(), R.string.discord_open_failed, Toast.LENGTH_SHORT).show() }
+                .onFailure { TurtleToast.make(requireContext(), R.string.discord_open_failed, Toast.LENGTH_SHORT).show() }
         }
 
         binding.discordRpcCustomizeButton.setOnClickListener { showCustomizationMenu() }
@@ -243,7 +244,7 @@ class DiscordSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_disc
         val label = if (button == 1) AllSettings.discordRpcButton1.getValue() else AllSettings.discordRpcButton2.getValue()
         val url = if (button == 1) AllSettings.discordRpcButton1Url.getValue() else AllSettings.discordRpcButton2Url.getValue()
         if (label.isNotBlank() != url.isNotBlank()) {
-            Toast.makeText(
+            TurtleToast.make(
                 requireContext(),
                 getString(R.string.discord_rpc_button_incomplete, button),
                 Toast.LENGTH_LONG
@@ -322,7 +323,7 @@ class DiscordSettingsFragment : FragmentWithAnim(R.layout.settings_fragment_disc
         AllSettings.discordRpcButton2.reset()
         AllSettings.discordRpcButton2Url.reset()
         refreshRpcState()
-        Toast.makeText(requireContext(), R.string.discord_rpc_reset_done, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireContext(), R.string.discord_rpc_reset_done, Toast.LENGTH_SHORT).show()
     }
 
     override fun onDestroyView() {

@@ -1,5 +1,8 @@
 package com.endiq.turtlelauncher.renderer.mobileglues
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
+import com.endiq.turtlelauncher.context.BrandFont
 import android.content.Context
 import android.text.InputType
 import android.widget.*
@@ -53,7 +56,7 @@ object MobileGluesSettings {
             orientation = LinearLayout.VERTICAL
             setPadding(32, 16, 32, 16)
         }
-        fun label(text: CharSequence) { column.addView(TextView(context).apply { this.text = text }) }
+        fun label(text: CharSequence) { column.addView(BrandFont.newTextView(context).apply { this.text = text }) }
         fun <T : SpinnerOption> choice(title: String, values: List<T>, current: T, changed: (T) -> Unit) {
             label(title)
             column.addView(Spinner(context).apply {
@@ -119,7 +122,7 @@ object MobileGluesSettings {
                         write(MGConfigCodec.encode(config, MGConfigCodec.foreignKeysOf(readRoot())).apply { remove("enableAngle") })
                     }
                     dialog.dismiss()
-                }.onFailure { Toast.makeText(context, R.string.mobileglues_invalid_setting, Toast.LENGTH_LONG).show() }
+                }.onFailure { TurtleToast.make(context, R.string.mobileglues_invalid_setting, Toast.LENGTH_LONG).show() }
             }
         }
         dialog.show()

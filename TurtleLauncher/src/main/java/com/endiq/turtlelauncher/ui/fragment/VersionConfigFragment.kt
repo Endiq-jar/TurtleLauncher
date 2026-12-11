@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.content.Context
@@ -403,7 +405,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
             it.save()
             mBackupConfig = it
         }
-        Toast.makeText(requireActivity(), getString(R.string.generic_saved), Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireActivity(), getString(R.string.generic_saved), Toast.LENGTH_SHORT).show()
     }
 
     private fun getEditableValue(editable: Editable?): String {

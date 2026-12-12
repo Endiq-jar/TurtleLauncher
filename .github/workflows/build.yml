@@ -225,9 +225,12 @@ jobs:
             echo "$LINTS"
             ERRORS=$(printf '%s\n%s' "$ERRORS" "$LINTS")
           done
+          # Preserve the engine task's own output; Gradle's exception often only says the
+          # build helper exited nonzero, hiding the Rust/CMake error that caused it.
+          ENGINE_LOG=$(sed -n '/^> Task :TurtleLauncher:buildHorizonAndroidEngine/,$p' "$LOG" | tail -c 10000)
           # Preserve the actual Gradle failure reason, not just a tail of stack frames.
           CONTEXT=$(sed -n '/^FAILURE:/,/^\* Exception is:/p' "$LOG" | head -100)
-          ERRORS=$(printf '%s\n%s' "$CONTEXT" "$ERRORS")
+          ERRORS=$(printf '%s\n%s\n%s' "$ENGINE_LOG" "$CONTEXT" "$ERRORS")
           if [ -z "$ERRORS" ]; then ERRORS=$(tail -40 "$LOG"); fi
           echo "----- captured errors -----"
           printf '%s\n' "$ERRORS"

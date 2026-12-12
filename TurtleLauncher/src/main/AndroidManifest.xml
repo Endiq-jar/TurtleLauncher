@@ -24729,6 +24729,9 @@
         <activity
             android:name="com.endiq.turtlelauncher.ui.activity.ScreenshotsGalleryActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
+        <activity
+            android:name="com.endiq.turtlelauncher.ui.activity.MediaGalleryActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
         <activity android:name="net.endiq.launcher.ShowErrorActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
             android:theme="@style/TurtleErrorDialogTheme" />

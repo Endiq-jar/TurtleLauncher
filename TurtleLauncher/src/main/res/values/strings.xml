@@ -790,6 +790,7 @@
     <string name="setting_recording_max_duration_desc">Auto-stops after this long. 0 = unlimited</string>
     <string name="setting_recording_capture_audio_title">Capture Audio</string>
     <string name="setting_recording_capture_audio_desc">Records in-game sound.Your microphone is never used</string>
+    <string name="media_gallery_title">Gallery</string>
     <string name="settings_row_recordings_gallery_title">Recordings Gallery</string>
     <string name="settings_row_recordings_gallery_desc">Browse, play, share, or delete your saved recordings</string>
     <string name="recordings_gallery_title">Recordings</string>

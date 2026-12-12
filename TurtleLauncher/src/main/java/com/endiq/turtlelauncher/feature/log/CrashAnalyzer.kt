@@ -1,7 +1,6 @@
 package com.endiq.turtlelauncher.feature.log
 
 import com.endiq.turtlelauncher.feature.version.Version
-import com.google.gson.JsonParser
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.path.PathManager
 import net.endiq.launcher.Tools
@@ -14,7 +13,6 @@ import java.io.RandomAccessFile
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
-import java.util.zip.ZipFile
 
 object CrashAnalyzer {
 
@@ -47,9 +45,7 @@ object CrashAnalyzer {
         REPAIR_RUNTIME,
         /** Flips Settings → Video → Performance → "Native object pooling" off, i.e.
          *  AllSettings.nativeObjectPooling → LIBGL_RECYCLEFBO=0 on next launch. */
-        DISABLE_FBO_RECYCLING,
-        /** Disables the Fabric mod with ID turtleoptimizer without deleting its jar. */
-        DISABLE_TURTLE_OPTIMIZER
+        DISABLE_FBO_RECYCLING
 
     }
 
@@ -90,53 +86,11 @@ object CrashAnalyzer {
     private fun has(text: String, vararg needles: String): Boolean =
         needles.any { text.contains(it, ignoreCase = true) }
 
-    /** Finds enabled Fabric jars declaring [modId] in the selected version's mods directory. */
-    private fun findFabricMods(modsDir: File, modId: String): List<File> {
-        if (!modsDir.isDirectory) return emptyList()
-        return modsDir.listFiles { file -> file.isFile && file.extension.equals("jar", ignoreCase = true) }
-            .orEmpty()
-            .filter { jar ->
-                runCatching {
-                    ZipFile(jar).use { zip ->
-                        val descriptor = zip.getEntry("fabric.mod.json") ?: return@use false
-                        val json = zip.getInputStream(descriptor).bufferedReader().use { it.readText() }
-                        JsonParser.parseString(json).takeIf { it.isJsonObject }
-                            ?.asJsonObject?.get("id")?.takeIf { it.isJsonPrimitive }
-                            ?.asString?.equals(modId, ignoreCase = true) == true
-                    }
-                }.getOrDefault(false)
-            }
-    }
-
     // ── Knowledge base ───────────────────────────────────────────────────────
     // Order matters: more specific rules are checked first so generic ones don't
     // "steal" a match that already has a much better explanation.
     private val rules: List<Rule> by lazy {
         listOf(
-            // This exact 26.2+ particle crash is thrown by Turtle Optimizer's
-            // ParticleEngine mixin, which assumes liveParticles values are Queues.
-            // Newer Minecraft versions store QuadParticleGroup there instead.
-            Rule(
-                title = "turtleoptimizer_particle_group_cast",
-                matches = {
-                    has(it, "ClassCastException", "QuadParticleGroup", "java.util.Queue") &&
-                        has(it, "ParticleEngine.liveParticles", "turtleoptimizer\$turtle\$createParticle")
-                },
-                diagnosis = fixed(
-                    "Turtle Optimizer crashed while Minecraft was spawning a particle",
-                    "Turtle Optimizer 1.3.0's ParticleEngine mixin treats Minecraft's live particle group as a " +
-                        "java.util.Queue. In Minecraft 26.2 the value is a QuadParticleGroup, so the mixin throws " +
-                        "a ClassCastException as soon as the player spawns a particle (the log shows a sprint " +
-                        "particle triggering it). This is a mod/Minecraft compatibility bug, not a renderer, RAM, " +
-                        "or world-save problem.",
-                    listOf(
-                        "Use the repair button below to disable Turtle Optimizer for this version without deleting its jar, then relaunch. You can re-enable it later from the Mods screen after an updated build is available.",
-                        "If you prefer to do it manually, open this version's Mods folder and disable the jar whose Fabric mod ID is turtleoptimizer (rename .jar to .jar.disabled).",
-                        "Install a Turtle Optimizer build explicitly updated for Minecraft 26.2 before enabling it again."
-                    ),
-                    repairActions = listOf(RepairAction(RepairActionType.DISABLE_TURTLE_OPTIMIZER, "Disable Turtle Optimizer"))
-                )
-            ),
             // Checked before the more generic "native_library_path" rule below,
             // since this one identifies the specific trigger (the GLFW-touch
             // dlopen-hook installer failing against a version-mismatched classpath)
@@ -1166,31 +1120,6 @@ object CrashAnalyzer {
                 RepairActionType.DISABLE_FBO_RECYCLING -> {
                     AllSettings.nativeObjectPooling.put(false).save()
                     RepairResult(true, "Native object pooling (FBO recycling) turned off. Try launching again - this is an unconfirmed candidate fix, so please report back either way.")
-                }
-
-                RepairActionType.DISABLE_TURTLE_OPTIMIZER -> {
-                    val version = gameVersion
-                    if (version == null) {
-                        RepairResult(false, "No active game version was available to disable Turtle Optimizer for.")
-                    } else {
-                        val modsDir = File(version.getGameDir(), "mods")
-                        val optimizerJars = findFabricMods(modsDir, "turtleoptimizer")
-                        if (optimizerJars.isEmpty()) {
-                            RepairResult(false, "Couldn't find an enabled Turtle Optimizer jar in this version's mods folder. No files were changed.")
-                        } else {
-                            var disabledCount = 0
-                            var failedCount = 0
-                            optimizerJars.forEach { jar ->
-                                val disabledJar = File(jar.parentFile, "${jar.name}.disabled")
-                                if (!disabledJar.exists() && jar.renameTo(disabledJar)) disabledCount++ else failedCount++
-                            }
-                            when {
-                                disabledCount > 0 && failedCount == 0 -> RepairResult(true, "Disabled Turtle Optimizer ($disabledCount jar${if (disabledCount == 1) "" else "s"}); nothing was deleted. Relaunch the game.")
-                                disabledCount > 0 -> RepairResult(true, "Disabled $disabledCount Turtle Optimizer jar(s), but couldn't disable $failedCount. Relaunch and check the Mods folder for the remaining copy.")
-                                else -> RepairResult(false, "Found Turtle Optimizer, but couldn't rename its jar. Check storage permissions and ensure there isn't already a .jar.disabled copy.")
-                            }
-                        }
-                    }
                 }
 
                 RepairActionType.DELETE_FILE -> {

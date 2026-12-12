@@ -375,12 +375,6 @@ public class LauncherActivity extends BaseActivity {
         // is established by the Activity lifecycle callbacks and would die with the Activity.
         warmUpSocial();
 
-        // The bundled Starling engine unpacks its data ahead of the first Play press, so selecting
-        // Starling in the Runtime dropdown does not make the player watch a ~9 MB asset copy. This
-        // is a no-op when the engine is already ready or this ABI ships no engine; it runs off the
-        // main thread and never surfaces failures.
-        com.endiq.turtlelauncher.launch.starling.StarlingUtils.prepareInBackground(this);
-
         // Startup/background music (see the Music screen's "Enable Startup Music" +
         // playback scope). Gated internally on AllSettings.musicEnabled and a track
         // actually being set, so this is a no-op otherwise.
@@ -618,7 +612,6 @@ public class LauncherActivity extends BaseActivity {
         binding.progressLayout.observe(ProgressLayout.LOGIN_ACCOUNT);
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
         binding.progressLayout.observe(ProgressLayout.CHECKING_MODS);
-        binding.progressLayout.observe(ProgressLayout.INSTALL_HORIZON_ENGINE);
 
         binding.noticeGotButton.setOnClickListener(v -> {
             setNotice(false);
@@ -855,8 +848,6 @@ public class LauncherActivity extends BaseActivity {
         // Stop launcher music unless the scope is set to keep playing into the game too.
         com.endiq.turtlelauncher.feature.music.MusicManager.INSTANCE.onGameLaunching();
 
-        // Horizon (see HorizonUtils/the Runtime dropdown) is handled further down, inside
-        // LaunchGame.preLaunch() itself, which branches off before any JVM/account prep.
         startOnDeviceEngine(version);
     }
 

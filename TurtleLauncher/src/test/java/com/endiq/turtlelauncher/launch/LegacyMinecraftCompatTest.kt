@@ -16,8 +16,15 @@ class LegacyMinecraftCompatTest {
 
     @Test
     fun `resolveRequiredJava maps legacy and modern Minecraft versions accurately`() {
-        assertEquals(8, LaunchArgs.resolveRequiredJava("1.7.10", 8))
+        assertEquals(25, LaunchArgs.resolveRequiredJava("26.3", 21))
+        assertEquals(25, LaunchArgs.resolveRequiredJava("26.2", 21))
+        assertEquals(21, LaunchArgs.resolveRequiredJava("1.21.11", 21))
+        assertEquals(21, LaunchArgs.resolveRequiredJava("1.21.4", 21))
+        assertEquals(21, LaunchArgs.resolveRequiredJava("1.21.1", 21))
+        assertEquals(8, LaunchArgs.resolveRequiredJava("1.9", 8))
+        assertEquals(8, LaunchArgs.resolveRequiredJava("1.8", 8))
         assertEquals(8, LaunchArgs.resolveRequiredJava("1.8.9", 8))
+        assertEquals(8, LaunchArgs.resolveRequiredJava("1.7.10", 8))
         assertEquals(8, LaunchArgs.resolveRequiredJava("1.12.2", 8))
         assertEquals(8, LaunchArgs.resolveRequiredJava("1.16.4", 8))
         assertEquals(8, LaunchArgs.resolveRequiredJava("1.16.5", 8))
@@ -30,9 +37,7 @@ class LegacyMinecraftCompatTest {
         assertEquals(17, LaunchArgs.resolveRequiredJava("1.20.4", 17))
         assertEquals(21, LaunchArgs.resolveRequiredJava("24w14a", 21))
         assertEquals(21, LaunchArgs.resolveRequiredJava("1.20.5", 21))
-        assertEquals(21, LaunchArgs.resolveRequiredJava("1.21.4", 21))
         assertEquals(25, LaunchArgs.resolveRequiredJava("26.1.2", 21))
-        assertEquals(25, LaunchArgs.resolveRequiredJava("26.3", 25))
     }
 
     @Test

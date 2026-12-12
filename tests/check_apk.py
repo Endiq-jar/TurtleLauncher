@@ -36,15 +36,6 @@ for path in paths:
                             b"eglCreateContext", b"eglMakeCurrent", b"eglSwapBuffers",
                             b"eglGetProcAddress"):
                 assert egl_sym in sfpew_blob, f"lib/{abi}/libSimpleFPEWrapper.so missing {egl_sym.decode()}"
-        # The bundled Horizon engine (launch/horizon/HorizonUtils.kt) is only built for
-        # arm64-v8a; the other ABIs get the "not available for this device" refusal instead of a
-        # session that would die on UnsatisfiedLinkError. The data bundle is ABI-independent and
-        # must ship for every ABI, or the arm64 host has nothing to unpack.
-        if "lib/arm64-v8a/libhorizon_android.so" not in names:
-            sys.exit(f"{path}: missing the bundled Horizon engine (lib/arm64-v8a/libhorizon_android.so)")
-        with apk.open("lib/arm64-v8a/libhorizon_android.so") as stream:
-            assert stream.read(4) == b"\x7fELF", "Bundled Horizon engine is not an ELF library"
-        assert "assets/engine-data.zip" in names, f"{path}: missing assets/engine-data.zip"
         notices = apk.read("assets/notices/discord/License-Notices.txt")
         assert hashlib.sha256(notices).hexdigest() == "e8afa66340c225431e69768543cc34a7240f3494a9d759189fe118620ea8eebf", "Missing/changed SDK notices"
         guest = "assets/components/lwjgl3/turtle-filedialogs.jar"
@@ -62,4 +53,4 @@ for path in paths:
             glfw = jar.read("org/lwjgl/glfw/GLFW.class")
             assert struct.unpack_from(">H", glfw, 6)[0] <= 52, "Idle overlay needs Java newer than 8"
             assert apk.read("assets/components/lwjgl-performance/version").decode().strip() == hashlib.sha256(glfw).hexdigest()
-    print(f"APK packaging passed: {path.name}; all four ABIs, SDK/shared STL, renderers, dialogs, Java-8 bootstrap, bundled Horizon engine")
+    print(f"APK packaging passed: {path.name}; all four ABIs, SDK/shared STL, renderers, dialogs, and Java-8 bootstrap")

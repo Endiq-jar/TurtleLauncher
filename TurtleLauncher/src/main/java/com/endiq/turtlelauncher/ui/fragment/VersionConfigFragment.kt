@@ -350,12 +350,11 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                 )
 
                 // Java runtime. Picker rows and stored values travel together; never use a
-                // display index to index MultiRTUtils.getRuntimes() (Auto/Starling are not JVMs).
+                // display index to index MultiRTUtils.getRuntimes() (Auto is not a JVM).
                 val runtimeOptions = RuntimeOptions(MultiRTUtils.getRuntimes(), Tools.LAUNCHERPROFILES_RTPREFIX)
                 val runtimeNames = runtimeOptions.options.map { option ->
                     when (option.kind) {
                         RuntimeOption.Kind.AUTO -> getString(R.string.install_auto_select)
-                        RuntimeOption.Kind.STARLING -> getString(R.string.starling_runtime)
                         RuntimeOption.Kind.RUNTIME -> getString(
                             R.string.multirt_runtime_label,
                             option.runtimeName.orEmpty(),

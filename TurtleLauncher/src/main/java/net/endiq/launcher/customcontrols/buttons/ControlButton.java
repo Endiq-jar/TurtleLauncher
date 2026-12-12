@@ -14,8 +14,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -36,16 +34,10 @@ import net.endiq.launcher.services.GameService;
 import org.lwjgl.glfw.CallbackBridge;
 
 import java.io.File;
-import java.util.ArrayDeque;
 
 @SuppressLint({"ViewConstructor", "AppCompatCustomView"})
 public class ControlButton extends TextView implements ControlInterface {
-    private static final long MULTI_MAPPING_DELAY_MS = 24L;
-
     private final Paint mRectPaint = new Paint();
-    private final Handler mMappingHandler = new Handler(Looper.getMainLooper());
-    private final ArrayDeque<Runnable> mMappingEventQueue = new ArrayDeque<>();
-    private boolean mMappingEventScheduled;
     protected ControlData mProperties;
     private final ControlLayout mControlLayout;
 
@@ -250,60 +242,13 @@ public class ControlButton extends TextView implements ControlInterface {
 
     public void sendKeyPresses(boolean isDown){
         setActivated(isDown);
-
-        int mappedCount = 0;
-        for (int keycode : mProperties.keycodes) {
-            if (keycode != GLFW_KEY_UNKNOWN) mappedCount++;
-        }
-
-        // A multi-mapped button can represent a short combo. Serialize its mappings
-        // with a 24 ms gap instead of dispatching all four in the same frame. Since
-        // releases enter the same queue, a quick tap still releases every key only
-        // after its corresponding press has been sent.
-        if (mappedCount > 1) {
-            for (int keycode : mProperties.keycodes) {
-                if (keycode != GLFW_KEY_UNKNOWN) enqueueMappingEvent(keycode, isDown);
+        for(int keycode : mProperties.keycodes){
+            if(keycode >= GLFW_KEY_UNKNOWN){
+                sendKeyPress(keycode, CallbackBridge.getCurrentMods(), isDown);
+                CallbackBridge.setModifiers(keycode, isDown);
+            }else{
+                sendSpecialKey(keycode, isDown);
             }
-            return;
-        }
-
-        for (int keycode : mProperties.keycodes) {
-            if (keycode != GLFW_KEY_UNKNOWN) dispatchMappingEvent(keycode, isDown);
-        }
-    }
-
-    private void enqueueMappingEvent(int keycode, boolean isDown) {
-        mMappingEventQueue.addLast(() -> dispatchMappingEvent(keycode, isDown));
-        if (!mMappingEventScheduled) {
-            mMappingEventScheduled = true;
-            mMappingHandler.post(this::dispatchNextMappingEvent);
-        }
-    }
-
-    private void dispatchNextMappingEvent() {
-        Runnable event = mMappingEventQueue.pollFirst();
-        if (event == null) {
-            mMappingEventScheduled = false;
-            return;
-        }
-
-        try {
-            event.run();
-        } finally {
-            if (mMappingEventQueue.isEmpty()) {
-                mMappingEventScheduled = false;
-            } else {
-                mMappingHandler.postDelayed(this::dispatchNextMappingEvent, MULTI_MAPPING_DELAY_MS);
-            }
-        }
-    }
-
-    private void dispatchMappingEvent(int keycode, boolean isDown) {
-        if (keycode >= GLFW_KEY_UNKNOWN) {
-            sendKeyPress(keycode, CallbackBridge.getCurrentMods(), isDown);
-            CallbackBridge.setModifiers(keycode, isDown);
-        } else {
-            sendSpecialKey(keycode, isDown);
         }
     }
 

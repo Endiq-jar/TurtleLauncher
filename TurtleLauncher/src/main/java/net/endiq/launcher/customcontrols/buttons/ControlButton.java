@@ -42,9 +42,21 @@ import java.util.ArrayDeque;
 public class ControlButton extends TextView implements ControlInterface {
     private static final long MULTI_MAPPING_DELAY_MS = 24L;
 
+    private static final class MappingEvent {
+        final int keycode;
+        final boolean isDown;
+        final long delayAfterMs;
+
+        MappingEvent(int keycode, boolean isDown, long delayAfterMs) {
+            this.keycode = keycode;
+            this.isDown = isDown;
+            this.delayAfterMs = delayAfterMs;
+        }
+    }
+
     private final Paint mRectPaint = new Paint();
     private final Handler mMappingHandler = new Handler(Looper.getMainLooper());
-    private final ArrayDeque<Runnable> mMappingEventQueue = new ArrayDeque<>();
+    private final ArrayDeque<MappingEvent> mMappingEventQueue = new ArrayDeque<>();
     private boolean mMappingEventScheduled;
     protected ControlData mProperties;
     private final ControlLayout mControlLayout;
@@ -256,14 +268,11 @@ public class ControlButton extends TextView implements ControlInterface {
             if (keycode != GLFW_KEY_UNKNOWN) mappedCount++;
         }
 
-        // A multi-mapped button can represent a short combo. Serialize its mappings
-        // with a 24 ms gap instead of dispatching all four in the same frame. Since
-        // releases enter the same queue, a quick tap still releases every key only
-        // after its corresponding press has been sent.
+        // Multi-mapped buttons act like a short macro: tap each configured mapping
+        // once, releasing it before moving to the next. Button-up must not enqueue
+        // an early release, or quick taps could cancel mappings that haven't fired yet.
         if (mappedCount > 1) {
-            for (int keycode : mProperties.keycodes) {
-                if (keycode != GLFW_KEY_UNKNOWN) enqueueMappingEvent(keycode, isDown);
-            }
+            if (isDown) enqueueMappingTapSequence();
             return;
         }
 
@@ -272,8 +281,18 @@ public class ControlButton extends TextView implements ControlInterface {
         }
     }
 
-    private void enqueueMappingEvent(int keycode, boolean isDown) {
-        mMappingEventQueue.addLast(() -> dispatchMappingEvent(keycode, isDown));
+    private void enqueueMappingTapSequence() {
+        for (int keycode : mProperties.keycodes) {
+            if (keycode == GLFW_KEY_UNKNOWN) continue;
+            // Hold this mapping for 24 ms, then start the next mapping immediately.
+            // This makes each mapping's key-down exactly 24 ms after the previous one.
+            enqueueMappingEvent(keycode, true, MULTI_MAPPING_DELAY_MS);
+            enqueueMappingEvent(keycode, false, 0L);
+        }
+    }
+
+    private void enqueueMappingEvent(int keycode, boolean isDown, long delayAfterMs) {
+        mMappingEventQueue.addLast(new MappingEvent(keycode, isDown, delayAfterMs));
         if (!mMappingEventScheduled) {
             mMappingEventScheduled = true;
             mMappingHandler.post(this::dispatchNextMappingEvent);
@@ -281,19 +300,21 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
     private void dispatchNextMappingEvent() {
-        Runnable event = mMappingEventQueue.pollFirst();
+        MappingEvent event = mMappingEventQueue.pollFirst();
         if (event == null) {
             mMappingEventScheduled = false;
             return;
         }
 
         try {
-            event.run();
+            dispatchMappingEvent(event.keycode, event.isDown);
         } finally {
             if (mMappingEventQueue.isEmpty()) {
                 mMappingEventScheduled = false;
+            } else if (event.delayAfterMs > 0L) {
+                mMappingHandler.postDelayed(this::dispatchNextMappingEvent, event.delayAfterMs);
             } else {
-                mMappingHandler.postDelayed(this::dispatchNextMappingEvent, MULTI_MAPPING_DELAY_MS);
+                mMappingHandler.post(this::dispatchNextMappingEvent);
             }
         }
     }
@@ -341,7 +362,7 @@ public class ControlButton extends TextView implements ControlInterface {
                 if (!isDown) CallbackBridge.sendScroll(0, -1d);
                 break;
             case ControlData.SPECIALBTN_MENU:
-                mControlLayout.notifyAppMenu();
+                if (isDown) mControlLayout.notifyAppMenu();
                 break;
 
             case ControlData.SPECIALBTN_CANCEL:

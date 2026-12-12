@@ -301,6 +301,7 @@ class VersionAdapter(
         private fun getInfoTextView(string: String, setRed: Boolean = false): TextView {
             val textView = BrandFont.newTextView(mContext)
             textView.text = string
+            textView.textSize = 10f
             val layoutParams = FlexboxLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT

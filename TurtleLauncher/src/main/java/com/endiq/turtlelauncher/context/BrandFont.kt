@@ -32,6 +32,17 @@ object BrandFont {
     /** Asset path, relative to the app's assets root. */
     const val ASSET_PATH = "fonts/04b_30.ttf"
 
+    /**
+     * 04b_30's unusual table set (see class doc) under-reports its own line height to Android's
+     * text layout, so any `wrap_content` TextView - and any two stacked in a vertical
+     * LinearLayout/column - measures shorter than the glyphs actually need and visually
+     * overlaps its neighbor (seen on the sidebar brand title, version-row info chips, and the
+     * game-path title/path pair). Every stamping path below adds this as flat extra line
+     * spacing to compensate; it only ever adds room, so it does not regress already-correct
+     * single-line text.
+     */
+    private const val EXTRA_LINE_SPACING_DP = 4f
+
     /** Lazily loaded, process-wide singleton typeface. */
     private var cached: Typeface? = null
 
@@ -80,12 +91,14 @@ object BrandFont {
         val brand = typeface(context)
         val style = tv.typeface?.style ?: Typeface.NORMAL
         tv.setTypeface(brand, style)
+        tv.setLineSpacing(net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP), 1f)
     }
 
     /** Create a programmatic [TextView] that already carries the mandatory brand typeface. */
     @JvmStatic
     fun newTextView(context: Context): TextView = TextView(context).also {
         it.typeface = typeface(context)
+        it.setLineSpacing(net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP), 1f)
     }
 
     /** Apply the brand typeface to a [Paint] used for canvas-drawn launcher text. */
@@ -97,6 +110,7 @@ object BrandFont {
     private fun stamp(brand: Typeface, view: View) {
         if (view is TextView) {
             view.setTypeface(brand, view.typeface?.style ?: Typeface.NORMAL)
+            view.setLineSpacing(net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP), 1f)
         }
         if (view is ViewGroup) {
             val count = view.childCount

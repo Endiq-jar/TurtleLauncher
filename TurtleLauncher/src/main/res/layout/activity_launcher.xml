@@ -45,11 +45,14 @@
                 android:contentDescription="@string/main_nav_logo"/>
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="@string/main_top_bar_title"
-                android:textSize="15sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:textColor="@color/turtle_primary_text"/>
         </LinearLayout>

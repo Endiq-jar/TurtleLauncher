@@ -198,6 +198,14 @@ jobs:
           path: "**/build/test-results/testDebugUnitTest/*.xml"
           if-no-files-found: warn
 
+      - name: Upload Gradle build log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: TurtleLauncher-gradle-build-log
+          path: /tmp/gradle-build.log
+          if-no-files-found: ignore
+
       # The raw job log is a separate download and can be unreachable from a restricted
       # network, so the errors are repeated as annotations on the run itself.
       - name: Report the build failure

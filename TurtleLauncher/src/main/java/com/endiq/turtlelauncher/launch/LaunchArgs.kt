@@ -50,16 +50,14 @@ class LaunchArgs(
         // bundled liblwjgl.so / libSDL3.so / libopenal.so are found immediately.
         argsList.add("-Dorg.lwjgl.librarypath=${PathManager.DIR_NATIVE_LIB}")
 
-        // The bridge jar (jre_lwjgl3glfw -> lwjgl-glfw-classes.jar) carries an
-        // Android-patched org.lwjgl.system.Library/LibFFI that knows how to load
-        // natives on Android. The ABI override pulls in the real, unmodified
-        // Mojang/LWJGL desktop jar for symbols the bridge doesn't have (e.g. new
-        // lwjgl-sdl classes). It must come AFTER the bridge jar: if it's first,
-        // the JVM resolves org.lwjgl.system.Library from the stock desktop class
-        // instead of the patched one, and native loading crashes on Android
-        // (NoClassDefFoundError: Library / GLFW.<clinit> failure).
+        val useOfficialLwjgl = Tools.resolveLwjglMode(versionInfo) == Tools.LwjglMode.NEW_SDL
+        // Legacy Minecraft needs the launcher's Android-patched GLFW compatibility bundle.
+        // SDL-era versions instead use the complete LWJGL module set from their own
+        // version metadata, keeping Callback/FFICIF and generated SDL callbacks ABI-matched.
+        // The independent turtle-filedialogs agent stays on the classpath for both modes.
         val lwjglAbiOverrideClasspath = Tools.getLwjglAbiOverrideClasspath(versionInfo)
         val lwjglClasspathSuffix = if (lwjglAbiOverrideClasspath.isNotEmpty()) ":$lwjglAbiOverrideClasspath" else ""
+        val lwjglSupportClasspath = Tools.getLWJGL3ClassPath(useOfficialLwjgl)
 
         argsList.add("-cp")
         // Sealed LWJGL jars (LWJGL 2 seals org.lwjgl) cannot share a package with the bridge and
@@ -67,7 +65,7 @@ class LaunchArgs(
         // is what stops Forge 1.8.9 dying with "sealing violation: package org.lwjgl is sealed".
         argsList.add(
             JarSealing.unsealClasspath(
-                "${Tools.getLWJGL3ClassPath()}$lwjglClasspathSuffix:$launchClassPath"
+                "$lwjglSupportClasspath$lwjglClasspathSuffix:$launchClassPath"
             )
         )
 
@@ -86,7 +84,7 @@ class LaunchArgs(
             }
         }
 
-        if (Tools.resolveLwjglMode(versionInfo) == Tools.LwjglMode.NEW_SDL) {
+        if (useOfficialLwjgl) {
             val pinnedSdl3 = File(PathManager.DIR_NATIVE_LIB, "libSDL3.so")
             if (pinnedSdl3.isFile) {
                 argsList.add("-Dorg.lwjgl.sdl.libname=${pinnedSdl3.absolutePath}")

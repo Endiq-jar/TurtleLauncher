@@ -91,6 +91,26 @@ object CrashAnalyzer {
     // "steal" a match that already has a much better explanation.
     private val rules: List<Rule> by lazy {
         listOf(
+            // SDL 26.3+ mixes the launcher's bundled LWJGL 3.4.1 compatibility
+            // classes with Mojang's 3.4.3 SDL module unless the version-matched
+            // LWJGL modules are kept together. The resulting Descriptor ABI error
+            // happens during SDL callback initialization, before a renderer starts.
+            Rule(
+                title = "lwjgl_callback_abi_mismatch",
+                matches = {
+                    has(it, "NoSuchMethodError", "Callback\$Descriptor.<init>") && has(it, "FFICIF")
+                },
+                diagnosis = fixed(
+                    "SDL startup mixed incompatible LWJGL module versions",
+                    "The bundled GLFW compatibility jar supplied an older Callback\$Descriptor class, while " +
+                        "Minecraft 26.3 supplied the LWJGL 3.4.3 SDL callback class. Its constructor ABI does " +
+                        "not match, so SDL initialization fails before the game window is created.",
+                    listOf(
+                        "Update TurtleLauncher to a build that uses the Minecraft version's complete LWJGL module set for SDL launches.",
+                        "If you are already on that build, reinstall the game version's libraries and retry; this is not a graphics-driver or memory issue."
+                    )
+                )
+            ),
             // Checked before the more generic "native_library_path" rule below,
             // since this one identifies the specific trigger (the GLFW-touch
             // dlopen-hook installer failing against a version-mismatched classpath)

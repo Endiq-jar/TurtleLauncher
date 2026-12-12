@@ -139,6 +139,17 @@ assert "isLwjglNativesCoordinate(libName)" in tools_java
 assert '":natives-"' in tools_java
 launch_args = (root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/launch/LaunchArgs.kt").read_text()
 assert "-Dorg.lwjgl.librarypath=${PathManager.DIR_NATIVE_LIB}" in launch_args
+
+# SDL-era Minecraft ships version-specific LWJGL modules (e.g. 3.4.3). Do not
+# let the bundled 3.4.1 GLFW fat jar shadow Callback/FFICIF from those modules,
+# and use the complete official module set rather than only core + SDL.
+support_classpath = method_body(tools_java, "public static String getLWJGL3ClassPath(boolean useOfficialLwjgl)")
+critical_module = method_body(tools_java, "private static boolean isLwjglAbiCriticalModule(String libName, boolean versionUsesSdl)")
+assert '"turtle-filedialogs.jar".equals(file.getName())' in support_classpath
+assert "if (versionUsesSdl) return libName.startsWith(\"org.lwjgl:\");" in critical_module
+assert "isLwjglNativesCoordinate(libName)" in critical_module
+assert "Tools.getLWJGL3ClassPath(useOfficialLwjgl)" in launch_args
+assert "val useOfficialLwjgl = Tools.resolveLwjglMode(versionInfo) == Tools.LwjglMode.NEW_SDL" in launch_args
 assert 'new File(PathManager.DIR_NATIVE_LIB, "liblwjgl-legacy.so").isFile()' in tools_java, (
     "getLwjglNativeLibraryOverride must check liblwjgl-legacy.so existence for non-arm64 ABIs"
 )
@@ -198,5 +209,8 @@ specific = analyzer.index('title = "lwjgl_native_wrong_classloader"')
 generic = analyzer.index('title = "native_library_path"')
 assert specific < generic, "wrong-classloader rule must precede native_library_path"
 assert "already loaded in another classloader" in analyzer
+callback_mismatch = analyzer.index('title = "lwjgl_callback_abi_mismatch"')
+assert callback_mismatch < analyzer.index('title = "native_library_path"')
+assert "Callback\\$Descriptor.<init>" in analyzer
 
 print("Guest bootstrap, SDL3 native ABI, and LWJGL classpath checks passed")

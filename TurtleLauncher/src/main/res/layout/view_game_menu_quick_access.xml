@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:background="@drawable/background_game_menu"
+    android:padding="@dimen/space_m"
+    tools:ignore="ContentDescription">
+
+    <!-- Brand mark: decorative only, no click listener -->
+    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginBottom="@dimen/space_s"
+        android:src="@drawable/ic_turtle_logo"
+        android:tint="@color/accent_primary"/>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/quick_access_debug_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="@dimen/space_s"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_setting_experimental"
+            android:padding="7dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="@string/option_category_debug"/>
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/quick_access_recording_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="@dimen/space_s"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_setting_recording"
+            android:padding="7dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="@string/option_category_recording"/>
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/quick_access_control_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="@dimen/space_s"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_menu_custom_controls"
+            android:padding="7dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="@string/option_category_control"/>
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/quick_access_hotbar_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="@dimen/space_s"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_setting_hud"
+            android:padding="7dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="@string/option_category_hotbar"/>
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/quick_access_gallery_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_screenshot"
+            android:padding="7dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="@string/media_gallery_title"/>
+
+    </LinearLayout>
+
+</LinearLayout>

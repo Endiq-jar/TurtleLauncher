@@ -845,9 +845,15 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void launchGame(Version version) {
+        // The 26.3 Rust client is a separately built native engine. Devices it cannot run keep
+        // using TurtleLauncher's regular JVM launch path.
+        if (com.endiq.turtlelauncher.launch.TurtleRustEngineLauncher.launchIfSupported(this, version)) {
+            com.endiq.turtlelauncher.feature.music.MusicManager.INSTANCE.onGameLaunching();
+            return;
+        }
+
         // Stop launcher music unless the scope is set to keep playing into the game too.
         com.endiq.turtlelauncher.feature.music.MusicManager.INSTANCE.onGameLaunching();
-
         startOnDeviceEngine(version);
     }
 

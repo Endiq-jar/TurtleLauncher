@@ -50,6 +50,23 @@ val nameId = "com.endiq.turtlelauncher"
 // applicationId now coincide.
 val namespaceId = "com.endiq.turtlelauncher"
 val generatedTurtleDir = file("$buildDir/generated/source/turtle/java")
+val horizonEngineDir = rootProject.file("third_party/horizon-android")
+val horizonEngineStageDir = File(horizonEngineDir, "android/build/stage")
+val buildHorizonAndroidEngine by tasks.registering(Exec::class) {
+    inputs.property("horizonEngineRevision", "a7e7101547ba5aa778ce791e3ac004584bc7759e")
+    outputs.dir(horizonEngineStageDir)
+    doFirst {
+        if (!File(horizonEngineDir, "android/build.sh").isFile) {
+            throw GradleException(
+                "The 26.3 Rust engine submodule is missing. Run " +
+                    "git submodule update --init --depth 1 third_party/horizon-android"
+            )
+        }
+    }
+    environment("HORIZON_ANDROID_PROFILE", "android")
+    environment("HORIZON_ANDROID_JOBS", System.getenv("HORIZON_ANDROID_JOBS") ?: "2")
+    commandLine("bash", rootProject.file("tools/build_horizon_android.sh").absolutePath, horizonEngineDir.absolutePath)
+}
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
 val launcherVersionCode = (project.findProperty("launcher_version_code") as? String)?.toIntOrNull() ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
@@ -232,10 +249,12 @@ android {
         abortOnError = false
     }
 
-    sourceSets["main"].java.srcDirs(generatedTurtleDir)
-    // AGP 9 rejects Provider instances in the legacy SourceSet API. The explicit
-    // prepareDiscordSdk dependencies below produce this known build-directory path.
+    sourceSets["main"].java.srcDirs(generatedTurtleDir, File(horizonEngineDir, "android/app/src/main/java"))
+    // AGP 9 rejects Provider instances in the legacy SourceSet API. These are known output paths
+    // from the SDK staging tasks below and the pinned Horizon Android build-time submodule.
     sourceSets["main"].jniLibs.srcDir(discordSdkDir.get().dir("jni").asFile)
+    sourceSets["main"].jniLibs.srcDir(File(horizonEngineStageDir, "jniLibs"))
+    sourceSets["main"].assets.srcDir(File(horizonEngineStageDir, "assets"))
 
     androidComponents {
         onVariants { variant ->
@@ -314,7 +333,7 @@ android {
         // there's no further Gradle-level switch for those.
         jniLibs {
             useLegacyPackaging = true
-            pickFirsts += listOf("**/libbytehook.so", "**/libdiscord_partner_sdk.so")
+            pickFirsts += listOf("**/libbytehook.so", "**/libdiscord_partner_sdk.so", "**/libc++_shared.so")
         }
         dex {
             useLegacyPackaging = true
@@ -514,6 +533,10 @@ android.sourceSets["main"].assets.srcDir(performanceAssets.get().asFile)
 tasks.named("preBuild") { dependsOn(prepareGlfwIdleOverlay) }
 tasks.withType<MergeSourceSetFolders>().configureEach {
     if (name.endsWith("Assets")) dependsOn(prepareGlfwIdleOverlay)
+    if (name == "mergeReleaseAssets") dependsOn(buildHorizonAndroidEngine)
+}
+tasks.configureEach {
+    if (name == "mergeReleaseJniLibFolders") dependsOn(buildHorizonAndroidEngine)
 }
 
 

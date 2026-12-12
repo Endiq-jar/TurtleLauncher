@@ -12,12 +12,25 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Set up Android SDK and NDK for the native 26.3 engine
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK required by TurtleLauncher and the Rust engine
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+
+      - name: Set up Rust for the Android engine target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
 
       # Works whether gradlew lives at the repo root or one level down
       # (e.g. TurtleLauncher/gradlew) - no need to hardcode the layout.
@@ -103,6 +116,7 @@ jobs:
           python3 tests/check_social.py
           python3 tests/check_social_reliability.py
           python3 tests/check_version_config.py
+          python3 tests/check_rust_engine.py
           python3 tests/check_discord_presence.py
           python3 tests/check_dual_channel.py
           tests/native/run.sh

@@ -36,6 +36,15 @@ for path in paths:
                             b"eglCreateContext", b"eglMakeCurrent", b"eglSwapBuffers",
                             b"eglGetProcAddress"):
                 assert egl_sym in sfpew_blob, f"lib/{abi}/libSimpleFPEWrapper.so missing {egl_sym.decode()}"
+        rust_engine_entries = (
+            "lib/arm64-v8a/libhorizon.so",
+            "lib/arm64-v8a/libhorizonjava.so",
+            "assets/horizon.zip",
+            "assets/jre-25.zip",
+        )
+        missing_engine_entries = [name for name in rust_engine_entries if name not in names]
+        if missing_engine_entries:
+            sys.exit(f"{path}: missing 26.3 Rust engine payload: {', '.join(missing_engine_entries)}")
         notices = apk.read("assets/notices/discord/License-Notices.txt")
         assert hashlib.sha256(notices).hexdigest() == "e8afa66340c225431e69768543cc34a7240f3494a9d759189fe118620ea8eebf", "Missing/changed SDK notices"
         guest = "assets/components/lwjgl3/turtle-filedialogs.jar"

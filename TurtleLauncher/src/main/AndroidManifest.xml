@@ -6,6 +6,11 @@
     <uses-feature
         android:name="android.hardware.type.pc"
         android:required="false" />
+    <!-- Optional for install compatibility; the 26.3 native-engine route checks Vulkan 1.1. -->
+    <uses-feature
+        android:name="android.hardware.vulkan.version"
+        android:version="0x401000"
+        android:required="false" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -24752,6 +24757,21 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Built from the pinned LGPL Horizon Android source dependency for Minecraft 26.3. -->
+        <activity
+            android:name="com.lukagejak.horizon.HorizonActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:process=":turtle_rust_engine"
+            android:resizeableActivity="true"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:windowSoftInputMode="adjustNothing|stateHidden">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="horizon" />
+        </activity>
         <activity
             android:name="net.endiq.launcher.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
@@ -24760,6 +24780,11 @@
             android:enableOnBackInvokedCallback="false"
             android:screenOrientation="sensorLandscape" />
 
+        <provider
+            android:name="com.lukagejak.horizon.ApkProvider"
+            android:authorities="${applicationId}.update"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <provider
             android:name="net.endiq.launcher.scoped.FolderProvider"
             android:authorities="@string/storageProviderAuthorities"

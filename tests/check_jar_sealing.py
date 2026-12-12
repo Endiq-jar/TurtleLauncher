@@ -80,8 +80,8 @@ if "JarSealing.unsealClasspath(" not in args:
 cp_block = args.split('argsList.add("-cp")', 1)[-1][:600] if 'argsList.add("-cp")' in args else ""
 if "JarSealing.unsealClasspath(" not in cp_block:
     errors.append("LaunchArgs.kt: unsealing must wrap the exact string handed to -cp")
-if "getLWJGL3ClassPath()" not in cp_block or "launchClassPath" not in cp_block:
-    errors.append("LaunchArgs.kt: the unsealed classpath must still contain the bridge and game jars")
+if "lwjglSupportClasspath" not in cp_block or "launchClassPath" not in cp_block:
+    errors.append("LaunchArgs.kt: the unsealed classpath must still contain support and game jars")
 
 warm = game.split("fun preLaunch(", 1)[-1] if "fun preLaunch(" in game else ""
 if "JarSealing.unsealClasspath(" not in warm:

@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.utils.stringutils;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static android.content.Context.CLIPBOARD_SERVICE;
 
 import android.content.ClipData;
@@ -143,7 +145,7 @@ public class StringUtils {
     public static void copyText(String label, String text, Context context) {
         ClipboardManager clipboardManager = (ClipboardManager) context.getSystemService(CLIPBOARD_SERVICE);
         clipboardManager.setPrimaryClip(ClipData.newPlainText(label, text));
-        TaskExecutors.runInUIThread(() -> Toast.makeText(context, context.getString(R.string.generic_copied), Toast.LENGTH_SHORT).show());
+        TaskExecutors.runInUIThread(() -> TurtleToast.make(context, context.getString(R.string.generic_copied), Toast.LENGTH_SHORT).show());
     }
 
     public static String decodeBase64(String rawValue) {

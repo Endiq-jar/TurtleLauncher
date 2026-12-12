@@ -1,0 +1,3 @@
+[submodule "third_party/horizon-android"]
+	path = third_party/horizon-android
+	url = https://github.com/MocLG/horizon-android.git

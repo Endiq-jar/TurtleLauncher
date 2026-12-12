@@ -328,7 +328,6 @@
                     android:layout_weight="1"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:fontFamily="monospace"
                     android:textColor="@color/turtle_text_primary"
                     android:textIsSelectable="true"/>
 

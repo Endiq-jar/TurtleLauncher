@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.annotation.SuppressLint
@@ -86,7 +88,7 @@ class FilesFragment : FragmentWithAnim(R.layout.fragment_files) {
                     }
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (!isAdded) return@ended
-                    Toast.makeText(requireContext(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(requireContext(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
                     binding.fileRecyclerView.refreshPath()
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
@@ -410,13 +412,13 @@ class FilesFragment : FragmentWithAnim(R.layout.fragment_files) {
                     ZipExtractUtils.compress(files, destZip)
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (!isAdded) return@ended
-                    Toast.makeText(ctx,
+                    TurtleToast.make(ctx,
                         ctx.getString(R.string.file_zip_success, destZip.name),
                         Toast.LENGTH_SHORT).show()
                     binding.fileRecyclerView.refreshPath()
                 }.onThrowable { e ->
                     TaskExecutors.getAndroidUI().execute {
-                        Toast.makeText(ctx,
+                        TurtleToast.make(ctx,
                             ctx.getString(R.string.file_zip_failed, e.message ?: "Unknown error"),
                             Toast.LENGTH_LONG).show()
                     }
@@ -435,7 +437,7 @@ class FilesFragment : FragmentWithAnim(R.layout.fragment_files) {
         val ctx = context ?: return
 
         if (!zipFile.name.lowercase().endsWith(".zip")) {
-            Toast.makeText(ctx, R.string.file_extract_not_zip, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(ctx, R.string.file_extract_not_zip, Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -448,13 +450,13 @@ class FilesFragment : FragmentWithAnim(R.layout.fragment_files) {
             // Same detach hazard as handleZip above: resolve strings from the
             // captured ctx, and skip the list refresh once detached.
             if (!isAdded) return@ended
-            Toast.makeText(ctx,
+            TurtleToast.make(ctx,
                 ctx.getString(R.string.file_extract_success, destDir.name),
                 Toast.LENGTH_SHORT).show()
             binding.fileRecyclerView.refreshPath()
         }.onThrowable { e ->
             TaskExecutors.getAndroidUI().execute {
-                Toast.makeText(ctx,
+                TurtleToast.make(ctx,
                     ctx.getString(R.string.file_extract_failed, e.message ?: "Unknown error"),
                     Toast.LENGTH_LONG).show()
             }

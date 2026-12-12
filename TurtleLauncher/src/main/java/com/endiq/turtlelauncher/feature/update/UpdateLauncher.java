@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.feature.update;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static com.endiq.turtlelauncher.task.TaskExecutors.runInUIThread;
 import static com.endiq.turtlelauncher.utils.file.FileTools.formatFileSize;
 import static com.endiq.turtlelauncher.utils.path.UrlManager.TIME_OUT;
@@ -162,7 +164,7 @@ public final class UpdateLauncher {
             handleDialog(Dialog::dismiss);
             FileUtils.deleteQuietly(outputFile);
             FileUtils.deleteQuietly(UpdateUtils.sApkFile);
-            runInUIThread(() -> Toast.makeText(context, context.getString(R.string.update_invalid_package), Toast.LENGTH_LONG).show());
+            runInUIThread(() -> TurtleToast.make(context, context.getString(R.string.update_invalid_package), Toast.LENGTH_LONG).show());
             Logging.e("Update Launcher", "Downloaded update package did not contain an installable APK", e);
         }
     }

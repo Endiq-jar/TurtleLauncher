@@ -1,5 +1,7 @@
 package net.endiq.launcher;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static net.endiq.launcher.Tools.currentDisplayMetrics;
 import static org.lwjgl.glfw.CallbackBridge.sendKeyPress;
 import static org.lwjgl.glfw.CallbackBridge.windowHeight;
@@ -299,7 +301,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         binding = ActivityGameBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        mGameMenuWrapper = new GameMenuViewWrapper(this, v -> onClickedMenu(), true);
+        mGameMenuWrapper = new GameMenuViewWrapper(this, this::showQuickAccessPopup, true);
         touchCharInput = binding.mainTouchCharInput;
 
         BackgroundManager.setBackgroundImage(this, BackgroundType.IN_GAME, binding.backgroundView, null);
@@ -570,7 +572,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         if (CallbackBridge.isGrabbing()) return;
 
         if (binding != null) {
-            Toast.makeText(ctx, binding.mainTouchpad.switchState()
+            TurtleToast.make(ctx, binding.mainTouchpad.switchState()
                             ? R.string.control_mouseon : R.string.control_mouseoff,
                     Toast.LENGTH_SHORT).show();
         }
@@ -701,6 +703,48 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         else drawerLayout.openDrawer(navigationView);
 
         navigationView.requestLayout();
+    }
+
+    private android.widget.PopupWindow mQuickAccessPopup;
+
+    /**
+     * Tapping the in-game floating button now opens this small popup first (inert turtle
+     * logo + 5 icon-only actions) instead of jumping straight into the settings drawer.
+     * Debug/Recording/Control/Hotbar open the drawer on that specific tab (via performClick()
+     * on the drawer's own already-wired tab buttons, so MenuSettingsInitListener.selectTab()
+     * doesn't need to be exposed); Gallery opens the combined screenshots+recordings gallery.
+     */
+    private void showQuickAccessPopup(View anchor) {
+        if (mGameMenuBinding == null) return;
+
+        com.endiq.turtlelauncher.databinding.ViewGameMenuQuickAccessBinding popupBinding =
+                com.endiq.turtlelauncher.databinding.ViewGameMenuQuickAccessBinding.inflate(getLayoutInflater());
+
+        mQuickAccessPopup = new android.widget.PopupWindow(popupBinding.getRoot(),
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        mQuickAccessPopup.setOutsideTouchable(true);
+        mQuickAccessPopup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+
+        popupBinding.quickAccessDebugButton.setOnClickListener(v -> openGameMenuTab(mGameMenuBinding.tabBtnDebug));
+        popupBinding.quickAccessRecordingButton.setOnClickListener(v -> openGameMenuTab(mGameMenuBinding.tabBtnRecording));
+        popupBinding.quickAccessControlButton.setOnClickListener(v -> openGameMenuTab(mGameMenuBinding.tabBtnControl));
+        popupBinding.quickAccessHotbarButton.setOnClickListener(v -> openGameMenuTab(mGameMenuBinding.tabBtnHotbar));
+        popupBinding.quickAccessGalleryButton.setOnClickListener(v -> {
+            mQuickAccessPopup.dismiss();
+            startActivity(new Intent(this, com.endiq.turtlelauncher.ui.activity.MediaGalleryActivity.class));
+        });
+
+        mQuickAccessPopup.showAsDropDown(anchor, 0, 0, android.view.Gravity.CENTER);
+    }
+
+    /** Opens the settings drawer and switches it to [tabButton]'s page, dismissing the quick-access popup. */
+    private void openGameMenuTab(TextView tabButton) {
+        if (mQuickAccessPopup != null) mQuickAccessPopup.dismiss();
+        DrawerLayout drawerLayout = binding.mainDrawerOptions;
+        View navigationView = binding.mainNavigationView;
+        if (!drawerLayout.isDrawerOpen(navigationView)) drawerLayout.openDrawer(navigationView);
+        navigationView.requestLayout();
+        tabButton.performClick();
     }
 
     @Override
@@ -1137,7 +1181,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 // bundled dark GUI resource pack, then auto-run F3+T so it applies now.
                 DarkModeManager.INSTANCE.setEnabled(MainActivity.this, isChecked);
                 triggerResourcePackReload();
-                Toast.makeText(MainActivity.this,
+                TurtleToast.make(MainActivity.this,
                         getString(isChecked ? R.string.setting_dark_mode_enabled_toast
                                             : R.string.setting_dark_mode_disabled_toast),
                         Toast.LENGTH_SHORT).show();
@@ -1186,7 +1230,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             View[] pages = { binding.tabPageDebug, binding.tabPageRecording, binding.tabPageControl, binding.tabPageHotbar };
             for (int i = 0; i < buttons.length; i++) {
                 boolean isSelected = buttons[i] == selected;
-                buttons[i].setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+                buttons[i].setTypeface(com.endiq.turtlelauncher.context.BrandFont.typeface(
+                        MainActivity.this, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL));
                 pages[i].setVisibility(isSelected ? View.VISIBLE : View.GONE);
             }
         }

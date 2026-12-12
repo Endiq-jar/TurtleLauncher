@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.terracotta;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -260,7 +261,7 @@ public class Terracotta {
         } else {
             TerracottaAndroidAPI.getPendingVpnServiceRequest().reject();
             setWaiting(activity, true);
-            Toast.makeText(activity, R.string.terracotta_vpn_permission_required, Toast.LENGTH_SHORT).show();
+            TurtleToast.make(activity, R.string.terracotta_vpn_permission_required, Toast.LENGTH_SHORT).show();
         }
     }
 

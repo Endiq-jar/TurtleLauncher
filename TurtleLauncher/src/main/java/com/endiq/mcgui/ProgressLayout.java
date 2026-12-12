@@ -39,12 +39,6 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     public static final String INSTALL_RESOURCE = "install_resource";
     public static final String CHECKING_MODS = "checking_mods";
     public static final String DOWNLOAD_UPDATE = "download_update";
-    /** Unpacking/installing the bundled Starling (Rust) engine, see launch/starling/StarlingUtils.kt. */
-    public static final String INSTALL_STARLING_ENGINE = "install_starling_engine";
-
-    /** Deprecated Horizon-branded alias, kept so existing progress keys keep resolving. */
-    public static final String INSTALL_HORIZON_ENGINE = INSTALL_STARLING_ENGINE;
-
     public ProgressLayout(@NonNull Context context) {
         super(context);
         init();

@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.os.Bundle
@@ -94,10 +96,10 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
 
     private fun installRendererAsset(asset: PluginAssetInfo) {
         val context = requireContext()
-        Toast.makeText(context, getString(R.string.renderer_get_more_installing, asset.assetName), Toast.LENGTH_SHORT).show()
+        TurtleToast.make(context, getString(R.string.renderer_get_more_installing, asset.assetName), Toast.LENGTH_SHORT).show()
         PluginUpdateManager.downloadAndInstall(context, asset) { success, message ->
             if (!isAdded) return@downloadAndInstall
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, message, Toast.LENGTH_LONG).show()
             if (success) {
                 downloadableCards = downloadableCards.filterNot { it.downloadAsset == asset }
                 render()

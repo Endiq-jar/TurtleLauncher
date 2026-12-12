@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.turtle
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.graphics.Bitmap
 import android.os.Environment
@@ -47,7 +48,7 @@ object ScreenshotHelper {
                 Logging.e(TAG, "PixelCopy failed with result $result")
                 bitmap.recycle()
                 TaskExecutors.getAndroidUI().execute {
-                    Toast.makeText(activity, "Screenshot failed", Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(activity, "Screenshot failed", Toast.LENGTH_SHORT).show()
                 }
             }
         }, android.os.Handler(activity.mainLooper))
@@ -64,7 +65,7 @@ object ScreenshotHelper {
             }.onFailure { e -> Logging.e(TAG, "Screenshot fallback failed", e) }.getOrNull()
         }.ended(TaskExecutors.getAndroidUI()) { bitmap ->
             if (bitmap != null) saveAndNotify(activity, bitmap)
-            else Toast.makeText(activity, "Screenshot failed", Toast.LENGTH_SHORT).show()
+            else TurtleToast.make(activity, "Screenshot failed", Toast.LENGTH_SHORT).show()
         }.onThrowable {
             Logging.e(TAG, "Screenshot task threw")
         }.execute()
@@ -84,7 +85,7 @@ object ScreenshotHelper {
             }.onFailure { e -> Logging.e(TAG, "Failed to save screenshot", e) }.getOrNull()
         }.ended(TaskExecutors.getAndroidUI()) { file ->
             val message = if (file != null) "Screenshot saved: ${file.name}" else "Screenshot failed"
-            Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(activity, message, Toast.LENGTH_SHORT).show()
         }.onThrowable {
             Logging.e(TAG, "Screenshot save task threw")
         }.execute()

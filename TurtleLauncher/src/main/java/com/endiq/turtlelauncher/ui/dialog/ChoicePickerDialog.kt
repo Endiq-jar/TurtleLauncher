@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.dialog
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.app.Activity
 import android.app.Dialog
 import android.content.Context
@@ -44,6 +45,7 @@ class ChoicePickerDialog(
             buildContent(),
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
+        window?.decorView?.let { BrandFont.applyTo(context, it) }
         setCancelable(true)
         setCanceledOnTouchOutside(true)
 
@@ -81,18 +83,18 @@ class ChoicePickerDialog(
             clipToPadding = false
         }
 
-        root.addView(TextView(context).apply {
+        root.addView(BrandFont.newTextView(context).apply {
             text = title
             setTextColor(Color.WHITE)
             textSize = 20f
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = BrandFont.typeface(context, Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(4f), dp(2f), dp(4f), dp(12f))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val choices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         if (options.isEmpty()) {
-            choices.addView(TextView(context).apply {
+            choices.addView(BrandFont.newTextView(context).apply {
                 text = context.getString(R.string.generic_default)
                 setTextColor(Color.LTGRAY)
                 textSize = 16f
@@ -120,18 +122,18 @@ class ChoicePickerDialog(
                         dismiss()
                     }
                 }
-                row.addView(TextView(context).apply {
+                row.addView(BrandFont.newTextView(context).apply {
                     text = label
                     setTextColor(Color.WHITE)
                     textSize = 16f
                     gravity = Gravity.CENTER_VERTICAL
                     maxLines = 2
                 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-                row.addView(TextView(context).apply {
+                row.addView(BrandFont.newTextView(context).apply {
                     text = if (index == selectedIndex) "✓" else ""
                     setTextColor(colors.primary)
                     textSize = 18f
-                    typeface = Typeface.DEFAULT_BOLD
+                    typeface = BrandFont.typeface(context, Typeface.BOLD)
                     gravity = Gravity.CENTER
                 }, LinearLayout.LayoutParams(dp(28f), ViewGroup.LayoutParams.MATCH_PARENT))
                 choices.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)).apply {
@@ -155,7 +157,7 @@ class ChoicePickerDialog(
         }
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, choicesHeight))
 
-        val cancel = TextView(context).apply {
+        val cancel = BrandFont.newTextView(context).apply {
             text = context.getString(android.R.string.cancel)
             setTextColor(Color.WHITE)
             textSize = 16f

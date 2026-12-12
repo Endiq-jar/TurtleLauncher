@@ -431,14 +431,6 @@
     <string name="install_select_jre_environment">Select JRE Environment</string>
     <string name="install_recommend_use_jre8">Within the execution environment, please try to use JRE 8 to ensure stability</string>
     <string name="install_auto_select">Let the launcher decide</string>
-    <!-- Runtime dropdown entry for the bundled native Starling (Rust) engine (not a JVM).
-         Starling is the successor/fork of Horizon Android: an Android port of the Horizon
-         Rust rewrite of Minecraft: Java Edition 26.3, sharing the same native engine contract. -->
-    <string name="starling_runtime">Starling (Native Rust Engine)</string>
-    <string name="starling_other_login_offline">Starling cannot authenticate this auth server online. It will launch offline with your player name; use the Java engine for authenticated servers.</string>
-    <!-- Deprecated Horizon-branded aliases, retained so any remaining references keep resolving. -->
-    <string name="horizon_runtime">Starling (Native Rust Engine)</string>
-    <string name="horizon_other_login_offline">Starling cannot authenticate this auth server online. It will launch offline with your player name; use the Java engine for authenticated servers.</string>
     <string name="multirt_runtime_corrupt">Java Runtime Environment Corrupted</string>
     <string name="multirt_runtime_label">%1$s - %2$s</string>
     <string name="multirt_runtime_incompatiblearch">Incompatible architecture: %s</string>
@@ -539,6 +531,10 @@
     <string name="main_modpack_import">Import Modpack</string>
     <string name="main_launch">Launch Game</string>
     <string name="main_nav_home">Home</string>
+    <string name="main_nav_versions">Versions</string>
+    <string name="main_nav_tools">Tools</string>
+    <string name="main_nav_about">About</string>
+    <string name="main_nav_help">Help</string>
     <string name="main_nav_account">Account</string>
     <string name="main_nav_files">Files</string>
     <string name="main_nav_download">Download</string>
@@ -786,6 +782,7 @@
     <string name="setting_recording_max_duration_desc">Auto-stops after this long. 0 = unlimited</string>
     <string name="setting_recording_capture_audio_title">Capture Audio</string>
     <string name="setting_recording_capture_audio_desc">Records in-game sound.Your microphone is never used</string>
+    <string name="media_gallery_title">Gallery</string>
     <string name="settings_row_recordings_gallery_title">Recordings Gallery</string>
     <string name="settings_row_recordings_gallery_desc">Browse, play, share, or delete your saved recordings</string>
     <string name="recordings_gallery_title">Recordings</string>

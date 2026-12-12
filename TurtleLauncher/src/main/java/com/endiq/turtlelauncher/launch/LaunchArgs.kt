@@ -36,21 +36,28 @@ class LaunchArgs(
         argsList.addAll(getMinecraftJVMArgs())
         argsList.addAll(getCdsArgs())
 
-        argsList.removeAll { it.startsWith("-Djava.library.path=") || it.startsWith("-Djna.boot.library.path=") }
+        argsList.removeAll {
+            it.startsWith("-Djava.library.path=") ||
+                it.startsWith("-Djna.boot.library.path=") ||
+                it.startsWith("-Dorg.lwjgl.librarypath=")
+        }
         val nativeLibraryPath = resolveNativeLibraryPath()
         argsList.add("-Djava.library.path=$nativeLibraryPath")
         argsList.add("-Djna.boot.library.path=$nativeLibraryPath")
+        // Mojang's NativeLibrariesBootstrap (MC 26.3+) inspects org.lwjgl.librarypath as a
+        // single directory when diagnosing native loads, and LWJGL checks it first before
+        // falling back to java.library.path. Pointing it directly at DIR_NATIVE_LIB ensures
+        // bundled liblwjgl.so / libSDL3.so / libopenal.so are found immediately.
+        argsList.add("-Dorg.lwjgl.librarypath=${PathManager.DIR_NATIVE_LIB}")
 
-        // The bridge jar (jre_lwjgl3glfw -> lwjgl-glfw-classes.jar) carries an
-        // Android-patched org.lwjgl.system.Library/LibFFI that knows how to load
-        // natives on Android. The ABI override pulls in the real, unmodified
-        // Mojang/LWJGL desktop jar for symbols the bridge doesn't have (e.g. new
-        // lwjgl-sdl classes). It must come AFTER the bridge jar: if it's first,
-        // the JVM resolves org.lwjgl.system.Library from the stock desktop class
-        // instead of the patched one, and native loading crashes on Android
-        // (NoClassDefFoundError: Library / GLFW.<clinit> failure).
+        val useOfficialLwjgl = Tools.resolveLwjglMode(versionInfo) == Tools.LwjglMode.NEW_SDL
+        // Legacy Minecraft needs the launcher's Android-patched GLFW compatibility bundle.
+        // SDL-era versions instead use the complete LWJGL module set from their own
+        // version metadata, keeping Callback/FFICIF and generated SDL callbacks ABI-matched.
+        // The independent turtle-filedialogs agent stays on the classpath for both modes.
         val lwjglAbiOverrideClasspath = Tools.getLwjglAbiOverrideClasspath(versionInfo)
         val lwjglClasspathSuffix = if (lwjglAbiOverrideClasspath.isNotEmpty()) ":$lwjglAbiOverrideClasspath" else ""
+        val lwjglSupportClasspath = Tools.getLWJGL3ClassPath(useOfficialLwjgl)
 
         argsList.add("-cp")
         // Sealed LWJGL jars (LWJGL 2 seals org.lwjgl) cannot share a package with the bridge and
@@ -58,7 +65,7 @@ class LaunchArgs(
         // is what stops Forge 1.8.9 dying with "sealing violation: package org.lwjgl is sealed".
         argsList.add(
             JarSealing.unsealClasspath(
-                "${Tools.getLWJGL3ClassPath()}$lwjglClasspathSuffix:$launchClassPath"
+                "$lwjglSupportClasspath$lwjglClasspathSuffix:$launchClassPath"
             )
         )
 
@@ -77,7 +84,7 @@ class LaunchArgs(
             }
         }
 
-        if (Tools.resolveLwjglMode(versionInfo) == Tools.LwjglMode.NEW_SDL) {
+        if (useOfficialLwjgl) {
             val pinnedSdl3 = File(PathManager.DIR_NATIVE_LIB, "libSDL3.so")
             if (pinnedSdl3.isFile) {
                 argsList.add("-Dorg.lwjgl.sdl.libname=${pinnedSdl3.absolutePath}")
@@ -233,22 +240,52 @@ class LaunchArgs(
          */
         @JvmStatic
         fun resolveRequiredJava(mcVersionId: String, jsonMajorVersion: Int): Int {
-            if (leadingVersionSegmentInt(mcVersionId, 0) >= 26) {
+            val cleaned = mcVersionId.trim()
+            // Legacy weekly snapshots ("13w36a", "20w51a", "24w14a", ...) are single-segment
+            // YY + 'w' + WW strings, NOT major.minor dotted releases.
+            if (isWeeklySnapshotId(cleaned)) {
+                val year = cleaned.substring(0, 2).toIntOrNull() ?: 0
+                val week = cleaned.substring(3).takeWhile { it.isDigit() }.toIntOrNull() ?: 0
+                return when {
+                    year > 24 || (year == 24 && week >= 14) -> 21 // 1.20.5 snapshots (24w14a+)
+                    year > 21 || (year == 21 && week >= 19) -> 17 // 1.17 snapshots (21w19a+)
+                    jsonMajorVersion > 0                    -> jsonMajorVersion
+                    else                                    -> 8
+                }
+            }
+
+            if (leadingVersionSegmentInt(cleaned, 0) >= 26) {
                 // 26.x branch (new versioning scheme, no "1." prefix) — 26.1+ needs Java 25
-                if (isMinecraftVersionAtLeast(mcVersionId, 26, 1, 0)) return 25
+                if (isMinecraftVersionAtLeast(cleaned, 26, 1, 0)) return 25
                 // Very early 26.0.x betas that predate the 26.1 cutoff — no
                 // explicit rule for these yet, defer to Mojang's JSON value.
                 return if (jsonMajorVersion > 0) jsonMajorVersion else 25
             }
 
-            // 1.x branch
-            if (isMinecraftVersionAtLeast(mcVersionId, 1, 20, 5)) return 21
-            if (isMinecraftVersionAtLeast(mcVersionId, 1, 18, 0)) return 17
-            if (isMinecraftVersionAtLeast(mcVersionId, 1, 0, 0)) return 8
+            // 1.x branch (1.17 switched to Java 16/17; bundled tier is Java 17)
+            if (isMinecraftVersionAtLeast(cleaned, 1, 20, 5)) return 21
+            if (isMinecraftVersionAtLeast(cleaned, 1, 17, 0)) return 17
+            if (isMinecraftVersionAtLeast(cleaned, 1, 0, 0)) return 8
+            if (cleaned.startsWith("0.") || cleaned.startsWith("a1.") ||
+                cleaned.startsWith("b1.") || cleaned.startsWith("c0.") ||
+                cleaned.startsWith("inf-") || cleaned.startsWith("in-") ||
+                cleaned.startsWith("rd-")
+            ) {
+                return 8
+            }
 
             // Unrecognised/non-numeric version id (e.g. custom modpack labels)
             // — fall back to whatever Mojang's JSON says rather than guessing.
             return if (jsonMajorVersion > 0) jsonMajorVersion else 8
+        }
+
+        private fun isWeeklySnapshotId(mcVersionId: String): Boolean {
+            return mcVersionId.length >= 5 &&
+                !mcVersionId.contains('.') &&
+                mcVersionId[0].isDigit() &&
+                mcVersionId[1].isDigit() &&
+                mcVersionId[2].lowercaseChar() == 'w' &&
+                mcVersionId[3].isDigit()
         }
 
         /**
@@ -279,9 +316,11 @@ class LaunchArgs(
             patch: Int = 0
         ): Boolean {
             return try {
-                val vMajor = leadingVersionSegmentInt(mcVersionId, 0)
-                val vMinor = leadingVersionSegmentInt(mcVersionId, 1)
-                val vPatch = leadingVersionSegmentInt(mcVersionId, 2)
+                val cleaned = mcVersionId.trim()
+                if (isWeeklySnapshotId(cleaned)) return false
+                val vMajor = leadingVersionSegmentInt(cleaned, 0)
+                val vMinor = leadingVersionSegmentInt(cleaned, 1)
+                val vPatch = leadingVersionSegmentInt(cleaned, 2)
                 when {
                     vMajor != major -> vMajor > major
                     vMinor != minor -> vMinor > minor

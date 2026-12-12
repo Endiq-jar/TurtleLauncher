@@ -1,7 +1,6 @@
 package com.endiq;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.endiq.anim.animations.Animations;
+import com.endiq.turtlelauncher.context.BrandFont;
 import com.endiq.turtlelauncher.databinding.ViewLoggerBinding;
 import com.endiq.turtlelauncher.setting.AllSettings;
 import com.endiq.turtlelauncher.utils.anim.ViewAnimUtils;
@@ -76,7 +76,7 @@ public class LoggerView extends ConstraintLayout {
     private void init() {
         binding = ViewLoggerBinding.inflate(LayoutInflater.from(getContext()), this, true);
 
-        binding.logView.setTypeface(Typeface.MONOSPACE);
+        binding.logView.setTypeface(BrandFont.typeface(getContext()));
         //TODO clamp the max text so it doesn't go oob
         binding.logView.setMaxLines(Integer.MAX_VALUE);
         binding.logView.setEllipsize(null);

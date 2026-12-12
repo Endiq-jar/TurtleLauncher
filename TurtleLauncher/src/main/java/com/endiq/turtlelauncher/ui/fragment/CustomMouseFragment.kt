@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.annotation.SuppressLint
@@ -67,7 +69,7 @@ class CustomMouseFragment : FragmentWithAnim(R.layout.fragment_custom_mouse) {
                     FileTools.copyFileInBackground(appContext, uri, destPath)
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (!isAdded) return@ended
-                    Toast.makeText(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
                     loadData()
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
@@ -168,7 +170,7 @@ class CustomMouseFragment : FragmentWithAnim(R.layout.fragment_custom_mouse) {
         }
         AllSettings.customMouse.put(fileName).save()
         loadData()
-        Toast.makeText(requireActivity(),
+        TurtleToast.make(requireActivity(),
             StringUtils.insertSpace(getString(R.string.custom_mouse_added), fileName),
             Toast.LENGTH_SHORT).show()
     }
@@ -223,7 +225,7 @@ class CustomMouseFragment : FragmentWithAnim(R.layout.fragment_custom_mouse) {
                 filesDialog.setMoreButtonClick {
                     AllSettings.customMouse.put(fileName ?: "").save()
                     refreshIcon()
-                    Toast.makeText(requireActivity(),
+                    TurtleToast.make(requireActivity(),
                         StringUtils.insertSpace(getString(R.string.custom_mouse_added), (fileName ?: getString(R.string.custom_mouse_default))),
                         Toast.LENGTH_SHORT).show()
                     filesDialog.dismiss()

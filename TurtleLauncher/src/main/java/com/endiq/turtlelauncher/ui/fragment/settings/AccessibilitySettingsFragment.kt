@@ -10,7 +10,6 @@ import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentAccessibilityBinding
 import com.endiq.turtlelauncher.setting.AllSettings
-import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.ListSettingsWrapper
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SeekBarSettingsWrapper
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.SwitchSettingsWrapper
 import com.endiq.turtlelauncher.utils.ZHTools
@@ -50,14 +49,6 @@ class AccessibilitySettingsFragment : AbstractSettingsFragment(R.layout.settings
             "%"
         ).setRequiresReboot()
 
-        ListSettingsWrapper(
-            context,
-            AllSettings.fontFamily,
-            binding.fontFamilyLayout,
-            binding.fontFamilyTitle,
-            binding.fontFamilyValue,
-            R.array.all_font_family, R.array.all_font_family_value
-        ).setRequiresReboot()
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

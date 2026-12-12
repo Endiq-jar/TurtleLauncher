@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.bridge
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -114,7 +115,7 @@ object NativeFileDialogs {
             } catch (e: Exception) {
                 root.deleteRecursively()
                 activity.runOnUiThread {
-                    Toast.makeText(activity, activity.getString(R.string.native_file_dialog_error, e.message), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(activity, activity.getString(R.string.native_file_dialog_error, e.message), Toast.LENGTH_LONG).show()
                 }
             } finally {
                 state.done.countDown()
@@ -184,7 +185,7 @@ object NativeFileDialogs {
                         }
                     }.onFailure { error ->
                         activity.runOnUiThread {
-                            Toast.makeText(activity, activity.getString(R.string.native_file_dialog_error, error.message), Toast.LENGTH_LONG).show()
+                            TurtleToast.make(activity, activity.getString(R.string.native_file_dialog_error, error.message), Toast.LENGTH_LONG).show()
                         }
                     }
                 }

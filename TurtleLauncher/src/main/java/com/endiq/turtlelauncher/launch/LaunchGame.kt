@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.launch
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.Context
 import android.os.Build
@@ -14,7 +15,6 @@ import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.mod.NanoVGNativesFix
 import com.endiq.turtlelauncher.feature.version.Version
-import com.endiq.turtlelauncher.launch.starling.StarlingUtils
 import com.endiq.turtlelauncher.renderer.Renderers
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.AllStaticSettings
@@ -54,16 +54,6 @@ class LaunchGame {
          */
         @JvmStatic
         fun preLaunch(context: Context, version: Version) {
-            // Starling is a bundled native (Rust/Vulkan) engine, not a JVM runtime: a version whose
-            // runtime is the Starling sentinel goes straight to the Starling engine, before the
-            // jar/renderer/download prep below. Without this branch the sentinel javaDir would
-            // fall through to the JVM path and every launch would fail resolving a runtime.
-            if (StarlingUtils.isStarlingVersion(version)) {
-                Logging.i("LaunchGame", "Launching ${version.getVersionName()} with the bundled Starling engine")
-                StarlingUtils.launchStarling(context, version)
-                return
-            }
-
             // Warm the unsealed-jar cache while the game files are still being prepared: the
             // rewrite copies the sealed LWJGL jars once, and doing it here keeps that off the
             // launch path (LaunchArgs would otherwise do the same work synchronously).
@@ -117,7 +107,7 @@ class LaunchGame {
                     val displayName = rendererInstance?.getRendererName() ?: rendererUniqueId
                     Logging.w("LaunchGame", "Renderer $displayName is outside its documented range " +
                             "(max=$maxVersion, min=$minVersion) for MC $mcVersion - warning shown, launch not blocked")
-                    Toast.makeText(context, context.getString(warningRes, displayName, boundary, mcVersion), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(context, context.getString(warningRes, displayName, boundary, mcVersion), Toast.LENGTH_LONG).show()
                 }
             }.onFailure { e -> Logging.e("LaunchGame", "Renderer/MC-version compatibility check failed", e) }
 
@@ -126,7 +116,7 @@ class LaunchGame {
                 val isLtw = rendererUniqueId == com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer.getUniqueIdentifier()
                 val isPowerVr = File("/vendor/lib64/libsrv_um.so").exists() || File("/vendor/lib/libsrv_um.so").exists()
                 if (isLtw && isPowerVr) {
-                    Toast.makeText(context, "LTW may fail on PowerVR GPUs. Try MobileGlues or KopperZink if no GL context is created.", Toast.LENGTH_LONG).show()
+                    TurtleToast.make(context, "LTW may fail on PowerVR GPUs. Try MobileGlues or KopperZink if no GL context is created.", Toast.LENGTH_LONG).show()
                 }
             }.onFailure { e -> Logging.e("LaunchGame", "PowerVR/LTW check failed", e) }
 
@@ -159,7 +149,7 @@ class LaunchGame {
             if (!networkAvailable) {
                 // No network: login is impossible, but the player can still launch the game
 				// (a temporary offline account with the same name is created).
-                Toast.makeText(context, context.getString(R.string.account_login_no_network), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, context.getString(R.string.account_login_no_network), Toast.LENGTH_SHORT).show()
                 launch(true)
                 return
             }
@@ -175,7 +165,7 @@ class LaunchGame {
                 { _ ->
                     EventBus.getDefault().post(AccountUpdateEvent())
                     TaskExecutors.runInUIThread {
-                        Toast.makeText(context, context.getString(R.string.account_login_done), Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(context, context.getString(R.string.account_login_done), Toast.LENGTH_SHORT).show()
                     }
                     // Login done, launch the game for real!
                     launch()
@@ -286,7 +276,8 @@ class LaunchGame {
             var autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
             if (autoInstalled != null) {
                 val rt = MultiRTUtils.read(autoInstalled)
-                if (rt.javaVersion >= targetJavaVersion) {
+                val satisfies = if (targetJavaVersion == 8) rt.javaVersion == 8 else rt.javaVersion >= targetJavaVersion
+                if (satisfies) {
                     Logging.i("LaunchGame", "Auto-installed Java runtime: $autoInstalled")
                     return autoInstalled
                 }
@@ -294,7 +285,8 @@ class LaunchGame {
                 autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
                 if (autoInstalled != null) {
                     val retryRt = MultiRTUtils.read(autoInstalled)
-                    if (retryRt.javaVersion >= targetJavaVersion) {
+                    val retrySatisfies = if (targetJavaVersion == 8) retryRt.javaVersion == 8 else retryRt.javaVersion >= targetJavaVersion
+                    if (retrySatisfies) {
                         Logging.i("LaunchGame", "Auto-installed Java runtime on retry: $autoInstalled")
                         return autoInstalled
                     }
@@ -304,13 +296,21 @@ class LaunchGame {
             }
 
             // If the version has no Java runtime set, pick a suitable one automatically.
+            if (targetJavaVersion == 8) {
+                MultiRTUtils.getExactJreName(8)?.let { return it }
+            }
             var runtime = AllSettings.defaultRuntime.getValue()
             val pickedRuntime = MultiRTUtils.read(runtime)
-            if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
+            val defaultSatisfies = if (targetJavaVersion == 8) {
+                pickedRuntime.javaVersion == 8
+            } else {
+                pickedRuntime.javaVersion >= targetJavaVersion
+            }
+            if (pickedRuntime.javaVersion == 0 || !defaultSatisfies) {
                 runtime = MultiRTUtils.getNearestJreName(targetJavaVersion) ?: run {
                     Logging.e("LaunchGame", "No installed runtime satisfies Java $targetJavaVersion (installed: '$runtime' is Java ${pickedRuntime.javaVersion}) and auto-install failed - launch will very likely crash with UnsupportedClassVersionError")
                     activity.runOnUiThread {
-                        Toast.makeText(
+                        TurtleToast.make(
                             activity,
                             activity.getString(R.string.game_autopick_runtime_failed) + " (" + activity.getString(R.string.game_requires_java_version, targetJavaVersion) + ")",
                             Toast.LENGTH_LONG

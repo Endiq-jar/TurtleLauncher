@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.activity
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -51,7 +52,7 @@ class ErrorActivity : BaseActivity() {
         binding.toggleAdvancedLog.setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard?.setPrimaryClip(ClipData.newPlainText("crash_log", advancedLogContent))
-            Toast.makeText(this, R.string.crash_log_copied, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.crash_log_copied, Toast.LENGTH_SHORT).show()
         }
 
         binding.tabGameLogs.setOnClickListener { selectTab(isGameLogs = true) }
@@ -235,7 +236,7 @@ class ErrorActivity : BaseActivity() {
             val result = runCatching { CrashAnalyzer.executeRepair(action, gameVersion) }
                 .getOrElse { e -> CrashAnalyzer.RepairResult(false, e.message ?: "Repair failed") }
             TaskExecutors.runInUIThread {
-                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                TurtleToast.make(this, result.message, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -250,9 +251,9 @@ class ErrorActivity : BaseActivity() {
             TaskExecutors.runInUIThread {
                 binding.crashExportButton.isEnabled = true
                 if (file == null) {
-                    Toast.makeText(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, getString(R.string.crash_export_saved, file.name), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(this, getString(R.string.crash_export_saved, file.name), Toast.LENGTH_LONG).show()
                     FileTools.shareFile(this, file)
                 }
             }

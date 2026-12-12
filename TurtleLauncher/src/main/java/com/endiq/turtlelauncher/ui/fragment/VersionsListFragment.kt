@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -152,7 +154,7 @@ class VersionsListFragment : FragmentWithAnim(R.layout.fragment_versions_list) {
                         FavoritesVersionDialog(requireActivity(), versionName) {
                             refreshFavoritesFolderTab(favoritesFolderTab.currentItemIndex)
                         }.show()
-                    } else Toast.makeText(requireActivity(), getString(R.string.version_manager_favorites_dialog_no_folders), Toast.LENGTH_SHORT).show()
+                    } else TurtleToast.make(requireActivity(), getString(R.string.version_manager_favorites_dialog_no_folders), Toast.LENGTH_SHORT).show()
                 }
 
                 override fun isVersionFavorited(versionName: String): Boolean {

@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.download
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -209,7 +210,7 @@ class InfoAdapter(
 
         @JvmStatic
         fun createCategoryView(context: Context): TextView {
-            return TextView(context).apply {
+            return BrandFont.newTextView(context).apply {
                 id = View.generateViewId()
                 layoutParams = ViewGroup.MarginLayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -226,7 +227,7 @@ class InfoAdapter(
 
         @JvmStatic
         fun getTagTextView(context: Context, string: Int, value: String): TextView {
-            val textView = TextView(context)
+            val textView = BrandFont.newTextView(context)
             textView.text = StringUtils.insertSpace(context.getString(string), value)
             val layoutParams = FlexboxLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,

@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.dialog
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -140,16 +141,16 @@ class SkinCapeDialog(
         when {
             uploadError == null -> {
                 if (mode == "skin" && AccountUtils.isMicrosoftAccount(account)) {
-                    Toast.makeText(context, R.string.skin_cape_ms_upload_ok, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(context, R.string.skin_cape_ms_upload_ok, Toast.LENGTH_SHORT).show()
                 } else {
                     notifySuccess()
                 }
                 maybeShowOtherLoginHint()
             }
             uploadError == SkinUploader.EXPIRED ->
-                Toast.makeText(context, R.string.skin_cape_ms_upload_expired, Toast.LENGTH_LONG).show()
+                TurtleToast.make(context, R.string.skin_cape_ms_upload_expired, Toast.LENGTH_LONG).show()
             else ->
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_ms_upload_failed, uploadError),
                     Toast.LENGTH_LONG
@@ -190,7 +191,7 @@ class SkinCapeDialog(
             val instructions = TurtleSkinServer.lanInstructions()
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("TurtleLauncher skin server", instructions))
-            Toast.makeText(context, R.string.skin_cape_instructions_copied, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(context, R.string.skin_cape_instructions_copied, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -220,7 +221,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_apply_failed) + ": " + e.message,
                     Toast.LENGTH_LONG
@@ -261,7 +262,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(context, context.getString(R.string.skin_cape_browse_no_player), Toast.LENGTH_LONG).show()
+                TurtleToast.make(context, context.getString(R.string.skin_cape_browse_no_player), Toast.LENGTH_LONG).show()
                 Logging.e("SkinCapeDialog", "Browse search failed", e)
             }
         }.execute()
@@ -270,7 +271,7 @@ class SkinCapeDialog(
     private fun renderBrowseResult(username: String, result: BrowseSearchResult?) {
         val lookup = result?.lookup
         if (lookup == null) {
-            Toast.makeText(context, R.string.skin_cape_browse_no_player, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, R.string.skin_cape_browse_no_player, Toast.LENGTH_LONG).show()
             binding.browseResultRow.visibility = View.GONE
             return
         }
@@ -312,7 +313,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_apply_failed) + ": " + e.message,
                     Toast.LENGTH_LONG
@@ -394,7 +395,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_apply_failed) + ": " + e.message,
                     Toast.LENGTH_LONG
@@ -494,7 +495,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_laby_gallery_apply_failed),
                     Toast.LENGTH_LONG
@@ -585,7 +586,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_littleskin_gallery_apply_failed),
                     Toast.LENGTH_LONG
@@ -620,7 +621,7 @@ class SkinCapeDialog(
 
     private fun notifySuccess() {
         val msgRes = if (mode == "cape") R.string.skin_cape_cape_applied else R.string.skin_cape_skin_applied
-        Toast.makeText(context, msgRes, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(context, msgRes, Toast.LENGTH_SHORT).show()
     }
 
     override fun onInit(): Window? = window

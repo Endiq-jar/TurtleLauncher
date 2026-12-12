@@ -151,32 +151,6 @@
                         tools:text="100 %" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
-                <!-- Font family -->
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/fontFamily_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
-
-                    <TextView
-                        android:id="@+id/fontFamily_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:text="@string/setting_font_family_title"
-                        android:textColor="@color/turtle_primary_text" />
-
-                    <TextView
-                        android:id="@+id/fontFamily_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:textColor="@color/turtle_text_secondary"
-                        tools:text="Default (Turtle)" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </androidx.appcompat.widget.LinearLayoutCompat>

@@ -10,27 +10,18 @@ data class RuntimeOption(
     /** The exact value stored in VersionConfig.javaDir for this row. */
     val javaDir: String = "",
 ) {
-    enum class Kind { AUTO, RUNTIME, STARLING }
+    enum class Kind { AUTO, RUNTIME }
 
     /** Corrupt runtimes stay visible, but cannot be selected for a launch. */
     val isSelectable: Boolean get() = kind != Kind.RUNTIME || !versionString.isNullOrBlank()
-
-    companion object {
-        /** Sentinel for the bundled Starling (Rust) engine — the canonical runtime value. */
-        const val STARLING_RUNTIME = "starling"
-
-        /** Legacy sentinel from when the engine was branded Horizon; recognised for saved configs. */
-        const val HORIZON_RUNTIME = "horizon"
-    }
 }
 
 /**
  * Immutable mapping between picker rows and stored runtime values.
  *
- * The picker adds Auto select and Starling (the bundled Rust engine, formerly branded Horizon)
- * around the installed JVM list. Callbacks must use [optionAt] instead of indexing the raw
- * runtime list: the two lists have different sizes and the installed list can change while the
- * dialog is open. A missing row is simply ignored.
+ * The picker adds Auto select around the installed JVM list. Callbacks must use [optionAt]
+ * instead of indexing the raw runtime list: the two lists have different sizes and the
+ * installed list can change while the dialog is open. A missing row is simply ignored.
  */
 class RuntimeOptions(
     private val runtimePrefix: String,
@@ -60,7 +51,6 @@ class RuntimeOptions(
                 )
             )
         }
-        add(RuntimeOption(RuntimeOption.Kind.STARLING, javaDir = RuntimeOption.STARLING_RUNTIME))
     }
 
     val autoIndex: Int get() = 0
@@ -77,14 +67,8 @@ class RuntimeOptions(
             }
             if (index >= 0 && options[index].isSelectable) return index
         }
-        // Recognise both the canonical Starling sentinel and the legacy Horizon sentinel so
-        // saved configs from before the rebrand keep resolving to the engine row.
-        if (saved.equals(RuntimeOption.STARLING_RUNTIME, ignoreCase = true) ||
-            saved.equals(RuntimeOption.HORIZON_RUNTIME, ignoreCase = true)
-        ) {
-            val index = options.indexOfFirst { it.kind == RuntimeOption.Kind.STARLING }
-            if (index >= 0) return index
-        }
+        // Old installs may still store the removed native-engine sentinels. Treat those
+        // as Auto so existing profiles migrate to the launcher's Java runtime selection.
         return autoIndex
     }
 }

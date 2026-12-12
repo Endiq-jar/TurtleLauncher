@@ -144,7 +144,6 @@
             android:layout_height="wrap_content"
             android:padding="@dimen/space_m"
             android:textIsSelectable="true"
-            android:typeface="monospace"
             android:textSize="11sp"
             android:lineSpacingExtra="2dp"
             android:textColor="@color/turtle_text_primary"/>

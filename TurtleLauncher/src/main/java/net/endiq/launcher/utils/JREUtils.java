@@ -1,5 +1,7 @@
 package net.endiq.launcher.utils;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static com.endiq.turtlelauncher.utils.path.PathManager.DIR_NATIVE_LIB;
 import static net.endiq.launcher.Architecture.ARCH_X86;
 import static net.endiq.launcher.Architecture.is64BitsDevice;
@@ -295,20 +297,14 @@ public final class JREUtils {
 
         if (RendererPluginManager.getSelectedRendererPlugin() != null) return;
 
-        boolean isZinkRenderer = rendererId.equals(KopperZinkRenderer.INSTANCE.getRendererId());
+        boolean isZinkRenderer = currentRenderer.getNeedsZinkDriverOverride();
+        boolean isMesaRenderer = currentRenderer.getMesaBased();
         boolean shaderCacheEnabled = com.endiq.turtlelauncher.setting.AllSettings.getRendererShaderCacheEnabled().getValue();
 
-        if (isZinkRenderer) {
-            envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "zink");
-            if (shaderCacheEnabled) envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
-            else envMap.put("MESA_GLSL_CACHE_DISABLE", "true");
-            envMap.put("force_glsl_extensions_warn", "true");
-            envMap.put("allow_higher_compat_version", "true");
-            envMap.put("allow_glsl_extension_directive_midshader", "true");
-            envMap.put("LIB_MESA_NAME", loadGraphicsLibrary());
-        } else if (!isGl4esRenderer) {
-            // VirGL, Freedreno, Panfrost - Mesa-gallium-based, need the cache dir/compat flags
-            // but not the Zink driver override.
+        if (isMesaRenderer) {
+            if (isZinkRenderer) {
+                envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "zink");
+            }
             if (shaderCacheEnabled) envMap.put("MESA_GLSL_CACHE_DIR", PathManager.DIR_CACHE.getAbsolutePath());
             else envMap.put("MESA_GLSL_CACHE_DISABLE", "true");
             envMap.put("force_glsl_extensions_warn", "true");
@@ -397,12 +393,26 @@ public final class JREUtils {
                 }
             }
 
+            String resolvedMcId = gameVersion.getVersionName();
+            try {
+                net.endiq.launcher.JMinecraftVersionList.Version resolvedVer = Tools.getVersionInfo(gameVersion);
+                if (resolvedVer != null && resolvedVer.id != null && !resolvedVer.id.isEmpty()) {
+                    resolvedMcId = resolvedVer.id;
+                }
+            } catch (Throwable ignored) {
+            }
+
             if (Renderers.INSTANCE.isCurrentRendererValid()) {
                 RendererInterface renderer = Renderers.INSTANCE.getCurrentRenderer();
                 if (renderer instanceof com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer) {
                     ((com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer) renderer).prepareForGame(gameVersion.getGameDir());
+                } else if (renderer instanceof com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer) {
+                    ((com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer) renderer).prepareForGame(
+                        gameVersion.getGameDir(),
+                        resolvedMcId
+                    );
                 }
-                setRendererEnv(envMap, gameVersion.getVersionName());
+                setRendererEnv(envMap, resolvedMcId);
             }
 
             String eglLibraryName = envMap.get("POJAVEXEC_EGL");
@@ -444,6 +454,12 @@ public final class JREUtils {
 
         if (customRenderer != null) {
             customRenderer.getDlopen().forEach(lib -> dlopen(customRenderer.getPath() + "/" + lib));
+        } else if (Renderers.INSTANCE.isCurrentRendererValid()) {
+            for (String lib : Renderers.INSTANCE.getCurrentRenderer().getDlopenLibrary().getValue()) {
+                if (!dlopen(lib) && !dlopen(findInLdLibPath(lib))) {
+                    Logging.w("RENDER_LIBRARY", "Failed to pre-load auxiliary renderer library " + lib);
+                }
+            }
         }
 
         if (!dlopen(rendererLib) && !dlopen(findInLdLibPath(rendererLib))) {
@@ -453,6 +469,7 @@ public final class JREUtils {
 
     private static void launchJavaVM(
             final AppCompatActivity activity,
+            final Runtime runtime,
             String runtimeHome,
             Version gameVersion,
             final List<String> JVMArgs,
@@ -475,8 +492,12 @@ public final class JREUtils {
         purgeArg(userArgs, "-XX:ActiveProcessorCount");
         // Overridden below by TurtleLauncher's GC Statistics toggle, if it's on
         purgeArg(userArgs, "-Xlog:gc");
+        purgeArg(userArgs, "-Xloggc:");
 
         userArgs.add("-javaagent:" + LibPath.MIO_LIB_PATCHER.getAbsolutePath());
+        if (LibPath.TURTLE_FILEDIALOGS.isFile()) {
+            userArgs.add("-javaagent:" + LibPath.TURTLE_FILEDIALOGS.getAbsolutePath());
+        }
 
         //Add automatically generated args
         int ramAllocationMb = AllSettings.getRamAllocation().getValue().getValue();
@@ -508,12 +529,20 @@ public final class JREUtils {
 
         // TurtleLauncher Phone Settings: GC Statistics - JDK unified logging of every GC
         // pause to the launcher log, so a slow session can be diagnosed after the fact.
+        // Java 8 does not support JEP 158 unified logging (-Xlog:gc...) and aborts VM
+        // startup with "Unrecognized option"; use -Xloggc:<file> + -XX:+PrintGCDetails there.
         if (com.endiq.turtlelauncher.setting.AllSettings.getGcStatistics().getValue()) {
-            userArgs.add("-Xlog:gc:file=" + PathManager.DIR_CACHE.getAbsolutePath() + "/gc.log::filecount=0");
+            String gcLogPath = PathManager.DIR_CACHE.getAbsolutePath() + "/gc.log";
+            if (runtime != null && runtime.javaVersion <= 8) {
+                userArgs.add("-Xloggc:" + gcLogPath);
+                userArgs.add("-XX:+PrintGCDetails");
+            } else {
+                userArgs.add("-Xlog:gc:file=" + gcLogPath + "::filecount=0");
+            }
         }
 
         userArgs.addAll(JVMArgs);
-        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg, AllSettings.getRamAllocation().getValue().getValue()), Toast.LENGTH_SHORT).show());
+        activity.runOnUiThread(() -> TurtleToast.make(activity, activity.getString(R.string.autoram_info_msg, AllSettings.getRamAllocation().getValue().getValue()), Toast.LENGTH_SHORT).show());
         System.out.println(JVMArgs);
         for (int i = 0; i < userArgs.size(); i++) {
             String arg = userArgs.get(i);
@@ -577,7 +606,7 @@ public final class JREUtils {
 
         initGraphicAndSoundEngine(gameVersion != null);
 
-        launchJavaVM(activity, runtimeHome, gameVersion, JVMArgs, userArgsString);
+        launchJavaVM(activity, runtime, runtimeHome, gameVersion, JVMArgs, userArgsString);
     }
 
     /**

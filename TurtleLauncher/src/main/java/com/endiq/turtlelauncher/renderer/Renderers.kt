@@ -89,7 +89,7 @@ object Renderers {
             if (libName.startsWith("/")) File(libName).exists()
             else File(PathManager.DIR_NATIVE_LIB, libName).exists()
         if (!exists(renderer.getRendererLibrary())) return false
-        if (renderer.getRendererId() == SFPEWRenderer.ID &&
+        if ((renderer.getRendererId() == SFPEWRenderer.ID || renderer.getRendererId() == MobileGluesRenderer.ID) &&
             (!exists("libSimpleFPEWrapper.so") || !exists("libmobileglues.so"))) return false
         renderer.getRendererEGL()?.let { eglName ->
             if (eglName != "libEGL.so" && !exists(eglName)) return false

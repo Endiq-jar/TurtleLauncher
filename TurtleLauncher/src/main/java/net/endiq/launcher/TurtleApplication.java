@@ -36,9 +36,9 @@ public class TurtleApplication extends Application {
 		// resources - no light flash on a light-mode device, no partial theming.
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 
-		// The brand font (04b_30) is loaded from assets and applied to each activity's view
-		// tree by BaseActivity.setContentView - see BrandFont. Assets (not a @font resource) so
-		// aapt2 never compiles the TTF, which its font compiler rejects.
+		// 04b_30 is loaded from assets, then enforced by MiuixViewInflater, the activity/
+		// fragment lifecycle font pass, and explicit dialog/programmatic-view hooks. Keeping
+		// the TTF in assets means aapt2 never tries to compile its nonstandard font tables.
 		ContextExecutor.setApplication(this);
 
 		Thread.setDefaultUncaughtExceptionHandler((thread, th) -> {
@@ -80,6 +80,7 @@ public class TurtleApplication extends Application {
 
 		try {
 			super.onCreate();
+			registerActivityLifecycleCallbacks(new com.endiq.turtlelauncher.context.BrandFontLifecycleCallbacks());
 			PathManager.DIR_DATA = getDir("files", MODE_PRIVATE).getParent();
 			PathManager.DIR_CACHE = getCacheDir();
 			PathManager.DIR_ACCOUNT_NEW = PathManager.DIR_DATA + "/accounts";

@@ -51,5 +51,13 @@ int main(void) {
     legacy_free_set(NULL, NULL, LONG(&legacy));
     assert(!legacy.buffer && !legacy.indices && !legacy.count);
     free_set(NULL);
+
+    /* Verify classloader-neutral LWJGL dlopen + Vulkan override helper */
+    setenv("VULKAN_PTR", "12345678", 1);
+    assert(turtle_dlopen_filename("libvulkan.so", RTLD_LAZY) == 0x12345678L);
+    assert(turtle_dlopen_filename("/system/lib64/libvulkan.so", RTLD_LAZY) == 0x12345678L);
+    unsetenv("VULKAN_PTR");
+    assert(turtle_dlopen_filename("/nonexistent/libdefinitely_missing_turtle_test.so", RTLD_LAZY) == 0);
+
     puts("Native file dialog ABI/memory tests passed");
 }

@@ -3,6 +3,8 @@
  * Never pass a JNIEnv or local JNI reference between the two VMs.
  */
 #include <jni.h>
+#include <dlfcn.h>
+#include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -302,4 +304,62 @@ JNIEXPORT void JNICALL Java_com_endiq_turtlelauncher_bridge_GameFileDialogs_nati
     reg(env, tiny, "ntinyfd_selectFolderDialog", "(JJ)J", tiny_folder);
     (*env)->DeleteLocalRef(env, tiny);
 }
+
+/* Classloader-neutral LWJGL dlopen + SDL3 main-ready helper for SDL/child-classloader launches.
+ *
+ * libturtlefiledialogs.so is loaded into the Android app's classloader linker namespace by
+ * NativeFileDialogs.install() on the ART side before the guest JVM starts. Calling dlopen()
+ * from here therefore resolves inside the app classloader namespace (sharing the single
+ * ART-initialized libSDL3.so instance instead of bionic's anonymous namespace, which LWJGL's
+ * tail-call DynamicLinkLoader.ndlopen thunk would otherwise land in), WITHOUT loading
+ * libpojavexec.so or liblwjgl.so into the guest JVM's system classloader.
+ */
+static void *resolve_pojav_vulkan_loader(void) {
+    const char *vkptr = getenv("VULKAN_PTR");
+    if (vkptr && vkptr[0] != '\0') {
+        void *cached = PTR(strtoull(vkptr, NULL, 16));
+        if (cached) return cached;
+    }
+    void *pojav = dlopen("libpojavexec.so", RTLD_LAZY | RTLD_NOLOAD);
+    if (!pojav) pojav = dlopen("libpojavexec.so", RTLD_LAZY);
+    if (pojav) {
+        void *(*maybe_load)(void) = (void *(*)(void))dlsym(pojav, "maybe_load_vulkan");
+        if (maybe_load) {
+            void *handle = maybe_load();
+            if (handle) return handle;
+        }
+    }
+    return NULL;
+}
+
+static jlong turtle_dlopen_filename(const char *filename, jint jmode) {
+    if (!filename) return LONG(dlopen(NULL, (int)jmode));
+    if (strstr(filename, "libvulkan.so") == filename || strstr(filename, "/libvulkan.so") != NULL) {
+        void *vk = resolve_pojav_vulkan_loader();
+        if (vk) {
+            printf("TurtleSDL3: redirecting LWJGL Vulkan load (%s) to launcher driver handle\n", filename);
+            return LONG(vk);
+        }
+    }
+    return LONG(dlopen(filename, (int)jmode));
+}
+
+JNIEXPORT jlong JNICALL Java_com_endiq_turtlelauncher_bridge_GameFileDialogs_nativeDlopen(
+    JNIEnv *env, jclass cls, jlong filename_ptr, jint jmode) {
+    return turtle_dlopen_filename((const char *)(intptr_t)filename_ptr, jmode);
+}
+
+JNIEXPORT jboolean JNICALL Java_com_endiq_turtlelauncher_bridge_GameFileDialogs_nativePrepareSdlMainReady(
+    JNIEnv *env, jclass cls) {
+    (void)env;
+    (void)cls;
+    void *sdl = dlopen("libSDL3.so", RTLD_LAZY | RTLD_NOLOAD);
+    if (!sdl) sdl = dlopen("libSDL3.so", RTLD_LAZY | RTLD_LOCAL);
+    if (!sdl) return JNI_FALSE;
+    void (*set_main_ready)(void) = (void (*)(void))dlsym(sdl, "SDL_SetMainReady");
+    if (!set_main_ready) return JNI_FALSE;
+    set_main_ready();
+    return JNI_TRUE;
+}
+
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) { return JNI_VERSION_1_6; }

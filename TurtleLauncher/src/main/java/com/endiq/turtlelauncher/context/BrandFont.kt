@@ -1,6 +1,7 @@
 package com.endiq.turtlelauncher.context
 
 import android.content.Context
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.view.View
 import android.view.ViewGroup
@@ -15,18 +16,16 @@ import android.widget.TextView
  * Loading it from assets via [Typeface.createFromAsset] routes through Android's native font
  * loader instead, so the build never touches the TTF and the font applies everywhere.
  *
- * The font is applied through two complementary hooks, so it covers every UI surface:
+ * Inflation hooks stamp standard AppCompat widgets immediately. Activity/fragment lifecycle
+ * passes and dialog-root walks then catch custom views and views created outside that inflater;
+ * programmatic TextViews, toasts and canvas Paints have dedicated helpers. This is scoped to
+ * launcher UI only, never the Minecraft renderer.
  *
- *  1. [com.endiq.turtlelauncher.ui.miuix.MiuixViewInflater] — the app's registered
- *     `viewInflaterClass`. Its `createView` calls [stampTextView] on every TextView it
- *     inflates, which catches activities, fragments, dialogs, popups and any other view
- *     inflated from XML anywhere in the app.
- *  2. [BaseActivity.setContentView] overrides — a walk of the content view catches any
- *     TextView built programmatically before it is attached.
- *
- * [stampTextView] only overrides TextViews that are still on a *default* system typeface
- * ([Typeface.DEFAULT] or [Typeface.DEFAULT_BOLD]), so the accessibility font-family setting
- * (sans-serif, serif, monospace, …) still wins when explicitly picked.
+ * The brand typeface is mandatory in the launcher UI: [stampTextView] always replaces
+ * whatever typeface a TextView was created with (theme fontFamily, `android:typeface`,
+ * or a programmatic `setTypeface`) while preserving its bold/italic style flags. There is
+ * deliberately no user-selectable font-family override anymore. This object is only used
+ * by launcher activities/fragments/dialogs; Minecraft rendering code never calls it.
  */
 object BrandFont {
 
@@ -37,8 +36,8 @@ object BrandFont {
     private var cached: Typeface? = null
 
     /**
-     * Resolve the brand typeface, loading it from assets on first use. Returns the default
-     * sans-serif if the asset is somehow missing, so the app never crashes on a font load.
+     * Resolve the required brand typeface, loading it from assets on first use. Fail loudly
+     * instead of silently substituting a system font if the bundled asset is broken.
      */
     @JvmStatic
     fun typeface(context: Context): Typeface {
@@ -46,16 +45,19 @@ object BrandFont {
         val tf = try {
             Typeface.createFromAsset(context.assets, ASSET_PATH)
         } catch (t: Throwable) {
-            Typeface.SANS_SERIF
+            throw IllegalStateException("Required launcher brand font is unavailable: $ASSET_PATH", t)
         }
         cached = tf
         return tf
     }
 
+    /** Return the brand face with a requested style (Android synthesizes bold/italic as needed). */
+    @JvmStatic
+    fun typeface(context: Context, style: Int): Typeface = Typeface.create(typeface(context), style)
+
     /**
-     * Recursively walk [root] and stamp the brand typeface on every [TextView] still using a
-     * default system typeface. Widgets that explicitly set their own typeface (e.g. the
-     * accessibility serif/monospace overlays) are left untouched.
+     * Recursively walk [root] and stamp the brand typeface on every [TextView], regardless
+     * of any explicit theme/layout/programmatic typeface it currently has.
      *
      * Safe to call repeatedly; the typeface is cached after the first load.
      */
@@ -66,9 +68,9 @@ object BrandFont {
     }
 
     /**
-     * Stamp the brand typeface onto a single [TextView] if it is still using a default system
-     * typeface ([Typeface.DEFAULT] or [Typeface.DEFAULT_BOLD]). The TextView's own style
-     * (bold/italic) is preserved on the brand face.
+     * Stamp the brand typeface onto a single [TextView], overriding any other typeface.
+     * The TextView's own style (bold/italic) is preserved on the brand face; Android will
+     * synthesize faux bold/italic because 04b_30 ships a single weight.
      *
      * This is the single choke point used by the view inflater, so every TextView inflated
      * from XML anywhere in the app gets the brand font.
@@ -76,18 +78,25 @@ object BrandFont {
     @JvmStatic
     fun stampTextView(context: Context, tv: TextView) {
         val brand = typeface(context)
-        val current = tv.typeface
-        if (current == null || current == Typeface.DEFAULT || current == Typeface.DEFAULT_BOLD) {
-            tv.setTypeface(brand, current?.style ?: Typeface.NORMAL)
-        }
+        val style = tv.typeface?.style ?: Typeface.NORMAL
+        tv.setTypeface(brand, style)
+    }
+
+    /** Create a programmatic [TextView] that already carries the mandatory brand typeface. */
+    @JvmStatic
+    fun newTextView(context: Context): TextView = TextView(context).also {
+        it.typeface = typeface(context)
+    }
+
+    /** Apply the brand typeface to a [Paint] used for canvas-drawn launcher text. */
+    @JvmStatic
+    fun stampPaint(context: Context, paint: Paint) {
+        paint.typeface = typeface(context)
     }
 
     private fun stamp(brand: Typeface, view: View) {
         if (view is TextView) {
-            val current = view.typeface
-            if (current == null || current == Typeface.DEFAULT || current == Typeface.DEFAULT_BOLD) {
-                view.setTypeface(brand, current?.style ?: Typeface.NORMAL)
-            }
+            view.setTypeface(brand, view.typeface?.style ?: Typeface.NORMAL)
         }
         if (view is ViewGroup) {
             val count = view.childCount

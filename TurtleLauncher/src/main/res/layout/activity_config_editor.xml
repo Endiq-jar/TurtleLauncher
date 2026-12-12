@@ -52,7 +52,6 @@
                 android:layout_weight="1"
                 android:background="@null"
                 android:breakStrategy="simple"
-                android:fontFamily="monospace"
                 android:gravity="top|start"
                 android:hyphenationFrequency="none"
                 android:importantForAutofill="no"

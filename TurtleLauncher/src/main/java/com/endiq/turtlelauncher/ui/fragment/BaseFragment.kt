@@ -1,6 +1,9 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import android.os.Bundle
+import android.view.View
 import androidx.fragment.app.Fragment
+import com.endiq.turtlelauncher.context.BrandFont
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import net.endiq.launcher.progresskeeper.ProgressKeeper
 import net.endiq.launcher.progresskeeper.TaskCountListener
@@ -11,6 +14,11 @@ abstract class BaseFragment : Fragment, TaskCountListener {
     constructor() : super()
 
     constructor(contentLayoutId: Int) : super(contentLayoutId)
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        BrandFont.applyTo(requireContext(), view)
+    }
 
     open fun onBackPressed(): Boolean = true
 

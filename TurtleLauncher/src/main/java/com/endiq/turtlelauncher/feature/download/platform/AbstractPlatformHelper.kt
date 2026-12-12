@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.download.platform
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Context
 import android.widget.Toast
 import com.endiq.mcgui.ProgressLayout
@@ -102,7 +103,7 @@ abstract class AbstractPlatformHelper(val api: ApiHandler) {
                                     modloader?.let { mod ->
                                         mod.getDownloadTask()?.let { downloadTask ->
                                             TaskExecutors.runInUIThread {
-                                                Toast.makeText(context, context.getString(R.string.modpack_prepare_mod_loader_installation), Toast.LENGTH_SHORT).show()
+                                                TurtleToast.make(context, context.getString(R.string.modpack_prepare_mod_loader_installation), Toast.LENGTH_SHORT).show()
                                             }
 
                                             Logging.i("Install Version", "Installing ModLoader: ${mod.modLoaderVersion}")

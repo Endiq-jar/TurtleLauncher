@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.net.Uri
@@ -67,7 +69,7 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
                     }
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (!isAdded) return@ended
-                    Toast.makeText(requireContext(), getString(R.string.profile_mods_added_mod), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(requireContext(), getString(R.string.profile_mods_added_mod), Toast.LENGTH_SHORT).show()
                     binding.fileRecyclerView.refreshPath()
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
@@ -220,7 +222,7 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
                 addFileButton.setOnClickListener {
                     closeMultiSelect()
                     val suffix = ".jar"
-                    Toast.makeText(
+                    TurtleToast.make(
                         requireActivity(),
                         String.format(getString(R.string.file_add_file_tip), suffix),
                         Toast.LENGTH_SHORT
@@ -319,7 +321,7 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
         val versionInfo = version?.getVersionInfo()
         val mcVersion = versionInfo?.minecraftVersion
         if (version == null || mcVersion == null) {
-            Toast.makeText(context, "Couldn't determine this instance's Minecraft version", Toast.LENGTH_SHORT).show()
+            TurtleToast.make(context, "Couldn't determine this instance's Minecraft version", Toast.LENGTH_SHORT).show()
             return
         }
         val loader = versionInfo.loaderInfo?.firstNotNullOfOrNull { ModLoaderUtils.getModLoader(it.name) }

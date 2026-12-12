@@ -5,7 +5,7 @@ include(FetchContent)
 # Pin the renderer and its submodules, never a floating release/nightly.
 FetchContent_Declare(sfpew
     GIT_REPOSITORY https://github.com/MobileGL-Dev/SimpleFPEWrapper.git
-    GIT_TAG d5d1580ce938acea3e7e4d4361fc14564575cb13
+    GIT_TAG 1b801c18c74f58482992ecf82f746f45d470d572
     GIT_SUBMODULES 3rdparty/glm 3rdparty/glslang 3rdparty/SPIRV-Cross 3rdparty/googletest
 )
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)

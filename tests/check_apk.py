@@ -12,6 +12,7 @@ libraries = (
     "libdiscord_partner_sdk.so", "libturtlediscordrpc.so", "libc++_shared.so",
     "libturtlefiledialogs.so", "liblwjgl_tinyfd.so", "liblwjgl_nfd.so",
     "liblwjgl_nfd_portal.so", "libSimpleFPEWrapper.so", "libmobileglues.so",
+    "libSDL3.so", "libsdlhook.so",
 )
 paths = [Path(p) for p in sys.argv[1:]] or list(
     Path("TurtleLauncher/build/outputs/apk/release").glob("*.apk")
@@ -30,6 +31,11 @@ for path in paths:
                 assert header[:4] == b"\x7fELF", f"{name}: not ELF"
                 assert header[4] == elf_class and header[5] == 1, f"{name}: wrong ELF class/endianness"
                 assert struct.unpack_from("<H", header, 18)[0] == machine, f"{name}: wrong CPU ABI"
+            sfpew_blob = apk.read(f"lib/{abi}/libSimpleFPEWrapper.so")
+            for egl_sym in (b"eglGetDisplay", b"eglInitialize", b"eglChooseConfig",
+                            b"eglCreateContext", b"eglMakeCurrent", b"eglSwapBuffers",
+                            b"eglGetProcAddress"):
+                assert egl_sym in sfpew_blob, f"lib/{abi}/libSimpleFPEWrapper.so missing {egl_sym.decode()}"
         # The bundled Horizon engine (launch/horizon/HorizonUtils.kt) is only built for
         # arm64-v8a; the other ABIs get the "not available for this device" refusal instead of a
         # session that would die on UnsatisfiedLinkError. The data bundle is ABI-independent and
@@ -44,8 +50,13 @@ for path in paths:
         guest = "assets/components/lwjgl3/turtle-filedialogs.jar"
         with zipfile.ZipFile(io.BytesIO(apk.read(guest))) as jar:
             bootstrap = jar.read("com/endiq/turtlelauncher/bridge/GameFileDialogs.class")
+            transformer = jar.read("com/endiq/turtlelauncher/bridge/LwjglDlopenTransformer.class")
+            manifest = jar.read("META-INF/MANIFEST.MF").decode("utf-8", errors="replace")
             assert bootstrap[:4] == b"\xca\xfe\xba\xbe", "Invalid guest class"
+            assert transformer[:4] == b"\xca\xfe\xba\xbe", "Invalid guest transformer class"
             assert struct.unpack_from(">H", bootstrap, 6)[0] <= 52, "Guest bootstrap requires Java newer than 8"
+            assert struct.unpack_from(">H", transformer, 6)[0] <= 52, "Guest transformer requires Java newer than 8"
+            assert "Premain-Class: com.endiq.turtlelauncher.bridge.GameFileDialogs" in manifest, "Missing Premain-Class in turtle-filedialogs.jar"
         overlay = "assets/components/lwjgl-performance/turtle-performance.jar"
         with zipfile.ZipFile(io.BytesIO(apk.read(overlay))) as jar:
             glfw = jar.read("org/lwjgl/glfw/GLFW.class")

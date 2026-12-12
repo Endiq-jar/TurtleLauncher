@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.utils
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Context
 import android.widget.Toast
 import com.endiq.turtlelauncher.R
@@ -44,12 +45,12 @@ class CleanUpCache {
                     }
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (fileCount != 0) {
-                        Toast.makeText(context,
+                        TurtleToast.make(context,
                             context.getString(R.string.clear_up_cache_clean_up, FileTools.formatFileSize(totalSize)),
                             Toast.LENGTH_SHORT
                         ).show()
                     } else {
-                        Toast.makeText(context,
+                        TurtleToast.make(context,
                             context.getString(R.string.clear_up_cache_not_found),
                             Toast.LENGTH_SHORT
                         ).show()

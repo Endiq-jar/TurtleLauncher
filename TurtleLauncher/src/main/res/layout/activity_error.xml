@@ -178,7 +178,6 @@
                     android:id="@+id/advanced_log_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
                     android:textIsSelectable="true"
                     android:textSize="@dimen/_10ssp"
                     android:textColor="#5A6B80"

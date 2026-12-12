@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.mod.modloader
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -62,7 +63,7 @@ class ModVersionListAdapter(
             itemView.setOnClickListener {
                 if (onItemClickListener?.onClick(version) == false) {
                     ViewAnimUtils.setViewAnim(itemView, Animations.Shake)
-                    Toast.makeText(context, context.getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT)
+                    TurtleToast.make(context, context.getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT)
                         .show()
                     return@setOnClickListener
                 }

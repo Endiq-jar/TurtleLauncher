@@ -365,7 +365,9 @@ public class MinecraftDownloader {
         Tools.preProcessLibraries(dependentLibraries);
         growDownloadList(dependentLibraries.length);
         for(DependentLibrary dependentLibrary : dependentLibraries) {
+            if(dependentLibrary.name == null) continue;
             if(dependentLibrary.name.startsWith("org.lwjgl:lwjgl-glfw")) continue;
+            if(dependentLibrary.name.startsWith("org.lwjgl:") && dependentLibrary.name.contains(":natives-")) continue;
             // Special handling for JNA Android natives
             if(dependentLibrary.name.startsWith("net.java.dev.jna:jna:")) {
                 scheduleNativeLibraryDownload(MAVEN_CENTRAL_REPO1, dependentLibrary);

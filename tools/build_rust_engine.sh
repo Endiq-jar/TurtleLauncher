@@ -21,34 +21,14 @@ export HORIZON_ANDROID_PROFILE="${RUST_ENGINE_PROFILE:-android}"
 export HORIZON_ANDROID_JOBS="${RUST_ENGINE_JOBS:-2}"
 export HORIZON_ANDROID_TEST=0
 
-# The upstream checkout omits its binary Gradle wrapper JAR. Its build script invokes
-# ./gradlew after compiling the native client, so fail early if we cannot supply that JAR.
-launcher_root="$(cd "$(dirname "$0")/.." && pwd)"
-upstream_wrapper="$repo/android/gradle/wrapper/gradle-wrapper.jar"
-launcher_wrapper="$launcher_root/TurtleLauncher/gradle/wrapper/gradle-wrapper.jar"
-if [[ ! -s "$upstream_wrapper" ]]; then
-  mkdir -p "$(dirname "$upstream_wrapper")"
-  if [[ -s "$launcher_wrapper" ]]; then
-    cp "$launcher_wrapper" "$upstream_wrapper"
-  elif command -v gradle >/dev/null 2>&1; then
-    wrapper_properties="$repo/android/gradle/wrapper/gradle-wrapper.properties"
-    gradle_version="$(sed -nE 's#.*gradle-([0-9]+\.[0-9]+(\.[0-9]+)?)-(bin|all)\.zip.*#\1#p' "$wrapper_properties" | head -n 1)"
-    if [[ -z "$gradle_version" ]]; then
-      echo "Could not determine the Rust engine Gradle wrapper version from $wrapper_properties" >&2
-      exit 4
-    fi
-    wrapper_tmp="$(mktemp -d)"
-    touch "$wrapper_tmp/build.gradle"
-    (cd "$wrapper_tmp" && gradle wrapper --gradle-version "$gradle_version" --distribution-type bin)
-    cp "$wrapper_tmp/gradle/wrapper/gradle-wrapper.jar" "$upstream_wrapper"
-    rm -rf "$wrapper_tmp"
-  else
-    echo "Gradle wrapper JAR is missing and no Gradle executable is available to generate it." >&2
-    exit 4
-  fi
-fi
-
-bash "$repo/android/build.sh"
+# Build only the native/runtime staging outputs. The upstream script's final step builds a
+# standalone APK we do not ship; it redundantly resolves a second Android Gradle project and
+# has been failing on Maven Central rate limits. Keep its staging logic and omit that APK step.
+stage_builder="$(mktemp "$repo/android/.build-rust-engine-stage.XXXXXX.sh")"
+trap 'rm -f "$stage_builder"' EXIT
+awk '/^echo "== The APK"/ { exit } { print }' "$repo/android/build.sh" > "$stage_builder"
+chmod +x "$stage_builder"
+bash "$stage_builder"
 
 stage="$repo/android/build/stage"
 for required in \

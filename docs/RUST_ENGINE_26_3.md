@@ -14,7 +14,7 @@ Initialize the build dependency once:
 git submodule update --init --depth 1 third_party/rust-engine
 ```
 
-The release APK build then invokes `tools/build_rust_engine.sh` automatically. It needs JDK 17+, Android SDK, NDK 27.2.12479018, Rust/Cargo, the `aarch64-linux-android` target, and network access for the upstream build's pinned dependencies.
+The release APK build invokes `tools/build_rust_engine.sh` automatically. It builds and stages the native client/runtime inputs but skips the upstream project's standalone APK task; TurtleLauncher packages the staged inputs in its own APK. It needs Android SDK, NDK 27.2.12479018, Rust/Cargo, the `aarch64-linux-android` target, `xz`, `zip`, Python 3, and network access for pinned dependencies.
 
 ## Runtime selection
 

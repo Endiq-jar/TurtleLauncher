@@ -39,7 +39,7 @@ build = (root / "tools/build_rust_engine.sh").read_text()
 assert 'android/build.sh' in build
 assert 'libhorizon.so' in build and 'horizon.zip' in build  # upstream file contract
 assert 'RUST_ENGINE_PROFILE' in build and 'RUST_ENGINE_JOBS' in build
-assert 'gradle-wrapper.jar' in build and 'launcher_wrapper' in build
+assert 'build-rust-engine-stage' in build and 'echo "== The APK"' in build
 
 apk_check = (root / "tests/check_apk.py").read_text()
 for engine_payload in ("lib/arm64-v8a/libhorizon.so", "lib/arm64-v8a/libhorizonjava.so", "assets/horizon.zip", "assets/jre-25.zip"):

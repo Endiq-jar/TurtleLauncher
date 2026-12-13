@@ -32,7 +32,7 @@ if [[ ! -s "$upstream_wrapper" ]]; then
     cp "$launcher_wrapper" "$upstream_wrapper"
   elif command -v gradle >/dev/null 2>&1; then
     wrapper_properties="$repo/android/gradle/wrapper/gradle-wrapper.properties"
-    gradle_version="$(sed -nE 's#.*gradle-([0-9]+\\.[0-9]+(\\.[0-9]+)?)-(bin|all)\\.zip.*#\\1#p' "$wrapper_properties" | head -n 1)"
+    gradle_version="$(sed -nE 's#.*gradle-([0-9]+\.[0-9]+(\.[0-9]+)?)-(bin|all)\.zip.*#\1#p' "$wrapper_properties" | head -n 1)"
     if [[ -z "$gradle_version" ]]; then
       echo "Could not determine the Rust engine Gradle wrapper version from $wrapper_properties" >&2
       exit 4

@@ -21,6 +21,21 @@ export HORIZON_ANDROID_PROFILE="${RUST_ENGINE_PROFILE:-android}"
 export HORIZON_ANDROID_JOBS="${RUST_ENGINE_JOBS:-2}"
 export HORIZON_ANDROID_TEST=0
 
+# The upstream checkout omits its binary Gradle wrapper JAR. Its build script invokes
+# ./gradlew after compiling the native client, so fail early if we cannot supply that JAR.
+launcher_root="$(cd "$(dirname "$0")/.." && pwd)"
+upstream_wrapper="$repo/android/gradle/wrapper/gradle-wrapper.jar"
+launcher_wrapper="$launcher_root/TurtleLauncher/gradle/wrapper/gradle-wrapper.jar"
+if [[ ! -s "$upstream_wrapper" ]]; then
+  if [[ -s "$launcher_wrapper" ]]; then
+    mkdir -p "$(dirname "$upstream_wrapper")"
+    cp "$launcher_wrapper" "$upstream_wrapper"
+  else
+    echo "Gradle wrapper JAR is missing from both the launcher and Rust engine checkout." >&2
+    exit 4
+  fi
+fi
+
 bash "$repo/android/build.sh"
 
 stage="$repo/android/build/stage"

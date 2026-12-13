@@ -38,6 +38,7 @@ if [[ ! -s "$upstream_wrapper" ]]; then
       exit 4
     fi
     wrapper_tmp="$(mktemp -d)"
+    touch "$wrapper_tmp/build.gradle"
     (cd "$wrapper_tmp" && gradle wrapper --gradle-version "$gradle_version" --distribution-type bin)
     cp "$wrapper_tmp/gradle/wrapper/gradle-wrapper.jar" "$upstream_wrapper"
     rm -rf "$wrapper_tmp"

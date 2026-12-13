@@ -80,7 +80,18 @@ class Version(
 
     fun getDriver(): String = versionConfig.getDriver().getValueOrDefault(AllSettings.driver.getValue())
 
-    fun getJavaDir(): String = versionConfig.getJavaDir().getValueOrDefault(AllSettings.defaultRuntime.getValue())
+    fun getJavaDir(): String {
+        val configured = versionConfig.getJavaDir()
+        // Native engine sentinels are not filesystem paths; use the configured JVM if a
+        // copied/legacy profile reaches the ordinary Java launch path.
+        if (configured == RuntimeOption.RUST_RUNTIME_VALUE ||
+            configured.equals("starling", ignoreCase = true) ||
+            configured.equals("horizon", ignoreCase = true)
+        ) {
+            return AllSettings.defaultRuntime.getValue()
+        }
+        return configured.getValueOrDefault(AllSettings.defaultRuntime.getValue())
+    }
 
     fun getJavaArgs(): String = versionConfig.getJavaArgs().getValueOrDefault(AllSettings.javaArgs.getValue())
 

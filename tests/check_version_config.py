@@ -13,7 +13,7 @@ model = (java / "feature/version/RuntimeOptions.kt").read_text()
 dialog = (java / "ui/dialog/ChoicePickerDialog.kt").read_text()
 
 assert "val runtime = runtimes[index]" not in fragment, "never index the raw JVM list with a dialog row"
-assert "RuntimeOptions(MultiRTUtils.getRuntimes(), Tools.LAUNCHERPROFILES_RTPREFIX)" in fragment
+assert "RuntimeOptions(" in fragment and "MultiRTUtils.getRuntimes()" in fragment
 assert "runtimeOptions.optionAt(index) ?: return@showChoiceDialog" in fragment
 assert "config.setJavaDir(option.javaDir)" in fragment
 assert "if (!option.isSelectable) return@showChoiceDialog" in fragment
@@ -21,8 +21,23 @@ assert "if (!option.isSelectable) return@showChoiceDialog" in fragment
 assert "fun optionAt(index: Int): RuntimeOption?" in model
 assert "options.getOrNull(index)" in model
 assert "return autoIndex" in model, "missing and retired runtime sentinels must fall back to Auto select"
-assert "RuntimeOption.Kind.STARLING" not in model, "native Rust engine is no longer a runtime option"
+assert "RuntimeOption.Kind.RUST" in model
+assert "RUST_RUNTIME_VALUE = \"rust\"" in model
+assert "includeRustRuntime" in model
 assert "options.indexOfFirst" in model
+assert 'currentVersion.getVersionName() == "26.3"' in fragment
+assert "includeRustRuntime = isMinecraft263" in fragment
+assert "RuntimeOption.Kind.RUST -> getString(R.string.rust_runtime)" in fragment
+strings = (root / "TurtleLauncher/src/main/res/values/strings.xml").read_text()
+assert 'name="rust_runtime">Rust Runtime<' in strings
+
+launcher_activity = (root / "TurtleLauncher/src/main/java/net/endiq/launcher/LauncherActivity.java").read_text()
+assert "TurtleRustEngineLauncher.launchIfSelected(" in launcher_activity
+assert "version.getVersionConfig().getJavaDir()" in launcher_activity
+version = (java / "feature/version/Version.kt").read_text()
+assert "configured == RuntimeOption.RUST_RUNTIME_VALUE" in version
+assert 'configured.equals("starling", ignoreCase = true)' in version
+assert 'configured.equals("horizon", ignoreCase = true)' in version
 
 launch_game = (java / "launch/LaunchGame.kt").read_text()
 assert "StarlingUtils" not in launch_game, "game versions must launch through the JVM/component path"

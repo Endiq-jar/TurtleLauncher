@@ -349,12 +349,18 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                     config.getCpuCoreOverride().takeIf { it > 0 }?.toString() ?: ""
                 )
 
-                // Java runtime. Picker rows and stored values travel together; never use a
-                // display index to index MultiRTUtils.getRuntimes() (Auto is not a JVM).
-                val runtimeOptions = RuntimeOptions(MultiRTUtils.getRuntimes(), Tools.LAUNCHERPROFILES_RTPREFIX)
+                // Runtime rows and stored values travel together; Rust Runtime is exposed only
+                // for the exact Minecraft 26.3 profile.
+                val isMinecraft263 = currentVersion.getVersionName() == "26.3"
+                val runtimeOptions = RuntimeOptions(
+                    MultiRTUtils.getRuntimes(),
+                    Tools.LAUNCHERPROFILES_RTPREFIX,
+                    includeRustRuntime = isMinecraft263,
+                )
                 val runtimeNames = runtimeOptions.options.map { option ->
                     when (option.kind) {
                         RuntimeOption.Kind.AUTO -> getString(R.string.install_auto_select)
+                        RuntimeOption.Kind.RUST -> getString(R.string.rust_runtime)
                         RuntimeOption.Kind.RUNTIME -> getString(
                             R.string.multirt_runtime_label,
                             option.runtimeName.orEmpty(),

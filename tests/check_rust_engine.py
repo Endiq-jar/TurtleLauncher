@@ -25,7 +25,8 @@ assert 'android:name="com.lukagejak.horizon.ApkProvider"' in activity
 assert 'android:name="android.hardware.vulkan.version"' in activity
 
 launcher_activity = (root / "TurtleLauncher/src/main/java/net/endiq/launcher/LauncherActivity.java").read_text()
-assert "TurtleRustEngineLauncher.launchIfSupported(this, version)" in launcher_activity
+assert "TurtleRustEngineLauncher.launchIfSelected(" in launcher_activity
+assert "version.getVersionConfig().getJavaDir()" in launcher_activity
 
 gradle = (root / "TurtleLauncher/build.gradle.kts").read_text()
 assert 'third_party/rust-engine' in gradle

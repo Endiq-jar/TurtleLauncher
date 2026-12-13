@@ -10,7 +10,12 @@ data class RuntimeOption(
     /** The exact value stored in VersionConfig.javaDir for this row. */
     val javaDir: String = "",
 ) {
-    enum class Kind { AUTO, RUNTIME }
+    enum class Kind { AUTO, RUST, RUNTIME }
+
+    companion object {
+        /** Sentinel stored in VersionConfig.javaDir for the native 26.3 engine. */
+        const val RUST_RUNTIME_VALUE = "rust"
+    }
 
     /** Corrupt runtimes stay visible, but cannot be selected for a launch. */
     val isSelectable: Boolean get() = kind != Kind.RUNTIME || !versionString.isNullOrBlank()
@@ -26,13 +31,19 @@ data class RuntimeOption(
 class RuntimeOptions(
     private val runtimePrefix: String,
     runtimes: List<RuntimeEntry>,
+    includeRustRuntime: Boolean = false,
 ) {
     /** Android-free input for tests and other callers that already have runtime metadata. */
     data class RuntimeEntry(val name: String, val versionString: String?)
 
-    constructor(runtimes: List<Runtime>, runtimePrefix: String) : this(
+    constructor(
+        runtimes: List<Runtime>,
+        runtimePrefix: String,
+        includeRustRuntime: Boolean = false,
+    ) : this(
         runtimePrefix,
         runtimes.map { RuntimeEntry(it.name, it.versionString) },
+        includeRustRuntime,
     )
 
     init {
@@ -41,6 +52,9 @@ class RuntimeOptions(
 
     val options: List<RuntimeOption> = buildList {
         add(RuntimeOption(RuntimeOption.Kind.AUTO))
+        if (includeRustRuntime) {
+            add(RuntimeOption(RuntimeOption.Kind.RUST, javaDir = RuntimeOption.RUST_RUNTIME_VALUE))
+        }
         runtimes.forEach { runtime ->
             add(
                 RuntimeOption(
@@ -60,6 +74,9 @@ class RuntimeOptions(
     /** Resolves a saved value to a row, falling back to Auto select when it no longer exists. */
     fun selectedIndex(javaDir: String): Int {
         val saved = javaDir.trim()
+        if (saved == RuntimeOption.RUST_RUNTIME_VALUE) {
+            return options.indexOfFirst { it.kind == RuntimeOption.Kind.RUST }.takeIf { it >= 0 } ?: autoIndex
+        }
         if (saved.startsWith(runtimePrefix)) {
             val runtimeName = saved.removePrefix(runtimePrefix)
             val index = options.indexOfFirst {

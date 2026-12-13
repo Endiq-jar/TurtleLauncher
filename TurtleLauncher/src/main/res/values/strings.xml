@@ -431,6 +431,9 @@
     <string name="install_select_jre_environment">Select JRE Environment</string>
     <string name="install_recommend_use_jre8">Within the execution environment, please try to use JRE 8 to ensure stability</string>
     <string name="install_auto_select">Let the launcher decide</string>
+    <string name="rust_runtime">Rust Runtime</string>
+    <string name="rust_runtime_unsupported">Rust Runtime needs Android 10+, 64-bit arm64, Vulkan 1.1, and an engine-enabled launcher build.</string>
+    <string name="rust_runtime_start_failed">Could not start Rust Runtime.</string>
     <string name="multirt_runtime_corrupt">Java Runtime Environment Corrupted</string>
     <string name="multirt_runtime_label">%1$s - %2$s</string>
     <string name="multirt_runtime_incompatiblearch">Incompatible architecture: %s</string>

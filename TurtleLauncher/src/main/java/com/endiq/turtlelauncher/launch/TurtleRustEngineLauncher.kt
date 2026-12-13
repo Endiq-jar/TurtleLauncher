@@ -6,7 +6,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
+import android.widget.Toast
+import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.feature.version.RuntimeOption
 import com.endiq.turtlelauncher.feature.version.Version
 import java.io.File
 
@@ -18,14 +21,20 @@ object TurtleRustEngineLauncher {
     private const val MIN_ANDROID_API = 29
 
     /**
-     * Starts the native 26.3 client and returns true when ownership of the launch was handed off.
-     * Unsupported devices keep using TurtleLauncher's normal JVM path.
+     * Starts the native client only when Rust Runtime is explicitly selected for Minecraft 26.3.
+     * A selected-but-unavailable engine is consumed here instead of passing its sentinel to Java.
      */
     @JvmStatic
-    fun launchIfSupported(context: Context, version: Version): Boolean {
-        val versionName = version.getVersionName()
-        if (versionName != NATIVE_VERSION && !versionName.startsWith("$NATIVE_VERSION-")) return false
-        if (!supportsThisDevice(context)) return false
+    fun launchIfSelected(context: Context, version: Version, runtimeValue: String): Boolean {
+        if (runtimeValue != RuntimeOption.RUST_RUNTIME_VALUE) return false
+        if (version.getVersionName() != NATIVE_VERSION) {
+            Toast.makeText(context, R.string.rust_runtime_unsupported, Toast.LENGTH_LONG).show()
+            return true
+        }
+        if (!supportsThisDevice(context)) {
+            Toast.makeText(context, R.string.rust_runtime_unsupported, Toast.LENGTH_LONG).show()
+            return true
+        }
 
         val intent = Intent().setClassName(context.packageName, NATIVE_ACTIVITY)
             .putExtra("turtle.minecraft.version", NATIVE_VERSION)
@@ -35,8 +44,9 @@ object TurtleRustEngineLauncher {
             context.startActivity(intent)
             true
         } catch (error: Exception) {
-            Logging.e("TurtleRustEngine", "Could not start the native $NATIVE_VERSION client; using JVM launch", error)
-            false
+            Logging.e("TurtleRustEngine", "Could not start the native $NATIVE_VERSION client", error)
+            Toast.makeText(context, R.string.rust_runtime_start_failed, Toast.LENGTH_LONG).show()
+            true
         }
     }
 

@@ -227,7 +227,12 @@ jobs:
           done
           # Preserve the engine task's own output; Gradle's exception often only says the
           # build helper exited nonzero, hiding the Rust/CMake error that caused it.
-          ENGINE_LOG=$(sed -n '/^> Task :TurtleLauncher:buildHorizonAndroidEngine/,$p' "$LOG" | tail -c 10000)
+          ENGINE_TASK_LOG=$(sed -n '/^> Task :TurtleLauncher:buildRustEngine/,$p' "$LOG")
+          ENGINE_LOG=$(printf '%s\n' "$ENGINE_TASK_LOG" \
+            | grep -iE 'error|fail|panic|killed|denied|not found|no such|could not|cannot|fatal|signal|timeout' \
+            | grep -vE 'org\\.gradle|DefaultBuildOperationRunner|TaskExecution|ProcessExecutionException' \
+            | tail -20 | cut -c1-400 || true)
+          if [ -z "$ENGINE_LOG" ]; then ENGINE_LOG=$(printf '%s\n' "$ENGINE_TASK_LOG" | tail -20 | cut -c1-400); fi
           # Preserve the actual Gradle failure reason, not just a tail of stack frames.
           CONTEXT=$(sed -n '/^FAILURE:/,/^\* Exception is:/p' "$LOG" | head -100)
           ERRORS=$(printf '%s\n%s\n%s' "$ENGINE_LOG" "$CONTEXT" "$ERRORS")

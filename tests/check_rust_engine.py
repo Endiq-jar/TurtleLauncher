@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Static regression checks for the optional native Minecraft 26.3 launch path."""
+"""Static regression checks for TurtleLauncher's native Minecraft 26.3 route."""
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 submodules = (root / ".gitmodules").read_text()
-assert "path = third_party/horizon-android" in submodules
-assert "https://github.com/MocLG/horizon-android.git" in submodules
+assert "path = third_party/rust-engine" in submodules
+assert "https://github.com/MocLG/horizon-android.git" in submodules  # upstream source URL
 
 launcher = (root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/launch/TurtleRustEngineLauncher.kt").read_text()
 assert 'private const val NATIVE_VERSION = "26.3"' in launcher
+# These activity/library names are fixed by the upstream JNI ABI, not app-facing naming.
 assert 'private const val NATIVE_ACTIVITY = "com.lukagejak.horizon.HorizonActivity"' in launcher
 assert '"libhorizon.so"' in launcher
 assert "Process.is64Bit()" in launcher
@@ -27,15 +28,17 @@ launcher_activity = (root / "TurtleLauncher/src/main/java/net/endiq/launcher/Lau
 assert "TurtleRustEngineLauncher.launchIfSupported(this, version)" in launcher_activity
 
 gradle = (root / "TurtleLauncher/build.gradle.kts").read_text()
-assert 'third_party/horizon-android' in gradle
+assert 'third_party/rust-engine' in gradle
 assert 'android/app/src/main/java' in gradle
 assert 'android/build/stage' in gradle
 assert 'mergeReleaseAssets' in gradle and 'mergeReleaseJniLibFolders' in gradle
-assert 'tools/build_horizon_android.sh' in gradle
+assert 'tools/build_rust_engine.sh' in gradle
+assert "buildRustEngine" in gradle
 
-build = (root / "tools/build_horizon_android.sh").read_text()
+build = (root / "tools/build_rust_engine.sh").read_text()
 assert 'android/build.sh' in build
-assert 'libhorizon.so' in build and 'horizon.zip' in build
+assert 'libhorizon.so' in build and 'horizon.zip' in build  # upstream file contract
+assert 'RUST_ENGINE_PROFILE' in build and 'RUST_ENGINE_JOBS' in build
 
 apk_check = (root / "tests/check_apk.py").read_text()
 for engine_payload in ("lib/arm64-v8a/libhorizon.so", "lib/arm64-v8a/libhorizonjava.so", "assets/horizon.zip", "assets/jre-25.zip"):
@@ -45,5 +48,6 @@ workflow = (root / ".github/workflows/build.yml").read_text()
 assert "submodules: recursive" in workflow
 assert "aarch64-linux-android" in workflow
 assert "ndk;27.2.12479018" in workflow
+assert "buildRustEngine" in workflow
 
-print("Native 26.3 engine integration checks passed: pinned source input, guarded arm64/Vulkan routing, release packaging, JVM fallback")
+print("Native 26.3 Rust engine integration checks passed: guarded arm64/Vulkan routing and JVM fallback")

@@ -1,18 +1,20 @@
 # Minecraft 26.3 native engine integration
 
-TurtleLauncher uses the pinned `MocLG/horizon-android` source as a build-time Git submodule for Minecraft 26.3. The full upstream repository is not copied into the launcher source tree or APK. The release build compiles the native engine and stages the upstream engine data/runtime needed by its Android activity.
+TurtleLauncher routes supported Minecraft 26.3 launches through its native Rust engine integration. The build uses a pinned Android implementation as a source dependency. Its package names, native-library name, and engine-data archive are still upstream compatibility identifiers; changing them requires a coordinated fork of the Java and Rust interfaces, not a launcher-only rename.
 
-Pinned source revision: `a7e7101547ba5aa778ce791e3ac004584bc7759e` (LGPL-3.0).
+Pinned source revision: `a7e7101547ba5aa778ce791e3ac004584bc7759e` (LGPL-3.0), from `MocLG/horizon-android`.
+
+**Packaging caveat:** the current upstream build creates `assets/horizon.zip`, which includes selected upstream source and notice files, plus its Java runtime archive. This does not meet the requirement to exclude reference-project sources/assets from the APK. Do not treat the integration as release-ready until that payload is replaced with a TurtleLauncher-owned, runtime-compatible build output.
 
 ## Build
 
-Initialize the source dependency once:
+Initialize the build dependency once:
 
 ```sh
-git submodule update --init --depth 1 third_party/horizon-android
+git submodule update --init --depth 1 third_party/rust-engine
 ```
 
-The release APK build then invokes `tools/build_horizon_android.sh` automatically. It needs JDK 17+, Android SDK, NDK 27.2.12479018, Rust/Cargo, the `aarch64-linux-android` target, and network access for the upstream build's pinned dependencies.
+The release APK build then invokes `tools/build_rust_engine.sh` automatically. It needs JDK 17+, Android SDK, NDK 27.2.12479018, Rust/Cargo, the `aarch64-linux-android` target, and network access for the upstream build's pinned dependencies.
 
 ## Runtime selection
 

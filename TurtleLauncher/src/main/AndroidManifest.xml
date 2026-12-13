@@ -24757,7 +24757,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- Built from the pinned LGPL Horizon Android source dependency for Minecraft 26.3. -->
+        <!-- Native Rust engine activity. The upstream package identifier is retained for JNI compatibility. -->
         <activity
             android:name="com.lukagejak.horizon.HorizonActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"

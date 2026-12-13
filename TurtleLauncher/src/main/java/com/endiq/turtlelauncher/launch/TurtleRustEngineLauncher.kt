@@ -10,7 +10,7 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.Version
 import java.io.File
 
-/** Routes Minecraft 26.3 to the build-time Horizon Android Rust engine when this device can run it. */
+/** Routes Minecraft 26.3 to the native Rust engine when this device can run it. */
 object TurtleRustEngineLauncher {
     private const val NATIVE_VERSION = "26.3"
     private const val NATIVE_ACTIVITY = "com.lukagejak.horizon.HorizonActivity"

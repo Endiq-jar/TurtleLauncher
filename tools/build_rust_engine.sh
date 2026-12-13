@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the pinned native Rust client as a build-time input for TurtleLauncher.
-# The upstream checkout is a submodule; its source tree is never copied into the APK.
+# The upstream checkout is a build dependency; its native outputs and selected data files are staged by its script.
 set -euo pipefail
 
 repo="${1:-$(cd "$(dirname "$0")/.." && pwd)/third_party/rust-engine}"

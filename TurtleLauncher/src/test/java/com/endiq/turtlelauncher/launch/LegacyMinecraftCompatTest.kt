@@ -41,6 +41,16 @@ class LegacyMinecraftCompatTest {
     }
 
     @Test
+    fun `Java runtime validation accepts a compatible JVM and rejects a too-old one`() {
+        assertTrue(LaunchArgs.isRuntimeCompatible(25, 25))
+        assertTrue(LaunchArgs.isRuntimeCompatible(25, 26))
+        assertFalse(LaunchArgs.isRuntimeCompatible(25, 21))
+        assertTrue(LaunchArgs.isRuntimeCompatible(8, 8))
+        assertFalse(LaunchArgs.isRuntimeCompatible(8, 17))
+        assertFalse(LaunchArgs.isRuntimeCompatible(17, 0))
+    }
+
+    @Test
     fun `MobileGlues requiresFixedFunctionWrapper activates strictly below 1_17`() {
         assertTrue(MobileGluesRenderer.requiresFixedFunctionWrapper("1.0"))
         assertTrue(MobileGluesRenderer.requiresFixedFunctionWrapper("1.7.10"))

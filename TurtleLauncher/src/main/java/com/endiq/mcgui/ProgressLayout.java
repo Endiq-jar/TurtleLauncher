@@ -39,6 +39,7 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     public static final String INSTALL_RESOURCE = "install_resource";
     public static final String CHECKING_MODS = "checking_mods";
     public static final String DOWNLOAD_UPDATE = "download_update";
+    public static final String INSTALL_STARLING_ENGINE = "install_starling_engine";
     public ProgressLayout(@NonNull Context context) {
         super(context);
         init();

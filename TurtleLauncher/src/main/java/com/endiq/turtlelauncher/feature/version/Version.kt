@@ -84,7 +84,7 @@ class Version(
         val configured = versionConfig.getJavaDir()
         // Native engine sentinels are not filesystem paths; use the configured JVM if a
         // copied/legacy profile reaches the ordinary Java launch path.
-        if (configured == RuntimeOption.RUST_RUNTIME_VALUE ||
+        if (configured.equals("rust", ignoreCase = true) ||
             configured.equals("starling", ignoreCase = true) ||
             configured.equals("horizon", ignoreCase = true)
         ) {

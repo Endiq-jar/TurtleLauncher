@@ -10,11 +10,11 @@ data class RuntimeOption(
     /** The exact value stored in VersionConfig.javaDir for this row. */
     val javaDir: String = "",
 ) {
-    enum class Kind { AUTO, RUST, RUNTIME }
+    enum class Kind { AUTO, RUNTIME, STARLING }
 
     companion object {
-        /** Sentinel stored in VersionConfig.javaDir for the native 26.3 engine. */
-        const val RUST_RUNTIME_VALUE = "rust"
+        const val STARLING_RUNTIME = "starling"
+        const val HORIZON_RUNTIME = "horizon"
     }
 
     /** Corrupt runtimes stay visible, but cannot be selected for a launch. */
@@ -31,7 +31,6 @@ data class RuntimeOption(
 class RuntimeOptions(
     private val runtimePrefix: String,
     runtimes: List<RuntimeEntry>,
-    includeRustRuntime: Boolean = false,
 ) {
     /** Android-free input for tests and other callers that already have runtime metadata. */
     data class RuntimeEntry(val name: String, val versionString: String?)
@@ -39,11 +38,9 @@ class RuntimeOptions(
     constructor(
         runtimes: List<Runtime>,
         runtimePrefix: String,
-        includeRustRuntime: Boolean = false,
     ) : this(
         runtimePrefix,
         runtimes.map { RuntimeEntry(it.name, it.versionString) },
-        includeRustRuntime,
     )
 
     init {
@@ -52,9 +49,6 @@ class RuntimeOptions(
 
     val options: List<RuntimeOption> = buildList {
         add(RuntimeOption(RuntimeOption.Kind.AUTO))
-        if (includeRustRuntime) {
-            add(RuntimeOption(RuntimeOption.Kind.RUST, javaDir = RuntimeOption.RUST_RUNTIME_VALUE))
-        }
         runtimes.forEach { runtime ->
             add(
                 RuntimeOption(
@@ -65,18 +59,20 @@ class RuntimeOptions(
                 )
             )
         }
+        add(RuntimeOption(RuntimeOption.Kind.STARLING, javaDir = RuntimeOption.STARLING_RUNTIME))
     }
 
     val autoIndex: Int get() = 0
 
     fun optionAt(index: Int): RuntimeOption? = options.getOrNull(index)
 
-    /** Resolves a saved value to a row, falling back to Auto select when it no longer exists. */
+    /** Resolves a saved value to a row, falling back to Auto for missing or retired runtimes. */
     fun selectedIndex(javaDir: String): Int {
         val saved = javaDir.trim()
-        if (saved == RuntimeOption.RUST_RUNTIME_VALUE) {
-            return options.indexOfFirst { it.kind == RuntimeOption.Kind.RUST }.takeIf { it >= 0 } ?: autoIndex
-        }
+        if (saved.equals("rust", ignoreCase = true)) return autoIndex
+        if (saved.equals(RuntimeOption.STARLING_RUNTIME, ignoreCase = true) ||
+            saved.equals(RuntimeOption.HORIZON_RUNTIME, ignoreCase = true)
+        ) return options.indexOfFirst { it.kind == RuntimeOption.Kind.STARLING }.takeIf { it >= 0 } ?: autoIndex
         if (saved.startsWith(runtimePrefix)) {
             val runtimeName = saved.removePrefix(runtimePrefix)
             val index = options.indexOfFirst {
@@ -84,8 +80,6 @@ class RuntimeOptions(
             }
             if (index >= 0 && options[index].isSelectable) return index
         }
-        // Old installs may still store the removed native-engine sentinels. Treat those
-        // as Auto so existing profiles migrate to the launcher's Java runtime selection.
         return autoIndex
     }
 }

@@ -60,6 +60,7 @@ public class ControlLayout extends FrameLayout {
 	private ActivityResultLauncher<String> mImagePickerLauncher;
 	private ControlHandleView mHandleView;
 	private ControlButtonMenuListener mMenuListener;
+	private net.endiq.launcher.customcontrols.mouse.TouchEventProcessor mHostTouchProcessor;
 	public ActionRow mActionRow = null;
 	public String mLayoutFileName;
 
@@ -456,6 +457,9 @@ public class ControlLayout extends FrameLayout {
 	@SuppressLint("ClickableViewAccessibility")
 	@Override
 	public boolean onTouchEvent(MotionEvent event) {
+		if (!mModifiable && mHostTouchProcessor != null) {
+			return mHostTouchProcessor.processTouchEvent(event);
+		}
 		if (mModifiable && event.getActionMasked() != MotionEvent.ACTION_UP || mControlPopup == null)
 			return true;
 
@@ -504,6 +508,11 @@ public class ControlLayout extends FrameLayout {
 
 	public void setMenuListener(ControlButtonMenuListener menuListener) {
 		this.mMenuListener = menuListener;
+	}
+
+	/** Installs a host-provided pointer processor when this layout overlays a native engine. */
+	public void setHostTouchProcessor(net.endiq.launcher.customcontrols.mouse.TouchEventProcessor processor) {
+		mHostTouchProcessor = processor;
 	}
 
 	public void notifyAppMenu() {

@@ -15,6 +15,7 @@ import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.mod.NanoVGNativesFix
 import com.endiq.turtlelauncher.feature.version.Version
+import com.endiq.turtlelauncher.launch.starling.StarlingUtils
 import com.endiq.turtlelauncher.renderer.Renderers
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.AllStaticSettings
@@ -54,6 +55,12 @@ class LaunchGame {
          */
         @JvmStatic
         fun preLaunch(context: Context, version: Version) {
+            if (StarlingUtils.isStarlingVersion(version)) {
+                Logging.i("LaunchGame", "Launching ${version.getVersionName()} with the bundled Starling Rust engine")
+                StarlingUtils.launchStarling(context, version)
+                return
+            }
+
             // Warm the unsealed-jar cache while the game files are still being prepared: the
             // rewrite copies the sealed LWJGL jars once, and doing it here keeps that off the
             // launch path (LaunchArgs would otherwise do the same work synchronously).
@@ -271,13 +278,22 @@ class LaunchGame {
                 ?.removePrefix(Tools.LAUNCHERPROFILES_RTPREFIX)
                 ?: ""
 
-            if (versionRuntime.isNotEmpty()) return versionRuntime
+            if (versionRuntime.isNotEmpty()) {
+                val selectedJava = runCatching { MultiRTUtils.read(versionRuntime).javaVersion }.getOrDefault(0)
+                if (LaunchArgs.isRuntimeCompatible(targetJavaVersion, selectedJava)) {
+                    return versionRuntime
+                }
+                Logging.w(
+                    "LaunchGame",
+                    "Selected runtime '$versionRuntime' is Java $selectedJava, but Minecraft " +
+                        "${version.getVersionName()} requires Java $targetJavaVersion or newer; selecting a compatible JVM instead"
+                )
+            }
 
             var autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
             if (autoInstalled != null) {
                 val rt = MultiRTUtils.read(autoInstalled)
-                val satisfies = if (targetJavaVersion == 8) rt.javaVersion == 8 else rt.javaVersion >= targetJavaVersion
-                if (satisfies) {
+                if (LaunchArgs.isRuntimeCompatible(targetJavaVersion, rt.javaVersion)) {
                     Logging.i("LaunchGame", "Auto-installed Java runtime: $autoInstalled")
                     return autoInstalled
                 }
@@ -285,8 +301,7 @@ class LaunchGame {
                 autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
                 if (autoInstalled != null) {
                     val retryRt = MultiRTUtils.read(autoInstalled)
-                    val retrySatisfies = if (targetJavaVersion == 8) retryRt.javaVersion == 8 else retryRt.javaVersion >= targetJavaVersion
-                    if (retrySatisfies) {
+                    if (LaunchArgs.isRuntimeCompatible(targetJavaVersion, retryRt.javaVersion)) {
                         Logging.i("LaunchGame", "Auto-installed Java runtime on retry: $autoInstalled")
                         return autoInstalled
                     }
@@ -301,14 +316,20 @@ class LaunchGame {
             }
             var runtime = AllSettings.defaultRuntime.getValue()
             val pickedRuntime = MultiRTUtils.read(runtime)
-            val defaultSatisfies = if (targetJavaVersion == 8) {
-                pickedRuntime.javaVersion == 8
-            } else {
-                pickedRuntime.javaVersion >= targetJavaVersion
-            }
+            val defaultSatisfies = LaunchArgs.isRuntimeCompatible(targetJavaVersion, pickedRuntime.javaVersion)
             if (pickedRuntime.javaVersion == 0 || !defaultSatisfies) {
-                runtime = MultiRTUtils.getNearestJreName(targetJavaVersion) ?: run {
-                    Logging.e("LaunchGame", "No installed runtime satisfies Java $targetJavaVersion (installed: '$runtime' is Java ${pickedRuntime.javaVersion}) and auto-install failed - launch will very likely crash with UnsupportedClassVersionError")
+                val nearest = MultiRTUtils.getNearestJreName(targetJavaVersion)
+                val nearestJava = nearest?.let { runCatching { MultiRTUtils.read(it).javaVersion }.getOrDefault(0) } ?: 0
+                if (nearest != null && LaunchArgs.isRuntimeCompatible(targetJavaVersion, nearestJava)) {
+                    runtime = nearest
+                } else {
+                    val installed = listOfNotNull(
+                        runtime.takeIf { pickedRuntime.javaVersion > 0 }?.let { "$it (Java ${pickedRuntime.javaVersion})" },
+                        nearest?.let { "$it (Java $nearestJava)" },
+                    ).distinct().joinToString()
+                    val message = "Minecraft ${version.getVersionName()} requires Java $targetJavaVersion, " +
+                        "but no compatible runtime is installed${if (installed.isBlank()) "" else ": $installed"}."
+                    Logging.e("LaunchGame", message)
                     activity.runOnUiThread {
                         TurtleToast.make(
                             activity,
@@ -316,7 +337,7 @@ class LaunchGame {
                             Toast.LENGTH_LONG
                         ).show()
                     }
-                    return runtime
+                    throw IllegalStateException(message)
                 }
             }
             return runtime

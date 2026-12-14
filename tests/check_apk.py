@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the universal release APK's native ABIs and Java-8 guest bootstrap."""
+"""Check release APK native ABIs and the Java-8 guest bootstrap."""
 import hashlib
 import io
 import struct
@@ -36,15 +36,20 @@ for path in paths:
                             b"eglCreateContext", b"eglMakeCurrent", b"eglSwapBuffers",
                             b"eglGetProcAddress"):
                 assert egl_sym in sfpew_blob, f"lib/{abi}/libSimpleFPEWrapper.so missing {egl_sym.decode()}"
-        rust_engine_entries = (
+        retired_native_payloads = (
             "lib/arm64-v8a/libhorizon.so",
             "lib/arm64-v8a/libhorizonjava.so",
             "assets/horizon.zip",
             "assets/jre-25.zip",
         )
-        missing_engine_entries = [name for name in rust_engine_entries if name not in names]
-        if missing_engine_entries:
-            sys.exit(f"{path}: missing 26.3 Rust engine payload: {', '.join(missing_engine_entries)}")
+        bundled_native_payloads = [name for name in retired_native_payloads if name in names]
+        if bundled_native_payloads:
+            sys.exit(f"{path}: retired native engine payload must not ship: {', '.join(bundled_native_payloads)}")
+        engine_path = "lib/arm64-v8a/libhorizon_android.so"
+        if engine_path not in names:
+            sys.exit(f"{path}: missing bundled Rust engine {engine_path}")
+        assert apk.read(engine_path)[:4] == b"\x7fELF", "Bundled Rust engine is not ELF"
+        assert "assets/engine-data.zip" in names, f"{path}: missing bundled assets/engine-data.zip"
         notices = apk.read("assets/notices/discord/License-Notices.txt")
         assert hashlib.sha256(notices).hexdigest() == "e8afa66340c225431e69768543cc34a7240f3494a9d759189fe118620ea8eebf", "Missing/changed SDK notices"
         guest = "assets/components/lwjgl3/turtle-filedialogs.jar"

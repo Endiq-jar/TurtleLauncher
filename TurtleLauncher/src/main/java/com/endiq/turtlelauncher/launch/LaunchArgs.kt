@@ -232,6 +232,11 @@ class LaunchArgs(
 
     companion object {
 
+        /** Java 8 is required exactly for legacy releases; modern versions accept newer JVMs. */
+        @JvmStatic
+        fun isRuntimeCompatible(requiredJava: Int, installedJava: Int): Boolean =
+            if (requiredJava == 8) installedJava == 8 else installedJava >= requiredJava
+
         /**
          * Returns the actual Java major version required for [mcVersionId],
          * fully overriding Mojang's JSON value since it isn't reliable across

@@ -375,6 +375,9 @@ public class LauncherActivity extends BaseActivity {
         // is established by the Activity lifecycle callbacks and would die with the Activity.
         warmUpSocial();
 
+        // Prepare the bundled Rust engine off the UI thread so the first launch is fast.
+        com.endiq.turtlelauncher.launch.starling.StarlingUtils.prepareInBackground(this);
+
         // Startup/background music (see the Music screen's "Enable Startup Music" +
         // playback scope). Gated internally on AllSettings.musicEnabled and a track
         // actually being set, so this is a no-op otherwise.
@@ -612,6 +615,7 @@ public class LauncherActivity extends BaseActivity {
         binding.progressLayout.observe(ProgressLayout.LOGIN_ACCOUNT);
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
         binding.progressLayout.observe(ProgressLayout.CHECKING_MODS);
+        binding.progressLayout.observe(ProgressLayout.INSTALL_STARLING_ENGINE);
 
         binding.noticeGotButton.setOnClickListener(v -> {
             setNotice(false);
@@ -845,14 +849,8 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void launchGame(Version version) {
-        // The 26.3 Rust client is a separately built native engine. Devices it cannot run keep
-        // using TurtleLauncher's regular JVM launch path.
-        if (com.endiq.turtlelauncher.launch.TurtleRustEngineLauncher.launchIfSelected(
-                this, version, version.getVersionConfig().getJavaDir())) {
-            com.endiq.turtlelauncher.feature.music.MusicManager.INSTANCE.onGameLaunching();
-            return;
-        }
-
+        // All Minecraft versions, including 26.x, use the launcher's Android JVM/LWJGL path.
+        // LaunchGame resolves the required Java major and selects/installs a compatible runtime.
         // Stop launcher music unless the scope is set to keep playing into the game too.
         com.endiq.turtlelauncher.feature.music.MusicManager.INSTANCE.onGameLaunching();
         startOnDeviceEngine(version);

@@ -50,23 +50,6 @@ val nameId = "com.endiq.turtlelauncher"
 // applicationId now coincide.
 val namespaceId = "com.endiq.turtlelauncher"
 val generatedTurtleDir = file("$buildDir/generated/source/turtle/java")
-val rustEngineDir = rootProject.file("third_party/rust-engine")
-val rustEngineStageDir = File(rustEngineDir, "android/build/stage")
-val buildRustEngine by tasks.registering(Exec::class) {
-    inputs.property("rustEngineRevision", "a7e7101547ba5aa778ce791e3ac004584bc7759e")
-    outputs.dir(rustEngineStageDir)
-    doFirst {
-        if (!File(rustEngineDir, "android/build.sh").isFile) {
-            throw GradleException(
-                "The 26.3 Rust engine source is missing. Run " +
-                    "git submodule update --init --depth 1 third_party/rust-engine"
-            )
-        }
-    }
-    environment("RUST_ENGINE_PROFILE", "android")
-    environment("RUST_ENGINE_JOBS", System.getenv("RUST_ENGINE_JOBS") ?: "2")
-    commandLine("bash", rootProject.file("tools/build_rust_engine.sh").absolutePath, rustEngineDir.absolutePath)
-}
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
 val launcherVersionCode = (project.findProperty("launcher_version_code") as? String)?.toIntOrNull() ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
@@ -249,12 +232,9 @@ android {
         abortOnError = false
     }
 
-    sourceSets["main"].java.srcDirs(generatedTurtleDir, File(rustEngineDir, "android/app/src/main/java"))
-    // AGP 9 rejects Provider instances in the legacy SourceSet API. These are known output paths
-    // from the SDK staging tasks below and the pinned Rust engine build dependency.
+    sourceSets["main"].java.srcDirs(generatedTurtleDir)
+    // AGP 9 rejects Provider instances in the legacy SourceSet API; use concrete staging paths.
     sourceSets["main"].jniLibs.srcDir(discordSdkDir.get().dir("jni").asFile)
-    sourceSets["main"].jniLibs.srcDir(File(rustEngineStageDir, "jniLibs"))
-    sourceSets["main"].assets.srcDir(File(rustEngineStageDir, "assets"))
 
     androidComponents {
         onVariants { variant ->
@@ -533,10 +513,6 @@ android.sourceSets["main"].assets.srcDir(performanceAssets.get().asFile)
 tasks.named("preBuild") { dependsOn(prepareGlfwIdleOverlay) }
 tasks.withType<MergeSourceSetFolders>().configureEach {
     if (name.endsWith("Assets")) dependsOn(prepareGlfwIdleOverlay)
-    if (name == "mergeReleaseAssets") dependsOn(buildRustEngine)
-}
-tasks.configureEach {
-    if (name == "mergeReleaseJniLibFolders") dependsOn(buildRustEngine)
 }
 
 

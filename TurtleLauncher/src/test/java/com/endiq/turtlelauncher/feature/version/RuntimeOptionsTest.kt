@@ -9,41 +9,18 @@ class RuntimeOptionsTest {
     private val prefix = "turtle://"
 
     @Test
-    fun `empty runtime list exposes only auto and migrates removed engine sentinels`() {
+    fun `empty runtime list exposes auto and the bundled engine`() {
         val options = RuntimeOptions(prefix, emptyList())
 
-        assertEquals(1, options.options.size)
-        assertEquals(options.autoIndex, options.selectedIndex(""))
-        assertEquals(options.autoIndex, options.selectedIndex("starling"))
-        assertEquals(options.autoIndex, options.selectedIndex("horizon"))
-        assertEquals(options.autoIndex, options.selectedIndex(" HORIZON "))
-        assertEquals("", options.optionAt(0)!!.javaDir)
-        assertNull(options.optionAt(1))
-    }
-
-    @Test
-    fun `Rust Runtime is an explicit opt-in row only when the 26 point 3 editor enables it`() {
-        val options = RuntimeOptions(prefix, emptyList(), includeRustRuntime = true)
-
         assertEquals(2, options.options.size)
-        assertEquals(RuntimeOption.Kind.RUST, options.optionAt(1)!!.kind)
-        assertEquals(RuntimeOption.RUST_RUNTIME_VALUE, options.optionAt(1)!!.javaDir)
-        assertEquals(1, options.selectedIndex(RuntimeOption.RUST_RUNTIME_VALUE))
-        assertEquals(options.autoIndex, options.selectedIndex("starling"))
-        assertEquals(options.autoIndex, options.selectedIndex("horizon"))
-    }
-
-    @Test
-    fun `Rust Runtime does not shadow installed JVM rows`() {
-        val options = RuntimeOptions(
-            prefix,
-            listOf(RuntimeOptions.RuntimeEntry("Java 17", "17.0.12")),
-            includeRustRuntime = true,
-        )
-
-        val javaIndex = options.selectedIndex(prefix + "Java 17")
-        assertEquals(2, javaIndex)
-        assertEquals(prefix + "Java 17", options.optionAt(javaIndex)!!.javaDir)
+        assertEquals(options.autoIndex, options.selectedIndex(""))
+        assertEquals(options.autoIndex, options.selectedIndex("rust"))
+        assertEquals(1, options.selectedIndex("starling"))
+        assertEquals(1, options.selectedIndex("horizon"))
+        assertEquals(1, options.selectedIndex(" HORIZON "))
+        assertEquals("", options.optionAt(0)!!.javaDir)
+        assertEquals(RuntimeOption.STARLING_RUNTIME, options.optionAt(1)!!.javaDir)
+        assertNull(options.optionAt(2))
     }
 
     @Test

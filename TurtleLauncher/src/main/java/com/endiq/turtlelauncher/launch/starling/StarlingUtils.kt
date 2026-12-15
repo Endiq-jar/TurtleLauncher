@@ -16,6 +16,7 @@ import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.path.PathManager
 import dev.horizon.android.HorizonActivity
 import dev.horizon.android.HorizonInstaller
@@ -253,8 +254,11 @@ object StarlingUtils {
                 // through JNI, so disable that UI and put TurtleLauncher's own ControlLayout above
                 // the native surface instead.
                 putExtra(HorizonActivity.EXTRA_HOST_CONTROLS, true)
-                version.getControl()?.takeIf { it.isNotBlank() }?.let {
-                    putExtra(HorizonActivity.EXTRA_CONTROL_LAYOUT_PATH, it)
+                // RustEngine follows TurtleLauncher's global default controls rather than a
+                // per-version control-layout override.
+                val defaultControlPath = AllSettings.defaultCtrl.getValue()
+                if (defaultControlPath.isNotBlank()) {
+                    putExtra(HorizonActivity.EXTRA_CONTROL_LAYOUT_PATH, File(defaultControlPath).absolutePath)
                 }
 
                 val account = try {

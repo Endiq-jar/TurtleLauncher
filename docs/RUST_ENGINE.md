@@ -4,7 +4,7 @@ TurtleLauncher bundles the Horizon Android Rust client in the application rather
 
 ## Controls
 
-The native host enables host-input mode and installs TurtleLauncher's `ControlLayout` using the selected version's configured control file. `CallbackBridge` remains the public input API used by TurtleLauncher controls; when the native host is active it routes key, text, cursor, mouse-button, and scroll events through the engine's `HorizonInput` JNI methods. Its grab state is polled back into `CallbackBridge` so the launcher's in-game/menu control visibility and touch gestures continue to work. Outside the native host, the original LWJGL/Pojav input callbacks remain unchanged.
+The native host enables host-input mode and installs TurtleLauncher's `ControlLayout` using the launcher's global default control file, not a per-version override. `CallbackBridge` remains the public input API used by TurtleLauncher controls; when the native host is active it routes key, text, cursor, mouse-button, and scroll events through the engine's `HorizonInput` JNI methods. Its grab state is polled back into `CallbackBridge` so the launcher's in-game/menu control visibility and touch gestures continue to work. Outside the native host, the original LWJGL/Pojav input callbacks remain unchanged.
 
 ## Device support
 

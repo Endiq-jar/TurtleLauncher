@@ -193,8 +193,8 @@ if "HorizonActivity.EXTRA_GAME_DIR" not in utils_src:
     errors.append("StarlingUtils.kt: the launch intent must pass the version's game directory")
 if "HorizonActivity.EXTRA_HOST_CONTROLS" not in utils_src or "EXTRA_HOST_CONTROLS, true" not in utils_src:
     errors.append("StarlingUtils.kt: the native host must enable TurtleLauncher's own controls")
-if "EXTRA_CONTROL_LAYOUT_PATH" not in utils_src or "version.getControl()" not in utils_src:
-    errors.append("StarlingUtils.kt: pass the selected Turtle control layout to HorizonActivity")
+if "EXTRA_CONTROL_LAYOUT_PATH" not in utils_src or "AllSettings.defaultCtrl.getValue()" not in utils_src:
+    errors.append("StarlingUtils.kt: pass TurtleLauncher's default control layout to HorizonActivity")
 if "HorizonActivity.EXTRA_GRAPHICS_API" not in utils_src or "graphicsApiFor(version)" not in utils_src:
     errors.append("StarlingUtils.kt: the selected renderer must be translated to the engine's graphics API")
 if '"vulkan"' not in utils_src or '"opengl"' not in utils_src:

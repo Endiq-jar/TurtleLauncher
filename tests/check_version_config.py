@@ -15,6 +15,7 @@ assert "runtimeOptions.optionAt(index) ?: return@showChoiceDialog" in fragment
 assert "config.setJavaDir(option.javaDir)" in fragment
 assert "if (!option.isSelectable) return@showChoiceDialog" in fragment
 assert "RuntimeOption.Kind.STARLING -> getString(R.string.starling_runtime)" in fragment
+assert 'name="starling_runtime">RustEngine<' in (root / "TurtleLauncher/src/main/res/values/strings.xml").read_text()
 assert 'const val STARLING_RUNTIME = "starling"' in model
 assert 'add(RuntimeOption(RuntimeOption.Kind.STARLING, javaDir = RuntimeOption.STARLING_RUNTIME))' in model
 assert "fun optionAt(index: Int): RuntimeOption?" in model

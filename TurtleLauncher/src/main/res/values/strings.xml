@@ -431,7 +431,7 @@
     <string name="install_select_jre_environment">Select JRE Environment</string>
     <string name="install_recommend_use_jre8">Within the execution environment, please try to use JRE 8 to ensure stability</string>
     <string name="install_auto_select">Let the launcher decide</string>
-    <string name="starling_runtime">Starling (Native Rust Engine)</string>
+    <string name="starling_runtime">RustEngine</string>
     <string name="starling_other_login_offline">Starling cannot authenticate this auth server online. It will launch offline with your player name; use the Java engine for authenticated servers.</string>
     <string name="multirt_runtime_corrupt">Java Runtime Environment Corrupted</string>
     <string name="multirt_runtime_label">%1$s - %2$s</string>

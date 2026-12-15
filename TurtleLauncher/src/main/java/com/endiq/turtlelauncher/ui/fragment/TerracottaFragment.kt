@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -336,14 +337,20 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
                 showLoading(if (difficultyRes != 0) "$base\n${getString(difficultyRes)}" else base)
             }
             is TerracottaState.HostOK -> {
+                val code = state.code?.trim().orEmpty()
                 showConnected(
                     title = getString(R.string.terracotta_host_ok_title),
-                    value = state.code ?: "",
+                    value = code.ifBlank { getString(R.string.terracotta_host_code_missing) },
                     players = state.profiles,
                     isHost = true
                 )
-                if (freshHostOk && !state.code.isNullOrBlank()) {
-                    copyToClipboard(state.code, R.string.terracotta_code_copied)
+                if (freshHostOk) {
+                    if (code.isNotBlank()) {
+                        showHostCodeDialog(code)
+                    } else {
+                        Logging.e(TAG, "Terracotta reported host-ok without a room code")
+                        showHostCodeMissingDialog()
+                    }
                 }
             }
             is TerracottaState.GuestOK -> showConnected(
@@ -603,7 +610,30 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
         }
     }
 
+    private fun showHostCodeDialog(code: String) {
+        val context = context ?: return
+        AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+            .setTitle(R.string.terracotta_host_ok_title)
+            .setMessage(getString(R.string.terracotta_host_code_share_message, code))
+            .setPositiveButton(R.string.terracotta_copy) { _, _ ->
+                copyToClipboard(code, R.string.terracotta_code_copied)
+            }
+            .setNegativeButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun showHostCodeMissingDialog() {
+        val context = context ?: return
+        AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+            .setTitle(R.string.terracotta_host_code_missing_title)
+            .setMessage(R.string.terracotta_host_code_missing_message)
+            .setPositiveButton(R.string.terracotta_export_logs) { _, _ -> exportLogs() }
+            .setNegativeButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun copyConnectedValue() {
+        if (connectedValue.isBlank() || connectedValue == getString(R.string.terracotta_host_code_missing)) return
         val toastRes = if (connectedIsHost) R.string.terracotta_code_copied else R.string.terracotta_address_copied
         copyToClipboard(connectedValue, toastRes)
     }

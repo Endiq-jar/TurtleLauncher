@@ -579,6 +579,10 @@
     <string name="terracotta_status_default">Working…</string>
     <string name="terracotta_status_starting">Starting Friends/LAN…</string>
     <string name="terracotta_host_ok_title">INVITE CODE - share with friends</string>
+    <string name="terracotta_host_code_share_message">Room is ready. Share this invite code with your friends:\n\n%1$s</string>
+    <string name="terracotta_host_code_missing_title">Room is ready, but no code was returned</string>
+    <string name="terracotta_host_code_missing_message">The relay did not include an invite code. Export the Friends/LAN logs and send them to support so the host response can be diagnosed.</string>
+    <string name="terracotta_host_code_missing">No invite code was returned — export logs</string>
     <string name="terracotta_guest_ok_title">SERVER ADDRESS - use in Minecraft\'s multiplayer screen</string>
     <string name="terracotta_players_none">No one else has joined yet</string>
     <string name="terracotta_players_label">Connected: %s</string>

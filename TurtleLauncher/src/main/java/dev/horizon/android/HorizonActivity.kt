@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.endiq.turtlelauncher.bridge.NativeFileDialogs
 import java.io.File
 import java.util.UUID
 import net.endiq.launcher.LwjglGlfwKeycode
@@ -293,9 +294,8 @@ open class HorizonActivity : NativeActivity() {
         // options.txt and resources). NativeActivity otherwise inherits the launcher's cwd,
         // which can point outside the selected Minecraft instance and make world creation fail.
         try {
-            val previousDirectory = Os.readlink("/proc/self/cwd")
-            Os.chdir(gameHome.absolutePath)
-            originalWorkingDirectory = previousDirectory
+            originalWorkingDirectory = NativeFileDialogs.changeWorkingDirectory(gameHome.absolutePath)
+                ?: throw IllegalStateException("chdir returned no previous directory")
             Log.i(TAG, "RustEngine game directory: ${gameHome.absolutePath}")
         } catch (error: Throwable) {
             Log.e(TAG, "Could not set RustEngine game directory to ${gameHome.absolutePath}", error)
@@ -411,10 +411,8 @@ open class HorizonActivity : NativeActivity() {
             menuMouseCaptured = false
         }
         originalWorkingDirectory?.let { directory ->
-            try {
-                Os.chdir(directory)
-            } catch (error: Throwable) {
-                Log.w(TAG, "Could not restore launcher working directory", error)
+            if (NativeFileDialogs.changeWorkingDirectory(directory) == null) {
+                Log.w(TAG, "Could not restore launcher working directory to $directory")
             }
             originalWorkingDirectory = null
         }

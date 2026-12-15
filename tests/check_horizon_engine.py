@@ -46,6 +46,7 @@ horizon_input = java / "dev/horizon/android/HorizonInput.java"
 callback_bridge = java / "org/lwjgl/glfw/CallbackBridge.java"
 control_layout = java / "net/endiq/launcher/customcontrols/ControlLayout.java"
 control_button = java / "net/endiq/launcher/customcontrols/buttons/ControlButton.java"
+file_dialog_bridge = main / "native/file_dialog_bridge.c"
 launch_game = java / "com/endiq/turtlelauncher/launch/LaunchGame.kt"
 launcher_activity = java / "net/endiq/launcher/LauncherActivity.java"
 version_config = java / "com/endiq/turtlelauncher/ui/fragment/VersionConfigFragment.kt"
@@ -245,10 +246,13 @@ if '"ely", "ely.by" -> "ely"' not in activity_src:
     errors.append("HorizonActivity.kt: Ely.by sessions must keep their native provider type")
 if 'setEnv("HORIZON_HOME", gameHome.absolutePath)' not in activity_src:
     errors.append("HorizonActivity.kt: the selected instance must be the native logs/crash home")
-if "Os.chdir(gameHome.absolutePath)" not in activity_src or 'Os.readlink("/proc/self/cwd")' not in activity_src:
+if "NativeFileDialogs.changeWorkingDirectory(gameHome.absolutePath)" not in activity_src:
     errors.append("HorizonActivity.kt: the Rust client working directory must be the selected game directory")
-if "Os.chdir(directory)" not in activity_src:
+if "NativeFileDialogs.changeWorkingDirectory(directory)" not in activity_src:
     errors.append("HorizonActivity.kt: restore the launcher's working directory when the Rust activity exits")
+bridge_src = read(file_dialog_bridge)
+if "Java_com_endiq_turtlelauncher_bridge_NativeFileDialogs_changeWorkingDirectoryNative" not in bridge_src:
+    errors.append("file_dialog_bridge.c: the Android native chdir helper is missing")
 if 'File(gameHome, "logs/latest.log")' not in activity_src:
     errors.append("HorizonActivity.kt: logcat must report the native engine log path")
 if 'setEnv("RUST_LOG", "info")' not in activity_src:

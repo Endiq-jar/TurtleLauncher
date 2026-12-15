@@ -33,6 +33,18 @@ object NativeFileDialogs {
     private val exports = mutableListOf<FileObserver>()
     @JvmStatic private external fun bind()
 
+    /** Changes process cwd for the NativeActivity engine and returns the previous directory. */
+    @Keep
+    @JvmStatic
+    fun changeWorkingDirectory(path: String): String? = runCatching {
+        System.loadLibrary("turtlefiledialogs")
+        changeWorkingDirectoryNative(path)
+    }.getOrNull()
+
+    @Keep
+    @JvmStatic
+    private external fun changeWorkingDirectoryNative(path: String): String?
+
     @JvmStatic
     fun install(activity: Activity) {
         host = WeakReference(activity)

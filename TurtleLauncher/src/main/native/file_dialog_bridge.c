@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#include <limits.h>
+#include <unistd.h>
 
 #define PTR(v) ((void *)(intptr_t)(v))
 #define LONG(v) ((jlong)(intptr_t)(v))
@@ -33,6 +35,30 @@ JNIEXPORT void JNICALL Java_com_endiq_turtlelauncher_bridge_NativeFileDialogs_bi
     if (!android_bridge) android_bridge = (*env)->NewGlobalRef(env, cls);
     request_method = (*env)->GetStaticMethodID(env, cls, "request", "(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;");
     pthread_mutex_unlock(&bind_lock);
+}
+
+JNIEXPORT jstring JNICALL Java_com_endiq_turtlelauncher_bridge_NativeFileDialogs_changeWorkingDirectoryNative(
+        JNIEnv *env, jclass cls, jstring requested_path) {
+    (void)cls;
+    if (!requested_path) return NULL;
+
+    const char *path = (*env)->GetStringUTFChars(env, requested_path, NULL);
+    if (!path) return NULL;
+
+    char previous[PATH_MAX];
+    if (!getcwd(previous, sizeof(previous))) {
+        (*env)->ReleaseStringUTFChars(env, requested_path, path);
+        return NULL;
+    }
+    jstring result = (*env)->NewStringUTF(env, previous);
+    if (!result || chdir(path) != 0) {
+        if (result) (*env)->DeleteLocalRef(env, result);
+        (*env)->ReleaseStringUTFChars(env, requested_path, path);
+        return NULL;
+    }
+
+    (*env)->ReleaseStringUTFChars(env, requested_path, path);
+    return result;
 }
 
 static char *utf8(JNIEnv *env, jstring str) {

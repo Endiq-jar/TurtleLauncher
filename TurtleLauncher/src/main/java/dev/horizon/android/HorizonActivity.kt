@@ -158,11 +158,11 @@ open class HorizonActivity : NativeActivity() {
             controls.loadLayout(layoutPath)
         } catch (error: Throwable) {
             Log.w(TAG, "Could not load the selected Turtle control layout; using defaults", error)
-            runCatching { controls.loadLayout(null) }
+            runCatching { controls.loadLayout(null as String?) }
         }
         controls.setMenuListener {
-            HorizonInput.nativeKey(LwjglGlfwKeycode.GLFW_KEY_ESCAPE, true)
-            HorizonInput.nativeKey(LwjglGlfwKeycode.GLFW_KEY_ESCAPE, false)
+            HorizonInput.nativeKey(LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt(), true)
+            HorizonInput.nativeKey(LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt(), false)
         }
         controls.toggleControlVisible()
         turtleControlLayout = controls

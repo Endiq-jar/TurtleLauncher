@@ -161,6 +161,10 @@ if "setHostTouchProcessor" not in control_src or "mHostTouchProcessor.processTou
     errors.append("ControlLayout.java: must route blank-surface touch gestures to the engine host")
 if "controls.setHostTouchProcessor(turtleTouch)" not in activity_src:
     errors.append("HorizonActivity.kt: Turtle touch gesture processors are not connected to the overlay")
+if "controls.loadLayout(null as String?)" not in activity_src:
+    errors.append("HorizonActivity.kt: the default layout fallback must disambiguate the Java loadLayout overload")
+if activity_src.count("LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt()") < 2:
+    errors.append("HorizonActivity.kt: GLFW escape key must be converted from Short to Int for HorizonInput")
 
 # ── 3. Extras use the namespaced keys of the Horizon host contract ─────────────────────
 EXTRA_KEYS = {

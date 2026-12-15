@@ -1238,6 +1238,12 @@
     <string name="request_sponsorship_message">Most of the content in this software is developed and maintained by me alone. If you find this software helpful and are in a position to do so, I hope you will consider sponsoring me to give me more motivation to continue developing and improving it. Thank you for your support!</string>
     <string name="splash_screen_start">Start</string>
     <string name="splash_screen_setup_launcher">Setup Launcher</string>
+    <string name="startup_intro_title">Turtle Launcher</string>
+    <string name="startup_intro_tagline">Your worlds, ready when you are.</string>
+    <string name="startup_intro_skip">Tap anywhere to skip</string>
+    <string name="startup_intro_sound_on">Sound on · Tap to mute</string>
+    <string name="startup_intro_sound_off">Sound off · Tap for sound</string>
+    <string name="startup_intro_accessibility">Turtle Launcher opening animation. Tap anywhere to skip.</string>
 
     <string name="cancel">Cancel</string>
     <string name="copy">Copy</string>

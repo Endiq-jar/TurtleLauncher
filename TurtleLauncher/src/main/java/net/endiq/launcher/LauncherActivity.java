@@ -69,6 +69,7 @@ import com.endiq.turtlelauncher.task.Task;
 import com.endiq.turtlelauncher.task.TaskExecutors;
 import com.endiq.turtlelauncher.ui.activity.BaseActivity;
 import com.endiq.turtlelauncher.ui.activity.ErrorActivity;
+import com.endiq.turtlelauncher.ui.activity.StartupIntroOverlay;
 import com.endiq.turtlelauncher.ui.dialog.EditTextDialog;
 import com.endiq.turtlelauncher.ui.dialog.TipDialog;
 import com.endiq.turtlelauncher.ui.fragment.AccountFragment;
@@ -359,6 +360,12 @@ public class LauncherActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // A short, native-drawn opening sting on a fresh app start. It's skippable, has a
+        // remembered sound toggle, and adds no video player or media dependency.
+        if (savedInstanceState == null) {
+            new StartupIntroOverlay(this, binding.getRoot()).show();
+        }
 
         processFragment();
         processViews();

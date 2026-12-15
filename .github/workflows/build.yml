@@ -121,6 +121,7 @@ jobs:
           python3 tests/check_glfw_overlay.py
           python3 tests/check_guest_bootstrap.py
           python3 tests/check_ui_lifecycle_guards.py
+          python3 tests/check_startup_intro.py
           python3 tests/check_brand_font.py
           python3 tests/check_game_menu_ui.py
           python3 tests/check_performance_defaults.py

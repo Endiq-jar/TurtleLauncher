@@ -18,7 +18,6 @@ import net.endiq.launcher.LwjglGlfwKeycode
 import net.endiq.launcher.Tools
 import net.endiq.launcher.customcontrols.ControlLayout
 import net.endiq.launcher.customcontrols.mouse.InGameEventProcessor
-import net.endiq.launcher.customcontrols.mouse.InGUIEventProcessor
 import net.endiq.launcher.customcontrols.mouse.TouchEventProcessor
 import org.lwjgl.glfw.CallbackBridge
 
@@ -79,7 +78,65 @@ open class HorizonActivity : NativeActivity() {
 
     private var turtleControlLayout: ControlLayout? = null
     private lateinit var inGameTouch: InGameEventProcessor
-    private lateinit var inMenuTouch: InGUIEventProcessor
+    private val inMenuTouch = object : TouchEventProcessor {
+        private var pointerId = MotionEvent.INVALID_POINTER_ID
+        private var mousePressed = false
+        private var lastX = 0f
+        private var lastY = 0f
+
+        private fun moveCursor(x: Float, y: Float) {
+            // The Rust window renders at the NativeActivity's full surface size. Do not apply
+            // TurtleLauncher's Java-runtime resolutionRatio to these coordinates.
+            CallbackBridge.mouseX = x
+            CallbackBridge.mouseY = y
+            HorizonInput.nativeCursor(x, y)
+        }
+
+        override fun processTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    pointerId = event.getPointerId(event.actionIndex)
+                    lastX = event.getX(event.actionIndex)
+                    lastY = event.getY(event.actionIndex)
+                    moveCursor(lastX, lastY)
+                    HorizonInput.nativeMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), true)
+                    mousePressed = true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val index = event.findPointerIndex(pointerId)
+                    if (index >= 0) {
+                        lastX = event.getX(index)
+                        lastY = event.getY(index)
+                        moveCursor(lastX, lastY)
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (event.actionMasked == MotionEvent.ACTION_CANCEL ||
+                        event.getPointerId(event.actionIndex) == pointerId
+                    ) {
+                        if (event.actionMasked != MotionEvent.ACTION_CANCEL) {
+                            val index = event.findPointerIndex(pointerId)
+                            if (index >= 0) moveCursor(event.getX(index), event.getY(index))
+                        }
+                        if (mousePressed) {
+                            HorizonInput.nativeMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), false)
+                        }
+                        mousePressed = false
+                        pointerId = MotionEvent.INVALID_POINTER_ID
+                    }
+                }
+            }
+            return true
+        }
+
+        override fun cancelPendingActions() {
+            if (mousePressed) {
+                HorizonInput.nativeMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), false)
+            }
+            mousePressed = false
+            pointerId = MotionEvent.INVALID_POINTER_ID
+        }
+    }
     private val turtleTouch = object : TouchEventProcessor {
         private var activeProcessor: TouchEventProcessor? = null
 
@@ -145,7 +202,6 @@ open class HorizonActivity : NativeActivity() {
         CallbackBridge.windowWidth = metrics.widthPixels
         CallbackBridge.windowHeight = metrics.heightPixels
         inGameTouch = InGameEventProcessor(1.4 * (1080f / metrics.heightPixels.coerceAtLeast(1)))
-        inMenuTouch = InGUIEventProcessor()
     }
 
     /** Adds TurtleLauncher's own configurable touch controls above the native game surface. */

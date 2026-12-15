@@ -161,6 +161,10 @@ if "setHostTouchProcessor" not in control_src or "mHostTouchProcessor.processTou
     errors.append("ControlLayout.java: must route blank-surface touch gestures to the engine host")
 if "controls.setHostTouchProcessor(turtleTouch)" not in activity_src:
     errors.append("HorizonActivity.kt: Turtle touch gesture processors are not connected to the overlay")
+if "HorizonInput.nativeCursor(x, y)" not in activity_src or "HorizonInput.nativeMouseButton" not in activity_src:
+    errors.append("HorizonActivity.kt: menu touch taps must reach the native engine in surface coordinates")
+if "InGUIEventProcessor" in activity_src:
+    errors.append("HorizonActivity.kt: native menu touch must not use Java-renderer-scaled cursor coordinates")
 if "controls.loadLayout(null as String?)" not in activity_src:
     errors.append("HorizonActivity.kt: the default layout fallback must disambiguate the Java loadLayout overload")
 if activity_src.count("LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt()") < 2:

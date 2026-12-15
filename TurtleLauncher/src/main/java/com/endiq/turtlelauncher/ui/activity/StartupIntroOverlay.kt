@@ -1,6 +1,5 @@
 package com.endiq.turtlelauncher.ui.activity
 
-import android.app.Activity
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -15,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.endiq.turtlelauncher.R
@@ -22,7 +22,7 @@ import com.endiq.turtlelauncher.context.BrandFont
 
 /** A brief, skippable, native-drawn opening sting. No video player or extra library required. */
 class StartupIntroOverlay(
-    private val activity: Activity,
+    private val activity: AppCompatActivity,
     private val host: ViewGroup,
 ) : DefaultLifecycleObserver {
     private val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

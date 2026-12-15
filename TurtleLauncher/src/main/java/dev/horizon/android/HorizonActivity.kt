@@ -77,6 +77,7 @@ open class HorizonActivity : NativeActivity() {
     }
 
     private var turtleControlLayout: ControlLayout? = null
+    private var originalWorkingDirectory: String? = null
     private lateinit var inGameTouch: InGameEventProcessor
     private val inMenuTouch = object : TouchEventProcessor {
         private var pointerId = MotionEvent.INVALID_POINTER_ID
@@ -245,14 +246,29 @@ open class HorizonActivity : NativeActivity() {
         val cache = cacheDir ?: File(filesDir, "cache").also { it.mkdirs() }
         val lockDir = File(cache, "horizon-world-locks").also { it.mkdirs() }
 
+        // The native client uses its process working directory as --gameDir (world saves,
+        // options.txt and resources). NativeActivity otherwise inherits the launcher's cwd,
+        // which can point outside the selected Minecraft instance and make world creation fail.
+        try {
+            val previousDirectory = Os.readlink("/proc/self/cwd")
+            Os.chdir(gameHome.absolutePath)
+            originalWorkingDirectory = previousDirectory
+            Log.i(TAG, "RustEngine game directory: ${gameHome.absolutePath}")
+        } catch (error: Throwable) {
+            Log.e(TAG, "Could not set RustEngine game directory to ${gameHome.absolutePath}", error)
+        }
+
+        File(gameHome, "logs").mkdirs()
+        File(gameHome, "crash-reports").mkdirs()
         OPTIONAL_ENV_KEYS.forEach(::unsetEnv)
 
         // HYPER_HORIZON_HOME is the embedded host's engine/account home. HORIZON_HOME is the
-        // shared client's game folder, so point it at the selected instance rather than at the
-        // engine's private files. HOME remains the engine home for the native launcher.
+        // selected instance's home for native logs and crash reports. HOME remains the engine
+        // home for the native launcher.
         setEnv(ENV_HOME, engineHome.absolutePath)
         setEnv("HOME", engineHome.absolutePath)
         setEnv("HORIZON_HOME", gameHome.absolutePath)
+        Log.i(TAG, "RustEngine log file: ${File(gameHome, "logs/latest.log").absolutePath}")
         setEnv("XDG_RUNTIME_DIR", cache.absolutePath)
         setEnv(ENV_LOCK_DIR, lockDir.absolutePath)
 
@@ -342,6 +358,14 @@ open class HorizonActivity : NativeActivity() {
             CallbackBridge.setHostInput(null)
         }
         turtleControlLayout = null
+        originalWorkingDirectory?.let { directory ->
+            try {
+                Os.chdir(directory)
+            } catch (error: Throwable) {
+                Log.w(TAG, "Could not restore launcher working directory", error)
+            }
+            originalWorkingDirectory = null
+        }
         super.onDestroy()
     }
 

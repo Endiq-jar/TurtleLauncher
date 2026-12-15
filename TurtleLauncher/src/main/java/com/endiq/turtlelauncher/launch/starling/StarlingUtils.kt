@@ -10,12 +10,6 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.RuntimeOption
 import com.endiq.turtlelauncher.feature.version.Version
 import com.endiq.turtlelauncher.feature.version.VersionConfig
-import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
-import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
-import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
-import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
-import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
-import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.path.PathManager
 import dev.horizon.android.HorizonActivity
@@ -224,20 +218,8 @@ object StarlingUtils {
         }
     }
 
-    /**
-     * Translate the launcher's renderer choice to the graphics API override understood by the
-     * bundled Rust engine. Unknown/plugin renderers deliberately leave Starling's own setting
-     * alone instead of guessing at an API they may not implement.
-     */
-    private fun graphicsApiFor(version: Version): String? = when (version.getRenderer()) {
-        KopperZinkRenderer.getUniqueIdentifier() -> "vulkan"
-        MobileGluesRenderer().getUniqueIdentifier(),
-        GL4ESRenderer.getUniqueIdentifier(),
-        NGGL4ESRenderer.getUniqueIdentifier(),
-        NWRenderer().getUniqueIdentifier(),
-        SFPEWRenderer().getUniqueIdentifier() -> "opengl"
-        else -> null
-    }
+    // RustEngine owns its renderer selection. The Java runtime's renderer setting (GL4ES,
+    // MobileGlues, etc.) is unrelated and must not force RustEngine onto an incompatible API.
 
     private fun startStarlingActivity(context: Context, version: Version, configureIntent: ((Intent) -> Unit)?) {
         var generatedSession: File? = null
@@ -249,7 +231,6 @@ object StarlingUtils {
                 // starts on its built-in placeholder profile regardless of the extras below.
                 putExtra(HorizonActivity.EXTRA_ENGINE_HOME, engineHome(context).absolutePath)
                 putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir.absolutePath)
-                graphicsApiFor(version)?.let { putExtra(HorizonActivity.EXTRA_GRAPHICS_API, it) }
                 // Use the native host-control input mode: Horizon routes its native touch UI
                 // through JNI, so disable that UI and put TurtleLauncher's own ControlLayout above
                 // the native surface instead.

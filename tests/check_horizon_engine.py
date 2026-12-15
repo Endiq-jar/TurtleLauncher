@@ -203,10 +203,8 @@ if "HorizonActivity.EXTRA_HOST_CONTROLS" not in utils_src or "EXTRA_HOST_CONTROL
     errors.append("StarlingUtils.kt: the native host must enable TurtleLauncher's own controls")
 if "EXTRA_CONTROL_LAYOUT_PATH" not in utils_src or "AllSettings.defaultCtrl.getValue()" not in utils_src:
     errors.append("StarlingUtils.kt: pass TurtleLauncher's default control layout to HorizonActivity")
-if "HorizonActivity.EXTRA_GRAPHICS_API" not in utils_src or "graphicsApiFor(version)" not in utils_src:
-    errors.append("StarlingUtils.kt: the selected renderer must be translated to the engine's graphics API")
-if '"vulkan"' not in utils_src or '"opengl"' not in utils_src:
-    errors.append("StarlingUtils.kt: the renderer mapping must cover Vulkan and OpenGL choices")
+if "graphicsApiFor(version)" in utils_src or "HorizonActivity.EXTRA_GRAPHICS_API" in utils_src:
+    errors.append("StarlingUtils.kt: Java renderer choices must not force a RustEngine graphics backend")
 if ('"local"' not in utils_src and "StarlingAccountPolicy.LOCAL" not in utils_src) or '"legacy"' in utils_src:
     errors.append("StarlingUtils.kt: TurtleLauncher's offline account type must be 'local', not 'legacy'")
 
@@ -238,7 +236,13 @@ for env_key in (
 if '"ely", "ely.by" -> "ely"' not in activity_src:
     errors.append("HorizonActivity.kt: Ely.by sessions must keep their native provider type")
 if 'setEnv("HORIZON_HOME", gameHome.absolutePath)' not in activity_src:
-    errors.append("HorizonActivity.kt: the selected instance must be the client game home")
+    errors.append("HorizonActivity.kt: the selected instance must be the native logs/crash home")
+if "Os.chdir(gameHome.absolutePath)" not in activity_src or 'Os.readlink("/proc/self/cwd")' not in activity_src:
+    errors.append("HorizonActivity.kt: the Rust client working directory must be the selected game directory")
+if "Os.chdir(directory)" not in activity_src:
+    errors.append("HorizonActivity.kt: restore the launcher's working directory when the Rust activity exits")
+if 'File(gameHome, "logs/latest.log")' not in activity_src:
+    errors.append("HorizonActivity.kt: logcat must report the native engine log path")
 if 'if (hostControls) "1" else "0"' not in activity_src:
     errors.append("HorizonActivity.kt: host controls must default to 0 for the bare NativeActivity")
 if "Log.d(TAG" in activity_src and "ACCOUNT_TOKEN" in activity_src:

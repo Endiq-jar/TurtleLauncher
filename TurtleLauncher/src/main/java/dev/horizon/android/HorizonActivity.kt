@@ -16,7 +16,10 @@ import java.io.File
 import java.util.UUID
 import net.endiq.launcher.LwjglGlfwKeycode
 import net.endiq.launcher.Tools
+import net.endiq.launcher.customcontrols.ControlData
 import net.endiq.launcher.customcontrols.ControlLayout
+import net.endiq.launcher.customcontrols.keyboard.CharacterSenderStrategy
+import net.endiq.launcher.customcontrols.keyboard.TouchCharInput
 import net.endiq.launcher.customcontrols.mouse.InGameEventProcessor
 import net.endiq.launcher.customcontrols.mouse.TouchEventProcessor
 import org.lwjgl.glfw.CallbackBridge
@@ -77,6 +80,8 @@ open class HorizonActivity : NativeActivity() {
     }
 
     private var turtleControlLayout: ControlLayout? = null
+    private var touchCharInput: TouchCharInput? = null
+    private var menuMouseCaptured = false
     private var originalWorkingDirectory: String? = null
     private lateinit var inGameTouch: InGameEventProcessor
     private val inMenuTouch = object : TouchEventProcessor {
@@ -207,9 +212,32 @@ open class HorizonActivity : NativeActivity() {
 
     /** Adds TurtleLauncher's own configurable touch controls above the native game surface. */
     private fun installTurtleControls() {
+        val keyboardInput = TouchCharInput(this).apply {
+            setCharacterSender(object : CharacterSenderStrategy {
+                override fun sendBackspace() = sendNativeKeyTap(LwjglGlfwKeycode.GLFW_KEY_BACKSPACE.toInt())
+                override fun sendEnter() = sendNativeKeyTap(LwjglGlfwKeycode.GLFW_KEY_ENTER.toInt())
+                override fun sendChar(character: Char) = HorizonInput.nativeText(character.toString())
+            })
+        }
+        touchCharInput = keyboardInput
+        addContentView(keyboardInput, FrameLayout.LayoutParams(1, 1))
+
         val controls = ControlLayout(this)
         controls.setModifiable(false)
         controls.setHostTouchProcessor(turtleTouch)
+        controls.setHostSpecialActionHandler { keyCode, isDown ->
+            when (keyCode) {
+                ControlData.SPECIALBTN_KEYBOARD -> {
+                    if (isDown) keyboardInput.switchKeyboardState()
+                    true
+                }
+                ControlData.SPECIALBTN_VIRTUALMOUSE -> {
+                    if (isDown) toggleNativeMenuMouse()
+                    true
+                }
+                else -> false
+            }
+        }
         val layoutPath = intent?.getStringExtra(EXTRA_CONTROL_LAYOUT_PATH)
         try {
             controls.loadLayout(layoutPath)
@@ -230,6 +258,21 @@ open class HorizonActivity : NativeActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
             ),
         )
+    }
+
+    private fun sendNativeKeyTap(keyCode: Int) {
+        HorizonInput.nativeKey(keyCode, true)
+        HorizonInput.nativeKey(keyCode, false)
+    }
+
+    private fun toggleNativeMenuMouse() {
+        val next = !menuMouseCaptured
+        try {
+            HorizonInput.nativeSetMenuMouseCapture(next, CallbackBridge.mouseX, CallbackBridge.mouseY)
+            menuMouseCaptured = next
+        } catch (error: Throwable) {
+            Log.w(TAG, "RustEngine does not support the host menu-mouse toggle", error)
+        }
     }
 
     private fun setupHorizonHandoffEnvironment() {
@@ -268,6 +311,7 @@ open class HorizonActivity : NativeActivity() {
         setEnv(ENV_HOME, engineHome.absolutePath)
         setEnv("HOME", engineHome.absolutePath)
         setEnv("HORIZON_HOME", gameHome.absolutePath)
+        setEnv("RUST_LOG", "info")
         Log.i(TAG, "RustEngine log file: ${File(gameHome, "logs/latest.log").absolutePath}")
         setEnv("XDG_RUNTIME_DIR", cache.absolutePath)
         setEnv(ENV_LOCK_DIR, lockDir.absolutePath)
@@ -358,6 +402,14 @@ open class HorizonActivity : NativeActivity() {
             CallbackBridge.setHostInput(null)
         }
         turtleControlLayout = null
+        touchCharInput?.disable()
+        touchCharInput = null
+        if (menuMouseCaptured) {
+            runCatching {
+                HorizonInput.nativeSetMenuMouseCapture(false, CallbackBridge.mouseX, CallbackBridge.mouseY)
+            }
+            menuMouseCaptured = false
+        }
         originalWorkingDirectory?.let { directory ->
             try {
                 Os.chdir(directory)

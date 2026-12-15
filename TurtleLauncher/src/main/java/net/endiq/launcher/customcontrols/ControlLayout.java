@@ -45,6 +45,10 @@ import java.util.List;
 
 
 public class ControlLayout extends FrameLayout {
+	public interface HostSpecialActionHandler {
+		boolean onAction(int specialKeyCode, boolean isDown);
+	}
+
 	protected CustomControls mLayout;
 	private ControlInfoData mInfoData;
 	/* Accessible when inside the game by ControlInterface implementations, cached for perf. */
@@ -61,6 +65,7 @@ public class ControlLayout extends FrameLayout {
 	private ControlHandleView mHandleView;
 	private ControlButtonMenuListener mMenuListener;
 	private net.endiq.launcher.customcontrols.mouse.TouchEventProcessor mHostTouchProcessor;
+	private HostSpecialActionHandler mHostSpecialActionHandler;
 	public ActionRow mActionRow = null;
 	public String mLayoutFileName;
 
@@ -513,6 +518,15 @@ public class ControlLayout extends FrameLayout {
 	/** Installs a host-provided pointer processor when this layout overlays a native engine. */
 	public void setHostTouchProcessor(net.endiq.launcher.customcontrols.mouse.TouchEventProcessor processor) {
 		mHostTouchProcessor = processor;
+	}
+
+	/** Routes launcher-only special controls (keyboard/mouse toggles) to a native host. */
+	public void setHostSpecialActionHandler(HostSpecialActionHandler handler) {
+		mHostSpecialActionHandler = handler;
+	}
+
+	public boolean handleHostSpecialAction(int specialKeyCode, boolean isDown) {
+		return mHostSpecialActionHandler != null && mHostSpecialActionHandler.onAction(specialKeyCode, isDown);
 	}
 
 	public void notifyAppMenu() {

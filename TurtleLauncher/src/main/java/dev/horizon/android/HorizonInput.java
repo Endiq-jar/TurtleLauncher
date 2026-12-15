@@ -17,4 +17,5 @@ public final class HorizonInput {
     @Keep public static native void nativeScroll(double x, double y);
     @Keep public static native void nativeText(String text);
     @Keep public static native boolean nativeIsGrabbed();
+    @Keep public static native void nativeSetMenuMouseCapture(boolean enabled, float x, float y);
 }

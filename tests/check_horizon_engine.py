@@ -45,6 +45,7 @@ horizon_installer = java / "dev/horizon/android/HorizonInstaller.kt"
 horizon_input = java / "dev/horizon/android/HorizonInput.java"
 callback_bridge = java / "org/lwjgl/glfw/CallbackBridge.java"
 control_layout = java / "net/endiq/launcher/customcontrols/ControlLayout.java"
+control_button = java / "net/endiq/launcher/customcontrols/buttons/ControlButton.java"
 launch_game = java / "com/endiq/turtlelauncher/launch/LaunchGame.kt"
 launcher_activity = java / "net/endiq/launcher/LauncherActivity.java"
 version_config = java / "com/endiq/turtlelauncher/ui/fragment/VersionConfigFragment.kt"
@@ -157,6 +158,7 @@ if "interface HostInput" not in callback_src or "input.key(keycode, isDown)" not
 if "input.mouseButton(button, isDown)" not in callback_src or "input.cursor(x, y)" not in callback_src:
     errors.append("CallbackBridge.java: custom mouse input must route to the Rust engine host")
 control_src = read(control_layout)
+control_button_src = read(control_button)
 if "setHostTouchProcessor" not in control_src or "mHostTouchProcessor.processTouchEvent(event)" not in control_src:
     errors.append("ControlLayout.java: must route blank-surface touch gestures to the engine host")
 if "controls.setHostTouchProcessor(turtleTouch)" not in activity_src:
@@ -165,6 +167,12 @@ if "HorizonInput.nativeCursor(x, y)" not in activity_src or "HorizonInput.native
     errors.append("HorizonActivity.kt: menu touch taps must reach the native engine in surface coordinates")
 if "InGUIEventProcessor" in activity_src:
     errors.append("HorizonActivity.kt: native menu touch must not use Java-renderer-scaled cursor coordinates")
+if "setHostSpecialActionHandler" not in activity_src or "handleHostSpecialAction" not in control_button_src:
+    errors.append("HorizonActivity.kt: keyboard and virtual-mouse controls must be routed to the native host")
+if "setCharacterSender(object : CharacterSenderStrategy" not in activity_src or "HorizonInput.nativeText(character.toString())" not in activity_src:
+    errors.append("HorizonActivity.kt: the native host must route soft-keyboard text into the Rust engine")
+if "nativeSetMenuMouseCapture" not in input_src:
+    errors.append("HorizonInput.java: the native menu-mouse capture callback is missing")
 if "controls.loadLayout(null as String?)" not in activity_src:
     errors.append("HorizonActivity.kt: the default layout fallback must disambiguate the Java loadLayout overload")
 if activity_src.count("LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt()") < 2:
@@ -243,6 +251,8 @@ if "Os.chdir(directory)" not in activity_src:
     errors.append("HorizonActivity.kt: restore the launcher's working directory when the Rust activity exits")
 if 'File(gameHome, "logs/latest.log")' not in activity_src:
     errors.append("HorizonActivity.kt: logcat must report the native engine log path")
+if 'setEnv("RUST_LOG", "info")' not in activity_src:
+    errors.append("HorizonActivity.kt: enable native Rust info logs for startup/world diagnostics")
 if 'if (hostControls) "1" else "0"' not in activity_src:
     errors.append("HorizonActivity.kt: host controls must default to 0 for the bare NativeActivity")
 if "Log.d(TAG" in activity_src and "ACCOUNT_TOKEN" in activity_src:

@@ -174,8 +174,8 @@ if "setCharacterSender(object : CharacterSenderStrategy" not in activity_src or 
     errors.append("HorizonActivity.kt: the native host must route soft-keyboard text into the Rust engine")
 if "nativeSetMenuMouseCapture" not in input_src:
     errors.append("HorizonInput.java: the native menu-mouse capture callback is missing")
-if "controls.loadBundledDefaultLayout()" not in activity_src or 'LayoutConverter.loadFromAssets(getContext(), "default.json")' not in control_src:
-    errors.append("Rust host must load TurtleLauncher's bundled default.json control layout directly")
+if "controls.loadLayout(layoutPath)" not in activity_src or 'LayoutConverter.loadFromAssets(getContext(), "default.json")' not in control_src:
+    errors.append("Rust host must use TurtleLauncher's global default controls with bundled default.json fallback")
 if activity_src.count("LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt()") < 2:
     errors.append("HorizonActivity.kt: GLFW escape key must be converted from Short to Int for HorizonInput")
 
@@ -210,8 +210,8 @@ if "HorizonActivity.EXTRA_GAME_DIR" not in utils_src:
     errors.append("StarlingUtils.kt: the launch intent must pass the version's game directory")
 if "HorizonActivity.EXTRA_HOST_CONTROLS" not in utils_src or "EXTRA_HOST_CONTROLS, true" not in utils_src:
     errors.append("StarlingUtils.kt: the native host must enable TurtleLauncher's own controls")
-if "EXTRA_CONTROL_LAYOUT_PATH" in utils_src or "AllSettings.defaultCtrl.getValue()" in utils_src:
-    errors.append("StarlingUtils.kt: RustEngine must not inherit a user-selected control layout path")
+if "EXTRA_CONTROL_LAYOUT_PATH" not in utils_src or "AllSettings.defaultCtrl.getValue()" not in utils_src:
+    errors.append("StarlingUtils.kt: pass TurtleLauncher's global default control layout to HorizonActivity")
 if "graphicsApiFor(version)" in utils_src or "HorizonActivity.EXTRA_GRAPHICS_API" in utils_src:
     errors.append("StarlingUtils.kt: Java renderer choices must not force a RustEngine graphics backend")
 if ('"local"' not in utils_src and "StarlingAccountPolicy.LOCAL" not in utils_src) or '"legacy"' in utils_src:

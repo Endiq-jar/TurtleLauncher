@@ -47,6 +47,7 @@ open class HorizonActivity : NativeActivity() {
         const val EXTRA_GAME_DIR = "dev.horizon.android.extra.GAME_DIR"
         const val EXTRA_SESSION_FILE = "dev.horizon.android.extra.SESSION_FILE"
         const val EXTRA_HOST_CONTROLS = "dev.horizon.android.extra.HOST_CONTROLS"
+        const val EXTRA_CONTROL_LAYOUT_PATH = "dev.horizon.android.extra.CONTROL_LAYOUT_PATH"
         const val EXTRA_GRAPHICS_API = "dev.horizon.android.extra.GRAPHICS_API"
         const val EXTRA_ACCOUNT_NAME = "dev.horizon.android.extra.ACCOUNT_NAME"
         const val EXTRA_ACCOUNT_UUID = "dev.horizon.android.extra.ACCOUNT_UUID"
@@ -241,10 +242,12 @@ open class HorizonActivity : NativeActivity() {
         // Horizon does not reliably signal cursor-grab changes on Android. Keep configured
         // touch controls visible rather than making the overlay disappear in active gameplay.
         controls.setHostControlsAlwaysVisible(true)
+        val layoutPath = intent?.getStringExtra(EXTRA_CONTROL_LAYOUT_PATH)
         try {
-            controls.loadBundledDefaultLayout()
+            controls.loadLayout(layoutPath)
         } catch (error: Throwable) {
-            Log.e(TAG, "Could not load TurtleLauncher's bundled default controls", error)
+            Log.w(TAG, "Could not load TurtleLauncher controls; falling back to bundled default.json", error)
+            runCatching { controls.loadLayout(null as String?) }
         }
         controls.setMenuListener {
             HorizonInput.nativeKey(LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt(), true)

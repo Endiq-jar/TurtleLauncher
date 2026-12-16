@@ -79,14 +79,6 @@ public class ControlLayout extends FrameLayout {
 	}
 
 
-	/** Load the install-bundled TurtleLauncher default, ignoring user-selected/global layouts. */
-	public void loadBundledDefaultLayout() throws IOException, JsonSyntaxException {
-		CustomControls layout = LayoutConverter.loadFromAssets(getContext(), "default.json");
-		if (layout == null) throw new IOException("Bundled default control layout could not be loaded");
-		loadLayout(layout);
-		mLayoutFileName = "default";
-	}
-
 	public void loadLayout(String jsonPath) throws IOException, JsonSyntaxException {
 		File jsonFile = jsonPath != null ? new File(jsonPath) : new File(AllSettings.getDefaultCtrl().getValue());
 

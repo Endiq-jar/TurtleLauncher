@@ -6,6 +6,7 @@ import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.mcgui.ProgressLayout
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.RuntimeOption
 import com.endiq.turtlelauncher.feature.version.Version
@@ -234,8 +235,12 @@ object StarlingUtils {
                 // through JNI, so disable that UI and put TurtleLauncher's own ControlLayout above
                 // the native surface instead.
                 putExtra(HorizonActivity.EXTRA_HOST_CONTROLS, true)
-                // HorizonActivity loads TurtleLauncher's bundled assets/default.json directly,
-                // independent of the user's global or per-version control-layout preferences.
+                // Use TurtleLauncher's global default layout (never a per-version override).
+                // ControlLayout falls back to its bundled assets/default.json if this file is absent or invalid.
+                val defaultControlPath = AllSettings.defaultCtrl.getValue()
+                if (defaultControlPath.isNotBlank()) {
+                    putExtra(HorizonActivity.EXTRA_CONTROL_LAYOUT_PATH, File(defaultControlPath).absolutePath)
+                }
                 val account = try {
                     AccountsManager.currentAccount
                 } catch (e: Throwable) {

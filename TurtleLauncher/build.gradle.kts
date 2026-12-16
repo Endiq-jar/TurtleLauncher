@@ -233,8 +233,7 @@ android {
     }
 
     sourceSets["main"].java.srcDirs(generatedTurtleDir)
-    // AGP 9 rejects Provider instances in the legacy SourceSet API. The explicit
-    // prepareDiscordSdk dependencies below produce this known build-directory path.
+    // AGP 9 rejects Provider instances in the legacy SourceSet API; use concrete staging paths.
     sourceSets["main"].jniLibs.srcDir(discordSdkDir.get().dir("jni").asFile)
 
     androidComponents {
@@ -314,7 +313,7 @@ android {
         // there's no further Gradle-level switch for those.
         jniLibs {
             useLegacyPackaging = true
-            pickFirsts += listOf("**/libbytehook.so", "**/libdiscord_partner_sdk.so")
+            pickFirsts += listOf("**/libbytehook.so", "**/libdiscord_partner_sdk.so", "**/libc++_shared.so")
         }
         dex {
             useLegacyPackaging = true

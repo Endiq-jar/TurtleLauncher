@@ -13,11 +13,36 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+
       - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Install Android SDK components required by launcher native libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ] && [ -d "$HOME/Android/Sdk" ]; then SDK_ROOT="$HOME/Android/Sdk"; fi
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "Android sdkmanager not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       # Works whether gradlew lives at the repo root or one level down
       # (e.g. TurtleLauncher/gradlew) - no need to hardcode the layout.
@@ -96,12 +121,18 @@ jobs:
           python3 tests/check_glfw_overlay.py
           python3 tests/check_guest_bootstrap.py
           python3 tests/check_ui_lifecycle_guards.py
+          python3 tests/check_startup_intro.py
+          python3 tests/check_membership.py
+          python3 tests/check_default_controls.py
+          python3 tests/check_brand_font.py
+          python3 tests/check_game_menu_ui.py
           python3 tests/check_performance_defaults.py
           python3 tests/check_horizon_engine.py
           python3 tests/check_jar_sealing.py
           python3 tests/check_social.py
           python3 tests/check_social_reliability.py
           python3 tests/check_version_config.py
+          python3 tests/check_jvm_26.py
           python3 tests/check_discord_presence.py
           python3 tests/check_dual_channel.py
           tests/native/run.sh
@@ -164,6 +195,14 @@ jobs:
           name: TurtleLauncher-unit-test-reports
           path: "**/build/test-results/testDebugUnitTest/*.xml"
           if-no-files-found: warn
+
+      - name: Upload Gradle build log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: TurtleLauncher-gradle-build-log
+          path: /tmp/gradle-build.log
+          if-no-files-found: ignore
 
       # The raw job log is a separate download and can be unreachable from a restricted
       # network, so the errors are repeated as annotations on the run itself.

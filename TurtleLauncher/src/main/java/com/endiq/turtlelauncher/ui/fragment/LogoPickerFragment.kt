@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.net.Uri
@@ -61,7 +63,7 @@ class LogoPickerFragment : FragmentWithAnim(R.layout.fragment_logo_picker) {
                     FileTools.copyFileInBackground(appContext, uri, destPath)
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (!isAdded) return@ended
-                    Toast.makeText(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(requireActivity(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
                     loadData()
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
@@ -101,7 +103,7 @@ class LogoPickerFragment : FragmentWithAnim(R.layout.fragment_logo_picker) {
                 bundled -> R.string.logo_home_icon_changed
                 else -> R.string.logo_home_icon_default
             }
-            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(requireContext(), message, Toast.LENGTH_SHORT).show()
         }
         binding.logoRecycler.adapter = adapter
 

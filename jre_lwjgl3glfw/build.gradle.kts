@@ -48,6 +48,14 @@ val fileDialogBridgeJar by tasks.registering(Jar::class) {
     archiveFileName.set("turtle-filedialogs.jar")
     destinationDirectory.set(file("../TurtleLauncher/src/main/assets/components/lwjgl3/"))
     from(compileFileDialogBridge.flatMap { it.destinationDirectory })
+    manifest {
+        attributes(
+            "Premain-Class" to "com.endiq.turtlelauncher.bridge.GameFileDialogs",
+            "Agent-Class" to "com.endiq.turtlelauncher.bridge.GameFileDialogs",
+            "Can-Redefine-Classes" to "true",
+            "Can-Retransform-Classes" to "true"
+        )
+    }
     doLast {
         file("../TurtleLauncher/src/main/assets/components/lwjgl3/version")
             .writeText(System.currentTimeMillis().toString())

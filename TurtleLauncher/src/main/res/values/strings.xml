@@ -551,7 +551,7 @@
     <string name="redeem_loading">Checking your rewards…</string>
     <string name="redeem_empty_collection">Your collection will appear here after a successful redemption.</string>
     <string name="redeem_working">Checking the bundled campaign list…</string>
-    <string name="redeem_local_notice">Offline mode: codes are public in the app, and rewards are saved only on this device. Device time and saved rewards can be changed or lost.</string>
+    <string name="redeem_local_notice">Offline collection: codes are public and rewards are saved only on this device, so they can be edited or lost. Date-limited codes require internet time verification.</string>
     <string name="membership_cape_applied">%1$s applied. Launch the selected game profile to use it.</string>
     <string name="membership_cape_static_fallback">The static cape was applied. In-game animation requires a compatible Java + Fabric profile; vanilla profiles keep the static texture.</string>
     <string name="membership_cape_java_title">Enable this animated cape in Java Minecraft?</string>

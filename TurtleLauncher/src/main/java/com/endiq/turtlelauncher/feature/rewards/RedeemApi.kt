@@ -7,7 +7,6 @@ import com.google.gson.JsonParser
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeParseException
 import java.util.Locale
 
@@ -56,20 +55,34 @@ object RedeemApi {
         if (!campaign.enabled) {
             throw RedeemException("CAMPAIGN_DISABLED", "This campaign is not active.")
         }
-        val today = try {
-            LocalDate.now(ZoneId.of(campaign.timezone))
-        } catch (e: Exception) {
-            throw RedeemException("BAD_TIMEZONE", "This campaign has an invalid timezone.")
+        val hasDateWindow = campaign.startDate != null || campaign.endDate != null
+        val trustedNow = if (hasDateWindow) {
+            try {
+                TrustedRedeemTime.now()
+            } catch (e: IOException) {
+                throw RedeemException("TIME_UNAVAILABLE", e.localizedMessage ?: "Connect to the internet to verify this campaign date.")
+            }
+        } else {
+            java.time.Instant.now()
         }
-        try {
-            campaign.startDate?.let { if (today.isBefore(LocalDate.parse(it))) {
-                throw RedeemException("NOT_YET_ACTIVE", "This code is not active yet.")
-            } }
-            campaign.endDate?.let { if (today.isAfter(LocalDate.parse(it))) {
-                throw RedeemException("EXPIRED", "This campaign has ended.")
-            } }
-        } catch (e: DateTimeParseException) {
-            throw RedeemException("BAD_CAMPAIGN_DATE", "This campaign has an invalid date.")
+        if (hasDateWindow) {
+            val today = try {
+                TrustedRedeemTime.dateAt(trustedNow, campaign.timezone)
+            } catch (e: Exception) {
+                throw RedeemException("BAD_TIMEZONE", "This campaign has an invalid timezone.")
+            }
+            try {
+                if (!TrustedRedeemTime.isInInclusiveWindow(
+                        trustedNow, campaign.timezone, campaign.startDate, campaign.endDate,
+                    )) {
+                    if (campaign.startDate != null && today.isBefore(LocalDate.parse(campaign.startDate))) {
+                        throw RedeemException("NOT_YET_ACTIVE", "This code is not active yet.")
+                    }
+                    throw RedeemException("EXPIRED", "This campaign has ended.")
+                }
+            } catch (e: DateTimeParseException) {
+                throw RedeemException("BAD_CAMPAIGN_DATE", "This campaign has an invalid date.")
+            }
         }
 
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -78,7 +91,7 @@ object RedeemApi {
         if (owned.has(campaign.rewardId)) {
             throw RedeemException("ALREADY_REDEEMED", "This account has already redeemed that code.")
         }
-        val acquiredAt = java.time.Instant.now().toString()
+        val acquiredAt = trustedNow.toString()
         owned.addProperty(campaign.rewardId, acquiredAt)
         if (!prefs.edit().putString(accountKey, owned.toString()).commit()) {
             throw RedeemException("SAVE_FAILED", "Could not save this reward on this device.")

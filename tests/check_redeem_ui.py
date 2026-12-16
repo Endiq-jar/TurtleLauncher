@@ -33,7 +33,11 @@ assert "binding.redeemCodeButton.setOnClickListener" in fragment
 assert "RedeemApi.redeem(appContext, code)" in fragment
 assert "RedeemApi.collection(appContext)" in fragment
 assert "badges/${reward.artId}.png" in fragment
-assert "redeem_campaigns.json" in api and "LocalDate.now(ZoneId.of" in api
+assert "redeem_campaigns.json" in api and "TrustedRedeemTime.now()" in api
+trusted_time = (MAIN / "java/com/endiq/turtlelauncher/feature/rewards/TrustedRedeemTime.kt").read_text()
+assert 'https://www.google.com/generate_204' in trusted_time
+assert 'https://www.cloudflare.com/cdn-cgi/trace' in trusted_time
+assert "FORCE_NETWORK" in trusted_time and "MAX_SOURCE_SKEW_SECONDS" in trusted_time
 assert "getSharedPreferences(PREFS" in api and "commit()" in api
 assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.id)" in capes
 assert "REDEEM_API_BASE_URL" not in api and "OkHttpClient" not in api

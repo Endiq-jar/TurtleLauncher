@@ -125,24 +125,6 @@ android {
         multiDexEnabled = true //important
         manifestPlaceholders["launcher_name"] = launcherAPPName
 
-        // Redeem service origin is a public deployment setting, not a secret. Claims fail closed
-        // when it is missing; no local/device-clock fallback can mint rewards.
-        val redeemApiUrl = (
-            (project.findProperty("REDEEM_API_BASE_URL") as String?)
-                ?: System.getenv("REDEEM_API_BASE_URL")
-                ?: rootProject.file("local.properties")
-                    .takeIf { it.isFile }
-                    ?.let { localProperties ->
-                        Properties().apply { localProperties.inputStream().use { load(it) } }
-                            .getProperty("REDEEM_API_BASE_URL")
-                    }
-            ).orEmpty().trim().trimEnd('/')
-        buildConfigField(
-            "String",
-            "REDEEM_API_BASE_URL",
-            "\"" + redeemApiUrl.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-        )
-
         // The Gemini API key, baked into BuildConfig so a build can ship with the AI working
         // without the user pasting anything. Read in this order:
         //   1. -PGEMINI_API_KEY=... on the Gradle command line

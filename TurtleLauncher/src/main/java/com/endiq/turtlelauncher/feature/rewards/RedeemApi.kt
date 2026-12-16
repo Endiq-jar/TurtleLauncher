@@ -1,21 +1,21 @@
 package com.endiq.turtlelauncher.feature.rewards
 
-import com.endiq.turtlelauncher.BuildConfig
-import com.endiq.turtlelauncher.feature.accounts.AccountUtils
+import android.content.Context
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager
-import com.endiq.turtlelauncher.utils.path.UrlManager
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import net.endiq.launcher.value.MinecraftAccount
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
-import java.net.URI
+import java.security.MessageDigest
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeParseException
+import java.util.Locale
 
-/** Server-authoritative redeem client. It never grants or persists ownership locally. */
+/**
+ * Offline, device-local campaign redemption. Codes and ownership live in the app asset and
+ * SharedPreferences; this is intentionally not presented as tamper-resistant or account-synced.
+ */
 object RedeemApi {
-    private val jsonType = "application/json; charset=utf-8".toMediaType()
-
     data class Reward(
         val id: String,
         val name: String,
@@ -30,79 +30,128 @@ object RedeemApi {
 
     class RedeemException(val code: String, message: String) : IOException(message)
 
-    fun redeem(code: String): RedeemResult {
-        val normalized = code.trim()
-        require(normalized.isNotEmpty()) { "Enter your redeem code first." }
-        val response = requestWithAccount("POST", "/v1/redeem", JsonObject().apply {
-            addProperty("code", normalized)
-        })
-        val reward = response.getAsJsonObject("reward")?.let(::parseReward)
-            ?: throw RedeemException("INVALID_RESPONSE", "The redeem service returned no reward record.")
-        return RedeemResult(reward, response.get("message")?.asString ?: "${reward.name} unlocked.")
-    }
-
-    fun collection(): List<Reward> {
-        val response = requestWithAccount("GET", "/v1/collection", null)
-        val rewards = response.getAsJsonArray("rewards") ?: return emptyList()
-        return rewards.mapNotNull { item ->
-            item.takeIf { it.isJsonObject }?.asJsonObject?.let { runCatching { parseReward(it) }.getOrNull() }
-        }
-    }
-
-    /** Always rechecks server-owned account rewards before applying a cosmetic locally. */
-    fun ownsCosmetic(cosmeticId: String, expectedType: String = "cape"): Boolean =
-        collection().any { it.type == expectedType && it.cosmeticId == cosmeticId }
-
-    private fun requestWithAccount(method: String, path: String, payload: JsonObject?): JsonObject {
-        val base = BuildConfig.REDEEM_API_BASE_URL.trimEnd('/')
-        if (base.isBlank()) {
-            throw RedeemException("SERVICE_NOT_CONFIGURED", "Redeem service is not configured for this build.")
-        }
-        val uri = runCatching { URI(base) }.getOrElse {
-            throw RedeemException("SERVICE_NOT_CONFIGURED", "Redeem service URL is invalid.")
-        }
-        if (uri.scheme != "https" || uri.host.isNullOrBlank()) {
-            throw RedeemException("INSECURE_SERVICE", "Redeeming requires a configured HTTPS service.")
-        }
-        val account = AccountsManager.currentAccount
-            ?: throw RedeemException("AUTH_REQUIRED", "Sign in with a Microsoft Minecraft account to redeem.")
-        if (!AccountUtils.isMicrosoftAccount(account)) {
-            throw RedeemException("AUTH_REQUIRED", "Redeem codes require a Microsoft Minecraft Java account.")
-        }
-        val token = account.accessToken?.takeIf { it.isNotBlank() && it != "0" }
-            ?: throw RedeemException("AUTH_REQUIRED", "Your Minecraft sign-in has expired. Sign in again.")
-
-        val body = payload?.toString()?.toRequestBody(jsonType)
-        val builder = UrlManager.createRequestBuilder(base + path)
-            .header("Authorization", "Bearer $token")
-            .header("Cache-Control", "no-store")
-            .header("Accept", "application/json")
-        when (method) {
-            "POST" -> builder.post(body ?: "{}".toRequestBody(jsonType))
-            "GET" -> builder.get()
-            else -> throw IllegalArgumentException("Unsupported redeem method")
-        }
-        val request = builder.build()
-        UrlManager.createOkHttpClient().newCall(request).execute().use { response ->
-            val text = response.body?.string().orEmpty()
-            val data = runCatching { JsonParser.parseString(text).asJsonObject }.getOrNull()
-            if (!response.isSuccessful) {
-                val code = data?.get("code")?.takeIf { it.isJsonPrimitive }?.asString ?: "SERVICE_ERROR"
-                val message = data?.get("message")?.takeIf { it.isJsonPrimitive }?.asString
-                    ?: "Redeem service request failed (${response.code})."
-                throw RedeemException(code, message)
-            }
-            return data ?: throw RedeemException("INVALID_RESPONSE", "The redeem service returned invalid data.")
-        }
-    }
-
-    private fun parseReward(json: JsonObject): Reward = Reward(
-        id = json.get("rewardId")?.asString ?: json.get("id")?.asString ?: error("Missing reward ID"),
-        name = json.get("name")?.asString ?: error("Missing reward name"),
-        rarity = json.get("rarity")?.asString ?: "COMMON",
-        type = json.get("type")?.asString ?: "badge",
-        artId = json.get("artId")?.asString ?: error("Missing art ID"),
-        cosmeticId = json.get("cosmeticId")?.takeUnless { it.isJsonNull }?.asString,
-        acquiredAt = json.get("acquiredAt")?.asString ?: "",
+    private data class Campaign(
+        val id: String,
+        val code: String,
+        val rewardId: String,
+        val name: String,
+        val rarity: String,
+        val type: String,
+        val artId: String,
+        val cosmeticId: String?,
+        val startDate: String?,
+        val endDate: String?,
+        val timezone: String,
+        val enabled: Boolean,
     )
+
+    @Synchronized
+    fun redeem(context: Context, value: String): RedeemResult {
+        val code = value.trim().uppercase(Locale.ROOT)
+        if (!Regex("^[A-Z0-9_-]{3,40}$").matches(code)) {
+            throw RedeemException("INVALID_CODE", "That redeem code is not valid.")
+        }
+        val campaign = campaigns(context).firstOrNull { it.code.uppercase(Locale.ROOT) == code }
+            ?: throw RedeemException("INVALID_CODE", "That redeem code is not valid.")
+        if (!campaign.enabled) {
+            throw RedeemException("CAMPAIGN_DISABLED", "This campaign is not active.")
+        }
+        val today = try {
+            LocalDate.now(ZoneId.of(campaign.timezone))
+        } catch (e: Exception) {
+            throw RedeemException("BAD_TIMEZONE", "This campaign has an invalid timezone.")
+        }
+        try {
+            campaign.startDate?.let { if (today.isBefore(LocalDate.parse(it))) {
+                throw RedeemException("NOT_YET_ACTIVE", "This code is not active yet.")
+            } }
+            campaign.endDate?.let { if (today.isAfter(LocalDate.parse(it))) {
+                throw RedeemException("EXPIRED", "This campaign has ended.")
+            } }
+        } catch (e: DateTimeParseException) {
+            throw RedeemException("BAD_CAMPAIGN_DATE", "This campaign has an invalid date.")
+        }
+
+        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val accountKey = ownershipKey()
+        val owned = readOwnership(prefs.getString(accountKey, null))
+        if (owned.has(campaign.rewardId)) {
+            throw RedeemException("ALREADY_REDEEMED", "This account has already redeemed that code.")
+        }
+        val acquiredAt = java.time.Instant.now().toString()
+        owned.addProperty(campaign.rewardId, acquiredAt)
+        if (!prefs.edit().putString(accountKey, owned.toString()).commit()) {
+            throw RedeemException("SAVE_FAILED", "Could not save this reward on this device.")
+        }
+        return RedeemResult(campaign.toReward(acquiredAt), "${campaign.name} unlocked on this device.")
+    }
+
+    fun collection(context: Context): List<Reward> {
+        val owned = readOwnership(
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(ownershipKey(), null),
+        )
+        return campaigns(context).mapNotNull { campaign ->
+            owned.get(campaign.rewardId)?.takeIf { it.isJsonPrimitive }?.asString
+                ?.let(campaign::toReward)
+        }.sortedByDescending { it.acquiredAt }
+    }
+
+    /** Checks the local collection before applying a cosmetic; local files remain user-editable. */
+    fun ownsCosmetic(context: Context, cosmeticId: String, expectedType: String = "cape"): Boolean =
+        collection(context).any { it.type == expectedType && it.cosmeticId == cosmeticId }
+
+    private fun campaigns(context: Context): List<Campaign> = try {
+        val json = context.applicationContext.assets.open("redeem_campaigns.json")
+            .bufferedReader().use { JsonParser.parseReader(it).asJsonArray }
+        json.map { element ->
+            val item = element.asJsonObject
+            fun string(name: String): String? = item.get(name)?.takeUnless { it.isJsonNull }?.asString
+            Campaign(
+                id = string("id") ?: error("missing campaign id"),
+                code = string("code") ?: error("missing campaign code"),
+                rewardId = string("rewardId") ?: error("missing reward ID"),
+                name = string("name") ?: error("missing reward name"),
+                rarity = string("rarity") ?: "COMMON",
+                type = string("type") ?: "badge",
+                artId = string("artId") ?: error("missing artwork ID"),
+                cosmeticId = string("cosmeticId"),
+                startDate = string("startDate"),
+                endDate = string("endDate"),
+                timezone = string("timezone") ?: "Asia/Kolkata",
+                enabled = item.get("enabled")?.asBoolean ?: false,
+            )
+        }
+    } catch (e: Exception) {
+        throw RedeemException("CATALOG_ERROR", "Could not read the bundled redeem catalog.")
+    }
+
+    private fun Campaign.toReward(acquiredAt: String) = Reward(
+        id = rewardId,
+        name = name,
+        rarity = rarity,
+        type = type,
+        artId = artId,
+        cosmeticId = cosmeticId,
+        acquiredAt = acquiredAt,
+    )
+
+    private fun readOwnership(json: String?): JsonObject = runCatching {
+        json?.let { JsonParser.parseString(it).asJsonObject } ?: JsonObject()
+    }.getOrDefault(JsonObject())
+
+    private fun ownershipKey(): String {
+        val account = AccountsManager.currentAccount
+            ?: throw RedeemException("ACCOUNT_REQUIRED", "Select a launcher account to redeem codes.")
+        val profileId = account.profileId?.takeIf {
+            it.isNotBlank() && !it.equals("00000000-0000-0000-0000-000000000000", true)
+        }
+        val identity = profileId ?: account.uniqueUUID
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(identity.lowercase(Locale.ROOT).toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        return "owned_$digest"
+    }
+
+    private const val PREFS = "local_redeem_collection"
 }

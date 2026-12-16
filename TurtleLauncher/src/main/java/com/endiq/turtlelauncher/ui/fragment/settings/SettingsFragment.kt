@@ -174,10 +174,11 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
             return
         }
         val executor = redeemExecutor ?: return
+        val appContext = requireContext().applicationContext
         binding.redeemCodeButton.isEnabled = false
         showRedeemStatus(getString(R.string.redeem_working), success = true)
         redeemTask = executor.submit {
-            val result = runCatching { RedeemApi.redeem(code) }
+            val result = runCatching { RedeemApi.redeem(appContext, code) }
             mainHandler.post {
                 if (!isAdded || view == null) return@post
                 binding.redeemCodeButton.isEnabled = true
@@ -197,8 +198,9 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
 
     private fun loadRewardCollection() {
         val executor = redeemExecutor ?: return
+        val appContext = requireContext().applicationContext
         redeemTask = executor.submit {
-            val result = runCatching { RedeemApi.collection() }
+            val result = runCatching { RedeemApi.collection(appContext) }
             mainHandler.post {
                 if (!isAdded || view == null) return@post
                 result.fold(

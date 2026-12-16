@@ -40,7 +40,7 @@ for path in base_capes:
     assert struct.unpack(">II", path.read_bytes()[16:24]) == (64, 32), path.name
 assert "SkinCapeHistoryStore.recordApplied" in capes
 assert not plans_path.exists(), "capes must no longer be sold or unlocked through a tier picker"
-assert "RedeemApi.ownsCosmetic(cape.id)" in capes
+assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.id)" in capes
 assert "MembershipCapeDialog(" in (main / "java/com/endiq/turtlelauncher/ui/fragment/settings/SettingsFragment.kt").read_text()
 assert "membershipTier" not in (main / "java/com/endiq/turtlelauncher/setting/AllSettings.kt").read_text()
 java_capes = (main / "java/com/endiq/turtlelauncher/feature/membership/JavaAnimatedCapeBridge.kt").read_text()

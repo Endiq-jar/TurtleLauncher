@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static wiring checks for the in-Settings redeem experience and guarded API client."""
+"""Static checks for the offline Settings redemption path and bundled catalog."""
 from pathlib import Path
 import json
 import xml.etree.ElementTree as ET
@@ -13,6 +13,7 @@ strings = {node.attrib["name"]: node.text or "" for node in strings_root.findall
 assert strings["redeem_code_hint"] == "Enter your redeem code..."
 assert strings["redeem_button"] == "Redeem"
 assert strings["redeem_section_description"].strip()
+assert "saved only on this device" in strings["redeem_local_notice"]
 
 layout = ET.parse(MAIN / "res/layout/fragment_settings.xml").getroot()
 ids = {node.attrib.get(ANDROID + "id", "") for node in layout.iter()}
@@ -27,17 +28,23 @@ assert redeem_index < empty_index, "redeem card belongs at the end of Settings c
 
 fragment = (MAIN / "java/com/endiq/turtlelauncher/ui/fragment/settings/SettingsFragment.kt").read_text()
 api = (MAIN / "java/com/endiq/turtlelauncher/feature/rewards/RedeemApi.kt").read_text()
+capes = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
 assert "binding.redeemCodeButton.setOnClickListener" in fragment
-assert "RedeemApi.redeem(code)" in fragment and "RedeemApi.collection()" in fragment
+assert "RedeemApi.redeem(appContext, code)" in fragment
+assert "RedeemApi.collection(appContext)" in fragment
 assert "badges/${reward.artId}.png" in fragment
-assert 'uri.scheme != "https"' in api
-assert '"/v1/redeem"' in api and '"/v1/collection"' in api
-assert "AccountsManager.currentAccount" in api
-assert "isMicrosoftAccount(account)" in api
-assert "SERVICE_NOT_CONFIGURED" in api
+assert "redeem_campaigns.json" in api and "LocalDate.now(ZoneId.of" in api
+assert "getSharedPreferences(PREFS" in api and "commit()" in api
+assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.id)" in capes
+assert "REDEEM_API_BASE_URL" not in api and "OkHttpClient" not in api
 
-catalog = json.loads((ROOT / "backend/redeem_campaigns.json").read_text())
-art = MAIN / "assets/badges"
+catalog_path = MAIN / "assets/redeem_campaigns.json"
+catalog = json.loads(catalog_path.read_text())
+backend_catalog = json.loads((ROOT / "backend/redeem_campaigns.json").read_text())
+assert catalog == backend_catalog, "Android and backend catalog copies must remain identical"
 assert len(catalog) == 52 and len({entry["code"].upper() for entry in catalog}) == 52
-assert all((art / f"{entry['artId']}.png").is_file() for entry in catalog)
-print("Settings redeem UI, HTTPS/account-bound API wiring, and 52 badge assets passed.")
+assert len({entry["rewardId"] for entry in catalog}) == 52
+assert len({entry["artId"] for entry in catalog}) == 52
+assert all(entry["enabled"] for entry in catalog)
+assert all((MAIN / "assets/badges" / f"{entry['artId']}.png").is_file() for entry in catalog)
+print("Offline Settings redemption, device-local ownership, enabled 52-code catalog, and badge assets passed.")

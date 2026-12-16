@@ -35,7 +35,7 @@ object MembershipCapes {
     /** Applies a cape only after a live, account-bound server collection check. Call off the UI thread. */
     fun apply(context: Context, cape: MembershipCape): Result<File> = runCatching {
         require(cape in all) { "Unknown cape design." }
-        require(RedeemApi.ownsCosmetic(cape.id)) { "Redeem this cape before applying it." }
+        require(RedeemApi.ownsCosmetic(context.applicationContext, cape.id)) { "Redeem this cape before applying it." }
         val account = requireNotNull(AccountsManager.currentAccount) { "Add a Minecraft account first." }
         val destination = File(PathManager.DIR_USER_SKIN, "${account.uniqueUUID}_cape.png")
         destination.parentFile?.mkdirs()

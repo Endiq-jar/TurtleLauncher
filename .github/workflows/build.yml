@@ -153,8 +153,6 @@ jobs:
           # GEMINI_API_KEY. Missing secret = empty key = the app falls back to asking the user
           # (the build still succeeds).
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          # Public HTTPS deployment URL; empty builds fail closed and show the service setup hint.
-          REDEEM_API_BASE_URL: ${{ vars.REDEEM_API_BASE_URL }}
           # The launcher's release keystore (endiq-key.jks) is in the repo; this is its
           # password. Without it the build still succeeds, signed with the debug keystore.
           ENDIQ_KEYSTORE_PASSWORD: ${{ secrets.ENDIQ_KEYSTORE_PASSWORD }}

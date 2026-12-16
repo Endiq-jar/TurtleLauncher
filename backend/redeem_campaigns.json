@@ -10,7 +10,6 @@
     "endDate": null,
     "timezone": "Asia/Kolkata",
     "enabled": true,
-    "disabledReason": null,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -25,7 +24,6 @@
     "endDate": "2027-11-01",
     "timezone": "Asia/Kolkata",
     "enabled": true,
-    "disabledReason": null,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -40,7 +38,6 @@
     "endDate": "2027-12-25",
     "timezone": "Asia/Kolkata",
     "enabled": true,
-    "disabledReason": null,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -55,7 +52,6 @@
     "endDate": null,
     "timezone": "Asia/Kolkata",
     "enabled": true,
-    "disabledReason": null,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -69,8 +65,7 @@
     "startDate": "2027-01-01",
     "endDate": "2027-01-01",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -84,8 +79,7 @@
     "startDate": "2027-01-15",
     "endDate": "2027-01-15",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -99,8 +93,7 @@
     "startDate": "2027-01-15",
     "endDate": "2027-01-15",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -114,8 +107,7 @@
     "startDate": "2027-01-23",
     "endDate": "2027-01-23",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -129,8 +121,7 @@
     "startDate": "2027-01-26",
     "endDate": "2027-01-26",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -144,8 +135,7 @@
     "startDate": "2027-02-04",
     "endDate": "2027-02-04",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -159,8 +149,7 @@
     "startDate": "2027-02-06",
     "endDate": "2027-02-06",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "moonlit"
@@ -175,8 +164,7 @@
     "startDate": "2027-02-11",
     "endDate": "2027-02-11",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "sakura"
@@ -191,8 +179,7 @@
     "startDate": "2027-02-14",
     "endDate": "2027-02-14",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "royal"
@@ -207,8 +194,7 @@
     "startDate": "2027-03-06",
     "endDate": "2027-03-06",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -222,8 +208,7 @@
     "startDate": "2027-03-08",
     "endDate": "2027-03-08",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -237,8 +222,7 @@
     "startDate": "2027-03-10",
     "endDate": "2027-03-10",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Tentative date; administrator confirmation required",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -252,8 +236,7 @@
     "startDate": "2027-03-14",
     "endDate": "2027-03-14",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -267,8 +250,7 @@
     "startDate": "2027-03-22",
     "endDate": "2027-03-23",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "prism"
@@ -283,8 +265,7 @@
     "startDate": "2027-04-01",
     "endDate": "2027-04-01",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -298,8 +279,7 @@
     "startDate": "2027-04-07",
     "endDate": "2027-04-07",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -313,8 +293,7 @@
     "startDate": "2027-04-14",
     "endDate": "2027-04-14",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -328,8 +307,7 @@
     "startDate": "2027-04-22",
     "endDate": "2027-04-22",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "verdant"
@@ -344,8 +322,7 @@
     "startDate": "2027-05-01",
     "endDate": "2027-05-01",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -359,8 +336,7 @@
     "startDate": "2027-05-09",
     "endDate": "2027-05-09",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -374,8 +350,7 @@
     "startDate": "2027-05-17",
     "endDate": "2027-05-17",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Tentative date; administrator confirmation required",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -389,8 +364,7 @@
     "startDate": "2027-05-20",
     "endDate": "2027-05-20",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Calendar confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -404,8 +378,7 @@
     "startDate": "2027-06-05",
     "endDate": "2027-06-05",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -419,8 +392,7 @@
     "startDate": "2027-06-08",
     "endDate": "2027-06-08",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "ocean"
@@ -435,8 +407,7 @@
     "startDate": "2027-06-20",
     "endDate": "2027-06-20",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -450,8 +421,7 @@
     "startDate": "2027-06-21",
     "endDate": "2027-06-21",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "aurora"
@@ -466,8 +436,7 @@
     "startDate": "2027-07-05",
     "endDate": "2027-07-05",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -481,8 +450,7 @@
     "startDate": "2027-07-11",
     "endDate": "2027-07-11",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -496,8 +464,7 @@
     "startDate": "2027-07-18",
     "endDate": "2027-07-18",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -511,8 +478,7 @@
     "startDate": "2027-07-20",
     "endDate": "2027-07-20",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -526,8 +492,7 @@
     "startDate": "2027-08-12",
     "endDate": "2027-08-12",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "circuit"
@@ -542,8 +507,7 @@
     "startDate": "2027-08-15",
     "endDate": "2027-08-15",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "crimson"
@@ -558,8 +522,7 @@
     "startDate": "2027-08-25",
     "endDate": "2027-08-26",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -573,8 +536,7 @@
     "startDate": "2027-08-29",
     "endDate": "2027-08-29",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "solar"
@@ -589,8 +551,7 @@
     "startDate": "2027-09-04",
     "endDate": "2027-09-04",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "ember"
@@ -605,8 +566,7 @@
     "startDate": "2027-09-05",
     "endDate": "2027-09-05",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -620,8 +580,7 @@
     "startDate": "2027-09-15",
     "endDate": "2027-09-15",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -635,8 +594,7 @@
     "startDate": "2027-09-21",
     "endDate": "2027-09-21",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -650,8 +608,7 @@
     "startDate": "2027-10-02",
     "endDate": "2027-10-02",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -665,8 +622,7 @@
     "startDate": "2027-10-04",
     "endDate": "2027-10-08",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "nebula"
@@ -681,8 +637,7 @@
     "startDate": "2027-10-09",
     "endDate": "2027-10-09",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -696,8 +651,7 @@
     "startDate": "2027-10-29",
     "endDate": "2027-10-29",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "frost"
@@ -712,8 +666,7 @@
     "startDate": "2027-11-04",
     "endDate": "2027-11-04",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Regional date confirmation required before publication",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "desert"
@@ -728,8 +681,7 @@
     "startDate": "2027-11-14",
     "endDate": "2027-11-14",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -743,8 +695,7 @@
     "startDate": "2027-11-26",
     "endDate": "2027-11-26",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -758,8 +709,7 @@
     "startDate": "2027-12-04",
     "endDate": "2027-12-04",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   },
@@ -773,8 +723,7 @@
     "startDate": "2027-12-24",
     "endDate": "2027-12-24",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "storm"
@@ -789,8 +738,7 @@
     "startDate": "2027-12-31",
     "endDate": "2027-12-31",
     "timezone": "Asia/Kolkata",
-    "enabled": false,
-    "disabledReason": "Pending administrator verification of the 2027 event date and reward window.",
+    "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1
   }

@@ -44,9 +44,8 @@ class RedeemServiceTests(unittest.TestCase):
         self.assertEqual(52, len({item["artId"] for item in entries}))
         self.assertEqual(["1drop1", "halloween27", "Xmas", "NEW2027"], [item["code"] for item in entries[:4]])
         self.assertEqual("Asia/Kolkata", {item["timezone"] for item in entries}.pop())
-        self.assertTrue(all(item["enabled"] for item in entries[:4]))
-        self.assertEqual(48, sum(not item["enabled"] for item in entries))
-        self.assertTrue(all(not item["enabled"] for item in entries[4:]))
+        self.assertTrue(all(item["enabled"] for item in entries))
+        self.assertEqual(0, sum(not item["enabled"] for item in entries))
         cape_rewards = [item for item in entries if item["type"] == "cape"]
         self.assertEqual(15, len(cape_rewards))
         self.assertEqual(15, len({item["cosmeticId"] for item in cape_rewards}))

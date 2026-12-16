@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.activity
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
@@ -119,7 +120,7 @@ class ScreenshotsGalleryActivity : BaseActivity() {
             dialog.show()
         } catch (t: Throwable) {
             Logging.e(TAG, "Could not open screenshot ${item.file.name}", t)
-            Toast.makeText(this, R.string.screenshots_gallery_open_failed, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.screenshots_gallery_open_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -134,7 +135,7 @@ class ScreenshotsGalleryActivity : BaseActivity() {
             startActivity(Intent.createChooser(intent, getString(R.string.generic_share)))
         } catch (t: Throwable) {
             Logging.e(TAG, "Could not share screenshot ${item.file.name}", t)
-            Toast.makeText(this, R.string.screenshots_gallery_share_failed, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.screenshots_gallery_share_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -155,7 +156,7 @@ class ScreenshotsGalleryActivity : BaseActivity() {
                 adapter.removeItem(item)
                 updateEmptyState(adapter.itemCount == 0, adapter.itemCount)
             } else {
-                Toast.makeText(this, R.string.screenshots_gallery_delete_failed, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(this, R.string.screenshots_gallery_delete_failed, Toast.LENGTH_SHORT).show()
             }
         }.onThrowable {
             Logging.e(TAG, "Delete task threw")

@@ -162,6 +162,18 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             R.array.launcher_theme_names, R.array.launcher_theme_values
         ).setRequiresReboot()
 
+        ListSettingsWrapper(
+            context,
+            AllSettings.fontFamily,
+            binding.fontFamilyLayout,
+            binding.fontFamilyTitle,
+            binding.fontFamilyValue,
+            R.array.launcher_font_family_names,
+            R.array.launcher_font_family_values
+        ).setOnItemChangedListener {
+            binding.root.post { activity?.recreate() }
+        }
+
         BaseSettingsWrapper(
             context,
             binding.customBackgroundLayout
@@ -256,6 +268,25 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             AllSettings.acceptPreReleaseUpdates,
             binding.acceptPreReleaseUpdatesLayout,
             binding.acceptPreReleaseUpdates
+        )
+
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoModUpdateCheck,
+            binding.autoModUpdateCheckLayout,
+            binding.autoModUpdateCheck
+        )
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoResourcePackUpdateCheck,
+            binding.autoResourcePackUpdateCheckLayout,
+            binding.autoResourcePackUpdateCheck
+        )
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoShaderPackUpdateCheck,
+            binding.autoShaderPackUpdateCheckLayout,
+            binding.autoShaderPackUpdateCheck
         )
 
         val notificationPermissionRequest = SwitchSettingsWrapper(

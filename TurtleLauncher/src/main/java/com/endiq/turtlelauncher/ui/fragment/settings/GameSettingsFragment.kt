@@ -9,6 +9,7 @@ import android.widget.Toast
 import com.endiq.anim.AnimPlayer
 import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.launch.AutoSettingsOptimizer
 import com.endiq.turtlelauncher.databinding.SettingsFragmentGameBinding
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
@@ -89,6 +90,21 @@ class GameSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragment
             binding.setGameLanguageValue,
             R.array.all_game_language, R.array.all_game_language_value
         )
+
+        binding.applyPerformancePresetLayout.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.game_performance_preset_title)
+                .setMessage(R.string.game_performance_preset_confirm)
+                .setNegativeButton(R.string.generic_close, null)
+                .setPositiveButton(R.string.generic_confirm) { _, _ ->
+                    AutoSettingsOptimizer.apply(requireContext())
+                    com.endiq.turtlelauncher.context.TurtleToast.make(
+                        requireContext(), R.string.game_performance_preset_applied,
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                .show()
+        }
 
     }
 

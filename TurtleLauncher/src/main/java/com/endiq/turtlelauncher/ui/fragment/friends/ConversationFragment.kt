@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment.friends
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -236,6 +237,6 @@ class ConversationFragment : FragmentWithAnim(R.layout.fragment_social_conversat
 
     private fun toast(message: String) {
         if (!isAdded || message.isBlank()) return
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireContext(), message, Toast.LENGTH_SHORT).show()
     }
 }

@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.update
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -43,7 +44,7 @@ class UpdateUtils {
         @JvmStatic
         fun checkDownloadedPackage(context: Context, force: Boolean, ignore: Boolean) {
             if (force && !NetworkUtils.isNetworkAvailable(context)) {
-                Toast.makeText(context, context.getString(R.string.generic_no_network), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, context.getString(R.string.generic_no_network), Toast.LENGTH_SHORT).show()
                 return
             }
 
@@ -111,7 +112,7 @@ class UpdateUtils {
                             if (!ignore) {
                                 runInUIThread {
                                     val nowVersionName = ZHTools.getVersionName()
-                                    Toast.makeText(
+                                    TurtleToast.make(
                                         context,
                                         StringUtils.insertSpace(context.getString(R.string.update_without), nowVersionName),
                                         Toast.LENGTH_SHORT
@@ -215,7 +216,7 @@ class UpdateUtils {
         @JvmStatic
         fun showFailToast(context: Context, resString: String) {
             runInUIThread {
-                Toast.makeText(context, resString, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, resString, Toast.LENGTH_SHORT).show()
             }
         }
 

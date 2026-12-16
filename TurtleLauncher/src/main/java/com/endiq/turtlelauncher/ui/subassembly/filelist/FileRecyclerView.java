@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.subassembly.filelist;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Environment;
@@ -173,7 +174,7 @@ public class FileRecyclerView extends LinearLayout {
             listFileAt(lockPath);
         } else {
             listFileAt(Environment.getExternalStorageDirectory());
-            Toast.makeText(context, R.string.file_does_not_exist, Toast.LENGTH_SHORT).show();
+            TurtleToast.make(context, R.string.file_does_not_exist, Toast.LENGTH_SHORT).show();
         }
     }
 

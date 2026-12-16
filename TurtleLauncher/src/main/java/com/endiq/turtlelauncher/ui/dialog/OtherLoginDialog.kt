@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.dialog
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Context
 import android.os.Bundle
 import android.view.View
@@ -88,7 +89,7 @@ class OtherLoginDialog(
                     val password = passwordEdit.text.toString()
                     if (!checkAccountInformation(email, password)) return
                     if (server.baseUrl.isNullOrEmpty()) {
-                        Toast.makeText(
+                        TurtleToast.make(
                             context,
                             context.getString(R.string.other_login_server_not_empty),
                             Toast.LENGTH_SHORT

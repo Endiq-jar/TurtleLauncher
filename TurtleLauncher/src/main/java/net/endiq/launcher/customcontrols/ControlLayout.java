@@ -1,5 +1,7 @@
 package net.endiq.launcher.customcontrols;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static android.content.Context.INPUT_METHOD_SERVICE;
 import static net.endiq.launcher.Tools.currentDisplayMetrics;
 import static org.lwjgl.glfw.CallbackBridge.isGrabbing;
@@ -43,6 +45,10 @@ import java.util.List;
 
 
 public class ControlLayout extends FrameLayout {
+	public interface HostSpecialActionHandler {
+		boolean onAction(int specialKeyCode, boolean isDown);
+	}
+
 	protected CustomControls mLayout;
 	private ControlInfoData mInfoData;
 	/* Accessible when inside the game by ControlInterface implementations, cached for perf. */
@@ -58,6 +64,8 @@ public class ControlLayout extends FrameLayout {
 	private ActivityResultLauncher<String> mImagePickerLauncher;
 	private ControlHandleView mHandleView;
 	private ControlButtonMenuListener mMenuListener;
+	private net.endiq.launcher.customcontrols.mouse.TouchEventProcessor mHostTouchProcessor;
+	private HostSpecialActionHandler mHostSpecialActionHandler;
 	public ActionRow mActionRow = null;
 	public String mLayoutFileName;
 
@@ -454,6 +462,9 @@ public class ControlLayout extends FrameLayout {
 	@SuppressLint("ClickableViewAccessibility")
 	@Override
 	public boolean onTouchEvent(MotionEvent event) {
+		if (!mModifiable && mHostTouchProcessor != null) {
+			return mHostTouchProcessor.processTouchEvent(event);
+		}
 		if (mModifiable && event.getActionMasked() != MotionEvent.ACTION_UP || mControlPopup == null)
 			return true;
 
@@ -504,6 +515,20 @@ public class ControlLayout extends FrameLayout {
 		this.mMenuListener = menuListener;
 	}
 
+	/** Installs a host-provided pointer processor when this layout overlays a native engine. */
+	public void setHostTouchProcessor(net.endiq.launcher.customcontrols.mouse.TouchEventProcessor processor) {
+		mHostTouchProcessor = processor;
+	}
+
+	/** Routes launcher-only special controls (keyboard/mouse toggles) to a native host. */
+	public void setHostSpecialActionHandler(HostSpecialActionHandler handler) {
+		mHostSpecialActionHandler = handler;
+	}
+
+	public boolean handleHostSpecialAction(int specialKeyCode, boolean isDown) {
+		return mHostSpecialActionHandler != null && mHostSpecialActionHandler.onAction(specialKeyCode, isDown);
+	}
+
 	public void notifyAppMenu() {
 		if(mMenuListener != null) mMenuListener.onClickedMenu();
 	}
@@ -538,7 +563,7 @@ public class ControlLayout extends FrameLayout {
 		infoDialog.setOnConfirmClickListener((fileName, controlInfoData) -> {
 			try {
 				String jsonPath = saveToDirectory(fileName);
-				Toast.makeText(getContext(), getContext().getString(R.string.generic_save) + ": " + jsonPath, Toast.LENGTH_SHORT).show();
+				TurtleToast.make(getContext(), getContext().getString(R.string.generic_save) + ": " + jsonPath, Toast.LENGTH_SHORT).show();
 				if (confirmTask != null) confirmTask.execute();
 			} catch (Throwable th) {
 				Tools.showError(getContext(), th, true);

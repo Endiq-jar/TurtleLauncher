@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.activity
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputFilter
@@ -75,7 +76,7 @@ class ConfigEditorActivity : BaseActivity() {
         if (targetFilePath != null) {
             val targetFile = File(targetFilePath)
             if (!targetFile.isFile) {
-                Toast.makeText(this, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(this, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
                 finish()
                 return
             }
@@ -92,7 +93,7 @@ class ConfigEditorActivity : BaseActivity() {
             ?: VersionsManager.getCurrentVersion()
 
         if (version == null) {
-            Toast.makeText(this, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.dependency_graph_no_version, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -227,14 +228,14 @@ class ConfigEditorActivity : BaseActivity() {
     private fun saveCurrentFile(silent: Boolean = false) {
         val file = currentFile ?: return
         if (readOnly) {
-            if (!silent) Toast.makeText(this, "Read-only preview", Toast.LENGTH_SHORT).show()
+            if (!silent) TurtleToast.make(this, "Read-only preview", Toast.LENGTH_SHORT).show()
             return
         }
         if (silent && !dirty) return
         val ok = runCatching { file.writeText(editorText.text.toString()) }.isSuccess
         if (ok) dirty = false
         if (!silent) {
-            Toast.makeText(this, if (ok) getString(R.string.generic_save) + " ✓" else "Save failed", Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, if (ok) getString(R.string.generic_save) + " ✓" else "Save failed", Toast.LENGTH_SHORT).show()
         }
     }
 

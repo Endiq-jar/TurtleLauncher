@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.subassembly.customcontrols;
 
+import com.endiq.turtlelauncher.context.BrandFont;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
@@ -121,7 +122,7 @@ public class ControlListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
             // Set the text font.
             binding.name.setTextColor(Color.rgb(255, 60, 60));
-            binding.name.setTypeface(null, Typeface.BOLD);
+            binding.name.setTypeface(BrandFont.typeface(context, Typeface.BOLD));
             binding.name.setTextSize(14);
         }
     }
@@ -199,7 +200,7 @@ public class ControlListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         }
 
         private TextView getAInfoTextView(int string, String value) {
-            TextView textView = new TextView(mContext);
+            TextView textView = BrandFont.newTextView(mContext);
             textView.setText(StringUtils.insertSpace(mContext.getString(string), value));
             FlexboxLayout.LayoutParams layoutParams = new FlexboxLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             layoutParams.setMargins(0, 0, (int) Tools.dpToPx(8), 0);

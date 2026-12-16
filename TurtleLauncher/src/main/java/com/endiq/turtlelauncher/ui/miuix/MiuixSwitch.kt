@@ -15,6 +15,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.widget.Switch
+import com.endiq.turtlelauncher.context.BrandFont
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -72,6 +73,7 @@ class MiuixSwitch @JvmOverloads constructor(
         // Suppress stock Switch track/thumb rendering; we draw the Miuix capsule directly.
         super.setTrackDrawable(ColorDrawable(Color.TRANSPARENT))
         super.setThumbDrawable(ColorDrawable(Color.TRANSPARENT))
+        BrandFont.stampTextView(context, this)
         showText = false
         splitTrack = false
         background = null

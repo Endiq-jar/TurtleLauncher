@@ -59,6 +59,7 @@ public class ControlLayout extends FrameLayout {
 	private boolean mModifiable = false;
 	private boolean mIsModified;
 	private boolean mControlVisible = false;
+	private boolean mHostControlsAlwaysVisible = false;
 
 	private EditControlPopup mControlPopup = null;
 	private ActivityResultLauncher<String> mImagePickerLauncher;
@@ -301,8 +302,26 @@ public class ControlLayout extends FrameLayout {
 
 		mControlVisible = isVisible;
 		for(ControlInterface button : getButtonChildren()){
-			button.setVisible(((button.getProperties().displayInGame && isGrabbing()) || (button.getProperties().displayInMenu && !isGrabbing())) && isVisible);
+			button.setVisible(shouldShowControl(button.getProperties(), isGrabbing()));
 		}
+	}
+
+	/**
+	 * Rust's native host may not report Minecraft's mouse-grab state consistently. In host mode,
+	 * keep configured touch controls visible while retaining native grab state for touch routing.
+	 */
+	public void setHostControlsAlwaysVisible(boolean alwaysVisible) {
+		mHostControlsAlwaysVisible = alwaysVisible;
+		setControlVisible(mControlVisible);
+	}
+
+	/** Shared visibility policy for initial layout, explicit visibility changes and grab callbacks. */
+	public boolean shouldShowControl(ControlData properties, boolean grabbing) {
+		if (!mControlVisible) return false;
+		if (mHostControlsAlwaysVisible) {
+			return properties.displayInGame || properties.displayInMenu;
+		}
+		return (properties.displayInGame && grabbing) || (properties.displayInMenu && !grabbing);
 	}
 
 	public void setModifiable(boolean isModifiable) {

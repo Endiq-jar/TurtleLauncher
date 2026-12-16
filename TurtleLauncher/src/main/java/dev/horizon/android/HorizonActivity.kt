@@ -239,6 +239,9 @@ open class HorizonActivity : NativeActivity() {
                 else -> false
             }
         }
+        // Horizon does not reliably signal cursor-grab changes on Android. Keep configured
+        // touch controls visible rather than making the overlay disappear in active gameplay.
+        controls.setHostControlsAlwaysVisible(true)
         val layoutPath = intent?.getStringExtra(EXTRA_CONTROL_LAYOUT_PATH)
         try {
             controls.loadLayout(layoutPath)

@@ -14,6 +14,7 @@ import android.widget.TextView
 import com.endiq.turtlelauncher.context.TurtleToast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.membership.MembershipCapes
 import com.endiq.turtlelauncher.feature.membership.MembershipTier
 import com.endiq.turtlelauncher.feature.membership.JavaAnimatedCapeBridge

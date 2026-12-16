@@ -46,5 +46,10 @@ assert len(catalog) == 52 and len({entry["code"].upper() for entry in catalog}) 
 assert len({entry["rewardId"] for entry in catalog}) == 52
 assert len({entry["artId"] for entry in catalog}) == 52
 assert all(entry["enabled"] for entry in catalog)
+assert {entry["timezone"] for entry in catalog} == {"Pacific/Auckland"}
 assert all((MAIN / "assets/badges" / f"{entry['artId']}.png").is_file() for entry in catalog)
-print("Offline Settings redemption, device-local ownership, enabled 52-code catalog, and badge assets passed.")
+application = (MAIN / "java/net/endiq/launcher/TurtleApplication.java").read_text()
+assert 'TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"))' in application
+jre = (MAIN / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
+assert 'TimeZone.getDefault().getID()' in jre, "Java game process should inherit launcher timezone"
+print("Offline redemption, Pacific/Auckland timezone, enabled 52-code catalog, and badge assets passed.")

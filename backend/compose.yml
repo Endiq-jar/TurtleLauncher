@@ -10,7 +10,7 @@ services:
       REDEEM_HMAC_KEY: "${REDEEM_HMAC_KEY:?Set a random 32+ character HMAC key in the deployment environment}"
       REDEEM_ADMIN_TOKEN: "${REDEEM_ADMIN_TOKEN:?Set a random 32+ character admin token in the deployment environment}"
       REDEEM_DB: /data/redeem.sqlite3
-      REDEEM_TIMEZONE: Asia/Kolkata
+      REDEEM_TIMEZONE: Pacific/Auckland
       REDEEM_TRUSTED_PROXY_CIDRS: 172.30.0.0/24
     volumes:
       - redeem-data:/data

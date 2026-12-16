@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.PrintStream;
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.TimeZone;
 
 
 public class TurtleApplication extends Application {
@@ -31,6 +32,7 @@ public class TurtleApplication extends Application {
 
 	@Override
 	public void onCreate() {
+		applyLauncherTimeZone();
 		// Dark-only launcher. Set the night mode before any Activity, dialog or resource
 		// lookup happens so every window starts from the dark theme and the night colour
 		// resources - no light flash on a light-mode device, no partial theming.
@@ -135,15 +137,22 @@ public class TurtleApplication extends Application {
 	@Override
     protected void attachBaseContext(Context base) {
 		ContextExecutor.setApplication(this);
+		applyLauncherTimeZone();
         super.attachBaseContext(LocaleHelper.Companion.setLocale(base));
     }
 
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+		applyLauncherTimeZone();
 		ContextExecutor.setApplication(this);
 		LocaleHelper.Companion.setLocale(this);
     }
+
+	private static void applyLauncherTimeZone() {
+		// Keep launcher dates and the Java game JVM argument aligned with New Zealand local time.
+		TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"));
+	}
 
 	private static File resolveCrashLogDir() {
 		try {

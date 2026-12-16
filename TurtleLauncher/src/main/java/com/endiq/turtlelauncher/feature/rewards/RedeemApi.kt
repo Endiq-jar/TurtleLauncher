@@ -118,7 +118,7 @@ object RedeemApi {
                 cosmeticId = string("cosmeticId"),
                 startDate = string("startDate"),
                 endDate = string("endDate"),
-                timezone = string("timezone") ?: "Asia/Kolkata",
+                timezone = string("timezone") ?: "Pacific/Auckland",
                 enabled = item.get("enabled")?.asBoolean ?: false,
             )
         }

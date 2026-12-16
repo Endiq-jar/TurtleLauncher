@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 ROOT = Path(__file__).resolve().parent
 CATALOG_PATH = Path(os.environ.get("REDEEM_CATALOG", ROOT / "redeem_campaigns.json"))
 DB_PATH = Path(os.environ.get("REDEEM_DB", ROOT / "redeem.sqlite3"))
-TIMEZONE = os.environ.get("REDEEM_TIMEZONE", "Asia/Kolkata")
+TIMEZONE = os.environ.get("REDEEM_TIMEZONE", "Pacific/Auckland")
 HMAC_KEY = os.environ.get("REDEEM_HMAC_KEY", "")
 ADMIN_TOKEN = os.environ.get("REDEEM_ADMIN_TOKEN", "")
 PORT = int(os.environ.get("PORT", "8787"))

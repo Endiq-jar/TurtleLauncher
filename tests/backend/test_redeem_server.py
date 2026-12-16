@@ -27,7 +27,7 @@ class RedeemServiceTests(unittest.TestCase):
         self.code = json.loads(redeem.CATALOG_PATH.read_text())[0]["code"]
         self.service = redeem.RedeemService(
             account_verifier=lambda token: (token, "Tester"),
-            clock=lambda: datetime(2027, 1, 1, 12, tzinfo=ZoneInfo("Asia/Kolkata")),
+            clock=lambda: datetime(2027, 1, 1, 12, tzinfo=ZoneInfo("Pacific/Auckland")),
         )
 
     def tearDown(self):
@@ -43,7 +43,7 @@ class RedeemServiceTests(unittest.TestCase):
         self.assertEqual(52, len({item["rewardId"] for item in entries}))
         self.assertEqual(52, len({item["artId"] for item in entries}))
         self.assertEqual(["1drop1", "halloween27", "Xmas", "NEW2027"], [item["code"] for item in entries[:4]])
-        self.assertEqual("Asia/Kolkata", {item["timezone"] for item in entries}.pop())
+        self.assertEqual("Pacific/Auckland", {item["timezone"] for item in entries}.pop())
         self.assertTrue(all(item["enabled"] for item in entries))
         self.assertEqual(0, sum(not item["enabled"] for item in entries))
         cape_rewards = [item for item in entries if item["type"] == "cape"]
@@ -67,19 +67,19 @@ class RedeemServiceTests(unittest.TestCase):
         self.assertEqual(52, len(set(artwork)))
 
     def test_inclusive_date_end_boundary_uses_campaign_timezone(self):
-        end = redeem.date_boundary("2027-01-01", True, "Asia/Kolkata")
-        self.assertEqual(datetime(2027, 1, 1, 23, 59, 59, 999999, tzinfo=ZoneInfo("Asia/Kolkata")), end)
+        end = redeem.date_boundary("2027-01-01", True, "Pacific/Auckland")
+        self.assertEqual(datetime(2027, 1, 1, 23, 59, 59, 999999, tzinfo=ZoneInfo("Pacific/Auckland")), end)
 
     def test_start_date_is_inclusive_in_campaign_timezone(self):
         with redeem.connect() as db:
             db.execute("UPDATE campaigns SET start_date='2027-01-15' WHERE code_digest=?",
                        (redeem.code_hash(redeem.normalize_code(self.code)),))
-        current = [datetime(2027, 1, 14, 23, 59, 59, tzinfo=ZoneInfo("Asia/Kolkata"))]
+        current = [datetime(2027, 1, 14, 23, 59, 59, tzinfo=ZoneInfo("Pacific/Auckland"))]
         service = redeem.RedeemService(account_verifier=lambda token: (token, "Tester"), clock=lambda: current[0])
         with self.assertRaises(redeem.ApiError) as caught:
             service.redeem(self.code, "account-one", "127.0.0.1")
         self.assertEqual("NOT_YET_ACTIVE", caught.exception.code)
-        current[0] = datetime(2027, 1, 15, 0, 0, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+        current[0] = datetime(2027, 1, 15, 0, 0, 0, tzinfo=ZoneInfo("Pacific/Auckland"))
         self.assertTrue(service.redeem(self.code, "account-one", "127.0.0.1")["ok"])
 
     def test_claim_persists_and_duplicate_is_rejected(self):

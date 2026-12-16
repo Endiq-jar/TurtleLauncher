@@ -93,7 +93,7 @@ object RedeemApi {
         )
         return campaigns(context).mapNotNull { campaign ->
             owned.get(campaign.rewardId)?.takeIf { it.isJsonPrimitive }?.asString
-                ?.let(campaign::toReward)
+                ?.let { acquiredAt -> campaign.toReward(acquiredAt) }
         }.sortedByDescending { it.acquiredAt }
     }
 

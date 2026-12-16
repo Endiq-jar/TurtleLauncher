@@ -30,6 +30,7 @@ object RedeemApi {
     class RedeemException(val code: String, message: String) : IOException(message)
 
     private data class Campaign(
+        val id: String,
         val code: String,
         val rewardId: String,
         val name: String,
@@ -120,6 +121,7 @@ object RedeemApi {
             val item = element.asJsonObject
             fun string(name: String): String? = item.get(name)?.takeUnless { it.isJsonNull }?.asString
             Campaign(
+                id = string("id") ?: error("missing campaign id"),
                 code = string("code") ?: error("missing campaign code"),
                 rewardId = string("rewardId") ?: error("missing reward ID"),
                 name = string("name") ?: error("missing reward name"),

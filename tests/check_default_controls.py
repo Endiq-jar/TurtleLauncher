@@ -30,6 +30,8 @@ assert "binding.mainControlLayout.toggleControlVisible()" not in main_activity
 
 # Rust host overlays must not disappear when the native engine's grab signal is unavailable.
 assert "controls.setHostControlsAlwaysVisible(true)" in horizon_activity
+assert "controls.loadBundledDefaultLayout()" in horizon_activity
+assert 'LayoutConverter.loadFromAssets(getContext(), "default.json")' in control_layout
 assert "return properties.displayInGame || properties.displayInMenu;" in control_layout
 assert "shouldShowControl(getProperties(), isGrabbing)" in control_interface
 assert "activeProcessor = if (CallbackBridge.isGrabbing()) inGameTouch else inMenuTouch" in horizon_activity

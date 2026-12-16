@@ -34,8 +34,10 @@ assert "RedeemApi.redeem(appContext, code)" in fragment
 assert "RedeemApi.collection(appContext)" in fragment
 assert "badges/${reward.artId}.png" in fragment
 assert "redeem_campaigns.json" in api and "TrustedRedeemTime.now()" in api
-assert 'string("id") ?: error("missing campaign id")' not in api, "bundled campaigns do not require a separate id field"
-assert all("code" in entry and "rewardId" in entry for entry in json.loads((MAIN / "assets/redeem_campaigns.json").read_text()))
+catalog_entries = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
+assert 'string("id") ?: error("missing campaign id")' in api
+assert all("id" in entry and entry["id"] == entry["rewardId"] for entry in catalog_entries)
+assert len({entry["id"] for entry in catalog_entries}) == len(catalog_entries), "campaign IDs must be unique"
 trusted_time = (MAIN / "java/com/endiq/turtlelauncher/feature/rewards/TrustedRedeemTime.kt").read_text()
 assert 'https://www.google.com/generate_204' in trusted_time
 assert 'https://www.cloudflare.com/cdn-cgi/trace' in trusted_time

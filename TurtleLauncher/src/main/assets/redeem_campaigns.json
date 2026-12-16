@@ -11,7 +11,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "badge_blood_moon"
   },
   {
     "code": "halloween27",
@@ -25,7 +26,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "badge_halloween_king"
   },
   {
     "code": "Xmas",
@@ -39,7 +41,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "badge_christmas"
   },
   {
     "code": "NEW2027",
@@ -53,7 +56,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "badge_new_year"
   },
   {
     "code": "NEWDAY2027",
@@ -67,7 +71,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_new_years_day"
   },
   {
     "code": "SANKRANTI27",
@@ -81,7 +86,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_makar_sankranti"
   },
   {
     "code": "GOBIND27",
@@ -95,7 +101,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_guru_gobind_singh_jayanti"
   },
   {
     "code": "NETAJI27",
@@ -109,7 +116,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_netaji_jayanti"
   },
   {
     "code": "REPUBLIC2027",
@@ -123,7 +131,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_republic_day"
   },
   {
     "code": "HOPE2027",
@@ -137,7 +146,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_world_cancer_day"
   },
   {
     "code": "LUNAR2027",
@@ -152,7 +162,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "moonlit"
+    "cosmeticId": "moonlit",
+    "id": "event_lunar_new_year"
   },
   {
     "code": "VASANT27",
@@ -167,7 +178,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "sakura"
+    "cosmeticId": "sakura",
+    "id": "event_vasant_panchami"
   },
   {
     "code": "LOVE2027",
@@ -182,7 +194,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "royal"
+    "cosmeticId": "royal",
+    "id": "event_valentines_day"
   },
   {
     "code": "MAHADEV27",
@@ -196,7 +209,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_maha_shivaratri"
   },
   {
     "code": "WOMEN27",
@@ -210,7 +224,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_womens_day"
   },
   {
     "code": "EIDFITR27",
@@ -224,7 +239,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_eid_al_fitr"
   },
   {
     "code": "PI2027",
@@ -238,7 +254,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_pi_day"
   },
   {
     "code": "HOLI2027",
@@ -253,7 +270,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "prism"
+    "cosmeticId": "prism",
+    "id": "event_holi"
   },
   {
     "code": "FOOLS2027",
@@ -267,7 +285,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_april_fools"
   },
   {
     "code": "UGADI27",
@@ -281,7 +300,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_ugadi"
   },
   {
     "code": "AMBEDKAR27",
@@ -295,7 +315,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_ambedkar_jayanti"
   },
   {
     "code": "EARTH2027",
@@ -310,7 +331,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "verdant"
+    "cosmeticId": "verdant",
+    "id": "event_earth_day"
   },
   {
     "code": "WORKER27",
@@ -324,7 +346,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_workers_day"
   },
   {
     "code": "MOTHER27",
@@ -338,7 +361,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_mothers_day"
   },
   {
     "code": "EIDADHA27",
@@ -352,7 +376,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_eid_al_adha"
   },
   {
     "code": "BUDDHA27",
@@ -366,7 +391,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_buddha_purnima"
   },
   {
     "code": "NATURE27",
@@ -380,7 +406,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_world_environment_day"
   },
   {
     "code": "OCEAN27",
@@ -395,7 +422,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "ocean"
+    "cosmeticId": "ocean",
+    "id": "event_world_oceans_day"
   },
   {
     "code": "FATHER27",
@@ -409,7 +437,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_fathers_day"
   },
   {
     "code": "YOGA2027",
@@ -424,7 +453,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "aurora"
+    "cosmeticId": "aurora",
+    "id": "event_international_yoga_day"
   },
   {
     "code": "RATHYATRA27",
@@ -438,7 +468,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_rath_yatra"
   },
   {
     "code": "HUMANITY27",
@@ -452,7 +483,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_world_population_day"
   },
   {
     "code": "GURUPURNIMA27",
@@ -466,7 +498,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_guru_purnima"
   },
   {
     "code": "CHESS2027",
@@ -480,7 +513,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_international_chess_day"
   },
   {
     "code": "YOUTH2027",
@@ -495,7 +529,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "circuit"
+    "cosmeticId": "circuit",
+    "id": "event_international_youth_day"
   },
   {
     "code": "FREEDOM2027",
@@ -510,7 +545,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "crimson"
+    "cosmeticId": "crimson",
+    "id": "event_indian_independence_day"
   },
   {
     "code": "JANMASHTAMI27",
@@ -524,7 +560,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_krishna_janmashtami"
   },
   {
     "code": "SPORTS27",
@@ -539,7 +576,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "solar"
+    "cosmeticId": "solar",
+    "id": "event_national_sports_day"
   },
   {
     "code": "GANESHA27",
@@ -554,7 +592,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "ember"
+    "cosmeticId": "ember",
+    "id": "event_ganesh_chaturthi"
   },
   {
     "code": "TEACHER27",
@@ -568,7 +607,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_teachers_day"
   },
   {
     "code": "ENGINEER27",
@@ -582,7 +622,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_engineers_day"
   },
   {
     "code": "PEACE2027",
@@ -596,7 +637,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_international_day_of_peace"
   },
   {
     "code": "GANDHI27",
@@ -610,7 +652,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_gandhi_jayanti"
   },
   {
     "code": "NAVRATRI27",
@@ -625,7 +668,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "nebula"
+    "cosmeticId": "nebula",
+    "id": "event_navratri"
   },
   {
     "code": "DUSSEHRA27",
@@ -639,7 +683,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_dussehra"
   },
   {
     "code": "DIWALI2027",
@@ -654,7 +699,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "frost"
+    "cosmeticId": "frost",
+    "id": "event_diwali"
   },
   {
     "code": "CHHATH27",
@@ -669,7 +715,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "desert"
+    "cosmeticId": "desert",
+    "id": "event_chhath_puja"
   },
   {
     "code": "CHILDREN27",
@@ -683,7 +730,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_childrens_day_india"
   },
   {
     "code": "CONSTITUTION27",
@@ -697,7 +745,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_constitution_day_india"
   },
   {
     "code": "NAVY27",
@@ -711,7 +760,8 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_indian_navy_day"
   },
   {
     "code": "XMASEVE27",
@@ -726,7 +776,8 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "cosmeticId": "storm"
+    "cosmeticId": "storm",
+    "id": "event_christmas_eve"
   },
   {
     "code": "COUNTDOWN27",
@@ -740,6 +791,7 @@
     "timezone": "Pacific/Auckland",
     "enabled": true,
     "globalLimit": null,
-    "perAccountLimit": 1
+    "perAccountLimit": 1,
+    "id": "event_new_years_eve"
   }
 ]

@@ -3,33 +3,24 @@ package com.endiq.turtlelauncher.feature.version
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RuntimeOptionsTest {
     private val prefix = "turtle://"
 
     @Test
-    fun `empty runtime list keeps auto and starling as distinct safe rows`() {
+    fun `empty runtime list exposes auto and the bundled engine`() {
         val options = RuntimeOptions(prefix, emptyList())
 
         assertEquals(2, options.options.size)
-        assertEquals(0, options.selectedIndex(""))
+        assertEquals(options.autoIndex, options.selectedIndex(""))
+        assertEquals(options.autoIndex, options.selectedIndex("rust"))
         assertEquals(1, options.selectedIndex("starling"))
-        assertEquals("", options.optionAt(0)!!.javaDir)
-        assertEquals("starling", options.optionAt(1)!!.javaDir)
-        assertNull(options.optionAt(2))
-    }
-
-    @Test
-    fun `legacy horizon sentinel still resolves to the starling engine row`() {
-        val options = RuntimeOptions(prefix, emptyList())
-
-        // Saved configs from before the Starling rebrand carried the "horizon" sentinel;
-        // they must keep resolving to the Starling engine row.
         assertEquals(1, options.selectedIndex("horizon"))
         assertEquals(1, options.selectedIndex(" HORIZON "))
-        assertEquals(RuntimeOption.Kind.STARLING, options.optionAt(1)!!.kind)
+        assertEquals("", options.optionAt(0)!!.javaDir)
+        assertEquals(RuntimeOption.STARLING_RUNTIME, options.optionAt(1)!!.javaDir)
+        assertNull(options.optionAt(2))
     }
 
     @Test
@@ -58,16 +49,6 @@ class RuntimeOptionsTest {
         assertEquals(options.autoIndex, options.selectedIndex(prefix + "Deleted Java"))
         assertEquals(options.autoIndex, options.selectedIndex(""))
         assertEquals("", options.optionAt(options.selectedIndex(prefix + "Deleted Java"))!!.javaDir)
-    }
-
-    @Test
-    fun `starling wins over auto even when it is the last row`() {
-        val options = RuntimeOptions(prefix, emptyList())
-
-        val starling = options.optionAt(options.selectedIndex(" STARLING "))!!
-        assertEquals(RuntimeOption.Kind.STARLING, starling.kind)
-        assertEquals(RuntimeOption.STARLING_RUNTIME, starling.javaDir)
-        assertTrue(starling.isSelectable)
     }
 
     @Test

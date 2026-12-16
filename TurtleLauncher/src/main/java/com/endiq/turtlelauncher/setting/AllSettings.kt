@@ -239,6 +239,7 @@ class AllSettings {
         @JvmStatic val downloadSource           = StringSettingUnit("downloadSource", "default")
         @JvmStatic val maxDownloadThreads       = IntSettingUnit("maxDownloadThreads", 128)
         @JvmStatic val launcherTheme            = StringSettingUnit("launcherTheme", "dark")
+        /** Free-for-now profile tier shown in the subscription/cosmetics hub. */
         /** Launcher language: "system" or a Minecraft-style locale code ("pt_br", "ja_jp", ...)
          *  from R.array.all_game_language_value. See context/LocaleHelper.kt. */
         @JvmStatic val launcherLanguage         = StringSettingUnit("launcherLanguage", "system")
@@ -257,6 +258,10 @@ class AllSettings {
         @JvmStatic val autoDependencyInstall    = BooleanSettingUnit("autoDependencyInstall", true)
         /** Automatically check installed mods for newer Modrinth versions before launch and offer to update them. */
         @JvmStatic val autoModUpdateCheck       = BooleanSettingUnit("autoModUpdateCheck", true)
+        /** Hash-identified Modrinth resource-pack update checks before launch. */
+        @JvmStatic val autoResourcePackUpdateCheck = BooleanSettingUnit("autoResourcePackUpdateCheck", true)
+        /** Hash-identified Modrinth shader-pack update checks before launch. */
+        @JvmStatic val autoShaderPackUpdateCheck = BooleanSettingUnit("autoShaderPackUpdateCheck", true)
         @JvmStatic val performanceHeatmapEnabled = BooleanSettingUnit("performanceHeatmapEnabled", true)
         @JvmStatic val backgroundServiceOptimization = BooleanSettingUnit("backgroundServiceOptimization", true)
 

@@ -3,7 +3,6 @@ package com.endiq.turtlelauncher.context
 import android.app.Activity
 import android.app.Application
 import android.content.Context
-import android.widget.Toast
 import com.endiq.turtlelauncher.task.TaskExecutors
 import net.endiq.launcher.Tools
 import net.endiq.launcher.lifecycle.ContextExecutorTask
@@ -113,7 +112,7 @@ class ContextExecutor {
          */
         @JvmStatic
         fun showToast(resId: Int, duration: Int) {
-            executeTaskWithAllContext { context -> Toast.makeText(context, context.getString(resId), duration).show() }
+            executeTaskWithAllContext { context -> TurtleToast.make(context, context.getString(resId), duration).show() }
         }
 
         /**
@@ -124,7 +123,7 @@ class ContextExecutor {
          */
         @JvmStatic
         fun showToast(string: String, duration: Int) {
-            executeTaskWithAllContext { context -> Toast.makeText(context, string, duration).show() }
+            executeTaskWithAllContext { context -> TurtleToast.make(context, string, duration).show() }
         }
 
         /**

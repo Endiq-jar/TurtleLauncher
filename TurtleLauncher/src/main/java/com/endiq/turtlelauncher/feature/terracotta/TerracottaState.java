@@ -265,7 +265,12 @@ public abstract class TerracottaState {
                 case "host-starting":
                     return new HostStarting(index, state);
                 case "host-ok": {
-                    String code = requireMember(obj, "room", state).getAsString();
+                    // Terracotta's current schema names this field "room"; accept "code"
+                    // too so a backend/schema update cannot turn a successful host into a
+                    // permanently blank invite-code screen.
+                    JsonElement room = obj.get("room");
+                    if (room == null || room.isJsonNull()) room = obj.get("code");
+                    String code = room != null && !room.isJsonNull() ? room.getAsString() : "";
                     int profileIndex = requireMember(obj, "profile_index", state).getAsInt();
                     List<TerracottaProfile> profiles = deserializeProfiles(obj, context, state);
                     return new HostOK(index, state, code, profileIndex, profiles);

@@ -1,0 +1,156 @@
+import concurrent.futures
+import json
+import os
+from email.message import Message
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from backend import redeem_server as redeem
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class RedeemServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.old_db = redeem.DB_PATH
+        self.old_key = redeem.HMAC_KEY
+        self.old_catalog = redeem.CATALOG_PATH
+        redeem.DB_PATH = Path(self.temp.name) / "redeem.sqlite3"
+        redeem.CATALOG_PATH = ROOT / "backend" / "redeem_campaigns.json"
+        redeem.HMAC_KEY = "test-only-hmac-key-that-is-long-enough-123"
+        redeem.init_database()
+        self.code = json.loads(redeem.CATALOG_PATH.read_text())[0]["code"]
+        self.service = redeem.RedeemService(
+            account_verifier=lambda token: (token, "Tester"),
+            clock=lambda: datetime(2027, 1, 1, 12, tzinfo=ZoneInfo("Asia/Kolkata")),
+        )
+
+    def tearDown(self):
+        redeem.DB_PATH = self.old_db
+        redeem.HMAC_KEY = self.old_key
+        redeem.CATALOG_PATH = self.old_catalog
+        self.temp.cleanup()
+
+    def test_seed_catalog_is_exactly_52_unique_codes_and_rewards(self):
+        entries = json.loads(redeem.CATALOG_PATH.read_text())
+        self.assertEqual(52, len(entries))
+        self.assertEqual(52, len({redeem.normalize_code(item["code"]) for item in entries}))
+        self.assertEqual(52, len({item["rewardId"] for item in entries}))
+        self.assertEqual(52, len({item["artId"] for item in entries}))
+        self.assertEqual(["1drop1", "halloween27", "Xmas", "NEW2027"], [item["code"] for item in entries[:4]])
+        self.assertEqual("Asia/Kolkata", {item["timezone"] for item in entries}.pop())
+        self.assertTrue(all(item["enabled"] for item in entries[:4]))
+        self.assertEqual(48, sum(not item["enabled"] for item in entries))
+        self.assertTrue(all(not item["enabled"] for item in entries[4:]))
+        cape_rewards = [item for item in entries if item["type"] == "cape"]
+        self.assertEqual(15, len(cape_rewards))
+        self.assertEqual(15, len({item["cosmeticId"] for item in cape_rewards}))
+
+    def test_old_badge_database_migrates_cape_entitlements_without_losing_claims(self):
+        with redeem.connect() as db:
+            db.execute("UPDATE campaigns SET reward_type='badge', cosmetic_id=NULL WHERE reward_type='cape'")
+            db.execute("ALTER TABLE campaigns DROP COLUMN cosmetic_id")
+        redeem.init_database()
+        with redeem.connect() as db:
+            self.assertEqual(15, db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='cape' AND cosmetic_id IS NOT NULL").fetchone()[0])
+            self.assertEqual(52, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+
+    def test_every_catalog_reward_has_a_distinct_finished_png_badge(self):
+        entries = json.loads(redeem.CATALOG_PATH.read_text())
+        badges = ROOT / "TurtleLauncher" / "src" / "main" / "assets" / "badges"
+        artwork = [(badges / f"{item['artId']}.png").read_bytes() for item in entries]
+        self.assertTrue(all(data.startswith(b"\x89PNG\r\n\x1a\n") for data in artwork))
+        self.assertEqual(52, len(set(artwork)))
+
+    def test_inclusive_date_end_boundary_uses_campaign_timezone(self):
+        end = redeem.date_boundary("2027-01-01", True, "Asia/Kolkata")
+        self.assertEqual(datetime(2027, 1, 1, 23, 59, 59, 999999, tzinfo=ZoneInfo("Asia/Kolkata")), end)
+
+    def test_start_date_is_inclusive_in_campaign_timezone(self):
+        with redeem.connect() as db:
+            db.execute("UPDATE campaigns SET start_date='2027-01-15' WHERE code_digest=?",
+                       (redeem.code_hash(redeem.normalize_code(self.code)),))
+        current = [datetime(2027, 1, 14, 23, 59, 59, tzinfo=ZoneInfo("Asia/Kolkata"))]
+        service = redeem.RedeemService(account_verifier=lambda token: (token, "Tester"), clock=lambda: current[0])
+        with self.assertRaises(redeem.ApiError) as caught:
+            service.redeem(self.code, "account-one", "127.0.0.1")
+        self.assertEqual("NOT_YET_ACTIVE", caught.exception.code)
+        current[0] = datetime(2027, 1, 15, 0, 0, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+        self.assertTrue(service.redeem(self.code, "account-one", "127.0.0.1")["ok"])
+
+    def test_claim_persists_and_duplicate_is_rejected(self):
+        result = self.service.redeem(self.code.lower(), "account-one", "127.0.0.1")
+        self.assertTrue(result["ok"])
+        self.assertEqual(1, len(self.service.collection("account-one")))
+        with self.assertRaises(redeem.ApiError) as caught:
+            self.service.redeem(self.code, "account-one", "127.0.0.1")
+        self.assertEqual("ALREADY_REDEEMED", caught.exception.code)
+
+    def test_cape_entitlement_appears_only_after_server_claim(self):
+        cape = next(item for item in json.loads(redeem.CATALOG_PATH.read_text()) if item["type"] == "cape")
+        with redeem.connect() as db:
+            db.execute("UPDATE campaigns SET enabled=1,start_date=NULL,end_date=NULL WHERE id=?", (cape["rewardId"],))
+        result = self.service.redeem(cape["code"], "cape-account", "127.0.0.1")
+        self.assertEqual(cape["cosmeticId"], result["reward"]["cosmeticId"])
+        self.assertEqual("cape", result["reward"]["type"])
+        self.assertTrue(any(item["cosmeticId"] == cape["cosmeticId"] for item in self.service.collection("cape-account")))
+        self.assertEqual([], self.service.collection("not-the-owner"))
+
+    def test_claim_is_bound_to_verified_profile_and_not_local_account_alias(self):
+        self.service.redeem(self.code, "profile-uuid-one", "127.0.0.1")
+        self.assertEqual([], self.service.collection("profile-uuid-two"))
+
+    def test_expired_campaign_does_not_remove_earned_rewards(self):
+        self.service.redeem(self.code, "account-one", "127.0.0.1")
+        with redeem.connect() as db:
+            db.execute("UPDATE campaigns SET end_date='2026-12-31' WHERE code_digest=?",
+                       (redeem.code_hash(redeem.normalize_code(self.code)),))
+        self.assertEqual(1, len(self.service.collection("account-one")))
+        with self.assertRaises(redeem.ApiError) as caught:
+            self.service.redeem(self.code, "account-two", "127.0.0.2")
+        self.assertEqual("EXPIRED", caught.exception.code)
+
+    def test_concurrent_claims_are_atomic(self):
+        def claim(_):
+            try:
+                return self.service.redeem(self.code, "same-account", "127.0.0.1")["ok"]
+            except redeem.ApiError as error:
+                return error.code
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(executor.map(claim, range(2)))
+        self.assertEqual(1, sum(result is True for result in results))
+        self.assertEqual(1, len(self.service.collection("same-account")))
+
+    def test_forwarded_client_ip_is_trusted_only_from_configured_proxy(self):
+        handler = object.__new__(redeem.Handler)
+        handler.client_address = ("198.51.100.8", 8080)
+        handler.headers = Message()
+        handler.headers["X-Forwarded-For"] = "203.0.113.9"
+        old = os.environ.get("REDEEM_TRUSTED_PROXY_CIDRS")
+        os.environ["REDEEM_TRUSTED_PROXY_CIDRS"] = "172.30.0.0/24"
+        try:
+            self.assertEqual("198.51.100.8", handler._client_source())
+            handler.client_address = ("172.30.0.2", 8080)
+            self.assertEqual("203.0.113.9", handler._client_source())
+        finally:
+            if old is None:
+                os.environ.pop("REDEEM_TRUSTED_PROXY_CIDRS", None)
+            else:
+                os.environ["REDEEM_TRUSTED_PROXY_CIDRS"] = old
+
+    def test_invalid_attempts_remain_rate_limited_after_transaction_rollback(self):
+        with self.assertRaises(redeem.ApiError):
+            self.service.redeem("not-a-real-campaign", "account-one", "192.0.2.4")
+        with redeem.connect() as db:
+            count = db.execute("SELECT COUNT(*) FROM attempts").fetchone()[0]
+        self.assertEqual(1, count)
+
+
+if __name__ == "__main__":
+    unittest.main()

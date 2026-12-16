@@ -52,15 +52,19 @@ object ModAutoMaintenance {
         val skipNetworkChecks = recentlyChecked(version)
         val dependencyEnabled = runCatching { AllSettings.autoDependencyInstall.getValue() }.getOrDefault(true) &&
                 !runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false) && !skipNetworkChecks
-        val updateCheckEnabled = runCatching { AllSettings.autoModUpdateCheck.getValue() }.getOrDefault(true) &&
-                !runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false) && !skipNetworkChecks
+        val networkAllowed = !runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false) && !skipNetworkChecks
+        val updateCheckEnabled = runCatching { AllSettings.autoModUpdateCheck.getValue() }.getOrDefault(true) && networkAllowed
+        val resourcePackUpdatesEnabled = runCatching { AllSettings.autoResourcePackUpdateCheck.getValue() }.getOrDefault(true) && networkAllowed
+        val shaderPackUpdatesEnabled = runCatching { AllSettings.autoShaderPackUpdateCheck.getValue() }.getOrDefault(true) && networkAllowed
         val conflictCheckEnabled = runCatching { AllSettings.modConflictDetection.getValue() }.getOrDefault(true)
 
-        if (!dependencyEnabled && !updateCheckEnabled && !conflictCheckEnabled) {
+        if (!dependencyEnabled && !updateCheckEnabled && !resourcePackUpdatesEnabled &&
+            !shaderPackUpdatesEnabled && !conflictCheckEnabled
+        ) {
             onComplete.run()
             return
         }
-        if (dependencyEnabled || updateCheckEnabled) markChecked(version)
+        if (dependencyEnabled || updateCheckEnabled || resourcePackUpdatesEnabled || shaderPackUpdatesEnabled) markChecked(version)
 
         Task.runTask {
             var dependencyResult: ModDependencyResolver.ResolveResult? = null
@@ -83,6 +87,22 @@ object ModAutoMaintenance {
                     if (updateCheckEnabled) {
                         updates = ModUpdateChecker.checkForUpdates(modInfoList, mcVersion, loader)
                     }
+                }
+                if (mcVersion != null && resourcePackUpdatesEnabled) {
+                    val packs = File(version.getGameDir(), "resourcepacks")
+                        .listFiles { file -> file.isFile && file.extension.equals("zip", true) }
+                        ?.toList().orEmpty()
+                    updates = updates + ModUpdateChecker.checkForFileUpdates(
+                        packs, mcVersion, null, "Resource pack"
+                    )
+                }
+                if (mcVersion != null && shaderPackUpdatesEnabled) {
+                    val shaders = File(version.getGameDir(), "shaderpacks")
+                        .listFiles { file -> file.isFile && file.extension.equals("zip", true) }
+                        ?.toList().orEmpty()
+                    updates = updates + ModUpdateChecker.checkForFileUpdates(
+                        shaders, mcVersion, null, "Shader pack"
+                    )
                 }
                 if (conflictCheckEnabled) {
                     if (modsFolder.isDirectory) {
@@ -154,9 +174,9 @@ object ModAutoMaintenance {
 
     private fun showUpdateAvailableDialog(context: Context, updates: List<ModUpdateChecker.UpdateInfo>) {
         val message = android.text.SpannableStringBuilder().apply {
-            append(context.getString(R.string.mod_update_dialog_header, updates.size))
+            append(context.getString(R.string.content_update_dialog_header, updates.size))
             updates.forEach { update ->
-                append("\n • ")
+                append("\n • ").append(update.contentType).append(" · ")
                 // Highlight each "modName: current → new" entry in green so available
                 // updates stand out clearly against the rest of the dialog text.
                 val entryStart = length
@@ -171,7 +191,7 @@ object ModAutoMaintenance {
         }
 
         TipDialog.Builder(context)
-            .setTitle(R.string.mod_update_dialog_title)
+            .setTitle(R.string.content_update_dialog_title)
             .setMessage(message)
             .setCenterMessage(false)
             .setSelectable(true)
@@ -232,8 +252,8 @@ object ModAutoMaintenance {
         }.ended(TaskExecutors.getAndroidUI()) { result ->
             val (success, failed) = result ?: Pair(0, updates.size)
             TipDialog.Builder(context)
-                .setTitle(R.string.mod_update_dialog_title)
-                .setMessage(context.getString(R.string.mod_update_result_message, success, failed))
+                .setTitle(R.string.content_update_dialog_title)
+                .setMessage(context.getString(R.string.content_update_result_message, success, failed))
                 .setShowCancel(false)
                 .setConfirm(R.string.generic_ok)
                 .showDialog()

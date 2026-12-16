@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.dialog
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.app.Dialog
 import android.os.Bundle
 import android.text.method.LinkMovementMethod
@@ -38,7 +39,7 @@ class ContentDetailsDialog : DialogFragment() {
     }
 
     private fun text(value: CharSequence) {
-        body.addView(TextView(requireContext()).apply {
+        body.addView(BrandFont.newTextView(requireContext()).apply {
             text = value; setTextIsSelectable(true)
             movementMethod = LinkMovementMethod.getInstance()
             setPadding(0, 8, 0, 16)
@@ -81,7 +82,7 @@ class ContentDetailsDialog : DialogFragment() {
                             val versions = data as JsonArray
                             if (versions.size() == 0) text(getString(R.string.content_details_empty))
                             if (versions.size() > 0) {
-                                val changelog = TextView(requireContext()).apply {
+                                val changelog = BrandFont.newTextView(requireContext()).apply {
                                     setTextIsSelectable(true)
                                     movementMethod = LinkMovementMethod.getInstance()
                                 }

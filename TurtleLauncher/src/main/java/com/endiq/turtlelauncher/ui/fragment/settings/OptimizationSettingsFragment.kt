@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -179,7 +181,7 @@ class OptimizationSettingsFragment : AbstractSettingsFragment(R.layout.settings_
                 // Re-run the optimizer with the fresh score. It still respects any
                 // renderer/driver the user chose by hand.
                 AutoSettingsOptimizer.apply(uiContext)
-                android.widget.Toast.makeText(
+                TurtleToast.make(
                     uiContext,
                     R.string.setting_graphics_benchmark_applied,
                     android.widget.Toast.LENGTH_SHORT

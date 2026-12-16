@@ -2,7 +2,7 @@ package com.endiq.turtlelauncher.launch.starling
 
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.mcgui.ProgressLayout
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager
@@ -10,12 +10,7 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.RuntimeOption
 import com.endiq.turtlelauncher.feature.version.Version
 import com.endiq.turtlelauncher.feature.version.VersionConfig
-import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
-import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
-import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
-import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
-import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
-import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.path.PathManager
 import dev.horizon.android.HorizonActivity
 import dev.horizon.android.HorizonInstaller
@@ -198,7 +193,7 @@ object StarlingUtils {
 
     private fun postToast(context: Context, message: String) {
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, message, android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -223,20 +218,8 @@ object StarlingUtils {
         }
     }
 
-    /**
-     * Translate the launcher's renderer choice to the graphics API override understood by the
-     * bundled Rust engine. Unknown/plugin renderers deliberately leave Starling's own setting
-     * alone instead of guessing at an API they may not implement.
-     */
-    private fun graphicsApiFor(version: Version): String? = when (version.getRenderer()) {
-        KopperZinkRenderer.getUniqueIdentifier() -> "vulkan"
-        MobileGluesRenderer().getUniqueIdentifier(),
-        GL4ESRenderer.getUniqueIdentifier(),
-        NGGL4ESRenderer.getUniqueIdentifier(),
-        NWRenderer().getUniqueIdentifier(),
-        SFPEWRenderer().getUniqueIdentifier() -> "opengl"
-        else -> null
-    }
+    // RustEngine owns its renderer selection. The Java runtime's renderer setting (GL4ES,
+    // MobileGlues, etc.) is unrelated and must not force RustEngine onto an incompatible API.
 
     private fun startStarlingActivity(context: Context, version: Version, configureIntent: ((Intent) -> Unit)?) {
         var generatedSession: File? = null
@@ -248,10 +231,16 @@ object StarlingUtils {
                 // starts on its built-in placeholder profile regardless of the extras below.
                 putExtra(HorizonActivity.EXTRA_ENGINE_HOME, engineHome(context).absolutePath)
                 putExtra(HorizonActivity.EXTRA_GAME_DIR, gameDir.absolutePath)
-                graphicsApiFor(version)?.let { putExtra(HorizonActivity.EXTRA_GRAPHICS_API, it) }
-                // TurtleLauncher has no Hyper_Launcher-style control overlay. Keep Starling's
-                // native touch controls enabled unless a caller explicitly supplies its own host.
-                putExtra(HorizonActivity.EXTRA_HOST_CONTROLS, false)
+                // Use the native host-control input mode: Horizon routes its native touch UI
+                // through JNI, so disable that UI and put TurtleLauncher's own ControlLayout above
+                // the native surface instead.
+                putExtra(HorizonActivity.EXTRA_HOST_CONTROLS, true)
+                // RustEngine follows TurtleLauncher's global default controls rather than a
+                // per-version control-layout override.
+                val defaultControlPath = AllSettings.defaultCtrl.getValue()
+                if (defaultControlPath.isNotBlank()) {
+                    putExtra(HorizonActivity.EXTRA_CONTROL_LAYOUT_PATH, File(defaultControlPath).absolutePath)
+                }
 
                 val account = try {
                     AccountsManager.currentAccount

@@ -57,6 +57,21 @@
         <item>dark</item>
     </string-array>
 
+    <string-array name="launcher_font_family_names">
+        <item>@string/setting_font_family_default</item>
+        <item>@string/setting_font_family_sans</item>
+        <item>@string/setting_font_family_condensed</item>
+        <item>@string/setting_font_family_serif</item>
+        <item>@string/setting_font_family_monospace</item>
+    </string-array>
+    <string-array name="launcher_font_family_values">
+        <item>default</item>
+        <item>sans-serif</item>
+        <item>sans-serif-condensed</item>
+        <item>serif</item>
+        <item>monospace</item>
+    </string-array>
+
     <string-array name="animation_enter_names">
         <item>@string/anim_slide_up</item>
         <item>@string/anim_slide_down</item>

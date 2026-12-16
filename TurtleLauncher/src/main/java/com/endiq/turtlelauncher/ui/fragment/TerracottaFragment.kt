@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -335,14 +337,20 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
                 showLoading(if (difficultyRes != 0) "$base\n${getString(difficultyRes)}" else base)
             }
             is TerracottaState.HostOK -> {
+                val code = state.code?.trim().orEmpty()
                 showConnected(
                     title = getString(R.string.terracotta_host_ok_title),
-                    value = state.code ?: "",
+                    value = code.ifBlank { getString(R.string.terracotta_host_code_missing) },
                     players = state.profiles,
                     isHost = true
                 )
-                if (freshHostOk && !state.code.isNullOrBlank()) {
-                    copyToClipboard(state.code, R.string.terracotta_code_copied)
+                if (freshHostOk) {
+                    if (code.isNotBlank()) {
+                        showHostCodeDialog(code)
+                    } else {
+                        Logging.e(TAG, "Terracotta reported host-ok without a room code")
+                        showHostCodeMissingDialog()
+                    }
                 }
             }
             is TerracottaState.GuestOK -> showConnected(
@@ -548,7 +556,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
             binding.joinCodeInput.requestFocus()
             if (!hasShownJoinNotice) {
                 hasShownJoinNotice = true
-                Toast.makeText(requireContext(), R.string.terracotta_join_known_issue, Toast.LENGTH_LONG).show()
+                TurtleToast.make(requireContext(), R.string.terracotta_join_known_issue, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -573,7 +581,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
     private fun onJoinSubmit() {
         val code = binding.joinCodeInput.text?.toString()?.trim().orEmpty()
         if (code.isEmpty() || Terracotta.parseRoomCode(code) == null) {
-            Toast.makeText(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -595,14 +603,37 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
             if (!accepted) {
                 joiningCode = null
                 if (!isAdded || view == null) return@launch
-                Toast.makeText(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireContext(), R.string.terracotta_join_code_invalid, Toast.LENGTH_SHORT).show()
                 setButtonsEnabled(true)
                 renderState(Terracotta.getState())
             }
         }
     }
 
+    private fun showHostCodeDialog(code: String) {
+        val context = context ?: return
+        AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+            .setTitle(R.string.terracotta_host_ok_title)
+            .setMessage(getString(R.string.terracotta_host_code_share_message, code))
+            .setPositiveButton(R.string.terracotta_copy) { _, _ ->
+                copyToClipboard(code, R.string.terracotta_code_copied)
+            }
+            .setNegativeButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun showHostCodeMissingDialog() {
+        val context = context ?: return
+        AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+            .setTitle(R.string.terracotta_host_code_missing_title)
+            .setMessage(R.string.terracotta_host_code_missing_message)
+            .setPositiveButton(R.string.terracotta_export_logs) { _, _ -> exportLogs() }
+            .setNegativeButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun copyConnectedValue() {
+        if (connectedValue.isBlank() || connectedValue == getString(R.string.terracotta_host_code_missing)) return
         val toastRes = if (connectedIsHost) R.string.terracotta_code_copied else R.string.terracotta_address_copied
         copyToClipboard(connectedValue, toastRes)
     }
@@ -610,7 +641,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
     private fun copyToClipboard(value: String, toastRes: Int) {
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText("terracotta", value))
-        Toast.makeText(requireContext(), toastRes, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireContext(), toastRes, Toast.LENGTH_SHORT).show()
     }
 
     private fun playerName(): String =
@@ -624,7 +655,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
                 if (!isAdded || view == null) return@launch
                 val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("terracotta_logs", logs))
-                Toast.makeText(requireContext(), R.string.terracotta_export_logs, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireContext(), R.string.terracotta_export_logs, Toast.LENGTH_SHORT).show()
             }
         }
     }

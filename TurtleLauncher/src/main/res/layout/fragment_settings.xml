@@ -1233,6 +1233,105 @@
 
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/redeem_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:orientation="vertical"
+                android:padding="@dimen/space_m"
+                android:background="@drawable/background_settings_hub_card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_redeem_badge"
+                        android:tint="@color/accent_primary" />
+                    <TextView
+                        android:id="@+id/redeem_section_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:text="@string/redeem_section_title"
+                        android:textColor="@color/turtle_text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:text="@string/redeem_section_description"
+                    android:textColor="@color/turtle_text_secondary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_m"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <com.endiq.turtlelauncher.ui.view.AnimEditText
+                        android:id="@+id/redeem_code_input"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/background_settings_hub_card"
+                        android:hint="@string/redeem_code_hint"
+                        android:imeOptions="actionDone"
+                        android:inputType="textCapCharacters|textNoSuggestions"
+                        android:maxLines="1"
+                        android:paddingHorizontal="@dimen/space_m"
+                        android:selectAllOnFocus="false"
+                        android:textColor="@color/turtle_text_primary"
+                        android:textColorHint="@color/turtle_text_secondary"
+                        android:textSize="14sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/redeem_code_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:minWidth="92dp"
+                        android:text="@string/redeem_button"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/redeem_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/turtle_text_secondary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/redeem_collection_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_m"
+                    android:text="@string/redeem_collection_title"
+                    android:textColor="@color/turtle_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+
+                <GridLayout
+                    android:id="@+id/redeem_collection_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="3"
+                    android:orientation="horizontal"
+                    android:useDefaultMargins="false" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/settings_empty_result"
                 android:layout_width="match_parent"

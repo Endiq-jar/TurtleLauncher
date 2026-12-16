@@ -88,16 +88,15 @@ import java.lang.reflect.Method;
  * our bundled GLFW.class bytecode was compiled against the OLD Descriptor
  * constructor signature. Result: GLFW's static init threw
  *   NoSuchMethodError: org.lwjgl.system.Callback$Descriptor.<init>(...)
- * before it ever reached its System.loadLibrary("pojavexec") call, so the hook
- * never installed - and because the hook never installed, Minecraft's own
- * later NativeLibrariesBootstrap.loadLWJGLSystem() -> Library.<clinit> could no
- * longer locate the (perfectly present) bundled liblwjgl.so either, crashing
- * the whole launch with UnsatisfiedLinkError: Failed to locate library:
- * liblwjgl.so. The fix: load libpojavexec directly via System.loadLibrary
- * below. This is exactly what GLFW.class's static init used to do as a side
- * effect, but doing it directly means we never touch any class from the
- * version-mismatched lwjgl-glfw-classes.jar, so this can't break again just
- * because a future Minecraft version bumps its official LWJGL jar.
+ * ── Dec 2026 NOTE: superseded by GameFileDialogs + LwjglDlopenTransformer ──
+ * Calling System.loadLibrary("pojavexec") and Class.forName("org.lwjgl.sdl.SDLMain")
+ * here on the system classloader bound libpojavexec.so and liblwjgl.so to `app`,
+ * which poisoned child-classloader launches (Fabric KnotClient on MC 26.3+ crashed
+ * in knot//org.lwjgl.system.Library.loadSystem with "already loaded in another
+ * classloader", masked as "Failed to locate library: liblwjgl.so"). GameFileDialogs
+ * now invokes SDL_SetMainReady via libturtlefiledialogs.so and rewrites
+ * DynamicLinkLoader.dlopen in every classloader via -javaagent:turtle-filedialogs.jar,
+ * without touching LWJGL or libpojavexec on the system classloader.
  */
 public class SdlMainReadyBootstrap {
     public static void main(String[] args) throws Exception {
@@ -110,26 +109,11 @@ public class SdlMainReadyBootstrap {
         }
 
         try {
-            // Load libpojavexec directly (see Oct 6 2026 FIX note above) instead of
-            // touching org.lwjgl.glfw.GLFW, which only exists in the bundled,
-            // LWJGL-version-mismatched lwjgl-glfw-classes.jar and threw
-            // NoSuchMethodError against the official lwjgl-3.4.3 classpath entries.
-            System.loadLibrary("pojavexec");
-            System.out.println("TurtleSDL3: guest libpojavexec loaded, LWJGL dlopen hook installed");
+            Class<?> bridge = Class.forName("com.endiq.turtlelauncher.bridge.GameFileDialogs");
+            Method prepare = bridge.getMethod("prepareSdlMainReady");
+            prepare.invoke(null);
         } catch (Throwable t) {
-            System.out.println("TurtleSDL3: could not load libpojavexec (" + t
-                + ") - SDL3 may load as a second, uninitialized instance");
-        }
-
-        try {
-            Class<?> sdlInit = Class.forName("org.lwjgl.sdl.SDLMain");
-            Method setMainReady = sdlInit.getMethod("SDL_SetMainReady");
-            setMainReady.invoke(null);
-        } catch (Throwable t) {
-            // Best effort. If the class/method genuinely isn't present, fall
-            // through and let the real main class's own SDL_Init call fail
-            // with its own error instead of masking it with a reflection
-            // failure here - that keeps the crash log meaningful either way.
+            System.out.println("TurtleSDL3: could not delegate SDL_SetMainReady to GameFileDialogs (" + t + ")");
         }
 
         Class<?> realMain = Class.forName(realMainClass);

@@ -92,6 +92,15 @@
                             android:textStyle="bold"
                             android:textColor="@color/turtle_text_primary" />
 
+                        <ImageView
+                            android:id="@+id/top_bar_equipped_badge"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="4dp"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone"
+                            tools:src="@drawable/ic_redeem_badge"
+                            tools:visibility="visible" />
                     </LinearLayout>
 
                     <TextView

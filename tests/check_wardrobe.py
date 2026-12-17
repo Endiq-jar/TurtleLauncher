@@ -49,6 +49,15 @@ assert '"badges/" + reward.getArtId() + ".png"' in adapter
 assert 'android:id="@+id/equipped_badge"' in (MAIN / "res/layout/item_account_manager.xml").read_text()
 assert account_row is not None
 
+home_layout = (MAIN / "res/layout/fragment_launcher.xml").read_text()
+home_fragment = (MAIN / "java/net/endiq/launcher/fragments/MainMenuFragment.java").read_text()
+assert 'android:id="@+id/top_bar_equipped_badge"' in home_layout
+assert home_layout.index("top_bar_minecraft_name") < home_layout.index("top_bar_equipped_badge")
+assert "refreshEquippedBadge(account)" in home_fragment
+assert "EquippedBadgeStore.equippedReward(requireContext(), account)" in home_fragment
+assert 'open("badges/" + reward.getArtId() + ".png")' in home_fragment
+assert "refreshAccountButton();" in home_fragment.split("public void onResume()", 1)[1].split("private void refreshStatistics", 1)[0]
+
 account_detail = ET.parse(MAIN / "res/layout/view_account_detail.xml").getroot()
 ns = {"android": "http://schemas.android.com/apk/res/android"}
 play = account_detail.find(".//*[@android:id='@+id/detail_play']", ns)

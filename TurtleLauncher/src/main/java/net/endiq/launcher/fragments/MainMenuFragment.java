@@ -6,6 +6,8 @@ import com.endiq.turtlelauncher.utils.anim.TurtleTransitions;
 import static com.endiq.turtlelauncher.event.single.RefreshVersionsEvent.MODE.END;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -45,6 +47,8 @@ import com.endiq.turtlelauncher.ui.fragment.VersionsListFragment;
 import com.endiq.turtlelauncher.ui.subassembly.version.VersionManagerDropdown;
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager;
 import com.endiq.turtlelauncher.feature.log.Logging;
+import com.endiq.turtlelauncher.feature.rewards.EquippedBadgeStore;
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi;
 import com.endiq.turtlelauncher.utils.skin.SkinLoader;
 
 import androidx.core.content.ContextCompat;
@@ -194,6 +198,7 @@ public class MainMenuFragment extends FragmentWithAnim {
     public void onResume() {
         super.onResume();
         if (binding == null) return;
+        refreshAccountButton();
         refreshLastGameLog();
         populateFeaturePlugins();
     }
@@ -351,6 +356,7 @@ public class MainMenuFragment extends FragmentWithAnim {
             ? getString(R.string.main_nav_account)
             : (account.username == null || account.username.trim().isEmpty()
                 ? "Player" : account.username));
+        refreshEquippedBadge(account);
         if (account == null) {
             binding.topBarAccountButton.setImageTintList(
                 ContextCompat.getColorStateList(requireContext(), R.color.turtle_text_secondary));
@@ -364,6 +370,27 @@ public class MainMenuFragment extends FragmentWithAnim {
             );
         } catch (Exception e) {
             Logging.e("MainMenuFragment", "Failed to load avatar.", e);
+        }
+    }
+
+    private void refreshEquippedBadge(MinecraftAccount account) {
+        binding.topBarEquippedBadge.setVisibility(View.GONE);
+        binding.topBarEquippedBadge.setImageDrawable(null);
+        if (account == null) return;
+
+        try {
+            RedeemApi.Reward reward = EquippedBadgeStore.equippedReward(requireContext(), account);
+            if (reward == null) return;
+            try (java.io.InputStream input = requireContext().getAssets()
+                    .open("badges/" + reward.getArtId() + ".png")) {
+                Bitmap bitmap = BitmapFactory.decodeStream(input);
+                if (bitmap == null) return;
+                binding.topBarEquippedBadge.setImageBitmap(bitmap);
+                binding.topBarEquippedBadge.setContentDescription(reward.getName());
+                binding.topBarEquippedBadge.setVisibility(View.VISIBLE);
+            }
+        } catch (Exception e) {
+            Logging.e("MainMenuFragment", "Failed to load the equipped account badge.", e);
         }
     }
 

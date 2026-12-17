@@ -178,7 +178,12 @@ object AutoSettingsOptimizer {
         if (AllSettings.lastAutoPerformanceProfile.getValue() != snapshot) {
             AllSettings.lastAutoPerformanceProfile.put(snapshot).save()
         }
-        Logging.i(TAG, "Sustainable auto profile: RAM=${appliedRam}MB, thermal capped=$throttled; manual overrides preserved")
+        Logging.i(
+            TAG,
+            "Sustainable auto profile: RAM=${appliedRam}MB, render=${AllSettings.resolutionRatio.getValue()}%, " +
+                "GPU=${GraphicsTuning.gpuFamily(profile.gpuName)}, benchmark=${profile.benchmarkScore ?: "not run"}, " +
+                "thermal capped=$throttled; manual overrides preserved"
+        )
     }
 
     private fun presetAdjustedRam(context: Context, baseline: Int): Int {

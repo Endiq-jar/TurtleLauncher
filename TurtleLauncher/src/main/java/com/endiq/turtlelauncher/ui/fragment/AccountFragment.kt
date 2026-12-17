@@ -167,7 +167,10 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 com.endiq.turtlelauncher.ui.dialog.WardrobeDialog(
                     requireActivity() as androidx.appcompat.app.AppCompatActivity,
                     account,
-                    onBadgeEquipped = { updateAccountDetail() },
+                    onBadgeEquipped = {
+                        updateAccountDetail()
+                        mAccountAdapter.notifyDataSetChanged()
+                    },
                 ).show()
             }
         })
@@ -198,7 +201,10 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                     com.endiq.turtlelauncher.ui.dialog.WardrobeDialog(
                         requireActivity() as androidx.appcompat.app.AppCompatActivity,
                         account,
-                        onBadgeEquipped = { updateAccountDetail() },
+                        onBadgeEquipped = {
+                            updateAccountDetail()
+                            mAccountAdapter.notifyDataSetChanged()
+                        },
                     ).show()
                 }
             }
@@ -354,7 +360,9 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             detailUuid.text = account.uniqueUUID
             val equippedBadgeId = EquippedBadgeStore.get(requireContext(), account)
             val equippedBadge = runCatching {
-                RedeemApi.collection(requireContext()).firstOrNull { it.id == equippedBadgeId && it.type == "badge" }
+                RedeemApi.collection(requireContext(), account).firstOrNull {
+                    it.id == equippedBadgeId && it.type.equals("badge", ignoreCase = true)
+                }
             }.getOrNull()
             if (equippedBadge == null) {
                 detailBadge.visibility = View.GONE

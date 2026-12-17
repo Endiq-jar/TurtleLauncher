@@ -9,6 +9,7 @@ import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import java.util.Locale
+import net.endiq.launcher.value.MinecraftAccount
 
 /**
  * Offline, device-local campaign redemption. Codes and ownership live in the app asset and
@@ -100,9 +101,16 @@ object RedeemApi {
     }
 
     fun collection(context: Context): List<Reward> {
+        val account = AccountsManager.currentAccount
+            ?: throw RedeemException("ACCOUNT_REQUIRED", "Select a launcher account to view rewards.")
+        return collection(context, account)
+    }
+
+    /** Reads a particular account's local collection; used by account rows and the wardrobe. */
+    fun collection(context: Context, account: MinecraftAccount): List<Reward> {
         val owned = readOwnership(
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(ownershipKey(), null),
+                .getString(ownershipKey(account), null),
         )
         return campaigns(context).mapNotNull { campaign ->
             owned.get(campaign.rewardId)?.takeIf { it.isJsonPrimitive }?.asString
@@ -156,6 +164,10 @@ object RedeemApi {
     private fun ownershipKey(): String {
         val account = AccountsManager.currentAccount
             ?: throw RedeemException("ACCOUNT_REQUIRED", "Select a launcher account to redeem codes.")
+        return ownershipKey(account)
+    }
+
+    private fun ownershipKey(account: MinecraftAccount): String {
         val profileId = account.profileId?.takeIf {
             it.isNotBlank() && !it.equals("00000000-0000-0000-0000-000000000000", true)
         }

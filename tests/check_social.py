@@ -280,6 +280,10 @@ lan_fragment_text = lan_fragment.read_text()
 lan_state_text = lan_state.read_text()
 if "showHostCodeDialog(code)" not in lan_fragment_text or "terracotta_host_code_share_message" not in lan_fragment_text:
     errors.append("TerracottaFragment.kt: show the generated host invite code in a visible success dialog")
+if '.setPositiveButton(R.string.terracotta_copy)' not in lan_fragment_text or "copyToClipboard(code, R.string.terracotta_code_copied)" not in lan_fragment_text:
+    errors.append("TerracottaFragment.kt: the host-code dialog must offer a working Copy action")
+if "lastHostCodeDialogCode" not in lan_fragment_text:
+    errors.append("TerracottaFragment.kt: show the code if it arrives after the initial HostOK state")
 if "showHostCodeMissingDialog()" not in lan_fragment_text or "exportLogs()" not in lan_fragment_text:
     errors.append("TerracottaFragment.kt: explain and export diagnostics when host-ok has no invite code")
 if 'obj.get("room")' not in lan_state_text or 'obj.get("code")' not in lan_state_text:

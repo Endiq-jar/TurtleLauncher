@@ -72,10 +72,11 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
     private var currentGroup: Group? = null
     private var connectedValue: String = ""
     private var connectedIsHost: Boolean = false
+    private var lastHostCodeDialogCode: String? = null
 
-    /** Class of the last rendered state - distinguishes "just became HostOK" (auto-copy the
-     *  invite code once, like Zalith Launcher 2 does) from the player-profile re-emissions
-     *  of an already-live HostOK room, which must not re-fire that side effect. */
+    /** Class of the last rendered state distinguishes a new HostOK transition from profile
+     *  re-emissions. [lastHostCodeDialogCode] separately lets us show the share dialog if a
+     *  successful state initially arrives without its code and the code appears afterward. */
     private var lastStateClass: Class<*>? = null
 
     private var terracottaReady = false
@@ -316,6 +317,7 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
     private fun renderState(state: TerracottaState.Ready?) {
         val freshHostOk = state is TerracottaState.HostOK && lastStateClass != TerracottaState.HostOK::class.java
         lastStateClass = state?.javaClass
+        if (state !is TerracottaState.HostOK) lastHostCodeDialogCode = null
 
         // The watchdog only ever needs to be running while we're in one of the two
         // hosting-in-progress states - start it on entry, and let armHostWatchdog's own
@@ -344,13 +346,12 @@ class TerracottaFragment : FragmentWithAnim(R.layout.fragment_terracotta) {
                     players = state.profiles,
                     isHost = true
                 )
-                if (freshHostOk) {
-                    if (code.isNotBlank()) {
-                        showHostCodeDialog(code)
-                    } else {
-                        Logging.e(TAG, "Terracotta reported host-ok without a room code")
-                        showHostCodeMissingDialog()
-                    }
+                if (code.isNotBlank() && code != lastHostCodeDialogCode) {
+                    lastHostCodeDialogCode = code
+                    showHostCodeDialog(code)
+                } else if (freshHostOk && code.isBlank()) {
+                    Logging.e(TAG, "Terracotta reported host-ok without a room code")
+                    showHostCodeMissingDialog()
                 }
             }
             is TerracottaState.GuestOK -> showConnected(

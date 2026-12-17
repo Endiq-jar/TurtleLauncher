@@ -1332,6 +1332,12 @@
     <string name="account_skin_button">Skin</string>
     <string name="account_cape_button">Cape</string>
     <string name="account_wardrobe">Wardrobe</string>
+    <string name="wardrobe_badges" translatable="false">Badges</string>
+    <string name="wardrobe_badges_equipped" translatable="false">Badges · %1$s</string>
+    <string name="wardrobe_badge_none" translatable="false">No badge equipped</string>
+    <string name="wardrobe_badge_empty" translatable="false">You have no earned badges yet. Redeem a code in Settings to unlock one.</string>
+    <string name="wardrobe_badge_equipped" translatable="false">Badge equipped: %1$s</string>
+    <string name="wardrobe_badge_equip_failed" translatable="false">Could not save the equipped badge.</string>
 
     <!-- Music -->
     <string name="music_title">Music</string>

@@ -4,6 +4,7 @@ import com.endiq.turtlelauncher.context.TurtleToast
 
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.annotation.SuppressLint
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -41,6 +42,8 @@ import com.endiq.turtlelauncher.feature.accounts.LocalAccountUtils.Companion.che
 import com.endiq.turtlelauncher.feature.accounts.LocalAccountUtils.Companion.openDialog
 import com.endiq.turtlelauncher.feature.accounts.OtherLoginHelper
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.feature.rewards.EquippedBadgeStore
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.feature.login.OtherLoginApi
 import com.endiq.turtlelauncher.feature.login.Servers
 import com.endiq.turtlelauncher.feature.login.Servers.Server
@@ -163,7 +166,8 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             override fun onWardrobeOpen(account: MinecraftAccount) {
                 com.endiq.turtlelauncher.ui.dialog.WardrobeDialog(
                     requireActivity() as androidx.appcompat.app.AppCompatActivity,
-                    account
+                    account,
+                    onBadgeEquipped = { updateAccountDetail() },
                 ).show()
             }
         })
@@ -193,7 +197,8 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 AccountsManager.currentAccount?.let { account ->
                     com.endiq.turtlelauncher.ui.dialog.WardrobeDialog(
                         requireActivity() as androidx.appcompat.app.AppCompatActivity,
-                        account
+                        account,
+                        onBadgeEquipped = { updateAccountDetail() },
                     ).show()
                 }
             }
@@ -313,6 +318,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 detailName.text = null
                 detailType.text = null
                 detailUuid.text = null
+                detailBadge.visibility = View.GONE
                 skinPreviewView?.onPause()
                 return
             }
@@ -346,6 +352,24 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             detailName.text = account.username
             detailType.text = AccountUtils.getAccountTypeName(requireContext(), account)
             detailUuid.text = account.uniqueUUID
+            val equippedBadgeId = EquippedBadgeStore.get(requireContext(), account)
+            val equippedBadge = runCatching {
+                RedeemApi.collection(requireContext()).firstOrNull { it.id == equippedBadgeId && it.type == "badge" }
+            }.getOrNull()
+            if (equippedBadge == null) {
+                detailBadge.visibility = View.GONE
+            } else {
+                runCatching {
+                    requireContext().assets.open("badges/${equippedBadge.artId}.png").use { stream ->
+                        detailBadge.setImageBitmap(BitmapFactory.decodeStream(stream))
+                    }
+                    detailBadge.contentDescription = equippedBadge.name
+                    detailBadge.visibility = View.VISIBLE
+                }.onFailure { error ->
+                    Logging.e(TAG, "Could not display the equipped reward badge.", error)
+                    detailBadge.visibility = View.GONE
+                }
+            }
         }
     }
 

@@ -17,6 +17,7 @@ assert 'RedeemApi.collection(activity).filter { it.type.equals("badge", ignoreCa
 assert 'activity.assets.open("badges/$artId.png")' in wardrobe
 assert "EquippedBadgeStore.set(activity, account, rewardId)" in wardrobe
 assert "wardrobe_badges_equipped" in wardrobe
+assert "TurtleToast.make" in wardrobe and "Toast.makeText(" not in wardrobe
 assert "onBadgeEquipped?.invoke()" in wardrobe
 account_fragment = (MAIN / "java/com/endiq/turtlelauncher/ui/fragment/AccountFragment.kt").read_text()
 assert "onBadgeEquipped = { updateAccountDetail() }" in account_fragment

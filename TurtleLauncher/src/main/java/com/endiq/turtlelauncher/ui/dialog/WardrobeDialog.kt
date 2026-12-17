@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.databinding.DialogWardrobeBinding
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.rewards.EquippedBadgeStore
@@ -139,12 +140,12 @@ class WardrobeDialog(
                     onBadgeEquipped?.invoke()
                     if (rewardId != null) {
                         val badgeName = ownedBadges.firstOrNull { it.id == rewardId }?.name.orEmpty()
-                        Toast.makeText(activity, activity.getString(R.string.wardrobe_badge_equipped, badgeName), Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(activity, activity.getString(R.string.wardrobe_badge_equipped, badgeName), Toast.LENGTH_SHORT).show()
                     }
                     picker?.dismiss()
                 } catch (error: Throwable) {
                     Logging.e("WardrobeDialog", "Could not equip badge.", error)
-                    Toast.makeText(activity, R.string.wardrobe_badge_equip_failed, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(activity, R.string.wardrobe_badge_equip_failed, Toast.LENGTH_SHORT).show()
                 }
             }
             dialogContent.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {

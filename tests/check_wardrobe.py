@@ -32,12 +32,14 @@ assert "editor.commit()" in store and 'return "account_$digest"' in store
 # equipped reward for that specific account (not only the currently selected one).
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
 badge_dir = MAIN / "assets/badges"
-assert len({item["artId"] for item in catalog}) == len(catalog) == 52
+assert len({item["artId"] for item in catalog}) == len(catalog) == 71
 for item in catalog:
     art = badge_dir / f'{item["artId"]}.png'
     data = art.read_bytes()
     assert data[:8] == bytes.fromhex("89504e470d0a1a0a"), f"Invalid badge PNG: {art.name}"
-    assert struct.unpack(">II", data[16:24]) == (256, 256), f"Unexpected badge dimensions: {art.name}"
+    dimensions = struct.unpack(">II", data[16:24])
+    expected_dimensions = (64, 32) if item["artId"].startswith("cape_") else (256, 256)
+    assert dimensions == expected_dimensions, f"Unexpected badge dimensions: {art.name}"
 
 adapter = (MAIN / "java/com/endiq/turtlelauncher/ui/subassembly/account/AccountAdapter.java").read_text()
 account_row = ET.parse(MAIN / "res/layout/item_account_manager.xml").getroot()

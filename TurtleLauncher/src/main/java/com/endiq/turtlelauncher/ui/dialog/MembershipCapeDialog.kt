@@ -19,7 +19,7 @@ import com.endiq.turtlelauncher.feature.membership.MembershipCapes
 import com.endiq.turtlelauncher.feature.membership.JavaAnimatedCapeBridge
 import com.endiq.turtlelauncher.feature.version.VersionsManager
 
-/** Shows server-owned capes only; applying one rechecks the account's server collection. */
+/** Shows capes unlocked by redeemed campaign codes for the selected account. */
 class MembershipCapeDialog(
     private val activity: AppCompatActivity,
     private val ownedCosmeticIds: Set<String>,
@@ -77,8 +77,8 @@ class MembershipCapeDialog(
             list.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 bottomMargin = dp(7)
             })
-            if (cape.animatedPreview) animatePreview(preview, cape.id)
-            else loadFrame(preview, cape.id)
+            if (cape.animatedPreview) animatePreview(preview, cape.assetBasePath)
+            else loadFrame(preview, cape.assetPath)
         }
 
         val scroll = ScrollView(activity).apply { addView(list) }
@@ -94,7 +94,7 @@ class MembershipCapeDialog(
     private lateinit var dialog: AlertDialog
 
     private fun applyCape(cape: com.endiq.turtlelauncher.feature.membership.MembershipCape) {
-        TurtleToast.make(activity, "Verifying cape ownership…", android.widget.Toast.LENGTH_SHORT).show()
+        TurtleToast.make(activity, "Checking redeemed cape…", android.widget.Toast.LENGTH_SHORT).show()
         Thread({
             val applied = MembershipCapes.apply(activity.applicationContext, cape)
             activity.runOnUiThread {
@@ -152,9 +152,9 @@ class MembershipCapeDialog(
             .show()
     }
 
-    private fun loadFrame(view: ImageView, asset: String) {
+    private fun loadFrame(view: ImageView, assetPath: String) {
         runCatching {
-            activity.assets.open("membership_capes/$asset.png").use { BitmapFactory.decodeStream(it) }
+            activity.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
         }.getOrNull()?.let(view::setImageBitmap)
     }
 

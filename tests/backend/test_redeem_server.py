@@ -36,19 +36,32 @@ class RedeemServiceTests(unittest.TestCase):
         redeem.CATALOG_PATH = self.old_catalog
         self.temp.cleanup()
 
-    def test_seed_catalog_is_exactly_52_unique_codes_and_rewards(self):
+    def test_seed_catalog_is_exactly_71_unique_codes_and_rewards(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
-        self.assertEqual(52, len(entries))
-        self.assertEqual(52, len({redeem.normalize_code(item["code"]) for item in entries}))
-        self.assertEqual(52, len({item["rewardId"] for item in entries}))
-        self.assertEqual(52, len({item["artId"] for item in entries}))
+        self.assertEqual(71, len(entries))
+        self.assertEqual(71, len({redeem.normalize_code(item["code"]) for item in entries}))
+        self.assertEqual(71, len({item["rewardId"] for item in entries}))
+        self.assertEqual(71, len({item["artId"] for item in entries}))
         self.assertEqual(["1drop1", "halloween27", "Xmas", "NEW2027"], [item["code"] for item in entries[:4]])
         self.assertEqual("Pacific/Auckland", {item["timezone"] for item in entries}.pop())
         self.assertTrue(all(item["enabled"] for item in entries))
         self.assertEqual(0, sum(not item["enabled"] for item in entries))
         cape_rewards = [item for item in entries if item["type"] == "cape"]
-        self.assertEqual(15, len(cape_rewards))
-        self.assertEqual(15, len({item["cosmeticId"] for item in cape_rewards}))
+        self.assertEqual(34, len(cape_rewards))
+        self.assertEqual(34, len({item["cosmeticId"] for item in cape_rewards}))
+
+    def test_existing_52_campaign_database_adds_capes_without_resetting_claims(self):
+        self.service.redeem(self.code, "account-one", "127.0.0.1")
+        with redeem.connect() as db:
+            db.execute("DELETE FROM campaigns WHERE id LIKE 'cape_reward_%'")
+            self.assertEqual(52, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+        redeem.init_database()
+        with redeem.connect() as db:
+            self.assertEqual(71, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+        self.assertEqual(1, len(self.service.collection("account-one")))
+        code = next(item["code"] for item in json.loads(redeem.CATALOG_PATH.read_text())
+                    if item.get("cosmeticId") == "skinmc_148953")
+        self.assertTrue(self.service.redeem(code, "account-two", "127.0.0.1")["ok"])
 
     def test_old_badge_database_migrates_cape_entitlements_without_losing_claims(self):
         with redeem.connect() as db:
@@ -56,15 +69,15 @@ class RedeemServiceTests(unittest.TestCase):
             db.execute("ALTER TABLE campaigns DROP COLUMN cosmetic_id")
         redeem.init_database()
         with redeem.connect() as db:
-            self.assertEqual(15, db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='cape' AND cosmetic_id IS NOT NULL").fetchone()[0])
-            self.assertEqual(52, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+            self.assertEqual(34, db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='cape' AND cosmetic_id IS NOT NULL").fetchone()[0])
+            self.assertEqual(71, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
 
     def test_every_catalog_reward_has_a_distinct_finished_png_badge(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
         badges = ROOT / "TurtleLauncher" / "src" / "main" / "assets" / "badges"
         artwork = [(badges / f"{item['artId']}.png").read_bytes() for item in entries]
         self.assertTrue(all(data.startswith(b"\x89PNG\r\n\x1a\n") for data in artwork))
-        self.assertEqual(52, len(set(artwork)))
+        self.assertEqual(71, len(set(artwork)))
 
     def test_inclusive_date_end_boundary_uses_campaign_timezone(self):
         end = redeem.date_boundary("2027-01-01", True, "Pacific/Auckland")

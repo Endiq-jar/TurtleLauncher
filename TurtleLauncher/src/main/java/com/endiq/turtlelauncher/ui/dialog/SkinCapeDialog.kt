@@ -29,7 +29,6 @@ import com.endiq.turtlelauncher.feature.accounts.AccountUtils
 import com.endiq.turtlelauncher.feature.skin.LittleSkinGalleryApi
 import com.endiq.turtlelauncher.feature.skin.SkinUploader
 import com.endiq.turtlelauncher.utils.ZHTools
-import com.endiq.turtlelauncher.feature.skin.BundledCapeGallery
 import com.endiq.turtlelauncher.feature.skin.SkinCapeHistoryStore
 import com.endiq.turtlelauncher.feature.skin.TurtleSkinServer
 import com.endiq.turtlelauncher.setting.AllSettings
@@ -328,8 +327,7 @@ class SkinCapeDialog(
         val entry: SkinCapeHistoryStore.HistoryEntry?,
         val isDefault: Boolean,
         val label: String,
-        val bitmap: Bitmap?,
-        val bundledCapeAsset: String? = null
+        val bitmap: Bitmap?
     )
 
     private fun setupGallerySection() {
@@ -353,19 +351,6 @@ class SkinCapeDialog(
                 context.assets.open("steve.png").use { BitmapFactory.decodeStream(it) }
             }.onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load bundled default skin", e) }.getOrNull()
             items += GalleryDisplayItem(null, true, context.getString(R.string.skin_cape_gallery_default_label), defaultBitmap)
-        } else {
-            BundledCapeGallery.capes.forEach { cape ->
-                val bitmap = runCatching {
-                    context.assets.open(cape.assetPath).use { BitmapFactory.decodeStream(it) }
-                }.onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load bundled cape ${cape.id}", e) }.getOrNull()
-                if (bitmap != null) items += GalleryDisplayItem(
-                    entry = null,
-                    isDefault = false,
-                    label = cape.title,
-                    bitmap = bitmap,
-                    bundledCapeAsset = cape.assetPath,
-                )
-            }
         }
         SkinCapeHistoryStore.loadHistory(mode).forEach { entry ->
             val bitmap = runCatching {
@@ -392,24 +377,15 @@ class SkinCapeDialog(
         showProgress(true)
         Task.runTask {
             destFile.parentFile?.mkdirs()
-            when {
-                item.isDefault -> {
-                    context.assets.open("steve.png").use { input ->
-                        FileOutputStream(destFile).use { out -> input.copyTo(out) }
-                    }
-                    // No need to record the bundled default into history - it's already a permanent gallery tile.
+            if (item.isDefault) {
+                context.assets.open("steve.png").use { input ->
+                    FileOutputStream(destFile).use { out -> input.copyTo(out) }
                 }
-                item.bundledCapeAsset != null -> {
-                    context.assets.open(item.bundledCapeAsset).use { input ->
-                        FileOutputStream(destFile).use { out -> input.copyTo(out) }
-                    }
-                    SkinCapeHistoryStore.recordApplied(mode, destFile, item.label)
-                }
-                else -> {
-                    val entry = requireNotNull(item.entry)
-                    SkinCapeHistoryStore.thumbFile(mode, entry).copyTo(destFile, overwrite = true)
-                    SkinCapeHistoryStore.recordApplied(mode, destFile, item.label)
-                }
+                // No need to record the bundled default into history - it's already a permanent gallery tile.
+            } else {
+                val entry = requireNotNull(item.entry)
+                SkinCapeHistoryStore.thumbFile(mode, entry).copyTo(destFile, overwrite = true)
+                SkinCapeHistoryStore.recordApplied(mode, destFile, item.label)
             }
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->

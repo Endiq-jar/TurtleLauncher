@@ -7,8 +7,16 @@ import com.endiq.turtlelauncher.feature.skin.SkinCapeHistoryStore
 import com.endiq.turtlelauncher.utils.path.PathManager
 import java.io.File
 
-/** Original, locally bundled cape textures. The designs use distinct palettes and motifs. */
-data class MembershipCape(val id: String, val title: String, val animatedPreview: Boolean = false)
+/** Reward-gated cape textures. Each design is available only after its redeem code is claimed. */
+data class MembershipCape(
+    val id: String,
+    val title: String,
+    val animatedPreview: Boolean = false,
+    val assetDirectory: String = "membership_capes",
+) {
+    val assetPath: String get() = "$assetDirectory/$id.png"
+    val assetBasePath: String get() = "$assetDirectory/$id"
+}
 
 object MembershipCapes {
     val all: List<MembershipCape> = listOf(
@@ -27,19 +35,38 @@ object MembershipCapes {
         MembershipCape("storm", "Stormfront"),
         MembershipCape("solar", "Solar Flare"),
         MembershipCape("moonlit", "Moonlit Atlas"),
+        MembershipCape("skinmc_148953", "SkinMC Cape 148953", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_161945", "SkinMC Cape 161945", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_166449", "SkinMC Cape 166449", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_174360", "SkinMC Cape 174360", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_174369", "SkinMC Cape 174369", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_174371", "SkinMC Cape 174371", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_174625", "SkinMC Cape 174625", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_174714", "SkinMC Cape 174714", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_174722", "SkinMC Cape 174722", assetDirectory = "bundled_capes"),
+        MembershipCape("skinmc_174724", "SkinMC Cape 174724", assetDirectory = "bundled_capes"),
+        MembershipCape("legacy_22923c6e", "Legacy Cape 22923c6e", assetDirectory = "bundled_capes"),
+        MembershipCape("aurora_free", "Aurora Free", assetDirectory = "bundled_capes"),
+        MembershipCape("community_bd645038", "Community Cape bd645038", assetDirectory = "bundled_capes"),
+        MembershipCape("crafter_twitchcon", "Crafter TwitchCon", assetDirectory = "bundled_capes"),
+        MembershipCape("millionth_customer", "Millionth Customer Lucky", assetDirectory = "bundled_capes"),
+        MembershipCape("moonlight_trail", "Moonlight Trail", assetDirectory = "bundled_capes"),
+        MembershipCape("snow_man", "Snow Man", assetDirectory = "bundled_capes"),
+        MembershipCape("black_spade", "Black Spade", assetDirectory = "bundled_capes"),
+        MembershipCape("warden", "Warden", assetDirectory = "bundled_capes"),
     )
 
     fun available(ownedCosmeticIds: Set<String>): List<MembershipCape> =
         all.filter { it.id in ownedCosmeticIds }
 
-    /** Applies a cape only after a live, account-bound server collection check. Call off the UI thread. */
+    /** Applies a cape only after checking the selected account's local redeemed collection. */
     fun apply(context: Context, cape: MembershipCape): Result<File> = runCatching {
         require(cape in all) { "Unknown cape design." }
         require(RedeemApi.ownsCosmetic(context.applicationContext, cape.id)) { "Redeem this cape before applying it." }
         val account = requireNotNull(AccountsManager.currentAccount) { "Add a Minecraft account first." }
         val destination = File(PathManager.DIR_USER_SKIN, "${account.uniqueUUID}_cape.png")
         destination.parentFile?.mkdirs()
-        context.assets.open("membership_capes/${cape.id}.png").use { input ->
+        context.assets.open(cape.assetPath).use { input ->
             destination.outputStream().use { output -> input.copyTo(output) }
         }
         SkinCapeHistoryStore.recordApplied("cape", destination, "Turtle ${cape.title}")

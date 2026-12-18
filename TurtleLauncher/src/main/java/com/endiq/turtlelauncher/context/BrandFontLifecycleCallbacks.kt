@@ -20,6 +20,9 @@ class BrandFontLifecycleCallbacks : Application.ActivityLifecycleCallbacks {
                     savedInstanceState: Bundle?
                 ) {
                     BrandFont.applyTo(fragment.requireContext(), view)
+                    if (fragment !is androidx.fragment.app.DialogFragment) {
+                        LauncherThemeManager.applyToView(view)
+                    }
                 }
             },
             true

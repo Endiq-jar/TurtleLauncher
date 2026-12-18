@@ -1030,6 +1030,16 @@
     <string name="setting_launcher_theme_system">Follow System Theme</string>
     <string name="setting_launcher_theme_light">Light Mode</string>
     <string name="setting_launcher_theme_dark">Dark Mode</string>
+    <string name="setting_launcher_theme_summary">Choose a reward-inspired launcher skin with its own illustrated wallpaper and matching home accents. Restart to apply.</string>
+    <string name="setting_launcher_theme_blood_moon">Blood Moon</string>
+    <string name="setting_launcher_theme_halloween_king">Halloween King</string>
+    <string name="setting_launcher_theme_christmas">Christmas</string>
+    <string name="setting_launcher_theme_solar_turtle">Solar Turtle</string>
+    <string name="setting_launcher_theme_nine_powers">Nine Powers</string>
+    <string name="setting_launcher_theme_evil_slayer">Evil Slayer</string>
+    <string name="setting_launcher_theme_festival_of_lights">Festival of Lights</string>
+    <string name="setting_launcher_theme_sea_guardian">Sea Guardian</string>
+    <string name="setting_launcher_theme_final_countdown">Final Countdown</string>
     <string name="setting_font_family_summary">Choose the default Turtle font or a system font. The launcher will restart to apply it.</string>
     <string name="setting_enable_log_output_title">Open Log Output When Launching Game</string>
     <string name="setting_enable_log_output_desc">Enable the log output interface when the application officially starts the game</string>

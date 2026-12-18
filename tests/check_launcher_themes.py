@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Keep the reward-inspired launcher themes selectable and wired to illustrated backdrops."""
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+MAIN = ROOT / "TurtleLauncher/src/main"
+NS = {"android": "http://schemas.android.com/apk/res/android"}
+
+arrays = ET.parse(MAIN / "res/values/headings_array.xml").getroot()
+def values(name):
+    node = next(item for item in arrays.findall("string-array") if item.attrib.get("name") == name)
+    return [item.text for item in node.findall("item")]
+
+names = values("launcher_theme_names")
+theme_values = values("launcher_theme_values")
+expected = [
+    "reward_blood_moon", "reward_halloween_king", "reward_christmas",
+    "reward_solar_turtle", "reward_nine_powers", "reward_evil_slayer",
+    "reward_festival_of_lights", "reward_sea_guardian", "reward_final_countdown",
+]
+assert len(names) == len(theme_values) == 12
+assert theme_values[3:] == expected
+assert len(set(theme_values)) == len(theme_values)
+
+manager = (MAIN / "java/com/endiq/turtlelauncher/context/LauncherThemeManager.kt").read_text()
+for key in expected:
+    assert f'Preset("{key}"' in manager, f"Missing palette for {key}"
+assert manager.count("Motif.") >= 9
+assert "ThemeBackdropDrawable(preset)" in manager
+assert "R.id.play_button" in manager and "R.id.home_top_bar" in manager
+
+lifecycle = (MAIN / "java/com/endiq/turtlelauncher/context/BrandFontLifecycleCallbacks.kt").read_text()
+assert "LauncherThemeManager.applyToView(view)" in lifecycle
+assert ".setRequiresReboot()" in (MAIN / "java/com/endiq/turtlelauncher/ui/fragment/settings/LauncherSettingsFragment.kt").read_text()
+
+strings = ET.parse(MAIN / "res/values/strings.xml").getroot()
+string_names = {item.attrib.get("name") for item in strings.findall("string")}
+for key in ("blood_moon", "halloween_king", "christmas", "solar_turtle", "nine_powers",
+            "evil_slayer", "festival_of_lights", "sea_guardian", "final_countdown"):
+    assert f"setting_launcher_theme_{key}" in string_names
+
+settings_layout = ET.parse(MAIN / "res/layout/settings_fragment_launcher.xml").getroot()
+assert settings_layout.find(".//*[@android:id='@+id/launcherTheme_summary']", NS) is not None
+print("Nine reward themes are selectable and wired to their illustrated launcher backgrounds.")

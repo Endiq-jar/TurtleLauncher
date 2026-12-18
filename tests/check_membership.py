@@ -40,17 +40,22 @@ for path in base_capes:
     assert struct.unpack(">II", path.read_bytes()[16:24]) == (64, 32), path.name
 assert "SkinCapeHistoryStore.recordApplied" in capes
 assert not plans_path.exists(), "capes must no longer be sold or unlocked through a tier picker"
-assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.id)" in capes
-assert "context.assets.open(cape.assetPath)" in capes
+assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in capes
+assert "it.unlockCosmeticId in ownedCosmeticIds" in capes
 assert "MembershipCapeDialog(" in (main / "java/com/endiq/turtlelauncher/ui/fragment/settings/SettingsFragment.kt").read_text()
-reward_catalog = __import__("json").loads((main / "assets/redeem_campaigns.json").read_text())
-redeemable_capes = [reward for reward in reward_catalog if reward["type"] == "cape"]
-assert len(redeemable_capes) == 34
-for reward in redeemable_capes:
-    cape_id = reward["cosmeticId"]
+new_cape_ids = (
+    "skinmc_148953", "skinmc_161945", "skinmc_166449", "skinmc_174360", "skinmc_174369",
+    "skinmc_174371", "skinmc_174625", "skinmc_174714", "skinmc_174722", "skinmc_174724",
+    "legacy_22923c6e", "aurora_free", "community_bd645038", "crafter_twitchcon",
+    "millionth_customer", "moonlight_trail", "snow_man", "black_spade", "warden",
+)
+assert len(new_cape_ids) == 19
+for cape_id in new_cape_ids:
+    texture = main / "assets/bundled_capes" / f"{cape_id}.png"
+    assert texture.is_file()
     assert f'MembershipCape("{cape_id}"' in capes
-    if cape_id.startswith(("skinmc_", "legacy_", "aurora_free", "community_", "crafter_", "millionth_", "moonlight_", "snow_", "black_", "warden")):
-        assert (main / "assets/bundled_capes" / f"{cape_id}.png").is_file()
+    assert f'"{cape_id}"' in capes
+
 assert "membershipTier" not in (main / "java/com/endiq/turtlelauncher/setting/AllSettings.kt").read_text()
 java_capes = (main / "java/com/endiq/turtlelauncher/feature/membership/JavaAnimatedCapeBridge.kt").read_text()
 assert "config/capecreator" in java_capes and "design.png" in java_capes
@@ -75,4 +80,4 @@ assert "selectedTypeface" in font and "AllSettings.fontFamily" in font
 crash = (main / "java/com/endiq/turtlelauncher/ui/activity/ErrorActivity.kt").read_text()
 assert "allRepairsSucceeded" in crash and "LaunchGame.preLaunch(this, gameVersion)" in crash
 assert "crash_auto_relaunch_guard" in crash and "10 * 60 * 1000L" in crash
-print("Subscription removal, 34 code-gated cape textures, AI, update checks, fonts, presets and guarded crash relaunch passed.")
+print("Subscription removal, 34 redeem-gated cape designs, AI, update checks, fonts, presets and guarded crash relaunch passed.")

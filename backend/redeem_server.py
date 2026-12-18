@@ -133,51 +133,37 @@ def init_database() -> None:
                 if item.get("type") == "cape":
                     db.execute("UPDATE campaigns SET reward_type='cape', cosmetic_id=? WHERE id=? AND reward_type='badge'",
                                (item["cosmeticId"], item["rewardId"]))
-        # Seed only catalog entries that are absent. This upgrades existing 52-campaign
-        # databases with newly bundled cape codes without replacing admin-edited rows or claims.
-        seed_catalog(db)
+        count = db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
+        if count == 0:
+            seed_catalog(db)
+        elif count < 52:
+            raise RuntimeError(f"Expected the 52 seeded campaigns; database contains only {count}. Refusing silent reseed.")
 
 
 def seed_catalog(db: sqlite3.Connection) -> None:
     rows = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    if len(rows) != 71:
-        raise RuntimeError("Redeem catalog must have exactly 71 campaigns")
+    if len(rows) != 52:
+        raise RuntimeError("Redeem catalog must have exactly 52 initial campaigns")
     now = utc_now().isoformat()
     seen_codes: set[str] = set()
     seen_rewards: set[str] = set()
-    seen_art: set[str] = set()
     for item in rows:
         code = normalize_code(item.get("code"))
         reward_id = str(item.get("rewardId", ""))
-        art_id = str(item.get("artId", ""))
         if not CODE_RE.fullmatch(code) or code in seen_codes:
             raise RuntimeError(f"Invalid or duplicate seed code: {code!r}")
         if not reward_id or reward_id in seen_rewards:
             raise RuntimeError(f"Invalid or duplicate reward id: {reward_id!r}")
-        if not art_id or art_id in seen_art:
-            raise RuntimeError(f"Invalid or duplicate artwork id: {art_id!r}")
         seen_codes.add(code)
         seen_rewards.add(reward_id)
-        seen_art.add(art_id)
         validate_campaign(item)
-
-        digest = code_hash(code)
-        existing_reward = db.execute(
-            "SELECT id,code_digest FROM campaigns WHERE reward_id=? OR id=?", (reward_id, reward_id)
-        ).fetchone()
-        if existing_reward:
-            # Keep administrator edits and preserve any existing claims for that campaign.
-            continue
-        existing_code = db.execute("SELECT reward_id FROM campaigns WHERE code_digest=?", (digest,)).fetchone()
-        if existing_code:
-            raise RuntimeError(f"Seed code {code!r} conflicts with existing reward {existing_code['reward_id']!r}")
         db.execute("""
             INSERT INTO campaigns(id,code_digest,code_hint,reward_id,name,rarity,reward_type,art_id,cosmetic_id,
                                   start_date,end_date,timezone,enabled,disabled_reason,global_limit,
                                   per_account_limit,created_at,updated_at)
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
-            reward_id, digest, code[-2:], reward_id, item["name"], item["rarity"],
+            reward_id, code_hash(code), code[-2:], reward_id, item["name"], item["rarity"],
             item.get("type", "badge"), item["artId"], item.get("cosmeticId"),
             item.get("startDate"), item.get("endDate"),
             item.get("timezone", TIMEZONE), int(bool(item.get("enabled", True))),

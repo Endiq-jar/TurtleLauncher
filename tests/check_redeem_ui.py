@@ -43,23 +43,16 @@ assert 'https://www.google.com/generate_204' in trusted_time
 assert 'https://www.cloudflare.com/cdn-cgi/trace' in trusted_time
 assert "FORCE_NETWORK" in trusted_time and "MAX_SOURCE_SKEW_SECONDS" in trusted_time
 assert "getSharedPreferences(PREFS" in api and "commit()" in api
-assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.id)" in capes
+assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in capes
 assert "REDEEM_API_BASE_URL" not in api and "OkHttpClient" not in api
 
 catalog_path = MAIN / "assets/redeem_campaigns.json"
 catalog = json.loads(catalog_path.read_text())
 backend_catalog = json.loads((ROOT / "backend/redeem_campaigns.json").read_text())
 assert catalog == backend_catalog, "Android and backend catalog copies must remain identical"
-assert len(catalog) == 71 and len({entry["code"].upper() for entry in catalog}) == 71
-assert len({entry["rewardId"] for entry in catalog}) == 71
-assert len({entry["artId"] for entry in catalog}) == 71
-cape_entries = [entry for entry in catalog if entry["type"] == "cape"]
-assert len(cape_entries) == 34
-assert all(entry["cosmeticId"] for entry in cape_entries)
-assert "BundledCapeGallery" not in (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
-assert "val assetPath: String get() = \"$assetDirectory/$id.png\"" in capes
-assert 'assetDirectory = "bundled_capes"' in capes
-assert "assetPath" in (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/MembershipCapeDialog.kt").read_text()
+assert len(catalog) == 52 and len({entry["code"].upper() for entry in catalog}) == 52
+assert len({entry["rewardId"] for entry in catalog}) == 52
+assert len({entry["artId"] for entry in catalog}) == 52
 assert all(entry["enabled"] for entry in catalog)
 assert {entry["timezone"] for entry in catalog} == {"Pacific/Auckland"}
 assert all((MAIN / "assets/badges" / f"{entry['artId']}.png").is_file() for entry in catalog)
@@ -67,4 +60,4 @@ application = (MAIN / "java/net/endiq/launcher/TurtleApplication.java").read_tex
 assert 'TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"))' in application
 jre = (MAIN / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
 assert 'TimeZone.getDefault().getID()' in jre, "Java game process should inherit launcher timezone"
-print("Offline redemption, Pacific/Auckland timezone, 71-code catalog, 34 cape entitlements, and badge assets passed.")
+print("Offline redemption, Pacific/Auckland timezone, enabled 52-code catalog, and badge assets passed.")

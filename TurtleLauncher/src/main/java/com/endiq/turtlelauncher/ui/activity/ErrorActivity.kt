@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.activity
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -19,6 +20,7 @@ import com.endiq.turtlelauncher.feature.log.CrashAnalyzer
 import com.endiq.turtlelauncher.feature.log.GameLogcat
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.log.SelfHealingManager
+import com.endiq.turtlelauncher.launch.LaunchGame
 import com.endiq.turtlelauncher.feature.shizuku.ShizukuActions
 import com.endiq.turtlelauncher.task.TaskExecutors
 import com.endiq.turtlelauncher.utils.ZHTools
@@ -51,7 +53,7 @@ class ErrorActivity : BaseActivity() {
         binding.toggleAdvancedLog.setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard?.setPrimaryClip(ClipData.newPlainText("crash_log", advancedLogContent))
-            Toast.makeText(this, R.string.crash_log_copied, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.crash_log_copied, Toast.LENGTH_SHORT).show()
         }
 
         binding.tabGameLogs.setOnClickListener { selectTab(isGameLogs = true) }
@@ -204,6 +206,18 @@ class ErrorActivity : BaseActivity() {
                 }
                 true
             }
+            popup.menu.add(getString(R.string.crash_report_github)).setOnMenuItemClickListener {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Endiq-jar/TurtleLauncher/issues/new")))
+                }
+                true
+            }
+            popup.menu.add(getString(R.string.crash_report_discord)).setOnMenuItemClickListener {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/8TfuMhM8tD")))
+                }
+                true
+            }
         }
         popup.show()
     }
@@ -224,9 +238,51 @@ class ErrorActivity : BaseActivity() {
                     binding.selfHealStatus.visibility = View.GONE
                 } else {
                     binding.selfHealStatus.text = outcome.summary
+                    val allRepairsSucceeded = outcome.steps.isNotEmpty() &&
+                        outcome.steps.all { it.result.success }
+                    if (allRepairsSucceeded && gameVersion != null) {
+                        if (mayAutoRelaunch(diagnoses, gameVersion)) {
+                            binding.selfHealStatus.append("\n" + getString(R.string.crash_auto_relaunching))
+                            binding.selfHealStatus.postDelayed({
+                                if (isFinishing || isDestroyed) return@postDelayed
+                                runCatching { LaunchGame.preLaunch(this, gameVersion) }
+                                    .onFailure { error ->
+                                        Logging.e("ErrorActivity", "Could not relaunch after crash repair", error)
+                                        TurtleToast.make(this, R.string.crash_auto_relaunch_failed, Toast.LENGTH_LONG).show()
+                                    }
+                            }, 900L)
+                        } else {
+                            binding.selfHealStatus.append("\n" + getString(R.string.crash_auto_relaunch_loop_guard))
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /** Avoids an automatic crash/relaunch loop for the same diagnosis within a short window. */
+    private fun mayAutoRelaunch(
+        diagnoses: List<CrashAnalyzer.Diagnosis>,
+        gameVersion: com.endiq.turtlelauncher.feature.version.Version
+    ): Boolean {
+        val signature = buildString {
+            append(gameVersion.getVersionName()).append('|')
+            diagnoses.forEach { diagnosis ->
+                append(diagnosis.title).append(':')
+                diagnosis.repairActions.forEach { action -> append(action.type.name).append(',') }
+                append(';')
+            }
+        }
+        val prefs = getSharedPreferences("crash_auto_relaunch_guard", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val previous = prefs.getString("signature", null)
+        val previousAt = prefs.getLong("attempted_at", 0L)
+        if (signature == previous && now - previousAt < 10 * 60 * 1000L) return false
+        prefs.edit()
+            .putString("signature", signature)
+            .putLong("attempted_at", now)
+            .apply()
+        return true
     }
 
     /** Runs [action] off the UI thread, then reports the result and refreshes the fix text. */
@@ -235,7 +291,7 @@ class ErrorActivity : BaseActivity() {
             val result = runCatching { CrashAnalyzer.executeRepair(action, gameVersion) }
                 .getOrElse { e -> CrashAnalyzer.RepairResult(false, e.message ?: "Repair failed") }
             TaskExecutors.runInUIThread {
-                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                TurtleToast.make(this, result.message, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -250,9 +306,9 @@ class ErrorActivity : BaseActivity() {
             TaskExecutors.runInUIThread {
                 binding.crashExportButton.isEnabled = true
                 if (file == null) {
-                    Toast.makeText(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, getString(R.string.crash_export_saved, file.name), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(this, getString(R.string.crash_export_saved, file.name), Toast.LENGTH_LONG).show()
                     FileTools.shareFile(this, file)
                 }
             }

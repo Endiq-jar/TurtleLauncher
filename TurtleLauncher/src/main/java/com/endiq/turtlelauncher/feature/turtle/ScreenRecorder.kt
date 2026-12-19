@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.turtle
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.ContentValues
 import android.content.Context
@@ -224,7 +225,7 @@ object ScreenRecorder {
                         return
                     }
                     if (serviceResult != ScreenRecorderAudioService.RESULT_READY) {
-                        Toast.makeText(
+                        TurtleToast.make(
                             readyTarget,
                             "Game audio capture unavailable - recording video only",
                             Toast.LENGTH_SHORT
@@ -252,7 +253,7 @@ object ScreenRecorder {
                 ScreenRecorderAudioService.stop(appContext)
             }
         } else {
-            Toast.makeText(target, "Audio capture declined - recording video only", Toast.LENGTH_SHORT).show()
+            TurtleToast.make(target, "Audio capture declined - recording video only", Toast.LENGTH_SHORT).show()
         }
         startInternal(target, null)
     }
@@ -268,7 +269,7 @@ object ScreenRecorder {
 
         val renderSurfaceView = findRenderSurface(activity.window.decorView)
         if (renderSurfaceView == null) {
-            Toast.makeText(activity, "Recording unavailable - couldn't locate the game surface", Toast.LENGTH_SHORT).show()
+            TurtleToast.make(activity, "Recording unavailable - couldn't locate the game surface", Toast.LENGTH_SHORT).show()
             try { projection?.stop() } catch (t: Throwable) { Logging.e(TAG, "projection.stop() failed", t) }
             if (projection != null) ScreenRecorderAudioService.stop(activity.applicationContext)
             return
@@ -277,7 +278,7 @@ object ScreenRecorder {
         val width = evenify(scaleDimension(renderSurfaceView.width))
         val height = evenify(scaleDimension(renderSurfaceView.height))
         if (width <= 0 || height <= 0) {
-            Toast.makeText(activity, "Recording unavailable - game surface isn't ready yet", Toast.LENGTH_SHORT).show()
+            TurtleToast.make(activity, "Recording unavailable - game surface isn't ready yet", Toast.LENGTH_SHORT).show()
             try { projection?.stop() } catch (t: Throwable) { Logging.e(TAG, "projection.stop() failed", t) }
             if (projection != null) ScreenRecorderAudioService.stop(activity.applicationContext)
             return
@@ -392,7 +393,7 @@ object ScreenRecorder {
                 onAudioCaptureFailed(IllegalStateException("Could not start audio capture thread"))
             }
 
-            Toast.makeText(
+            TurtleToast.make(
                 activity,
                 if (audioReady && !audioCaptureFailed) "Recording started (with audio)" else "Recording started",
                 Toast.LENGTH_SHORT
@@ -409,7 +410,7 @@ object ScreenRecorder {
             if (incompleteFile != null && incompleteFile.exists() && !incompleteFile.delete()) {
                 Logging.e(TAG, "Could not delete failed recording: ${incompleteFile.absolutePath}")
             }
-            Toast.makeText(activity, "Recording failed to start", Toast.LENGTH_SHORT).show()
+            TurtleToast.make(activity, "Recording failed to start", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -523,7 +524,7 @@ object ScreenRecorder {
                         val message = if (savedFile != null && fileValid)
                             "Recording saved: ${savedFile.name}" + if (galleryAdded) " (Added to gallery)" else ""
                         else "Recording failed - no video frames were captured"
-                        Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(activity, message, Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (t: Throwable) {
@@ -531,7 +532,7 @@ object ScreenRecorder {
                 releaseQuietly()
                 TaskExecutors.getAndroidUI().execute {
                     if (activity != null) {
-                        Toast.makeText(activity, "Recording failed to save", Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(activity, "Recording failed to save", Toast.LENGTH_SHORT).show()
                     }
                 }
             } finally {

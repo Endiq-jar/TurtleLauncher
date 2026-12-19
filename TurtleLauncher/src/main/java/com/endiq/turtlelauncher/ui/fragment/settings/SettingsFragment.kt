@@ -2,7 +2,17 @@ package com.endiq.turtlelauncher.ui.fragment.settings
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
+import android.view.inputmethod.EditorInfo
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.widget.GridLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
@@ -11,12 +21,20 @@ import com.endiq.anim.AnimPlayer
 import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.FragmentSettingsBinding
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi
+import com.endiq.turtlelauncher.ui.dialog.MembershipCapeDialog
 import com.endiq.turtlelauncher.setting.Settings
 import com.endiq.turtlelauncher.ui.fragment.AboutFragment
 import com.endiq.turtlelauncher.ui.fragment.AccountFragment
 import com.endiq.turtlelauncher.ui.fragment.EmotesFragment
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim
 import com.endiq.turtlelauncher.utils.ZHTools
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 
 class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
     companion object {
@@ -24,6 +42,9 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
     }
 
     private lateinit var binding: FragmentSettingsBinding
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var redeemExecutor: ExecutorService? = null
+    private var redeemTask: Future<*>? = null
 
     /** Each hub card's row view, the section container it lives in, and the string resource
      *  its title is drawn from - used by the search filter below. Section headers aren't in
@@ -69,6 +90,8 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.backButton.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
+        redeemExecutor = Executors.newSingleThreadExecutor()
+        setupRedeemSection()
 
         binding.launcherSettingsRow.setOnClickListener {
             ZHTools.swapFragmentWithAnim(this, LauncherSettingsFragment::class.java, LauncherSettingsFragment.TAG, null)
@@ -133,6 +156,159 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
         })
     }
 
+    private fun setupRedeemSection() {
+        binding.redeemCodeButton.setOnClickListener { redeemCode() }
+        binding.redeemCodeInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_GO) {
+                redeemCode()
+                true
+            } else false
+        }
+        loadRewardCollection()
+    }
+
+    private fun redeemCode() {
+        val code = binding.redeemCodeInput.text?.toString()?.trim().orEmpty()
+        if (code.isEmpty()) {
+            showRedeemStatus(getString(R.string.redeem_code_hint), success = false)
+            return
+        }
+        val executor = redeemExecutor ?: return
+        val appContext = requireContext().applicationContext
+        binding.redeemCodeButton.isEnabled = false
+        showRedeemStatus(getString(R.string.redeem_working), success = true)
+        redeemTask = executor.submit {
+            val result = runCatching { RedeemApi.redeem(appContext, code) }
+            mainHandler.post {
+                if (!isAdded || view == null) return@post
+                binding.redeemCodeButton.isEnabled = true
+                result.fold(
+                    onSuccess = { redeemed ->
+                        binding.redeemCodeInput.text?.clear()
+                        showRedeemStatus(redeemed.message + "  ·  " + redeemed.reward.rarity, success = true)
+                        loadRewardCollection()
+                    },
+                    onFailure = { error ->
+                        showRedeemStatus(error.localizedMessage ?: "Could not redeem this code.", success = false)
+                    },
+                )
+            }
+        }
+    }
+
+    private fun loadRewardCollection() {
+        val executor = redeemExecutor ?: return
+        val appContext = requireContext().applicationContext
+        redeemTask = executor.submit {
+            val result = runCatching { RedeemApi.collection(appContext) }
+            mainHandler.post {
+                if (!isAdded || view == null) return@post
+                result.fold(
+                    onSuccess = { rewards ->
+                        renderRewardCollection(rewards)
+                        if (rewards.isEmpty()) {
+                            binding.redeemCollectionTitle.visibility = View.GONE
+                            binding.redeemCollectionGrid.removeAllViews()
+                        }
+                    },
+                    onFailure = { error ->
+                        binding.redeemCollectionTitle.visibility = View.GONE
+                        binding.redeemCollectionGrid.removeAllViews()
+                        showRedeemStatus(error.localizedMessage ?: "Could not load your reward collection.", success = false)
+                    },
+                )
+            }
+        }
+    }
+
+    private fun renderRewardCollection(rewards: List<RedeemApi.Reward>) {
+        val grid = binding.redeemCollectionGrid
+        grid.removeAllViews()
+        binding.redeemCollectionTitle.visibility = if (rewards.isEmpty()) View.GONE else View.VISIBLE
+        if (rewards.isEmpty()) return
+        val density = resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + .5f).toInt()
+        val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy").withZone(ZoneId.systemDefault())
+        rewards.forEachIndexed { index, reward ->
+            val tile = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                setPadding(dp(5), dp(8), dp(5), dp(8))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(10).toFloat()
+                    setColor(Color.rgb(19, 31, 47))
+                    setStroke(dp(1), Color.rgb(53, 77, 99))
+                }
+                contentDescription = "${reward.name}, ${reward.rarity}"
+            }
+            val icon = ImageView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(52), dp(52))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = reward.name
+                runCatching {
+                    requireContext().assets.open("badges/${reward.artId}.png").use { BitmapFactory.decodeStream(it) }
+                }.getOrNull()?.let(::setImageBitmap)
+            }
+            tile.addView(icon)
+            tile.addView(TextView(requireContext()).apply {
+                text = reward.name
+                textSize = 11f
+                maxLines = 2
+                gravity = android.view.Gravity.CENTER
+                setTextColor(Color.rgb(236, 240, 244))
+                setPadding(0, dp(4), 0, 0)
+            })
+            tile.addView(TextView(requireContext()).apply {
+                text = reward.rarity
+                textSize = 9f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(Color.rgb(235, 184, 86))
+            })
+            val cosmeticId = reward.cosmeticId?.takeIf { it.isNotBlank() }
+            if (reward.type == "cape" && cosmeticId != null) {
+                tile.isClickable = true
+                tile.isFocusable = true
+                tile.contentDescription = "${reward.name}, redeemed cape. Tap to view and apply."
+                tile.setOnClickListener {
+                    MembershipCapeDialog(
+                        requireActivity() as androidx.appcompat.app.AppCompatActivity,
+                        setOf(cosmeticId),
+                    ).show()
+                }
+                tile.addView(TextView(requireContext()).apply {
+                    text = "Tap to apply"
+                    textSize = 8f
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(Color.rgb(84, 213, 165))
+                })
+            }
+            val acquired = runCatching { dateFormat.format(Instant.parse(reward.acquiredAt)) }.getOrDefault("")
+            if (acquired.isNotBlank()) tile.addView(TextView(requireContext()).apply {
+                text = acquired
+                textSize = 8f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(Color.rgb(153, 174, 194))
+            })
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(index / 3),
+                GridLayout.spec(index % 3, 1f),
+            ).apply {
+                width = 0
+                height = GridLayout.LayoutParams.WRAP_CONTENT
+                setMargins(dp(3), dp(3), dp(3), dp(3))
+            }
+            grid.addView(tile, params)
+        }
+    }
+
+    private fun showRedeemStatus(message: String, success: Boolean) {
+        binding.redeemStatus.text = message
+        binding.redeemStatus.setTextColor(
+            if (success) Color.rgb(84, 213, 165) else Color.rgb(255, 133, 126),
+        )
+        binding.redeemStatus.visibility = View.VISIBLE
+    }
+
     private fun filterCards(query: String) {
         val needle = query.trim().lowercase()
         var anyVisible = false
@@ -160,6 +336,14 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
     override fun onResume() {
         super.onResume()
         Settings.refreshSettings()
+        if (isAdded && view != null) loadRewardCollection()
+    }
+
+    override fun onDestroyView() {
+        redeemTask?.cancel(true)
+        redeemExecutor?.shutdownNow()
+        redeemExecutor = null
+        super.onDestroyView()
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

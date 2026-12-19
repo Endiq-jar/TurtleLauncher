@@ -22,8 +22,8 @@ account, an activity Android cannot start - so this pins down:
   * the launch path is reachable from Play: LaunchGame.preLaunch() branches to
     StarlingUtils before any JVM/account prep, the Runtime dropdown offers the sentinel, and
     the sentinel survives as a real stored javaDir value;
-  * HorizonActivity translates the Intent hand-off into the native environment before
-    NativeActivity starts android_main, and keeps Horizon's own touch controls enabled;
+  * HorizonActivity translates the Intent hand-off before android_main and layers the
+    launcher's bundled default.json controls over the native surface;
   * the engine install progress key is a real ProgressLayout constant, observed by the
     launcher UI (an unobserved key shows no progress at all);
   * the launcher library is only shipped for the ABI it was built for.
@@ -42,6 +42,11 @@ starling_account = java / "com/endiq/turtlelauncher/launch/starling/StarlingAcco
 starling_session = java / "com/endiq/turtlelauncher/launch/starling/StarlingSessionFile.kt"
 horizon_activity = java / "dev/horizon/android/HorizonActivity.kt"
 horizon_installer = java / "dev/horizon/android/HorizonInstaller.kt"
+horizon_input = java / "dev/horizon/android/HorizonInput.java"
+callback_bridge = java / "org/lwjgl/glfw/CallbackBridge.java"
+control_layout = java / "net/endiq/launcher/customcontrols/ControlLayout.java"
+control_button = java / "net/endiq/launcher/customcontrols/buttons/ControlButton.java"
+file_dialog_bridge = main / "native/file_dialog_bridge.c"
 launch_game = java / "com/endiq/turtlelauncher/launch/LaunchGame.kt"
 launcher_activity = java / "net/endiq/launcher/LauncherActivity.java"
 version_config = java / "com/endiq/turtlelauncher/ui/fragment/VersionConfigFragment.kt"
@@ -75,6 +80,7 @@ else:
     for required in ("registries.json", "items.json", "commands.json"):
         if required not in names:
             errors.append(f"engine-data.zip: missing {required} (not a Starling engine-data bundle)")
+engine_bytes = engine_so.read_bytes() if engine_so.is_file() else b""
 
 utils_src = read(starling_utils)
 account_src = read(starling_account)
@@ -143,6 +149,36 @@ if "open class HorizonActivity : NativeActivity()" not in activity_src:
 if "EXTRA_ACCOUNT_NAME" not in activity_src or "EXTRA_GAME_DIR" not in activity_src:
     errors.append("HorizonActivity.kt: the account/game-dir hand-off extras are missing")
 
+input_src = read(horizon_input)
+for method in ("nativeKey", "nativeCursor", "nativeMouseButton", "nativeScroll", "nativeText", "nativeIsGrabbed"):
+    if method.encode() not in engine_bytes or f"native {('boolean' if method == 'nativeIsGrabbed' else 'void')} {method}" not in input_src:
+        errors.append(f"HorizonInput.java: missing engine JNI input callback {method}")
+callback_src = read(callback_bridge)
+if "interface HostInput" not in callback_src or "input.key(keycode, isDown)" not in callback_src:
+    errors.append("CallbackBridge.java: custom control key input must route to the Rust engine host")
+if "input.mouseButton(button, isDown)" not in callback_src or "input.cursor(x, y)" not in callback_src:
+    errors.append("CallbackBridge.java: custom mouse input must route to the Rust engine host")
+control_src = read(control_layout)
+control_button_src = read(control_button)
+if "setHostTouchProcessor" not in control_src or "mHostTouchProcessor.processTouchEvent(event)" not in control_src:
+    errors.append("ControlLayout.java: must route blank-surface touch gestures to the engine host")
+if "controls.setHostTouchProcessor(turtleTouch)" not in activity_src:
+    errors.append("HorizonActivity.kt: Turtle touch gesture processors are not connected to the overlay")
+if "HorizonInput.nativeCursor(x, y)" not in activity_src or "HorizonInput.nativeMouseButton" not in activity_src:
+    errors.append("HorizonActivity.kt: menu touch taps must reach the native engine in surface coordinates")
+if "InGUIEventProcessor" in activity_src:
+    errors.append("HorizonActivity.kt: native menu touch must not use Java-renderer-scaled cursor coordinates")
+if "setHostSpecialActionHandler" not in activity_src or "handleHostSpecialAction" not in control_button_src:
+    errors.append("HorizonActivity.kt: keyboard and virtual-mouse controls must be routed to the native host")
+if "setCharacterSender(object : CharacterSenderStrategy" not in activity_src or "HorizonInput.nativeText(character.toString())" not in activity_src:
+    errors.append("HorizonActivity.kt: the native host must route soft-keyboard text into the Rust engine")
+if "nativeSetMenuMouseCapture" not in input_src:
+    errors.append("HorizonInput.java: the native menu-mouse capture callback is missing")
+if "controls.loadLayout(layoutPath)" not in activity_src or 'LayoutConverter.loadFromAssets(getContext(), "default.json")' not in control_src:
+    errors.append("Rust host must use TurtleLauncher's global default controls with bundled default.json fallback")
+if activity_src.count("LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt()") < 2:
+    errors.append("HorizonActivity.kt: GLFW escape key must be converted from Short to Int for HorizonInput")
+
 # ── 3. Extras use the namespaced keys of the Horizon host contract ─────────────────────
 EXTRA_KEYS = {
     "EXTRA_ACCOUNT_NAME": "dev.horizon.android.extra.ACCOUNT_NAME",
@@ -172,12 +208,12 @@ if "HorizonActivity.EXTRA_ENGINE_HOME" not in utils_src:
     errors.append("StarlingUtils.kt: the launch intent must pass EXTRA_ENGINE_HOME (marks the engine home)")
 if "HorizonActivity.EXTRA_GAME_DIR" not in utils_src:
     errors.append("StarlingUtils.kt: the launch intent must pass the version's game directory")
-if "HorizonActivity.EXTRA_HOST_CONTROLS" not in utils_src or "EXTRA_HOST_CONTROLS, false" not in utils_src:
-    errors.append("StarlingUtils.kt: the bare host must disable Hyper_Launcher-owned controls")
-if "HorizonActivity.EXTRA_GRAPHICS_API" not in utils_src or "graphicsApiFor(version)" not in utils_src:
-    errors.append("StarlingUtils.kt: the selected renderer must be translated to the engine's graphics API")
-if '"vulkan"' not in utils_src or '"opengl"' not in utils_src:
-    errors.append("StarlingUtils.kt: the renderer mapping must cover Vulkan and OpenGL choices")
+if "HorizonActivity.EXTRA_HOST_CONTROLS" not in utils_src or "EXTRA_HOST_CONTROLS, true" not in utils_src:
+    errors.append("StarlingUtils.kt: the native host must enable TurtleLauncher's own controls")
+if "EXTRA_CONTROL_LAYOUT_PATH" not in utils_src or "AllSettings.defaultCtrl.getValue()" not in utils_src:
+    errors.append("StarlingUtils.kt: pass TurtleLauncher's global default control layout to HorizonActivity")
+if "graphicsApiFor(version)" in utils_src or "HorizonActivity.EXTRA_GRAPHICS_API" in utils_src:
+    errors.append("StarlingUtils.kt: Java renderer choices must not force a RustEngine graphics backend")
 if ('"local"' not in utils_src and "StarlingAccountPolicy.LOCAL" not in utils_src) or '"legacy"' in utils_src:
     errors.append("StarlingUtils.kt: TurtleLauncher's offline account type must be 'local', not 'legacy'")
 
@@ -209,7 +245,18 @@ for env_key in (
 if '"ely", "ely.by" -> "ely"' not in activity_src:
     errors.append("HorizonActivity.kt: Ely.by sessions must keep their native provider type")
 if 'setEnv("HORIZON_HOME", gameHome.absolutePath)' not in activity_src:
-    errors.append("HorizonActivity.kt: the selected instance must be the client game home")
+    errors.append("HorizonActivity.kt: the selected instance must be the native logs/crash home")
+if "NativeFileDialogs.changeWorkingDirectory(gameHome.absolutePath)" not in activity_src:
+    errors.append("HorizonActivity.kt: the Rust client working directory must be the selected game directory")
+if "NativeFileDialogs.changeWorkingDirectory(directory)" not in activity_src:
+    errors.append("HorizonActivity.kt: restore the launcher's working directory when the Rust activity exits")
+bridge_src = read(file_dialog_bridge)
+if "Java_com_endiq_turtlelauncher_bridge_NativeFileDialogs_changeWorkingDirectoryNative" not in bridge_src:
+    errors.append("file_dialog_bridge.c: the Android native chdir helper is missing")
+if 'File(gameHome, "logs/latest.log")' not in activity_src:
+    errors.append("HorizonActivity.kt: logcat must report the native engine log path")
+if 'setEnv("RUST_LOG", "info")' not in activity_src:
+    errors.append("HorizonActivity.kt: enable native Rust info logs for startup/world diagnostics")
 if 'if (hostControls) "1" else "0"' not in activity_src:
     errors.append("HorizonActivity.kt: host controls must default to 0 for the bare NativeActivity")
 if "Log.d(TAG" in activity_src and "ACCOUNT_TOKEN" in activity_src:
@@ -217,7 +264,6 @@ if "Log.d(TAG" in activity_src and "ACCOUNT_TOKEN" in activity_src:
 
 # These names belong to newer/different Horizon hosts. The bundled .so does not contain
 # them, so setting them creates a false impression that the native build honors the hand-off.
-engine_bytes = engine_so.read_bytes() if engine_so.is_file() else b""
 for env_key in (
     "HYPER_HORIZON_GAME_DIR",
     "HYPER_HORIZON_SESSION",

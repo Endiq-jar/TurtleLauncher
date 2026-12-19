@@ -1,6 +1,8 @@
 package com.endiq.turtlelauncher.ui.subassembly.account;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +14,8 @@ import com.endiq.turtlelauncher.R;
 import com.endiq.turtlelauncher.databinding.ItemAccountManagerBinding;
 import com.endiq.turtlelauncher.feature.accounts.AccountUtils;
 import com.endiq.turtlelauncher.feature.log.Logging;
+import com.endiq.turtlelauncher.feature.rewards.EquippedBadgeStore;
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi;
 import com.endiq.turtlelauncher.utils.anim.AnimatedIcon;
 import com.endiq.turtlelauncher.utils.skin.SkinLoader;
 
@@ -78,6 +82,7 @@ public class AccountAdapter extends RecyclerView.Adapter<AccountAdapter.Holder> 
             }
 
             binding.name.setText(account.username);
+            bindEquippedBadge(account);
 
             String loginType;
             if (AccountUtils.isMicrosoftAccount(account)) {
@@ -101,6 +106,27 @@ public class AccountAdapter extends RecyclerView.Adapter<AccountAdapter.Holder> 
             }
 
             binding.loginType.setText(loginType);
+        }
+
+        private void bindEquippedBadge(MinecraftAccount account) {
+            binding.equippedBadge.setVisibility(View.GONE);
+            binding.equippedBadge.setImageDrawable(null);
+            try {
+                RedeemApi.Reward reward = EquippedBadgeStore.equippedReward(mContext, account);
+                if (reward == null) return;
+
+                String path = "badges/" + reward.getArtId() + ".png";
+                try (java.io.InputStream input = mContext.getAssets().open(path)) {
+                    Bitmap bitmap = BitmapFactory.decodeStream(input);
+                    if (bitmap != null) {
+                        binding.equippedBadge.setImageBitmap(bitmap);
+                        binding.equippedBadge.setContentDescription(reward.getName());
+                        binding.equippedBadge.setVisibility(View.VISIBLE);
+                    }
+                }
+            } catch (Exception e) {
+                Logging.e("AccountAdapter", "Failed to load equipped reward badge.", e);
+            }
         }
 
         private void setButtonClickable(View button, boolean clickable) {

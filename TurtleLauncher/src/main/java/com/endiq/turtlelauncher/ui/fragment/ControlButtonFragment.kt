@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.annotation.SuppressLint
@@ -68,7 +70,7 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
                     }
                 }.ended(TaskExecutors.getAndroidUI()) {
                     if (!isAdded) return@ended
-                    Toast.makeText(requireContext(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(requireContext(), getString(R.string.file_added), Toast.LENGTH_SHORT).show()
                     controlsListViewCreator.refresh()
                 }.onThrowable { e ->
                     Tools.showErrorRemote(e)
@@ -140,7 +142,7 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
 
             addFileButton.setOnClickListener {
                 val suffix = ".json"
-                Toast.makeText(requireActivity(), String.format(getString(R.string.file_add_file_tip), suffix), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireActivity(), String.format(getString(R.string.file_add_file_tip), suffix), Toast.LENGTH_SHORT).show()
                 openDocumentLauncher?.launch(suffix)
             } // only .json files
 
@@ -201,7 +203,7 @@ class ControlButtonFragment : FragmentWithAnim(R.layout.fragment_control_manager
 
                 startActivity(intent)
             } else {
-                Toast.makeText(requireActivity(), getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireActivity(), getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT).show()
             }
             filesDialog.dismiss()
         } // load

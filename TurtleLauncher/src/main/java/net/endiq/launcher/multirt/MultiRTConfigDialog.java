@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.endiq.turtlelauncher.R;
+import com.endiq.turtlelauncher.context.BrandFont;
 
 public class MultiRTConfigDialog {
     private AlertDialog mDialog;
@@ -50,6 +51,9 @@ public class MultiRTConfigDialog {
 
         // Custom button behavior without dismiss
         mDialog.setOnShowListener(dialog -> {
+            if (mDialog.getWindow() != null) {
+                BrandFont.applyTo(activity, mDialog.getWindow().getDecorView());
+            }
             Button button = ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_NEUTRAL);
             button.setOnClickListener(view -> {
                 boolean isEditing = !adapter.getIsEditing();

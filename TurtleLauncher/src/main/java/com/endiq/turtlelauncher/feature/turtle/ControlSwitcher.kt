@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.turtle
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.widget.Toast
 import com.endiq.turtlelauncher.R
@@ -75,7 +76,7 @@ object ControlSwitcher {
         // Must run on the UI thread; the button click already does, but keep this safe for any
         // future caller that triggers a switch from a background task.
         activity.runOnUiThread {
-            Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(activity, message, Toast.LENGTH_SHORT).show()
         }
     }
 }

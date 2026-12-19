@@ -15,7 +15,8 @@ object ModUpdateChecker {
         val currentVersion: String,
         val newVersionNumber: String,
         val downloadUrl: String,
-        val newFileName: String
+        val newFileName: String,
+        val contentType: String = "Mod"
     )
 
     /**
@@ -35,7 +36,12 @@ object ModUpdateChecker {
      * have no loader of their own, so [loader] is optional here (pass null to check
      * across all loaders, which is what you want for those two).
      */
-    fun checkForFileUpdates(files: List<File>, mcVersion: String, loader: ModLoader?): List<UpdateInfo> {
+    fun checkForFileUpdates(
+        files: List<File>,
+        mcVersion: String,
+        loader: ModLoader?,
+        contentType: String = "Mod"
+    ): List<UpdateInfo> {
         if (mcVersion.isBlank()) return emptyList()
 
         val validFiles = files.filter { it.exists() && it.isFile }
@@ -76,7 +82,8 @@ object ModUpdateChecker {
                         currentVersion = currentVersionObj.get("version_number")?.takeIf { it.isJsonPrimitive }?.asString ?: "?",
                         newVersionNumber = latest.get("version_number")?.takeIf { it.isJsonPrimitive }?.asString ?: "?",
                         downloadUrl = url,
-                        newFileName = fileName
+                        newFileName = fileName,
+                        contentType = contentType
                     )
                 )
             }.onFailure { e -> Logging.e("ModUpdateChecker", "Failed to check update for project $projectId", e) }

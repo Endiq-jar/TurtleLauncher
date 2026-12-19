@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -215,7 +217,7 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             com.endiq.turtlelauncher.launch.AutoSettingsOptimizer.apply(context)
             binding.resolutionRatio.progress = AllSettings.resolutionRatio.getValue()
             changeResolutionRatioPreview(AllSettings.resolutionRatio.getValue())
-            Toast.makeText(context, getString(R.string.setting_resolution_auto_detect), Toast.LENGTH_SHORT).show()
+            TurtleToast.make(context, getString(R.string.setting_resolution_auto_detect), Toast.LENGTH_SHORT).show()
         }
 
         // ── Video Switches ────────────────────────────────────────────────────

@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Verify all supplied cape textures are unlocked through existing cape reward codes."""
+from pathlib import Path
+import json
+import struct
+
+ROOT = Path(__file__).resolve().parents[1]
+MAIN = ROOT / "TurtleLauncher/src/main"
+CODE_CAPES = {
+    "LUNAR2027": ("moonlit", "skinmc_148953", "moonlight_trail"),
+    "VASANT27": ("sakura", "skinmc_161945", "aurora_free"),
+    "LOVE2027": ("royal", "skinmc_166449", "black_spade"),
+    "HOLI2027": ("prism", "skinmc_174360", "community_bd645038"),
+    "EARTH2027": ("verdant", "skinmc_174369"),
+    "OCEAN27": ("ocean", "skinmc_174371"),
+    "YOGA2027": ("aurora", "skinmc_174625"),
+    "YOUTH2027": ("circuit", "skinmc_174714"),
+    "FREEDOM2027": ("crimson", "skinmc_174722"),
+    "SPORTS27": ("solar", "skinmc_174724"),
+    "GANESHA27": ("ember", "legacy_22923c6e"),
+    "NAVRATRI27": ("nebula", "crafter_twitchcon"),
+    "DIWALI2027": ("frost", "millionth_customer"),
+    "CHHATH27": ("desert", "snow_man"),
+    "XMASEVE27": ("storm", "warden"),
+}
+
+catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
+assert len(catalog) == 52, "Do not create new redemption codes for these capes"
+by_code = {entry["code"].upper(): entry for entry in catalog}
+registry = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
+regular_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
+member_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/MembershipCapeDialog.kt").read_text()
+all_capes = set()
+
+for code, cape_ids in CODE_CAPES.items():
+    reward = by_code[code]
+    assert reward["type"] == "cape" and reward["cosmeticId"] == cape_ids[0]
+    for cape_id in cape_ids[1:]:
+        all_capes.add(cape_id)
+        registry_entry = next(line for line in registry.splitlines() if f'MembershipCape("{cape_id}"' in line)
+        assert f'unlockCosmeticId = "{reward["cosmeticId"]}"' in registry_entry
+        texture = MAIN / "assets/bundled_capes" / f"{cape_id}.png"
+        data = texture.read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid cape PNG: {texture}"
+        assert struct.unpack(">II", data[16:24]) == (64, 32), texture.name
+
+assert len(all_capes) == 19
+assert "BundledCapeGallery" not in regular_picker, "new textures must not be freely selectable before redeeming"
+assert "MembershipCapes.available(ownedCosmeticIds)" in member_picker
+assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in registry
+assert "context.assets.open(cape.assetPath)" in registry
+print("All 19 supplied capes are gated behind existing cape codes; the 52-code catalog is unchanged.")

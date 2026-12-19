@@ -5,12 +5,25 @@ import android.content.Intent
 import android.os.Bundle
 import android.system.Os
 import android.util.Log
+import android.view.MotionEvent
+import android.util.DisplayMetrics
 import android.view.WindowManager
+import android.widget.FrameLayout
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.endiq.turtlelauncher.bridge.NativeFileDialogs
 import java.io.File
 import java.util.UUID
+import net.endiq.launcher.LwjglGlfwKeycode
+import net.endiq.launcher.Tools
+import net.endiq.launcher.customcontrols.ControlData
+import net.endiq.launcher.customcontrols.ControlLayout
+import net.endiq.launcher.customcontrols.keyboard.CharacterSenderStrategy
+import net.endiq.launcher.customcontrols.keyboard.TouchCharInput
+import net.endiq.launcher.customcontrols.mouse.InGameEventProcessor
+import net.endiq.launcher.customcontrols.mouse.TouchEventProcessor
+import org.lwjgl.glfw.CallbackBridge
 
 /**
  * Hosts the bundled Horizon engine (github.com/ludovic111/horizon, Android port
@@ -22,9 +35,9 @@ import java.util.UUID
  * activity starts its game thread during that call and reading the variables afterwards
  * would be a race.
  *
- * TurtleLauncher deliberately leaves HYPER_HORIZON_HOST_CONTROLS at 0. Hyper_Launcher_v3
- * sets it to 1 because it supplies its own touch overlay; this host uses Horizon's native
- * touch controls instead.
+ * When HYPER_HORIZON_HOST_CONTROLS is enabled, TurtleLauncher adds its own configurable
+ * ControlLayout above the NativeActivity surface and forwards its GLFW input through the
+ * HorizonInput JNI callbacks. Otherwise Horizon's native touch controls remain in use.
  */
 @Suppress("unused")
 open class HorizonActivity : NativeActivity() {
@@ -34,6 +47,7 @@ open class HorizonActivity : NativeActivity() {
         const val EXTRA_GAME_DIR = "dev.horizon.android.extra.GAME_DIR"
         const val EXTRA_SESSION_FILE = "dev.horizon.android.extra.SESSION_FILE"
         const val EXTRA_HOST_CONTROLS = "dev.horizon.android.extra.HOST_CONTROLS"
+        const val EXTRA_CONTROL_LAYOUT_PATH = "dev.horizon.android.extra.CONTROL_LAYOUT_PATH"
         const val EXTRA_GRAPHICS_API = "dev.horizon.android.extra.GRAPHICS_API"
         const val EXTRA_ACCOUNT_NAME = "dev.horizon.android.extra.ACCOUNT_NAME"
         const val EXTRA_ACCOUNT_UUID = "dev.horizon.android.extra.ACCOUNT_UUID"
@@ -66,17 +80,202 @@ open class HorizonActivity : NativeActivity() {
         )
     }
 
+    private var turtleControlLayout: ControlLayout? = null
+    private var touchCharInput: TouchCharInput? = null
+    private var menuMouseCaptured = false
+    private var originalWorkingDirectory: String? = null
+    private lateinit var inGameTouch: InGameEventProcessor
+    private val inMenuTouch = object : TouchEventProcessor {
+        private var pointerId = MotionEvent.INVALID_POINTER_ID
+        private var mousePressed = false
+        private var lastX = 0f
+        private var lastY = 0f
+
+        private fun moveCursor(x: Float, y: Float) {
+            // The Rust window renders at the NativeActivity's full surface size. Do not apply
+            // TurtleLauncher's Java-runtime resolutionRatio to these coordinates.
+            CallbackBridge.mouseX = x
+            CallbackBridge.mouseY = y
+            HorizonInput.nativeCursor(x, y)
+        }
+
+        override fun processTouchEvent(event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    pointerId = event.getPointerId(event.actionIndex)
+                    lastX = event.getX(event.actionIndex)
+                    lastY = event.getY(event.actionIndex)
+                    moveCursor(lastX, lastY)
+                    HorizonInput.nativeMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), true)
+                    mousePressed = true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val index = event.findPointerIndex(pointerId)
+                    if (index >= 0) {
+                        lastX = event.getX(index)
+                        lastY = event.getY(index)
+                        moveCursor(lastX, lastY)
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (event.actionMasked == MotionEvent.ACTION_CANCEL ||
+                        event.getPointerId(event.actionIndex) == pointerId
+                    ) {
+                        if (event.actionMasked != MotionEvent.ACTION_CANCEL) {
+                            val index = event.findPointerIndex(pointerId)
+                            if (index >= 0) moveCursor(event.getX(index), event.getY(index))
+                        }
+                        if (mousePressed) {
+                            HorizonInput.nativeMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), false)
+                        }
+                        mousePressed = false
+                        pointerId = MotionEvent.INVALID_POINTER_ID
+                    }
+                }
+            }
+            return true
+        }
+
+        override fun cancelPendingActions() {
+            if (mousePressed) {
+                HorizonInput.nativeMouseButton(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), false)
+            }
+            mousePressed = false
+            pointerId = MotionEvent.INVALID_POINTER_ID
+        }
+    }
+    private val turtleTouch = object : TouchEventProcessor {
+        private var activeProcessor: TouchEventProcessor? = null
+
+        override fun processTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN || activeProcessor == null) {
+                activeProcessor = if (CallbackBridge.isGrabbing()) inGameTouch else inMenuTouch
+            }
+            val active = activeProcessor ?: inMenuTouch
+            val handled = active.processTouchEvent(event)
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                activeProcessor = null
+            }
+            return handled
+        }
+
+        override fun cancelPendingActions() {
+            activeProcessor?.cancelPendingActions()
+            activeProcessor = null
+        }
+    }
+    private val horizonInput = object : CallbackBridge.HostInput {
+        override fun key(key: Int, pressed: Boolean) = HorizonInput.nativeKey(key, pressed)
+        override fun text(text: String) = HorizonInput.nativeText(text)
+        override fun cursor(x: Float, y: Float) = HorizonInput.nativeCursor(x, y)
+        override fun mouseButton(button: Int, pressed: Boolean) = HorizonInput.nativeMouseButton(button, pressed)
+        override fun scroll(x: Double, y: Double) = HorizonInput.nativeScroll(x, y)
+        override fun isGrabbing(): Boolean = runCatching { HorizonInput.nativeIsGrabbed() }.getOrDefault(false)
+    }
+    private val refreshGrabState = object : Runnable {
+        override fun run() {
+            if (CallbackBridge.hasHostInput()) {
+                CallbackBridge.setGrabbingState(horizonInput.isGrabbing())
+                window.decorView.postDelayed(this, 250L)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // NativeActivity starts android_main from super.onCreate. Set the hand-off first.
         setupHorizonHandoffEnvironment()
         super.onCreate(savedInstanceState)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (intent?.getBooleanExtra(EXTRA_HOST_CONTROLS, false) == true) {
+            initializeTurtleInput()
+            CallbackBridge.setHostInput(horizonInput)
+            installTurtleControls()
+            window.decorView.post(refreshGrabState)
+        }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).let { controller ->
             controller.hide(WindowInsetsCompat.Type.systemBars())
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    private fun initializeTurtleInput() {
+        val metrics = DisplayMetrics().apply { setTo(resources.displayMetrics) }
+        Tools.currentDisplayMetrics = metrics
+        CallbackBridge.physicalWidth = metrics.widthPixels
+        CallbackBridge.physicalHeight = metrics.heightPixels
+        CallbackBridge.windowWidth = metrics.widthPixels
+        CallbackBridge.windowHeight = metrics.heightPixels
+        inGameTouch = InGameEventProcessor(1.4 * (1080f / metrics.heightPixels.coerceAtLeast(1)))
+    }
+
+    /** Adds TurtleLauncher's own configurable touch controls above the native game surface. */
+    private fun installTurtleControls() {
+        val keyboardInput = TouchCharInput(this).apply {
+            setCharacterSender(object : CharacterSenderStrategy {
+                override fun sendBackspace() = sendNativeKeyTap(LwjglGlfwKeycode.GLFW_KEY_BACKSPACE.toInt())
+                override fun sendEnter() = sendNativeKeyTap(LwjglGlfwKeycode.GLFW_KEY_ENTER.toInt())
+                override fun sendChar(character: Char) = HorizonInput.nativeText(character.toString())
+            })
+        }
+        touchCharInput = keyboardInput
+        addContentView(keyboardInput, FrameLayout.LayoutParams(1, 1))
+
+        val controls = ControlLayout(this)
+        controls.setModifiable(false)
+        controls.setHostTouchProcessor(turtleTouch)
+        controls.setHostSpecialActionHandler { keyCode, isDown ->
+            when (keyCode) {
+                ControlData.SPECIALBTN_KEYBOARD -> {
+                    if (isDown) keyboardInput.switchKeyboardState()
+                    true
+                }
+                ControlData.SPECIALBTN_VIRTUALMOUSE -> {
+                    if (isDown) toggleNativeMenuMouse()
+                    true
+                }
+                else -> false
+            }
+        }
+        // Horizon does not reliably signal cursor-grab changes on Android. Keep configured
+        // touch controls visible rather than making the overlay disappear in active gameplay.
+        controls.setHostControlsAlwaysVisible(true)
+        val layoutPath = intent?.getStringExtra(EXTRA_CONTROL_LAYOUT_PATH)
+        try {
+            controls.loadLayout(layoutPath)
+        } catch (error: Throwable) {
+            Log.w(TAG, "Could not load TurtleLauncher controls; falling back to bundled default.json", error)
+            runCatching { controls.loadLayout(null as String?) }
+        }
+        controls.setMenuListener {
+            HorizonInput.nativeKey(LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt(), true)
+            HorizonInput.nativeKey(LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt(), false)
+        }
+        controls.toggleControlVisible()
+        turtleControlLayout = controls
+        addContentView(
+            controls,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+    }
+
+    private fun sendNativeKeyTap(keyCode: Int) {
+        HorizonInput.nativeKey(keyCode, true)
+        HorizonInput.nativeKey(keyCode, false)
+    }
+
+    private fun toggleNativeMenuMouse() {
+        val next = !menuMouseCaptured
+        try {
+            HorizonInput.nativeSetMenuMouseCapture(next, CallbackBridge.mouseX, CallbackBridge.mouseY)
+            menuMouseCaptured = next
+        } catch (error: Throwable) {
+            Log.w(TAG, "RustEngine does not support the host menu-mouse toggle", error)
         }
     }
 
@@ -94,14 +293,29 @@ open class HorizonActivity : NativeActivity() {
         val cache = cacheDir ?: File(filesDir, "cache").also { it.mkdirs() }
         val lockDir = File(cache, "horizon-world-locks").also { it.mkdirs() }
 
+        // The native client uses its process working directory as --gameDir (world saves,
+        // options.txt and resources). NativeActivity otherwise inherits the launcher's cwd,
+        // which can point outside the selected Minecraft instance and make world creation fail.
+        try {
+            originalWorkingDirectory = NativeFileDialogs.changeWorkingDirectory(gameHome.absolutePath)
+                ?: throw IllegalStateException("chdir returned no previous directory")
+            Log.i(TAG, "RustEngine game directory: ${gameHome.absolutePath}")
+        } catch (error: Throwable) {
+            Log.e(TAG, "Could not set RustEngine game directory to ${gameHome.absolutePath}", error)
+        }
+
+        File(gameHome, "logs").mkdirs()
+        File(gameHome, "crash-reports").mkdirs()
         OPTIONAL_ENV_KEYS.forEach(::unsetEnv)
 
         // HYPER_HORIZON_HOME is the embedded host's engine/account home. HORIZON_HOME is the
-        // shared client's game folder, so point it at the selected instance rather than at the
-        // engine's private files. HOME remains the engine home for the native launcher.
+        // selected instance's home for native logs and crash reports. HOME remains the engine
+        // home for the native launcher.
         setEnv(ENV_HOME, engineHome.absolutePath)
         setEnv("HOME", engineHome.absolutePath)
         setEnv("HORIZON_HOME", gameHome.absolutePath)
+        setEnv("RUST_LOG", "info")
+        Log.i(TAG, "RustEngine log file: ${File(gameHome, "logs/latest.log").absolutePath}")
         setEnv("XDG_RUNTIME_DIR", cache.absolutePath)
         setEnv(ENV_LOCK_DIR, lockDir.absolutePath)
 
@@ -117,8 +331,8 @@ open class HorizonActivity : NativeActivity() {
             ?.takeIf { it in setOf("auto", "vulkan", "dx12", "opengl") }
         setEnv("HORIZON_GRAPHICS_API", graphicsApi)
 
-        // This bare NativeActivity has no Hyper_Launcher-style overlay. Horizon's default is
-        // host-owned controls, so explicitly disable that mode and keep native touch input.
+        // Host controls suppress the native touch overlay; TurtleLauncher supplies its own
+        // ControlLayout and routes its GLFW callbacks through HorizonInput.
         val hostControls = launchIntent?.getBooleanExtra(EXTRA_HOST_CONTROLS, false) ?: false
         setEnv(ENV_HOST_CONTROLS, if (hostControls) "1" else "0")
 
@@ -185,6 +399,29 @@ open class HorizonActivity : NativeActivity() {
      * and the loop only ends when the activity finishes, so without this a back press (or the
      * system killing the task UI) would leave a full game ticking away invisibly.
      */
+    override fun onDestroy() {
+        window.decorView.removeCallbacks(refreshGrabState)
+        if (CallbackBridge.hasHostInput()) {
+            CallbackBridge.setHostInput(null)
+        }
+        turtleControlLayout = null
+        touchCharInput?.disable()
+        touchCharInput = null
+        if (menuMouseCaptured) {
+            runCatching {
+                HorizonInput.nativeSetMenuMouseCapture(false, CallbackBridge.mouseX, CallbackBridge.mouseY)
+            }
+            menuMouseCaptured = false
+        }
+        originalWorkingDirectory?.let { directory ->
+            if (NativeFileDialogs.changeWorkingDirectory(directory) == null) {
+                Log.w(TAG, "Could not restore launcher working directory to $directory")
+            }
+            originalWorkingDirectory = null
+        }
+        super.onDestroy()
+    }
+
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         finishAndStopEngine()

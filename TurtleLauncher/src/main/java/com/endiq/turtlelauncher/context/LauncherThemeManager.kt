@@ -150,7 +150,8 @@ private class ThemeBackdropDrawable(private val theme: LauncherThemeManager.Pres
 
         // A subtle lower vignette preserves readable text over the artwork.
         paint.shader = LinearGradient(0f, h * .38f, 0f, h,
-            intArrayOf(Color.TRANSPARENT, LauncherThemeManager.run { alpha(theme.top, 75) }), Shader.TileMode.CLAMP)
+            intArrayOf(Color.TRANSPARENT, LauncherThemeManager.run { alpha(theme.top, 75) }),
+            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
         canvas.drawRect(0f, h * .38f, w, h, paint)
         paint.shader = null
         canvas.restoreToCount(save)

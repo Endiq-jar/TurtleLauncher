@@ -2,6 +2,7 @@
 """Verify all supplied cape textures are unlocked through existing cape reward codes."""
 from pathlib import Path
 import json
+import re
 import struct
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,11 @@ catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
 assert len(catalog) == 52, "Do not create new redemption codes for these capes"
 by_code = {entry["code"].upper(): entry for entry in catalog}
 registry = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
+registered_capes = re.findall(r'MembershipCape\("([^"]+)",\s*"([^"]+)"', registry)
+assert len(registered_capes) == 34
+assert len({cape_id for cape_id, _ in registered_capes}) == 34
+assert len({title for _, title in registered_capes}) == 34, "cape display names must be unique"
+assert all(not title.startswith("SkinMC Cape") for _, title in registered_capes)
 regular_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
 member_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/MembershipCapeDialog.kt").read_text()
 all_capes = set()

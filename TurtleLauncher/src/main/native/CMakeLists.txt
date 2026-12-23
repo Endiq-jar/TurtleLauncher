@@ -28,8 +28,14 @@ if(EXISTS "${MOJOEXEC_SOURCE_DIR}/CMakeLists.txt")
     # These upstream sources include paths.h, but this revision does not track it and uses
     # no path macros; provide a stable empty compatibility header.
     target_include_directories(mojoexec PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
-    # The upstream C files use printf without consistently including stdio.h. Pre-include it
-    # for this target so Clang's strict C mode builds reliably across NDK releases.
+    # Bionic intentionally omits GNU cpu_set_t/sched affinity declarations from its NDK
+    # headers. Replace upstream's glibc-specific affinity implementation with the syscall
+    # adapter below; it keeps the same JNI and MojoExec C API while building on Android.
+    get_target_property(_mojoexec_sources mojoexec SOURCES)
+    list(FILTER _mojoexec_sources EXCLUDE REGEX "affinity\\.c$")
+    set_property(TARGET mojoexec PROPERTY SOURCES "${_mojoexec_sources}")
+    target_sources(mojoexec PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/turtle_affinity.c")
+    # Upstream C files use printf without consistently including stdio.h.
     target_compile_options(mojoexec PRIVATE -include stdio.h)
     target_link_libraries(mojoexec PRIVATE android dl)
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")

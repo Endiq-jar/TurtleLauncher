@@ -35,8 +35,11 @@ if(EXISTS "${MOJOEXEC_SOURCE_DIR}/CMakeLists.txt")
     list(FILTER _mojoexec_sources EXCLUDE REGEX "affinity\\.c$")
     set_property(TARGET mojoexec PROPERTY SOURCES "${_mojoexec_sources}")
     target_sources(mojoexec PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/turtle_affinity.c")
-    # Some upstream C files rely on stdio/bool declarations being pulled in indirectly.
-    target_compile_options(mojoexec PRIVATE -include stdio.h -include stdbool.h)
+    # Some upstream C files rely on stdio declarations being pulled in indirectly, and
+    # fake_dlfcn.c uses bool without including stdbool.h. Pre-include stdio and provide the
+    # standard C boolean macros directly for this target (portable to all Android NDK sysroots).
+    target_compile_options(mojoexec PRIVATE -include stdio.h)
+    target_compile_definitions(mojoexec PRIVATE bool=_Bool true=1 false=0)
     target_link_libraries(mojoexec PRIVATE android dl)
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support/paths.h"

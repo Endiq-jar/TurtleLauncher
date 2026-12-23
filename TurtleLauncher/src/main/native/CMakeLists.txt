@@ -35,6 +35,8 @@ if(EXISTS "${MOJOEXEC_SOURCE_DIR}/CMakeLists.txt")
     list(FILTER _mojoexec_sources EXCLUDE REGEX "affinity\\.c$")
     set_property(TARGET mojoexec PROPERTY SOURCES "${_mojoexec_sources}")
     target_sources(mojoexec PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/turtle_affinity.c")
+    # Keep the new linker hook usable by TurtleLauncher's pre-existing Vulkan loader too.
+    target_sources(linkerhook PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/turtle_linkerhook_compat.c")
     # Some upstream C files rely on stdio declarations being pulled in indirectly, and
     # fake_dlfcn.c uses bool without including stdbool.h. Pre-include stdio and provide the
     # standard C boolean macros directly for this target (portable to all Android NDK sysroots).

@@ -28,9 +28,13 @@ if(EXISTS "${MOJOEXEC_SOURCE_DIR}/CMakeLists.txt")
     # These upstream sources include paths.h, but this revision does not track it and uses
     # no path macros; provide a stable empty compatibility header.
     target_include_directories(mojoexec PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
+    # The upstream C files use printf without consistently including stdio.h. Pre-include it
+    # for this target so Clang's strict C mode builds reliably across NDK releases.
+    target_compile_options(mojoexec PRIVATE -include stdio.h)
+    target_link_libraries(mojoexec PRIVATE android dl)
     file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support/paths.h"
-        "/* TurtleLauncher build shim for MojoExec 9ec4b836; no path macros are used in this commit. */")
+        "/* TurtleLauncher compatibility shim for the pinned upstream renderer helper. */")
 else()
     message(WARNING "MojoExec submodule is not initialized; launcher falls back to the existing renderer bridge")
     add_custom_target(mojoexec)

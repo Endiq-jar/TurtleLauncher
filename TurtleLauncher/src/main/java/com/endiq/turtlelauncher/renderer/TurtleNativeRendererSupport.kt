@@ -46,7 +46,7 @@ object TurtleNativeRendererSupport {
             // user-selected Vulkan implementation. Other renderers retain Android's loader.
             if (renderer.needsZinkDriverOverride) prepareVulkanDriver()
         } catch (failure: Throwable) {
-            Logging.w(TAG, "MojoExec setup failed; continuing with TurtleLauncher's existing renderer bridge", failure)
+            Logging.w(TAG, "Turtle native renderer setup failed; continuing with the existing runtime bridge", failure)
         }
     }
 

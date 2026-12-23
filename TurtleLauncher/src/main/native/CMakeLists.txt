@@ -19,6 +19,29 @@ file(READ "${sfpew_SOURCE_DIR}/CMakeLists.txt" sfpew_build)
 string(REPLACE "\${CMAKE_SOURCE_DIR}" "\${CMAKE_CURRENT_SOURCE_DIR}" sfpew_build "${sfpew_build}")
 file(WRITE "${sfpew_SOURCE_DIR}/CMakeLists.txt" "${sfpew_build}")
 add_subdirectory("${sfpew_SOURCE_DIR}" "${sfpew_BINARY_DIR}" EXCLUDE_FROM_ALL)
+
+# MojoExec is an additive renderer helper, not a replacement for TurtleLauncher's JVM/input
+# bridge. Keep the upstream source pinned by the turtleexec git submodule.
+set(MOJOEXEC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/turtleexec")
+if(EXISTS "${MOJOEXEC_SOURCE_DIR}/CMakeLists.txt")
+    add_subdirectory("${MOJOEXEC_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/turtleexec")
+    # These upstream sources include paths.h, but this revision does not track it and uses
+    # no path macros; provide a stable empty compatibility header.
+    target_include_directories(mojoexec PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support/paths.h"
+        "/* TurtleLauncher build shim for MojoExec 9ec4b836; no path macros are used in this commit. */")
+else()
+    message(WARNING "MojoExec submodule is not initialized; launcher falls back to the existing renderer bridge")
+    add_custom_target(mojoexec)
+    add_custom_target(linkerhook)
+endif()
+# The MojoExec CMake only defines fopenhook for arm64. Keep Gradle's target list valid on
+# other ABIs; the helper only attempts to load it in the arm64-only QGL redirect path.
+if(NOT TARGET fopenhook)
+    add_custom_target(fopenhook)
+endif()
+
 add_library(turtlefiledialogs SHARED file_dialog_bridge.c)
 target_link_libraries(turtlefiledialogs dl)
 add_library(lwjgl_nfd SHARED nfd_loader.c)

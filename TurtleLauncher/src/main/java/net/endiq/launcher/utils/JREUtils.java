@@ -439,6 +439,10 @@ public final class JREUtils {
                 Logging.e("JREUtils", exception.toString());
             }
         }
+
+        if (gameVersion != null) {
+            com.endiq.turtlelauncher.renderer.MojoExecSupport.prepareForGame();
+        }
     }
 
     private static void initGraphicAndSoundEngine(boolean renderer) {

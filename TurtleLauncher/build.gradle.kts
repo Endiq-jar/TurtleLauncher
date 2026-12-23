@@ -81,6 +81,10 @@ android {
     namespace = namespaceId
     compileSdk = 37
 
+    sourceSets.getByName("main").java.srcDir(
+        "src/main/native/turtleexec/jni_bindings/src/main/java"
+    )
+
     signingConfigs {
         create("releaseBuild") {
             // The launcher's own keystore is in the repo; its password is not, and lives in
@@ -115,7 +119,10 @@ android {
             cmake {
                 arguments += listOf("-DANDROID_STL=c++_shared",
                     "-DTURTLE_DISCORD_SDK_DIR=${discordSdkDir.get().asFile.absolutePath}")
-                targets += listOf("SimpleFPEWrapper", "turtlefiledialogs", "lwjgl_nfd", "lwjgl_nfd_portal", "turtlediscordrpc")
+                targets += listOf(
+                    "SimpleFPEWrapper", "turtlefiledialogs", "lwjgl_nfd", "lwjgl_nfd_portal",
+                    "turtlediscordrpc", "mojoexec", "linkerhook", "fopenhook"
+                )
             }
         }
         minSdk = 26

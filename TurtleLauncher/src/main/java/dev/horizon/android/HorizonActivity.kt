@@ -149,7 +149,10 @@ open class HorizonActivity : NativeActivity() {
 
         override fun processTouchEvent(event: MotionEvent): Boolean {
             if (event.actionMasked == MotionEvent.ACTION_DOWN || activeProcessor == null) {
-                activeProcessor = if (CallbackBridge.isGrabbing()) inGameTouch else inMenuTouch
+                // Query the native engine at gesture start instead of relying only on the
+                // 250 ms UI poll. The game can enter/leave mouse capture between polls; using
+                // stale state sends the first gameplay swipe to the menu cursor (or vice versa).
+                activeProcessor = if (isNativeMouseGrabbed()) inGameTouch else inMenuTouch
             }
             val active = activeProcessor ?: inMenuTouch
             val handled = active.processTouchEvent(event)
@@ -175,10 +178,18 @@ open class HorizonActivity : NativeActivity() {
     private val refreshGrabState = object : Runnable {
         override fun run() {
             if (CallbackBridge.hasHostInput()) {
-                CallbackBridge.setGrabbingState(horizonInput.isGrabbing())
+                isNativeMouseGrabbed()
                 window.decorView.postDelayed(this, 250L)
             }
         }
+    }
+
+    /** Read the current native state and keep the launcher's cached control state in sync. */
+    private fun isNativeMouseGrabbed(): Boolean {
+        val grabbed = runCatching { horizonInput.isGrabbing() }
+            .getOrDefault(CallbackBridge.isGrabbing())
+        CallbackBridge.setGrabbingState(grabbed)
+        return grabbed
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

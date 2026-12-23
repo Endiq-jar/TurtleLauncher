@@ -164,6 +164,10 @@ if "setHostTouchProcessor" not in control_src or "mHostTouchProcessor.processTou
     errors.append("ControlLayout.java: must route blank-surface touch gestures to the engine host")
 if "controls.setHostTouchProcessor(turtleTouch)" not in activity_src:
     errors.append("HorizonActivity.kt: Turtle touch gesture processors are not connected to the overlay")
+if "activeProcessor = if (isNativeMouseGrabbed()) inGameTouch else inMenuTouch" not in activity_src:
+    errors.append("HorizonActivity.kt: each new touch gesture must use the live native grab state")
+if "CallbackBridge.setGrabbingState(grabbed)" not in activity_src:
+    errors.append("HorizonActivity.kt: live native grab state must refresh the launcher controls")
 if "HorizonInput.nativeCursor(x, y)" not in activity_src or "HorizonInput.nativeMouseButton" not in activity_src:
     errors.append("HorizonActivity.kt: menu touch taps must reach the native engine in surface coordinates")
 if "InGUIEventProcessor" in activity_src:

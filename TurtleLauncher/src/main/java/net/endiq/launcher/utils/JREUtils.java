@@ -441,7 +441,7 @@ public final class JREUtils {
         }
 
         if (gameVersion != null) {
-            com.endiq.turtlelauncher.renderer.MojoExecSupport.prepareForGame();
+            com.endiq.turtlelauncher.renderer.TurtleNativeRendererSupport.prepareForGame();
         }
     }
 

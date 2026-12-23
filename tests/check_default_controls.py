@@ -36,6 +36,8 @@ assert "getStringExtra(EXTRA_CONTROL_LAYOUT_PATH)" in horizon_activity
 assert 'LayoutConverter.loadFromAssets(getContext(), "default.json")' in control_layout
 assert "return properties.displayInGame || properties.displayInMenu;" in control_layout
 assert "shouldShowControl(getProperties(), isGrabbing)" in control_interface
-assert "activeProcessor = if (CallbackBridge.isGrabbing()) inGameTouch else inMenuTouch" in horizon_activity
+assert "activeProcessor = if (isNativeMouseGrabbed()) inGameTouch else inMenuTouch" in horizon_activity
+assert "private fun isNativeMouseGrabbed(): Boolean" in horizon_activity
+assert "CallbackBridge.setGrabbingState(grabbed)" in horizon_activity
 
 print("Default Turtle and Rust host touch controls passed: seeded safely, visible in Rust, and input routing retained")

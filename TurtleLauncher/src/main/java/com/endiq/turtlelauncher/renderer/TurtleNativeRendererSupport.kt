@@ -10,11 +10,11 @@ import org.lwjgl.glfw.CallbackBridge
 import java.io.File
 
 /**
- * Optional MojoExec hooks used alongside (not instead of) TurtleLauncher's runtime bridge.
+ * Optional native renderer helpers used alongside (not instead of) TurtleLauncher's runtime bridge.
  * All native setup is best-effort: failure leaves the existing renderer/loading path intact.
  */
-object MojoExecSupport {
-    private const val TAG = "MojoExec"
+object TurtleNativeRendererSupport {
+    private const val TAG = "TurtleNativeRenderer"
 
     /** Prepare the selected renderer before TurtleLauncher preloads its GL/Vulkan libraries. */
     @JvmStatic

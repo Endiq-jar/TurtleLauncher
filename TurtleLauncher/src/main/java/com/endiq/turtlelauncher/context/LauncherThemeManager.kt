@@ -21,6 +21,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.setting.AllSettings
 import kotlin.math.min
 
@@ -66,8 +67,17 @@ object LauncherThemeManager {
     )
     private val byKey = presets.associateBy { it.key }
 
+    private val freeThemeKeys = setOf("system", "light", "dark")
+
+    fun availableThemes(context: Context): List<Preset> = presets.filter { preset ->
+        preset.key in freeThemeKeys || RedeemApi.ownsTheme(context, preset.key)
+    }
+
     fun current(context: Context? = null): Preset {
-        val key = runCatching { AllSettings.launcherTheme.getValue() }.getOrDefault("dark")
+        val requestedKey = runCatching { AllSettings.launcherTheme.getValue() }.getOrDefault("dark")
+        val isAvailable = requestedKey in freeThemeKeys ||
+            (context != null && RedeemApi.ownsTheme(context, requestedKey))
+        val key = if (isAvailable) requestedKey else "dark"
         if (key == "system" && context != null) {
             val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             return byKey.getValue(if (night == Configuration.UI_MODE_NIGHT_YES) "dark" else "light")

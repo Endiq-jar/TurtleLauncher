@@ -10,6 +10,7 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLauncherBinding
 import com.endiq.turtlelauncher.event.single.PageOpacityChangeEvent
 import com.endiq.turtlelauncher.feature.network.DualChannelNetwork
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.feature.update.UpdateUtils
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.fragment.CustomBackgroundFragment
@@ -153,13 +154,18 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.root.post { activity?.recreate() }
         }
 
+        val availableThemeKeys = LauncherThemeManager.availableThemes(context).map { it.key }.toSet()
+        val allThemeNames = context.resources.getStringArray(R.array.launcher_theme_names)
+        val allThemeValues = context.resources.getStringArray(R.array.launcher_theme_values)
+        val themeOptions = allThemeValues.indices.filter { allThemeValues[it] in availableThemeKeys }
         ListSettingsWrapper(
             context,
             AllSettings.launcherTheme,
             binding.launcherThemeLayout,
             binding.launcherThemeTitle,
             binding.launcherThemeValue,
-            R.array.launcher_theme_names, R.array.launcher_theme_values
+            themeOptions.map { allThemeNames[it] }.toTypedArray(),
+            themeOptions.map { allThemeValues[it] }.toTypedArray()
         ).setRequiresReboot()
 
         ListSettingsWrapper(

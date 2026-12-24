@@ -134,16 +134,17 @@ def init_database() -> None:
                     db.execute("UPDATE campaigns SET reward_type='cape', cosmetic_id=? WHERE id=? AND reward_type='badge'",
                                (item["cosmeticId"], item["rewardId"]))
         count = db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
-        if count == 0:
-            seed_catalog(db)
-        elif count < 52:
-            raise RuntimeError(f"Expected the 52 seeded campaigns; database contains only {count}. Refusing silent reseed.")
+        if 0 < count < 52:
+            raise RuntimeError(f"Expected at least the original 52 seeded campaigns; database contains only {count}. Refusing silent reseed.")
+        # Insert newly added catalog campaigns without overwriting campaign dates, enabled
+        # state, or limits that an administrator may already have configured in production.
+        seed_catalog(db)
 
 
 def seed_catalog(db: sqlite3.Connection) -> None:
     rows = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
-    if len(rows) != 52:
-        raise RuntimeError("Redeem catalog must have exactly 52 initial campaigns")
+    if len(rows) < 52:
+        raise RuntimeError("Redeem catalog must retain the original 52 campaigns")
     now = utc_now().isoformat()
     seen_codes: set[str] = set()
     seen_rewards: set[str] = set()
@@ -157,6 +158,8 @@ def seed_catalog(db: sqlite3.Connection) -> None:
         seen_codes.add(code)
         seen_rewards.add(reward_id)
         validate_campaign(item)
+        if db.execute("SELECT 1 FROM campaigns WHERE id=?", (reward_id,)).fetchone():
+            continue
         db.execute("""
             INSERT INTO campaigns(id,code_digest,code_hint,reward_id,name,rarity,reward_type,art_id,cosmetic_id,
                                   start_date,end_date,timezone,enabled,disabled_reason,global_limit,
@@ -182,11 +185,11 @@ def validate_campaign(item: dict[str, Any]) -> None:
     if not re.fullmatch(r"[a-z0-9_]{2,64}", str(item.get("artId", ""))):
         raise ValueError("Invalid artwork ID")
     cosmetic_id = item.get("cosmeticId")
-    if item.get("type") == "cape":
+    if item.get("type") in ("cape", "theme"):
         if not isinstance(cosmetic_id, str) or not re.fullmatch(r"[a-z0-9_]{2,64}", cosmetic_id):
-            raise ValueError("Cape rewards require a valid cosmeticId")
+            raise ValueError(f"{item['type'].capitalize()} rewards require a valid cosmeticId")
     elif cosmetic_id is not None:
-        raise ValueError("cosmeticId is only valid for cape rewards")
+        raise ValueError("cosmeticId is only valid for cape and theme rewards")
     start, end = item.get("startDate"), item.get("endDate")
     if start and end and date.fromisoformat(start) > date.fromisoformat(end):
         raise ValueError("Campaign end date is before its start date")

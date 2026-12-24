@@ -32,7 +32,7 @@ assert "editor.commit()" in store and 'return "account_$digest"' in store
 # equipped reward for that specific account (not only the currently selected one).
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
 badge_dir = MAIN / "assets/badges"
-assert len({item["artId"] for item in catalog}) == len(catalog) == 52
+assert len({item["artId"] for item in catalog}) == len(catalog) == 61
 for item in catalog:
     art = badge_dir / f'{item["artId"]}.png'
     data = art.read_bytes()

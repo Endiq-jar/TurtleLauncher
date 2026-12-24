@@ -50,14 +50,27 @@ catalog_path = MAIN / "assets/redeem_campaigns.json"
 catalog = json.loads(catalog_path.read_text())
 backend_catalog = json.loads((ROOT / "backend/redeem_campaigns.json").read_text())
 assert catalog == backend_catalog, "Android and backend catalog copies must remain identical"
-assert len(catalog) == 52 and len({entry["code"].upper() for entry in catalog}) == 52
-assert len({entry["rewardId"] for entry in catalog}) == 52
-assert len({entry["artId"] for entry in catalog}) == 52
+assert len(catalog) == 61 and len({entry["code"].upper() for entry in catalog}) == 61
+assert len({entry["rewardId"] for entry in catalog}) == 61
+assert len({entry["artId"] for entry in catalog}) == 61
 assert all(entry["enabled"] for entry in catalog)
 assert {entry["timezone"] for entry in catalog} == {"Pacific/Auckland"}
 assert all((MAIN / "assets/badges" / f"{entry['artId']}.png").is_file() for entry in catalog)
+theme_rewards = [entry for entry in catalog if entry["type"] == "theme"]
+assert len(theme_rewards) == 9
+arrays_root = ET.parse(MAIN / "res/values/headings_array.xml").getroot()
+theme_keys = next(node for node in arrays_root.findall("string-array")
+                  if node.attrib.get("name") == "launcher_theme_values")
+assert {entry["cosmeticId"] for entry in theme_rewards} == {item.text for item in theme_keys.findall("item")[3:]}
+api_source = api
+assert "fun unlockedThemes(context: Context): Set<String>" in api_source
+assert "fun ownsTheme(context: Context, themeId: String)" in api_source
+manager = (MAIN / "java/com/endiq/turtlelauncher/context/LauncherThemeManager.kt").read_text()
+assert "RedeemApi.ownsTheme(context, preset.key)" in manager
+settings = (MAIN / "java/com/endiq/turtlelauncher/ui/fragment/settings/LauncherSettingsFragment.kt").read_text()
+assert "LauncherThemeManager.availableThemes(context)" in settings
 application = (MAIN / "java/net/endiq/launcher/TurtleApplication.java").read_text()
 assert 'TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"))' in application
 jre = (MAIN / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
 assert 'TimeZone.getDefault().getID()' in jre, "Java game process should inherit launcher timezone"
-print("Offline redemption, Pacific/Auckland timezone, enabled 52-code catalog, and badge assets passed.")
+print("Offline redemption, Pacific/Auckland timezone, enabled 61-code catalog, and badge assets passed.")

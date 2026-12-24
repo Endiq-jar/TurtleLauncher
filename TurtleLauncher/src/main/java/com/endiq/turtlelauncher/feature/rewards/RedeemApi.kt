@@ -30,6 +30,9 @@ object RedeemApi {
 
     class RedeemException(val code: String, message: String) : IOException(message)
 
+    @Volatile private var cachedThemeOwner: String? = null
+    @Volatile private var cachedThemeUnlocks: Set<String> = emptySet()
+
     private data class Campaign(
         val id: String,
         val code: String,
@@ -97,8 +100,33 @@ object RedeemApi {
         if (!prefs.edit().putString(accountKey, owned.toString()).commit()) {
             throw RedeemException("SAVE_FAILED", "Could not save this reward on this device.")
         }
+        if (campaign.type.equals("theme", ignoreCase = true)) {
+            synchronized(this) {
+                cachedThemeOwner = null
+                cachedThemeUnlocks = emptySet()
+            }
+        }
         return RedeemResult(campaign.toReward(acquiredAt), "${campaign.name} unlocked on this device.")
     }
+
+    /** Reward theme IDs owned by the currently selected Minecraft account. */
+    @Synchronized
+    fun unlockedThemes(context: Context): Set<String> {
+        val account = AccountsManager.currentAccount ?: return emptySet()
+        val accountKey = ownershipKey(account)
+        if (cachedThemeOwner == accountKey) return cachedThemeUnlocks
+        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val owned = readOwnership(prefs.getString(accountKey, null))
+        val unlocked = campaigns(context).asSequence()
+            .filter { it.type.equals("theme", ignoreCase = true) && owned.has(it.rewardId) }
+            .mapNotNull { it.cosmeticId?.takeIf(String::isNotBlank) }
+            .toSet()
+        cachedThemeOwner = accountKey
+        cachedThemeUnlocks = unlocked
+        return unlocked
+    }
+
+    fun ownsTheme(context: Context, themeId: String): Boolean = themeId in unlockedThemes(context)
 
     fun collection(context: Context): List<Reward> {
         val account = AccountsManager.currentAccount

@@ -26,7 +26,7 @@ CODE_CAPES = {
 }
 
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
-assert len(catalog) == 52, "Do not create new redemption codes for these capes"
+assert len(catalog) == 61, "Cape additions must use a campaign in the shared reward catalog"
 by_code = {entry["code"].upper(): entry for entry in catalog}
 registry = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
 registered_capes = re.findall(r'MembershipCape\("([^"]+)",\s*"([^"]+)"', registry)
@@ -55,4 +55,4 @@ assert "BundledCapeGallery" not in regular_picker, "new textures must not be fre
 assert "MembershipCapes.available(ownedCosmeticIds)" in member_picker
 assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in registry
 assert "context.assets.open(cape.assetPath)" in registry
-print("All 19 supplied capes are gated behind existing cape codes; the 52-code catalog is unchanged.")
+print("All 19 supplied capes use their existing cape campaigns; added theme campaigns do not change cape gating.")

@@ -24,11 +24,19 @@ assert theme_values[3:] == expected
 assert len(set(theme_values)) == len(theme_values)
 
 manager = (MAIN / "java/com/endiq/turtlelauncher/context/LauncherThemeManager.kt").read_text()
-for key in expected:
+all_theme_keys = ["system", "light", "dark", *expected]
+for key in all_theme_keys:
     assert f'Preset("{key}"' in manager, f"Missing palette for {key}"
 assert manager.count("Motif.") >= 9
 assert "ThemeBackdropDrawable(preset)" in manager
+assert "applyTextAndIconPalette(view, preset)" in manager
 assert "R.id.play_button" in manager and "R.id.home_top_bar" in manager
+assert "LauncherThemeManager.current(context)" in (MAIN / "java/com/endiq/turtlelauncher/ui/miuix/MiuixTheme.kt").read_text()
+
+home_layout = ET.parse(MAIN / "res/layout/fragment_launcher.xml").getroot()
+main_panel = home_layout.find(".//*[@android:id='@+id/launcher_main_panel']", NS)
+assert main_panel is not None
+assert main_panel.attrib.get("{http://schemas.android.com/apk/res/android}background") == "@android:color/transparent"
 
 lifecycle = (MAIN / "java/com/endiq/turtlelauncher/context/BrandFontLifecycleCallbacks.kt").read_text()
 assert "LauncherThemeManager.applyToView(view)" in lifecycle
@@ -42,4 +50,4 @@ for key in ("blood_moon", "halloween_king", "christmas", "solar_turtle", "nine_p
 
 settings_layout = ET.parse(MAIN / "res/layout/settings_fragment_launcher.xml").getroot()
 assert settings_layout.find(".//*[@android:id='@+id/launcherTheme_summary']", NS) is not None
-print("Nine reward themes are selectable and wired to their illustrated launcher backgrounds.")
+print("All 12 launcher palettes are selectable, wired to illustrated backgrounds, and applied to UI colors.")

@@ -31,6 +31,9 @@ class BrandFontLifecycleCallbacks : Application.ActivityLifecycleCallbacks {
 
     override fun onActivityResumed(activity: Activity) {
         activity.window?.decorView?.let { BrandFont.applyTo(activity, it) }
+        activity.findViewById<android.view.View>(android.R.id.content)?.let {
+            LauncherThemeManager.applyToView(it)
+        }
     }
 
     override fun onActivityStarted(activity: Activity) = Unit

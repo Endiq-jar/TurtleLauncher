@@ -220,9 +220,10 @@
 
     <!-- ── LEFT PANEL: content area with aurora-tinted glass cards ── -->
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/launcher_main_panel"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/background_app"
+        android:background="@android:color/transparent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/play_layout"
         app:layout_constraintStart_toStartOf="parent"

@@ -171,21 +171,64 @@ object MiuixTheme {
         const val HOLD_DOWN = 0.10f
     }
 
-    /**
-     * The launcher is a dark-only app (see `TurtleApplication` /
-     * `TurtleStartupInitializer`: `MODE_NIGHT_YES` is forced before any Activity is
-     * created). This answers `true` unconditionally so programmatically drawn Miuix
-     * surfaces never fall back to the light scheme on a light-mode device or under an
-     * OEM "force light" setting.
-     */
+    /** The selected launcher palette owns Miuix surfaces too, including custom-drawn views. */
     @JvmStatic
-    @Suppress("UNUSED_PARAMETER")
-    fun isDarkMode(context: Context?): Boolean = true
+    fun isDarkMode(context: Context?): Boolean =
+        context == null || !com.endiq.turtlelauncher.context.LauncherThemeManager.current(context).light
 
-    /** Always the dark scheme - the app has no light palette at runtime. */
     @JvmStatic
-    @Suppress("UNUSED_PARAMETER")
-    fun colors(context: Context?): MiuixColorScheme = DarkColorScheme
+    fun colors(context: Context?): MiuixColorScheme {
+        // Null is used by resource-independent callers/tests and keeps the stable dark default.
+        if (context == null) return DarkColorScheme
+        val theme = com.endiq.turtlelauncher.context.LauncherThemeManager.current(context)
+        val muted = theme.textSecondary
+        val surface = theme.surface
+        val elevated = theme.surfaceElevated
+        val accentVariant = com.endiq.turtlelauncher.context.LauncherThemeManager.blend(theme.accent, theme.top, .22f)
+        val accentContainer = com.endiq.turtlelauncher.context.LauncherThemeManager.blend(theme.accent, theme.top, .72f)
+        val secondaryContainer = com.endiq.turtlelauncher.context.LauncherThemeManager.blend(theme.highlight, theme.top, .72f)
+        return DarkColorScheme.copy(
+            primary = theme.accent,
+            onPrimary = theme.onAccent,
+            primaryVariant = accentVariant,
+            onPrimaryVariant = theme.textPrimary,
+            primaryContainer = accentContainer,
+            onPrimaryContainer = theme.textPrimary,
+            disabledPrimary = com.endiq.turtlelauncher.context.LauncherThemeManager.alpha(theme.accent, 102),
+            disabledPrimaryButton = com.endiq.turtlelauncher.context.LauncherThemeManager.alpha(theme.accent, 102),
+            secondary = theme.highlight,
+            onSecondary = theme.onAccent,
+            secondaryVariant = elevated,
+            onSecondaryVariant = muted,
+            secondaryContainer = secondaryContainer,
+            onSecondaryContainer = theme.textPrimary,
+            secondaryContainerVariant = surface,
+            onSecondaryContainerVariant = muted,
+            tertiaryContainer = elevated,
+            onTertiaryContainer = theme.textPrimary,
+            tertiaryContainerVariant = surface,
+            background = theme.top,
+            onBackground = theme.textPrimary,
+            onBackgroundVariant = muted,
+            surface = surface,
+            onSurface = theme.textPrimary,
+            surfaceVariant = elevated,
+            onSurfaceSecondary = com.endiq.turtlelauncher.context.LauncherThemeManager.alpha(theme.textPrimary, 205),
+            onSurfaceVariantSummary = com.endiq.turtlelauncher.context.LauncherThemeManager.alpha(muted, 185),
+            onSurfaceVariantActions = com.endiq.turtlelauncher.context.LauncherThemeManager.alpha(muted, 150),
+            surfaceContainer = surface,
+            onSurfaceContainer = theme.textPrimary,
+            surfaceContainerHigh = elevated,
+            onSurfaceContainerHigh = muted,
+            surfaceContainerHighest = elevated,
+            onSurfaceContainerHighest = theme.textPrimary,
+            outline = theme.border,
+            dividerLine = theme.border,
+            sliderKeyPoint = com.endiq.turtlelauncher.context.LauncherThemeManager.alpha(theme.accent, 100),
+            sliderKeyPointForeground = theme.onAccent,
+            sliderBackground = com.endiq.turtlelauncher.context.LauncherThemeManager.alpha(muted, 45),
+        )
+    }
 
     @JvmStatic
     fun dpToPx(context: Context, dp: Float): Float {

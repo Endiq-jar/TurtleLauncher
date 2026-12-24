@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.context
 
+import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -10,9 +12,14 @@ import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.Shader
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.content.res.ColorStateList
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.setting.AllSettings
 import kotlin.math.min
@@ -32,9 +39,21 @@ object LauncherThemeManager {
         val accent: Int,
         val highlight: Int,
         val motif: Motif,
-    )
+        val light: Boolean = false,
+    ) {
+        val textPrimary: Int get() = if (light) color("#17242B") else color("#F5F7FA")
+        val textSecondary: Int get() = if (light) color("#52636A") else color("#C2CDD8")
+        val surface: Int get() = blend(top, bottom, .48f)
+        val surfaceElevated: Int get() = blend(top, bottom, .70f)
+        val border: Int get() = alpha(highlight, if (light) 110 else 135)
+        val onAccent: Int get() = if (luminance(accent) > .55) color("#14201E") else color("#FFF9F4")
+    }
 
+    /** Every saved selector value has a concrete palette; no selection falls back to a no-op. */
     val presets = listOf(
+        Preset("system", "System", color("#0A0E1A"), color("#15223A"), color("#00CDB0"), color("#65F2D8"), Motif.SOLAR_TURTLE),
+        Preset("light", "Light", color("#EDF4F1"), color("#D7E6E0"), color("#087B68"), color("#13A88D"), Motif.SOLAR_TURTLE, light = true),
+        Preset("dark", "Dark", color("#090E18"), color("#131F32"), color("#00CDB0"), color("#65F2D8"), Motif.SOLAR_TURTLE),
         Preset("reward_blood_moon", "Blood Moon", color("#100D20"), color("#351326"), color("#A8233B"), color("#F06B63"), Motif.BLOOD_MOON),
         Preset("reward_halloween_king", "Halloween King", color("#140E20"), color("#35172A"), color("#A94719"), color("#F1A447"), Motif.PUMPKIN_CROWN),
         Preset("reward_christmas", "Christmas", color("#081B1D"), color("#123A32"), color("#17684D"), color("#E4C773"), Motif.EVERGREEN),
@@ -47,31 +66,127 @@ object LauncherThemeManager {
     )
     private val byKey = presets.associateBy { it.key }
 
-    fun current(): Preset? = byKey[runCatching { AllSettings.launcherTheme.getValue() }.getOrDefault("")]
+    fun current(context: Context? = null): Preset {
+        val key = runCatching { AllSettings.launcherTheme.getValue() }.getOrDefault("dark")
+        if (key == "system" && context != null) {
+            val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            return byKey.getValue(if (night == Configuration.UI_MODE_NIGHT_YES) "dark" else "light")
+        }
+        return byKey[key] ?: byKey.getValue("dark")
+    }
 
-    /** Installs a themed wallpaper behind each launcher fragment, plus matching home accents. */
+    /** Applies the selected palette to the view tree and keeps the illustrated wallpaper visible. */
     fun applyToView(view: View) {
-        val preset = current() ?: return
+        val preset = current(view.context)
         view.background = ThemeBackdropDrawable(preset)
+        applyTextAndIconPalette(view, preset)
 
         val density = view.resources.displayMetrics.density
+        val stroke = (density).toInt().coerceAtLeast(1)
+        view.rootView.findViewById<ImageView>(R.id.background_view)?.let { backgroundView ->
+            // The main-menu fallback is a flat ColorDrawable. Keep user-selected photos intact.
+            if (backgroundView.drawable == null || backgroundView.drawable is ColorDrawable) {
+                backgroundView.setImageDrawable(ThemeBackdropDrawable(preset))
+                backgroundView.alpha = .42f
+            }
+        }
+        findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.90f)
+        listOf(
+            "sidebar_home_button", "sidebar_versions_button", "sidebar_downloads_button",
+            "sidebar_library_button", "sidebar_friends_button", "sidebar_tools_button",
+            "sidebar_run_jar_button", "sidebar_import_modpack_button",
+            "sidebar_share_logs_button", "sidebar_settings_button",
+            "sidebar_about_button", "sidebar_help_button",
+        ).forEach { name ->
+            findOptionalView(view, name)?.let { item ->
+                item.background = if (item.isSelected) GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 16f * density
+                    setColor(alpha(preset.accent, 42))
+                    setStroke(stroke, alpha(preset.highlight, 190))
+                } else GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 16f * density
+                    setColor(Color.TRANSPARENT)
+                }
+            }
+        }
+        listOf(
+            "top_bar_logo_button", "top_bar_storage_button", "top_bar_download_button",
+            "top_bar_tasks_button", "top_bar_music_button", "top_bar_cursor_button",
+            "top_bar_ai_button", "top_bar_settings_button", "top_bar_account_chip",
+        ).forEach { name -> findOptionalView(view, name)?.background = surfaceDrawable(preset, density, .78f) }
+        findOptionalView(view, "launcher_main_panel")?.setBackgroundColor(Color.TRANSPARENT)
         view.findViewById<View>(R.id.home_top_bar)?.background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(blend(preset.top, preset.accent, .16f), blend(preset.bottom, preset.accent, .26f)),
+            intArrayOf(blend(preset.surface, preset.accent, .18f), blend(preset.surfaceElevated, preset.accent, .24f)),
         ).apply {
             cornerRadius = 26f * density
-            setStroke((density).toInt().coerceAtLeast(1), alpha(preset.highlight, 105))
+            setStroke(stroke, alpha(preset.highlight, 150))
         }
-        view.findViewById<View>(R.id.play_button)?.background = GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(preset.accent, blend(preset.accent, preset.highlight, .3f)),
-        ).apply {
-            cornerRadius = 18f * density
-            setStroke((density).toInt().coerceAtLeast(1), alpha(preset.highlight, 150))
+        view.findViewById<View>(R.id.launcher_footer)?.background = surfaceDrawable(preset, density, .92f)
+        view.findViewById<View>(R.id.play_layout)?.background = surfaceDrawable(preset, density, .96f)
+        listOf(R.id.stats_card, R.id.terracotta_button, R.id.last_log_card, R.id.version, R.id.manager_profile_button)
+            .forEach { id -> view.findViewById<View>(id)?.background = surfaceDrawable(preset, density, .94f) }
+        view.findViewById<View>(R.id.play_button)?.apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(preset.accent, blend(preset.accent, preset.highlight, .3f)),
+            ).apply {
+                cornerRadius = 18f * density
+                setStroke(stroke, alpha(preset.highlight, 190))
+            }
+            if (this is TextView) setTextColor(preset.onAccent)
         }
     }
 
+    private fun surfaceDrawable(preset: Preset, density: Float, opacity: Float) = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(alpha(preset.surface, (255 * opacity).toInt()), alpha(preset.surfaceElevated, (255 * opacity).toInt())),
+    ).apply {
+        cornerRadius = 16f * density
+        setStroke((density).toInt().coerceAtLeast(1), preset.border)
+    }
+
+    private fun applyTextAndIconPalette(root: View, preset: Preset) {
+        val resources = root.resources
+        val context = root.context
+        fun colorOf(id: Int): Int? = runCatching { resources.getColor(id, context.theme) }.getOrNull()
+        val primary = setOfNotNull(colorOf(R.color.turtle_text_primary), colorOf(R.color.turtle_primary_text), colorOf(R.color.new_text_primary))
+        val secondary = setOfNotNull(colorOf(R.color.turtle_text_secondary), colorOf(R.color.turtle_text_muted), colorOf(R.color.new_text_secondary))
+        val accents = setOfNotNull(colorOf(R.color.accent_primary), colorOf(R.color.miuix_primary), colorOf(R.color.turtle_primary_accent), colorOf(R.color.palette_primary))
+        fun visit(node: View) {
+            if (node is TextView && !node.textColors.isStateful) {
+                val existing = node.currentTextColor
+                when (existing) {
+                    in primary -> node.setTextColor(preset.textPrimary)
+                    in secondary -> node.setTextColor(preset.textSecondary)
+                    in accents -> node.setTextColor(preset.accent)
+                }
+            }
+            if (node is ImageView) {
+                val tint = node.imageTintList
+                if (tint != null && !tint.isStateful) {
+                    when (tint.defaultColor) {
+                        in primary -> node.imageTintList = ColorStateList.valueOf(preset.textPrimary)
+                        in secondary -> node.imageTintList = ColorStateList.valueOf(preset.textSecondary)
+                        in accents -> node.imageTintList = ColorStateList.valueOf(preset.accent)
+                    }
+                }
+            }
+            if (node is ViewGroup) for (index in 0 until node.childCount) visit(node.getChildAt(index))
+        }
+        visit(root)
+    }
+
+    private fun findOptionalView(root: View, name: String): View? {
+        val id = root.resources.getIdentifier(name, "id", root.context.packageName)
+        return if (id == 0) null else root.findViewById(id)
+    }
+
     private fun color(value: String) = Color.parseColor(value)
+    private fun luminance(color: Int): Float =
+        (Color.red(color) * .2126f + Color.green(color) * .7152f + Color.blue(color) * .0722f) / 255f
     internal fun alpha(color: Int, value: Int) = Color.argb(value, Color.red(color), Color.green(color), Color.blue(color))
     internal fun blend(a: Int, b: Int, amount: Float): Int = Color.rgb(
         (Color.red(a) * (1f - amount) + Color.red(b) * amount).toInt(),

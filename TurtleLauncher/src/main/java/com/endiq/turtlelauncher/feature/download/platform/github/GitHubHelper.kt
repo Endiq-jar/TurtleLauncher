@@ -59,7 +59,9 @@ class GitHubHelper : AbstractPlatformHelper(ApiHandler("https://api.github.com")
             .takeIf { it.isJsonObject }?.asJsonObject
             ?: throw PlatformNotSupportedException("GitHub returned an unexpected repository search response.")
         val entries = response.arrayOrNull("items")
-        val mapped = entries?.mapNotNull(::mapRepository).orEmpty()
+        val mapped = entries?.mapNotNull { element ->
+            element.objectOrNull()?.let(::mapRepository)
+        }.orEmpty()
         val total = response.intOrNull("total_count") ?: 0
         val newCount = lastResult.previousCount + mapped.size
 

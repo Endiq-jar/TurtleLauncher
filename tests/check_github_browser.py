@@ -11,6 +11,7 @@ helper = (MAIN / "java/com/endiq/turtlelauncher/feature/download/platform/github
 client = (MAIN / "java/com/endiq/turtlelauncher/feature/download/platform/github/GitHubApiClient.kt").read_text()
 assert 'GITHUB("GitHub", GitHubHelper())' in platforms
 assert "searchRepositories(query, page, sort)" in helper
+assert "element.objectOrNull()?.let(::mapRepository)" in helper
 assert "does not have a matching topic" in helper
 assert "GitHubApiClient.releases(infoItem.projectId)" in helper
 assert 'endsWith(".jar", ignoreCase = true)' in helper

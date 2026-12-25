@@ -82,15 +82,19 @@ def hierarchy() -> ET.Element:
         raise RuntimeError(f"Could not parse UI hierarchy: {result.stdout[:500]}") from error
 
 
-def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
-    root = hierarchy()
-    for node in root.iter("node"):
+def find_node(resource_id: str) -> tuple[dict[str, str], tuple[int, int, int, int] | None] | None:
+    for node in hierarchy().iter("node"):
         full_id = node.attrib.get("resource-id", "")
         if full_id.endswith(f"/id/{resource_id}"):
             match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
-            if match:
-                return tuple(map(int, match.groups()))
+            bounds = tuple(map(int, match.groups())) if match else None
+            return node.attrib, bounds
     return None
+
+
+def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
+    node = find_node(resource_id)
+    return node[1] if node else None
 
 
 def tap_resource(resource_id: str, *, scroll_x: float) -> None:
@@ -114,6 +118,40 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
             adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .30)), str(x), str(int(HEIGHT * .78)), "450")
         time.sleep(.5)
     raise RuntimeError(f"Could not find a visible, tappable view with id {resource_id}")
+
+
+def wait_for_launcher() -> None:
+    """Finish bundled first-run setup on the disposable CI emulator, then require the home UI."""
+    setup_started = False
+    for attempt in range(180):
+        activities = adb("shell", "dumpsys", "activity", "activities").stdout
+        foreground_lines = [
+            line for line in activities.splitlines()
+            if re.search(r"mResumedActivity|topResumedActivity", line)
+        ]
+        if any("net.endiq.launcher.LauncherActivity" in line for line in foreground_lines):
+            print("LauncherActivity is foreground; starting screen traversal")
+            return
+        if any("net.endiq.launcher.MissingStorageActivity" in line for line in foreground_lines):
+            capture("startup-storage-blocked")
+            raise RuntimeError("Launcher is blocked by MissingStorageActivity on this emulator")
+        if any("SplashActivity" in line for line in foreground_lines) and not setup_started:
+            start = find_node("start_button")
+            if start and start[0].get("clickable") == "true" and start[0].get("enabled") == "true":
+                bounds = start[1]
+                if bounds:
+                    left, top, right, bottom = bounds
+                    x, y = (left + right) // 2, (top + bottom) // 2
+                    if 0 <= x < WIDTH and 0 <= y < HEIGHT and right > left and bottom > top:
+                        adb("shell", "input", "tap", str(x), str(y))
+                        setup_started = True
+                        print("Started bundled first-run setup on the clean emulator")
+            if attempt % 5 == 4:
+                x = WIDTH // 2
+                adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .80)), str(x), str(int(HEIGHT * .32)), "450")
+        time.sleep(2)
+    capture("startup-blocked")
+    raise RuntimeError("LauncherActivity did not reach the foreground after first-run setup")
 
 
 def capture_sidebar_pages() -> None:
@@ -142,6 +180,8 @@ def capture_settings_pages() -> None:
 
 
 def main() -> None:
+    capture("startup")
+    wait_for_launcher()
     capture("home")
     capture_sidebar_pages()
     capture_settings_pages()

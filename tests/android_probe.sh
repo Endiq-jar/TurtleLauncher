@@ -34,17 +34,11 @@ if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
   exit 1
 fi
 
-FOREGROUND_ACTIVITY=""
-for attempt in {1..90}; do
-  FOREGROUND_ACTIVITY="$(adb shell dumpsys activity activities \
-    | grep -E 'mResumedActivity|topResumedActivity' \
-    | grep -F "$APP_ID/net.endiq.launcher.LauncherActivity" || true)"
-  [[ -n "$FOREGROUND_ACTIVITY" ]] && break
-  sleep 2
-done
+FOREGROUND_ACTIVITY="$(adb shell dumpsys activity activities \
+  | grep -E 'mResumedActivity|topResumedActivity' \
+  | grep -F "$APP_ID" || true)"
 if [[ -z "$FOREGROUND_ACTIVITY" ]]; then
-  echo "LauncherActivity did not reach the foreground after first-run setup." >&2
-  adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true
+  echo "No TurtleLauncher activity remained in the foreground after startup." >&2
   adb logcat -d -b crash -v brief | tail -200
   exit 1
 fi

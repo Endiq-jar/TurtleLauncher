@@ -34,8 +34,6 @@ probe_required = (
     "adb install -r",
     "com.endiq.turtlelauncher.ui.activity.SplashActivity",
     'pidof "$APP_ID:launcher"',
-    "LauncherActivity did not reach the foreground after first-run setup",
-    "$APP_ID/net.endiq.launcher.LauncherActivity",
     "FATAL EXCEPTION",
     "/tmp/android-probe-logcat.txt",
     "capture_ui_screens.py",
@@ -56,6 +54,8 @@ screenshot_screens = (
 )
 for screen in screenshot_screens:
     assert screen in screenshot_script, f"Screenshot coverage is missing: {screen}"
+for marker in ("wait_for_launcher()", "start_button", "MissingStorageActivity", "LauncherActivity did not reach the foreground"):
+    assert marker in screenshot_script, f"Screenshot preflight is missing: {marker}"
 main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
 assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")
 for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):

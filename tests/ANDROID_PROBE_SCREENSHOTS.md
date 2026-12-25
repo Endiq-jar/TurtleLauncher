@@ -11,5 +11,8 @@ HUD, Controls, Mouse & Keyboard, Optimization, Phone, Accessibility, Recording, 
 Experimental, and Settings About.
 
 This is a screen-coverage smoke test, not an exhaustive traversal of every dialog or state.
-It intentionally does not invoke Help (external link), Run JAR, Import Modpack, or Share Logs
-(external/action flows), and it does not submit credentials, redeem codes, or modify user files.
+On a clean, disposable emulator only, it completes the app's bundled first-run setup when the
+Start button is enabled so that the main launcher can be reached; this can unpack bundled
+runtime files into the emulator's app-specific storage. It does not invoke Help (external link),
+Run JAR, Import Modpack, or Share Logs (external/action flows), and it does not submit credentials,
+redeem codes, or touch personal files.

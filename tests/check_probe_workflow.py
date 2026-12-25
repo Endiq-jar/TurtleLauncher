@@ -7,7 +7,7 @@ required = (
     "  push:\n    branches: ['**']",
     "  pull_request:",
     '--sdk_root="$SDK_ROOT" --install',
-    "platforms;android-37",
+    "platforms;android-35",
     "testDebugUnitTest",
     "assembleDebug",
     "reactivecircus/android-emulator-runner@v2",

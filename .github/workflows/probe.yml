@@ -31,7 +31,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Install SDK, NDK, and CMake used by the app
+      - name: Install Android SDK components used by the app
         shell: bash
         run: |
           set -euo pipefail
@@ -51,12 +51,10 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
           set -o pipefail
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
-            "platforms;android-37" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "platform-tools" \
-            "ndk;27.2.12479018" \
-            "cmake;3.22.1"
+            "ndk;27.2.12479018"
           echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
 

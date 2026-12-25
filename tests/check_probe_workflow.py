@@ -19,6 +19,7 @@ required = (
     "profile: pixel_7_pro",
     "adb install -r",
     "SplashActivity",
+    "No TurtleLauncher activity remained in the foreground",
     "pidof",
     "FATAL EXCEPTION",
 )

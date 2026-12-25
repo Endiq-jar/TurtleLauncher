@@ -132,7 +132,7 @@ jobs:
               exit 1
             fi
             if ! adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F "$APP_ID"; then
-              echo "SplashActivity did not remain resumed after launch." >&2
+              echo "No TurtleLauncher activity remained in the foreground after startup." >&2
               adb logcat -d -b crash -v brief | tail -200
               exit 1
             fi
@@ -141,7 +141,7 @@ jobs:
               adb logcat -d -b crash -v brief | tail -200
               exit 1
             fi
-            echo "Android emulator probe passed: debug APK installed and SplashActivity remained alive."
+            echo "Android emulator probe passed: app launched and a TurtleLauncher activity remained foreground."
 
       - name: Capture emulator logcat on failure
         if: failure()

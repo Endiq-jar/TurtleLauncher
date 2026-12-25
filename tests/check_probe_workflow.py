@@ -55,6 +55,8 @@ screenshot_screens = (
 )
 for screen in screenshot_screens:
     assert screen in screenshot_script, f"Screenshot coverage is missing: {screen}"
+main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
+assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")
 for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):
     assert excluded_flow not in screenshot_script, f"Unsafe external/action flow was added to screenshot navigation: {excluded_flow}"
 assert "external/action flows" in screenshot_docs

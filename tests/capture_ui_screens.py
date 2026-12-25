@@ -117,7 +117,11 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
 
 
 def capture_sidebar_pages() -> None:
+    # The activity enters on Home, which main() captures before any navigation. Avoid an
+    # unnecessary tap so the first useful screenshot is guaranteed even if later nav fails.
     for name, resource_id in SIDEBAR_SCREENS:
+        if name == "home":
+            continue
         tap_resource(resource_id, scroll_x=.08)
         capture(name)
 
@@ -138,6 +142,7 @@ def capture_settings_pages() -> None:
 
 
 def main() -> None:
+    capture("home")
     capture_sidebar_pages()
     capture_settings_pages()
     print(f"Captured {len(list(OUTPUT.glob('*.png')))} launcher screenshots in {OUTPUT}")

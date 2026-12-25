@@ -32,6 +32,7 @@ for marker in workflow_required:
 
 probe_required = (
     "adb install -r",
+    'mkdir -p "/sdcard/Android/data/$APP_ID/files"',
     "com.endiq.turtlelauncher.ui.activity.SplashActivity",
     'pidof "$APP_ID:launcher"',
     "FATAL EXCEPTION",

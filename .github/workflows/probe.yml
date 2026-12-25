@@ -110,38 +110,8 @@ jobs:
           profile: pixel_7_pro
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
-          script: |
-            set -euo pipefail
-            APP_ID=com.endiq.turtlelauncher.debug
-            APK="$(find TurtleLauncher/build/outputs/apk/debug -maxdepth 2 -type f -name '*.apk' -print -quit)"
-            if [[ -z "$APK" ]]; then
-              echo "No debug APK was produced for the x86_64 emulator." >&2
-              exit 1
-            fi
-            adb install -r "$APK"
-            adb logcat -c
-            adb shell am force-stop "$APP_ID" || true
-            START_RESULT="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.ui.activity.SplashActivity" 2>&1)"
-            printf '%s\n' "$START_RESULT"
-            grep -q 'Status: ok' <<< "$START_RESULT"
-            # Give Application/Activity startup and first-frame initialization time to finish.
-            sleep 15
-            if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
-              echo "Launcher process exited before the startup probe completed." >&2
-              adb logcat -d -b crash -v brief | tail -200
-              exit 1
-            fi
-            if ! adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F "$APP_ID"; then
-              echo "No TurtleLauncher activity remained in the foreground after startup." >&2
-              adb logcat -d -b crash -v brief | tail -200
-              exit 1
-            fi
-            if adb logcat -d -b crash -v brief | grep -E -A12 'FATAL EXCEPTION|Fatal signal' | grep -F "$APP_ID"; then
-              echo "A fatal app crash was recorded during the startup probe." >&2
-              adb logcat -d -b crash -v brief | tail -200
-              exit 1
-            fi
-            echo "Android emulator probe passed: app launched and a TurtleLauncher activity remained foreground."
+          # The action splits inline scripts by line; delegate control flow to Bash explicitly.
+          script: bash tests/android_probe.sh
 
       - name: Capture emulator logcat on failure
         if: failure()

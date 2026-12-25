@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Executed as one bash script by android-emulator-runner; its inline script input is
+# split into individual /bin/sh commands and cannot safely contain shell control flow.
+set -euo pipefail
+
+APP_ID=com.endiq.turtlelauncher.debug
+APK="$(find TurtleLauncher/build/outputs/apk/debug -maxdepth 2 -type f -name '*.apk' -print -quit)"
+if [[ -z "$APK" ]]; then
+  echo "No debug APK was produced for the x86_64 emulator." >&2
+  exit 1
+fi
+
+# Preserve full emulator diagnostics before android-emulator-runner tears the AVD down.
+trap 'if [[ $? -ne 0 ]]; then timeout 20s adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true; fi' EXIT
+
+adb install -r "$APK"
+adb logcat -c
+adb shell am force-stop "$APP_ID" || true
+START_RESULT="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.ui.activity.SplashActivity" 2>&1)"
+printf '%s\n' "$START_RESULT"
+if ! grep -q 'Status: ok' <<< "$START_RESULT"; then
+  echo "Android did not report a successful activity launch." >&2
+  exit 1
+fi
+
+# Give Application/Activity startup and first-frame initialization time to finish.
+sleep 15
+if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
+  echo "Launcher process exited before the startup probe completed." >&2
+  adb logcat -d -b crash -v brief | tail -200
+  exit 1
+fi
+
+# The first-run splash can legitimately redirect to storage setup or the main launcher.
+# Require an activity from our package in the foreground instead of insisting on SplashActivity.
+FOREGROUND_ACTIVITY="$(adb shell dumpsys activity activities \
+  | grep -E 'mResumedActivity|topResumedActivity' \
+  | grep -F "$APP_ID" || true)"
+if [[ -z "$FOREGROUND_ACTIVITY" ]]; then
+  echo "No TurtleLauncher activity remained in the foreground after startup." >&2
+  adb logcat -d -b crash -v brief | tail -200
+  exit 1
+fi
+printf '%s\n' "$FOREGROUND_ACTIVITY"
+
+CRASH_LOG="$(adb logcat -d -b crash -v brief || true)"
+if grep -E -A12 'FATAL EXCEPTION|Fatal signal' <<< "$CRASH_LOG" | grep -F "$APP_ID"; then
+  echo "A fatal app crash was recorded during the startup probe." >&2
+  printf '%s\n' "$CRASH_LOG" | tail -200
+  exit 1
+fi
+
+echo "Android emulator probe passed: app launched and a TurtleLauncher activity remained foreground."

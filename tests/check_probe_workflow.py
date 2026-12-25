@@ -2,8 +2,10 @@
 """Keep the all-branches Android emulator probe from silently losing coverage."""
 from pathlib import Path
 
-workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/probe.yml").read_text()
-required = (
+root = Path(__file__).resolve().parents[1]
+workflow = (root / ".github/workflows/probe.yml").read_text()
+probe_script = (root / "tests/android_probe.sh").read_text()
+workflow_required = (
     "  push:\n    branches: ['**']",
     "  pull_request:",
     '--sdk_root="$SDK_ROOT" --install',
@@ -17,12 +19,19 @@ required = (
     'OPTIONS+="static_node=kvm"',
     "reactivecircus/android-emulator-runner@v2",
     "profile: pixel_7_pro",
-    "adb install -r",
-    "SplashActivity",
-    "No TurtleLauncher activity remained in the foreground",
-    "pidof",
-    "FATAL EXCEPTION",
+    "script: bash tests/android_probe.sh",
 )
-for marker in required:
-    assert marker in workflow, f"Android app probe is missing: {marker}"
+for marker in workflow_required:
+    assert marker in workflow, f"Android app workflow is missing: {marker}"
+
+probe_required = (
+    "adb install -r",
+    "com.endiq.turtlelauncher.ui.activity.SplashActivity",
+    'pidof "$APP_ID:launcher"',
+    "No TurtleLauncher activity remained in the foreground",
+    "FATAL EXCEPTION",
+    "/tmp/android-probe-logcat.txt",
+)
+for marker in probe_required:
+    assert marker in probe_script, f"Android startup probe is missing: {marker}"
 print("Probe workflow runs on every branch push and unit-tests, installs, and launches the app on an emulator.")

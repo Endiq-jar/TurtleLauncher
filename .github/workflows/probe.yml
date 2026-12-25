@@ -61,6 +61,15 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
+      - name: Remove Termux-only AAPT2 override
+        run: sed -i '/android.aapt2FromMavenOverride/d' gradle.properties
+
+      - name: Tune Gradle for the CI runner
+        run: |
+          sed -i '/^org.gradle.workers.max=/d;/^org.gradle.parallel=/d;/^org.gradle.jvmargs=/d;/^org.gradle.configuration-cache=/d' gradle.properties
+          printf '\n# CI overrides\norg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\norg.gradle.parallel=true\norg.gradle.workers.max=4\norg.gradle.configuration-cache=false\n' >> gradle.properties
+          grep -E '^org.gradle' gradle.properties
+
       - name: Run repository regression probes
         shell: bash
         run: |

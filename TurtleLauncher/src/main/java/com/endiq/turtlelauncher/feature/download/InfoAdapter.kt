@@ -138,7 +138,9 @@ class InfoAdapter(
                 tagsLayout.removeAllViews()
 
                 val downloadCount = NumberWithUnits.formatNumberWithUnit(item.downloadCount, ZHTools.isEnglish(mContext))
-                tagsLayout.addView(getTagTextView(mContext, R.string.download_info_downloads, downloadCount))
+                val countLabel = if (item.platform == Platform.GITHUB) R.string.download_info_stars
+                    else R.string.download_info_downloads
+                tagsLayout.addView(getTagTextView(mContext, countLabel, downloadCount))
 
                 item.author?.let {
                     val authorSJ = StringJoiner(", ")
@@ -172,6 +174,7 @@ class InfoAdapter(
             return when (platform) {
                 Platform.MODRINTH -> ContextCompat.getDrawable(mContext, R.drawable.ic_modrinth)
                 Platform.CURSEFORGE -> ContextCompat.getDrawable(mContext, R.drawable.ic_curseforge)
+                Platform.GITHUB -> ContextCompat.getDrawable(mContext, R.drawable.ic_github)
             }
         }
 

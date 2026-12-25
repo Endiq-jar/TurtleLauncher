@@ -56,7 +56,7 @@
                 android:autoSizeMinTextSize="9sp"
                 android:autoSizeMaxTextSize="13sp"
                 android:autoSizeStepGranularity="1sp"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:textStyle="bold"

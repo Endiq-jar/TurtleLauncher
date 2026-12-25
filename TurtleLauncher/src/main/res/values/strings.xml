@@ -645,7 +645,7 @@
     <string name="main_welcome_back">Welcome back!</string>
     <string name="main_welcome_subtitle">Ready to play Minecraft Java Edition</string>
     <!-- Home screen dashboard (top bar + statistics cards) -->
-    <string name="main_top_bar_title">TurtleLauncher</string>
+    <string name="main_top_bar_title">Turtle\nLauncher</string>
     <string name="main_top_bar_subtitle">Smooth • Fast • Modern </string>
     <string name="main_section_statistics">Today\'s Statistics</string>
     <string name="main_stats_weekly_label">Play Time (Last 7 Days)</string>

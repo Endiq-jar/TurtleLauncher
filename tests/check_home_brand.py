@@ -10,9 +10,11 @@ brand = layout.find(f".//*[@{android}id='@+id/sidebar_brand_title']")
 assert brand is not None
 assert brand.get(f"{android}layout_width") == "0dp"
 assert brand.get(f"{android}layout_weight") == "1"
-assert brand.get(f"{android}maxLines") == "1"
+assert brand.get(f"{android}maxLines") == "2"
+title = ET.parse(repo / "TurtleLauncher/src/main/res/values/strings.xml").getroot().find("string[@name='main_top_bar_title']")
+assert title is not None and title.text == "Turtle\\nLauncher"
 assert brand.get(f"{android}autoSizeTextType") == "uniform"
 assert brand.get(f"{android}autoSizeMinTextSize") == "9sp"
 assert brand.get(f"{android}autoSizeMaxTextSize") == "13sp"
 assert brand.get(f"{android}ellipsize") == "end"
-print("Home-screen brand title stays on one line and scales to fit the sidebar.")
+print("Home-screen brand title renders as two lines and scales to fit the sidebar.")

@@ -4,6 +4,7 @@ import os
 from email.message import Message
 import tempfile
 import unittest
+import zipfile
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -68,8 +69,9 @@ class RedeemServiceTests(unittest.TestCase):
 
     def test_every_catalog_reward_has_a_distinct_finished_png_badge(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
-        badges = ROOT / "TurtleLauncher" / "src" / "main" / "assets" / "badges"
-        artwork = [(badges / f"{item['artId']}.png").read_bytes() for item in entries]
+        badge_pack = ROOT / "TurtleLauncher" / "src" / "main" / "assets" / "badges.zip"
+        with zipfile.ZipFile(badge_pack) as archive:
+            artwork = [archive.read(f"{item['artId']}.png") for item in entries]
         self.assertTrue(all(data.startswith(b"\x89PNG\r\n\x1a\n") for data in artwork))
         self.assertEqual(61, len(set(artwork)))
 

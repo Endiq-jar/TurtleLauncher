@@ -50,11 +50,11 @@ object LauncherThemeManager {
         val accent: Int get() = softenTone(rawAccent, .34f)
         val highlight: Int get() = softenTone(rawHighlight, .38f)
         val textPrimary: Int get() = if (light) color("#303A40") else color("#D5DBE0")
-        val textSecondary: Int get() = if (light) color("#66737A") else color("#AEB8C1")
+        val textSecondary: Int get() = if (light) color("#59666D") else color("#AEB8C1")
         val surface: Int get() = blend(top, bottom, .48f)
         val surfaceElevated: Int get() = blend(top, bottom, .70f)
         val border: Int get() = alpha(highlight, if (light) 64 else 82)
-        val onAccent: Int get() = if (luminance(accent) > .55) color("#26302E") else color("#E6E8E5")
+        val onAccent: Int get() = readableForeground(accent)
     }
 
     /** Every saved selector value has a concrete palette; no selection falls back to a no-op. */
@@ -380,8 +380,27 @@ object LauncherThemeManager {
     }
 
     private fun color(value: String) = Color.parseColor(value)
-    private fun luminance(color: Int): Float =
-        (Color.red(color) * .2126f + Color.green(color) * .7152f + Color.blue(color) * .0722f) / 255f
+
+    /** Choose black or white using WCAG relative luminance rather than an approximate brightness cutoff. */
+    internal fun readableForeground(background: Int): Int =
+        if (contrastRatio(Color.BLACK, background) >= contrastRatio(Color.WHITE, background)) Color.BLACK else Color.WHITE
+
+    private fun contrastRatio(first: Int, second: Int): Double {
+        val firstLuminance = relativeLuminance(first)
+        val secondLuminance = relativeLuminance(second)
+        val lighter = maxOf(firstLuminance, secondLuminance)
+        val darker = minOf(firstLuminance, secondLuminance)
+        return (lighter + .05) / (darker + .05)
+    }
+
+    private fun relativeLuminance(color: Int): Double {
+        fun linear(channel: Int): Double {
+            val value = channel / 255.0
+            return if (value <= .04045) value / 12.92 else Math.pow((value + .055) / 1.055, 2.4)
+        }
+        return .2126 * linear(Color.red(color)) + .7152 * linear(Color.green(color)) + .0722 * linear(Color.blue(color))
+    }
+
     internal fun alpha(color: Int, value: Int) = Color.argb(value, Color.red(color), Color.green(color), Color.blue(color))
     internal fun blend(a: Int, b: Int, amount: Float): Int = Color.rgb(
         (Color.red(a) * (1f - amount) + Color.red(b) * amount).toInt(),

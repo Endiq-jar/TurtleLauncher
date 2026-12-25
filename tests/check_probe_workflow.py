@@ -24,7 +24,7 @@ workflow_required = (
     "script: bash tests/android_probe.sh",
     "Upload launcher screenshots",
     "name: android-probe-screenshots",
-    "path: probe-screenshots/*.png",
+    "path: probe-screenshots/",
     "if: always()",
 )
 for marker in workflow_required:

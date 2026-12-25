@@ -1,8 +1,9 @@
 # Android probe screenshot coverage
 
-The emulator probe writes full-resolution PNG screenshots to `probe-screenshots/` and uploads
-that directory as the `android-probe-screenshots` GitHub Actions artifact (including partial
-captures if a later navigation or assertion fails).
+The emulator probe writes full-resolution PNG screenshots and a `navigation-result.txt`
+progress/error manifest to `probe-screenshots/`. The workflow uploads the whole directory as the
+`android-probe-screenshots` GitHub Actions artifact, including partial captures after a later
+navigation or assertion fails.
 
 Coverage is the app's reachable primary destinations from the launcher's persistent sidebar:
 Home, Versions, Downloads, Library, Friends, Tools, Settings, and About. It also opens each

@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import time
+import traceback
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -71,6 +72,9 @@ def capture(name: str) -> None:
         result = subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=image, stderr=subprocess.PIPE)
     if result.returncode or not path.is_file() or path.stat().st_size < 1024:
         raise RuntimeError(f"Screenshot capture failed for {name}: {result.stderr.decode(errors='replace')}")
+    manifest = OUTPUT / "navigation-result.txt"
+    previous = manifest.read_text() if manifest.exists() else "Screenshot capture started.\n"
+    manifest.write_text(previous + f"captured: {path.name} ({path.stat().st_size} bytes)\n")
     print(f"Captured {path}")
 
 
@@ -184,4 +188,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException:
+        with (OUTPUT / "navigation-result.txt").open("a") as manifest:
+            manifest.write("FAILED\n")
+            manifest.write(traceback.format_exc())
+        raise

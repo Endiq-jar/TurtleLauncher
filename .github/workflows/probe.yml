@@ -128,7 +128,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: android-probe-screenshots
-          path: probe-screenshots/*.png
+          path: probe-screenshots/
           if-no-files-found: warn
           retention-days: 14
 

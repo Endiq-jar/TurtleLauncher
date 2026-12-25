@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
+import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -100,7 +101,10 @@ object LauncherThemeManager {
     /** Applies the selected palette and its matching background image to the view tree. */
     fun applyToView(view: View) {
         val preset = current(view.context)
-        view.background = ThemeBackdropDrawable(preset)
+        val hasWallpaperView = view.rootView.findViewById<ImageView>(R.id.background_view) != null
+        view.background = if (preset.key == "liquid_glass" && hasWallpaperView) {
+            ColorDrawable(Color.TRANSPARENT)
+        } else ThemeBackdropDrawable(preset)
         applyTextAndIconPalette(view, preset)
 
         val density = view.resources.displayMetrics.density
@@ -120,9 +124,21 @@ object LauncherThemeManager {
                     ?: ThemeBackdropDrawable(preset)
                 backgroundView.setImageDrawable(wallpaper)
                 backgroundView.setTag(R.id.launcher_theme_wallpaper_drawable, wallpaper)
-                backgroundView.alpha = if (imageId != 0) .52f else 1f
+                backgroundView.alpha = if (imageId != 0) {
+                    if (preset.key == "liquid_glass") .76f else .52f
+                } else 1f
             }
             backgroundView.imageAlpha = 255
+            if (Build.VERSION.SDK_INT >= 31) {
+                val lowRam = (view.context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice ?: true
+                // Real GPU blur on the static wallpaper gives transparent panels a soft glass
+                // backdrop without capturing the whole UI or forcing low-RAM devices to blur.
+                backgroundView.setRenderEffect(
+                    if (preset.key == "liquid_glass" && !lowRam) {
+                        RenderEffect.createBlurEffect(7f, 7f, Shader.TileMode.CLAMP)
+                    } else null,
+                )
+            }
         }
         findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.90f, view.context)
         findOptionalView(view, "top_layout")?.background = surfaceDrawable(preset, density, 0.90f, view.context)
@@ -259,14 +275,24 @@ object LauncherThemeManager {
         )
         val roleMap = HashMap<Int, Int>()
         fun map(colors: Set<Int>, replacement: Int) = colors.forEach { roleMap[it] = replacement }
-        map(primaryText, preset.textPrimary)
-        map(secondaryText, preset.textSecondary)
-        map(accents, preset.accent)
-        map(highlights, preset.highlight)
-        map(surfaces, preset.surfaceElevated)
-        map(backgrounds, preset.top)
-        map(topSurfaces, preset.surface)
-        map(borders, preset.border)
+        // Include every palette we may already have written into this live view tree. Reapplying
+        // after a theme switch must be idempotent: old theme tints cannot be mistaken for neutral
+        // text and then painted onto a card background.
+        val oldPrimary = presets.map { it.textPrimary }.toSet()
+        val oldSecondary = presets.map { it.textSecondary }.toSet()
+        val oldAccents = presets.map { it.accent }.toSet()
+        val oldHighlights = presets.map { it.highlight }.toSet()
+        val oldSurfaces = presets.flatMap { listOf(it.surface, it.surfaceElevated) }.toSet()
+        val oldBackgrounds = presets.flatMap { listOf(it.top, it.bottom) }.toSet()
+        val oldBorders = presets.map { it.border }.toSet()
+        map(primaryText + oldPrimary, preset.textPrimary)
+        map(secondaryText + oldSecondary, preset.textSecondary)
+        map(accents + oldAccents, preset.accent)
+        map(highlights + oldHighlights, preset.highlight)
+        map(surfaces + oldSurfaces, preset.surfaceElevated)
+        map(backgrounds + oldBackgrounds, preset.top)
+        map(topSurfaces + oldSurfaces, preset.surface)
+        map(borders + oldBorders, preset.border)
         map(colorResources(context, "background_item_selected", "background_sponsor_advanced", "new_cyan_glow"), alpha(preset.highlight, 44))
         map(colorResources(context, "background_ripple_effect", "turtle_accent_ripple", "launch_button_ripple",
             "background_sponsor_intermediate", "text_background_fill"), alpha(preset.accent, 44))
@@ -309,25 +335,28 @@ object LauncherThemeManager {
                 node.buttonTintList = ColorStateList.valueOf(preset.accent)
             }
 
-            node.backgroundTintList?.defaultColor?.let(::remap)?.let { node.backgroundTintList = ColorStateList.valueOf(it) }
+            // Background tints use only semantic background roles. The neutral-color text
+            // heuristic is intentionally excluded here so a light gray card never becomes the
+            // theme's pale text color and destroys contrast.
+            node.backgroundTintList?.defaultColor?.let(roleMap::get)?.let {
+                node.backgroundTintList = ColorStateList.valueOf(it)
+            }
             when (val bg = node.background) {
-                is ColorDrawable -> remap(bg.color)?.let(bg::setColor)
-                is GradientDrawable -> bg.color?.defaultColor?.let(::remap)?.let(bg::setColor)
+                is ColorDrawable -> roleMap[bg.color]?.let(bg::setColor)
+                is GradientDrawable -> bg.color?.defaultColor?.let(roleMap::get)?.let(bg::setColor)
             }
             val surfaceNames = if (preset.key == "liquid_glass") {
-                listOf("card", "panel", "section", "surface")
-            } else listOf("card", "panel", "row", "item", "chip", "section", "surface")
+                listOf("card", "panel", "section", "surface", "category")
+            } else listOf("card", "panel", "row", "item", "chip", "section", "surface", "category")
             val isSurface = node is ViewGroup && surfaceNames.any(resourceName::contains)
             if (isSurface) {
                 if (preset.key == "liquid_glass") {
                     node.backgroundTintList = null
-                    node.background = LiquidGlassSurfaceDrawable(
-                        density = node.resources.displayMetrics.density,
-                        opacity = .78f,
-                        useAgsl = false,
-                        baseColor = preset.surface,
-                        accentColor = preset.accent,
-                        highlightColor = preset.highlight,
+                    node.background = surfaceDrawable(
+                        preset,
+                        node.resources.displayMetrics.density,
+                        .78f,
+                        context,
                     )
                 } else {
                     node.backgroundTintList = ColorStateList.valueOf(

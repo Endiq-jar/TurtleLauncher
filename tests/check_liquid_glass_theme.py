@@ -18,6 +18,11 @@ assert 'setOf("system", "light", "dark", "liquid_glass")' in manager
 assert 'getIdentifier(imageName, "drawable", view.context.packageName)' in manager
 assert "LiquidGlassSurfaceDrawable" in manager
 assert "Build.VERSION.SDK_INT >= 33 && !lowRam" in manager
+assert "RenderEffect.createBlurEffect(7f, 7f, Shader.TileMode.CLAMP)" in manager
+assert 'ColorDrawable(Color.TRANSPARENT)' in manager and 'if (preset.key == "liquid_glass") .76f else .52f' in manager
+assert "oldPrimary = presets.map { it.textPrimary }.toSet()" in manager
+assert "bg.color?.defaultColor?.let(roleMap::get)" in manager
+assert '"category"' in manager
 assert (MAIN / "res/drawable-nodpi/theme_bg_liquid_glass.webp").is_file()
 lifecycle = (MAIN / "java/com/endiq/turtlelauncher/context/BrandFontLifecycleCallbacks.kt").read_text()
 assert "LauncherThemeManager.applyToView(view)" in lifecycle

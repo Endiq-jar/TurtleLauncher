@@ -11,7 +11,8 @@ manager = (MAIN / "java/com/endiq/turtlelauncher/context/LauncherThemeManager.kt
 backgrounds = (MAIN / "java/com/endiq/turtlelauncher/feature/background/BackgroundManager.kt").read_text()
 lifecycle = (MAIN / "java/com/endiq/turtlelauncher/context/BrandFontLifecycleCallbacks.kt").read_text()
 miuix = (MAIN / "java/com/endiq/turtlelauncher/ui/miuix/MiuixTheme.kt").read_text()
-assert "backgroundView.alpha = if (imageId != 0) .52f else 1f" in manager
+assert "backgroundView.alpha = if (imageId != 0) {" in manager
+assert 'if (preset.key == "liquid_glass") .76f else .52f' in manager
 assert "theme_bg_${preset.key}" in manager
 assert "R.id.launcher_theme_wallpaper_drawable" in manager
 assert "backgroundView.background = ThemeBackdropDrawable(preset)" in manager

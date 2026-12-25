@@ -7,7 +7,6 @@ import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
@@ -95,7 +94,7 @@ object LauncherThemeManager {
         applyTextAndIconPalette(view, current(view.context))
     }
 
-    /** Applies the selected palette to the view tree and keeps the voxel wallpaper visible. */
+    /** Applies the selected palette and its matching background image to the view tree. */
     fun applyToView(view: View) {
         val preset = current(view.context)
         view.background = ThemeBackdropDrawable(preset)
@@ -104,13 +103,21 @@ object LauncherThemeManager {
         val density = view.resources.displayMetrics.density
         val stroke = density.toInt().coerceAtLeast(1)
         view.rootView.findViewById<ImageView>(R.id.background_view)?.let { backgroundView ->
-            // BackgroundManager resets the ImageView to a ColorDrawable before loading a
-            // wallpaper. Replace that fallback every time, but never discard a user's photo.
+            // Keep a generated, theme-specific wallpaper behind the launcher. The keyed tag
+            // identifies our own last drawable so changing themes refreshes it while a user's
+            // imported wallpaper remains untouched.
             val image = backgroundView.drawable
+            val previousThemeImage = backgroundView.getTag(R.id.launcher_theme_wallpaper_drawable)
+            val isManagedThemeImage = image != null && image === previousThemeImage
             backgroundView.background = ThemeBackdropDrawable(preset)
-            if (image == null || image is ColorDrawable || image is ThemeBackdropDrawable) {
-                backgroundView.setImageDrawable(ThemeBackdropDrawable(preset))
-                backgroundView.alpha = 1f
+            if (image == null || image is ColorDrawable || image is ThemeBackdropDrawable || isManagedThemeImage) {
+                val imageName = "theme_bg_${preset.key}"
+                val imageId = view.resources.getIdentifier(imageName, "drawable", view.context.packageName)
+                val wallpaper = imageId.takeIf { it != 0 }?.let { view.context.getDrawable(it) }
+                    ?: ThemeBackdropDrawable(preset)
+                backgroundView.setImageDrawable(wallpaper)
+                backgroundView.setTag(R.id.launcher_theme_wallpaper_drawable, wallpaper)
+                backgroundView.alpha = if (imageId != 0) .52f else 1f
             }
             backgroundView.imageAlpha = 255
         }
@@ -321,409 +328,65 @@ object LauncherThemeManager {
     }
 }
 
-/** Soft, themed wallpaper with a low-contrast isometric voxel landscape. */
+/** Palette-matched gradient base beneath each separate theme wallpaper image. */
 private class ThemeBackdropDrawable(private val theme: LauncherThemeManager.Preset) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val motifPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var gradient: LinearGradient? = null
     private var glow: RadialGradient? = null
-    private var cachedBounds = Rect()
+    private var vignette: LinearGradient? = null
     private var drawableAlpha = 255
     private var filter: ColorFilter? = null
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
-        cachedBounds = Rect(bounds)
-        val w = bounds.width().toFloat().coerceAtLeast(1f)
-        val h = bounds.height().toFloat().coerceAtLeast(1f)
-        gradient = LinearGradient(0f, 0f, w, h, theme.top, theme.bottom, Shader.TileMode.CLAMP)
-        glow = RadialGradient(w * .78f, h * .72f, min(w, h) * .72f,
-            intArrayOf(LauncherThemeManager.run { alpha(theme.highlight, 32) },
-                LauncherThemeManager.run { alpha(theme.accent, 16) }, Color.TRANSPARENT),
-            floatArrayOf(0f, .46f, 1f), Shader.TileMode.CLAMP)
+        val width = bounds.width().toFloat().coerceAtLeast(1f)
+        val height = bounds.height().toFloat().coerceAtLeast(1f)
+        gradient = LinearGradient(0f, 0f, width, height, theme.top, theme.bottom, Shader.TileMode.CLAMP)
+        glow = RadialGradient(
+            width * .76f, height * .58f, min(width, height) * .72f,
+            intArrayOf(
+                LauncherThemeManager.run { alpha(theme.highlight, 42) },
+                LauncherThemeManager.run { alpha(theme.accent, 22) },
+                Color.TRANSPARENT,
+            ),
+            floatArrayOf(0f, .48f, 1f), Shader.TileMode.CLAMP,
+        )
+        vignette = LinearGradient(
+            0f, height * .48f, 0f, height,
+            intArrayOf(Color.TRANSPARENT, LauncherThemeManager.run { alpha(theme.top, 82) }),
+            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP,
+        )
     }
 
     override fun draw(canvas: Canvas) {
-        val b = bounds
-        if (b.isEmpty) return
+        val bounds = bounds
+        if (bounds.isEmpty) return
         val save = canvas.save()
-        canvas.translate(b.left.toFloat(), b.top.toFloat())
-        val w = b.width().toFloat()
-        val h = b.height().toFloat()
-        paint.shader = gradient
-        paint.alpha = drawableAlpha
+        canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
+        val width = bounds.width().toFloat()
+        val height = bounds.height().toFloat()
         paint.colorFilter = filter
-        canvas.drawRect(0f, 0f, w, h, paint)
-        paint.shader = glow
         paint.alpha = drawableAlpha
-        canvas.drawRect(0f, 0f, w, h, paint)
-        paint.shader = null
-
-        drawVoxelBackdrop(canvas, w, h)
-
-        // A subtle lower vignette preserves readable text over the artwork.
-        paint.shader = LinearGradient(0f, h * .38f, 0f, h,
-            intArrayOf(Color.TRANSPARENT, LauncherThemeManager.run { alpha(theme.top, 48) }),
-            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, h * .38f, w, h, paint)
+        paint.shader = gradient
+        canvas.drawRect(0f, 0f, width, height, paint)
+        paint.shader = glow
+        canvas.drawRect(0f, 0f, width, height, paint)
+        paint.shader = vignette
+        canvas.drawRect(0f, height * .48f, width, height, paint)
         paint.shader = null
         canvas.restoreToCount(save)
     }
 
-    private fun drawVoxelBackdrop(canvas: Canvas, width: Float, height: Float) {
-        val unit = min(width / 7.8f, height / 3.8f).coerceAtLeast(24f)
-        val halfWidth = unit * .5f
-        val halfHeight = unit * .25f
-        val depth = unit * .34f
-        val rows = 5
-        val columns = (width / halfWidth).toInt() + 2
-        val lastDiagonal = columns + rows - 2
-        val firstY = maxOf(height * .20f, height * .66f - lastDiagonal * halfHeight * .5f)
-        val seed = theme.key.hashCode()
-
-        // The small shrine sits behind the terrain and is built from the same voxel faces.
-        val landmarkX = width * .79f
-        val landmarkTop = height * .40f
-        for (tier in 0..2) {
-            val size = unit * (1.02f - tier * .16f)
-            val faceH = size * .25f
-            val faceD = size * .36f
-            val top = landmarkTop - tier * (faceH * 2f + faceD)
-            drawIsoCube(
-                canvas, landmarkX, top, size * .5f, faceH, faceD,
-                LauncherThemeManager.run { alpha(blend(theme.surface, theme.highlight, .34f), 122 - tier * 18) },
-                LauncherThemeManager.run { alpha(blend(theme.top, Color.BLACK, .18f), 116 - tier * 18) },
-                LauncherThemeManager.run { alpha(blend(theme.surface, theme.top, .30f), 126 - tier * 18) },
-            )
-        }
-        // A few suspended cubes add depth, but stay low contrast behind the launcher panels.
-        listOf(
-            Triple(width * .18f, height * .32f, .34f),
-            Triple(width * .37f, height * .47f, .22f),
-            Triple(width * .91f, height * .28f, .26f),
-        ).forEach { (x, y, scale) ->
-            val size = unit * scale
-            drawIsoCube(
-                canvas, x, y, size * .5f, size * .25f, size * .30f,
-                LauncherThemeManager.run { alpha(blend(theme.surface, theme.accent, .22f), 62) },
-                LauncherThemeManager.run { alpha(blend(theme.top, Color.BLACK, .18f), 58) },
-                LauncherThemeManager.run { alpha(blend(theme.surface, theme.top, .28f), 64) },
-            )
-        }
-
-        // Isometric grid is painter-sorted along its diagonals so the side faces overlap naturally.
-        for (diagonal in 0..lastDiagonal) {
-            for (row in 0 until rows) {
-                val column = diagonal - row
-                if (column !in 0 until columns) continue
-                val x = width * .5f + (column - (columns - 1) * .5f) * halfWidth -
-                    (row - (rows - 1) * .5f) * halfWidth
-                val y = firstY + (column + row) * halfHeight
-                if (y < height * .14f || y > height + unit) continue
-                val variation = ((column * 17 + row * 29 + seed) and 3)
-                val lift = variation * unit * .035f
-                val topColor = LauncherThemeManager.run {
-                    alpha(blend(theme.surface, if ((column + row) % 5 == 0) theme.highlight else theme.accent, .16f), 116)
-                }
-                val leftColor = LauncherThemeManager.run {
-                    alpha(blend(theme.top, Color.BLACK, .22f + variation * .025f), 118)
-                }
-                val rightColor = LauncherThemeManager.run {
-                    alpha(blend(theme.surface, theme.top, .30f), 126)
-                }
-                drawIsoCube(canvas, x, y - lift, halfWidth, halfHeight, depth, topColor, leftColor, rightColor)
-            }
-        }
+    override fun setAlpha(alpha: Int) {
+        drawableAlpha = alpha.coerceIn(0, 255)
+        invalidateSelf()
     }
 
-    private fun drawIsoCube(
-        canvas: Canvas,
-        centerX: Float,
-        topY: Float,
-        halfWidth: Float,
-        halfHeight: Float,
-        depth: Float,
-        topColor: Int,
-        leftColor: Int,
-        rightColor: Int,
-    ) {
-        val top = Path().apply {
-            moveTo(centerX, topY)
-            lineTo(centerX + halfWidth, topY + halfHeight)
-            lineTo(centerX, topY + halfHeight * 2f)
-            lineTo(centerX - halfWidth, topY + halfHeight)
-            close()
-        }
-        val left = Path().apply {
-            moveTo(centerX - halfWidth, topY + halfHeight)
-            lineTo(centerX, topY + halfHeight * 2f)
-            lineTo(centerX, topY + halfHeight * 2f + depth)
-            lineTo(centerX - halfWidth, topY + halfHeight + depth)
-            close()
-        }
-        val right = Path().apply {
-            moveTo(centerX + halfWidth, topY + halfHeight)
-            lineTo(centerX, topY + halfHeight * 2f)
-            lineTo(centerX, topY + halfHeight * 2f + depth)
-            lineTo(centerX + halfWidth, topY + halfHeight + depth)
-            close()
-        }
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.colorFilter = filter
-        motifPaint.color = withDrawableAlpha(leftColor)
-        canvas.drawPath(left, motifPaint)
-        motifPaint.color = withDrawableAlpha(rightColor)
-        canvas.drawPath(right, motifPaint)
-        motifPaint.color = withDrawableAlpha(topColor)
-        canvas.drawPath(top, motifPaint)
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = (halfWidth * .018f).coerceAtLeast(.7f)
-        motifPaint.color = withDrawableAlpha(LauncherThemeManager.run { alpha(theme.highlight, 30) })
-        canvas.drawPath(top, motifPaint)
-        motifPaint.style = Paint.Style.FILL
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        filter = colorFilter
+        invalidateSelf()
     }
 
-    private fun withDrawableAlpha(color: Int): Int = LauncherThemeManager.alpha(
-        color,
-        (Color.alpha(color) * drawableAlpha / 255).coerceIn(0, 255),
-    )
-
-    private fun drawMotif(canvas: Canvas) {
-        val outline = LauncherThemeManager.run { alpha(theme.highlight, 80) }
-        val ink = LauncherThemeManager.run { alpha(theme.accent, 70) }
-        val glow = LauncherThemeManager.run { alpha(theme.highlight, 24) }
-        motifPaint.colorFilter = filter
-        motifPaint.alpha = drawableAlpha
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = glow
-        canvas.drawCircle(0f, 0f, 49f, motifPaint)
-        motifPaint.color = outline
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 2.4f
-        canvas.drawCircle(0f, 0f, 44f, motifPaint)
-        canvas.drawCircle(0f, 0f, 49f, motifPaint)
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = ink
-
-        when (theme.motif) {
-            LauncherThemeManager.Motif.BLOOD_MOON -> drawMoon(canvas)
-            LauncherThemeManager.Motif.PUMPKIN_CROWN -> drawPumpkin(canvas)
-            LauncherThemeManager.Motif.EVERGREEN -> drawEvergreen(canvas)
-            LauncherThemeManager.Motif.SOLAR_TURTLE -> drawTurtleSun(canvas)
-            LauncherThemeManager.Motif.NINE_PETALS -> drawNinePetals(canvas)
-            LauncherThemeManager.Motif.EVIL_SLAYER -> drawSlayer(canvas)
-            LauncherThemeManager.Motif.DIYA -> drawDiya(canvas)
-            LauncherThemeManager.Motif.SEA_GUARDIAN -> drawAnchor(canvas)
-            LauncherThemeManager.Motif.COUNTDOWN -> drawClock(canvas)
-        }
-    }
-
-    private fun drawMoon(canvas: Canvas) {
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 105) }
-        canvas.drawCircle(-7f, -4f, 31f, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.top, 220) }
-        canvas.drawCircle(8f, -13f, 29f, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 135) }
-        for ((x, y, r) in listOf(Triple(-25f, -19f, 4f), Triple(-9f, 9f, 5f), Triple(-30f, 15f, 2.5f))) {
-            canvas.drawCircle(x, y, r, motifPaint)
-        }
-        drawSpark(canvas, 26f, -26f, 5f)
-        drawSpark(canvas, -36f, 30f, 3f)
-    }
-
-    private fun drawPumpkin(canvas: Canvas) {
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 145) }
-        canvas.drawOval(-34f, -20f, 34f, 29f, motifPaint)
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 2.8f
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 145) }
-        canvas.drawArc(-28f, -20f, 28f, 29f, 270f, 180f, false, motifPaint)
-        canvas.drawArc(-15f, -20f, 15f, 29f, 270f, 180f, false, motifPaint)
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.top, 230) }
-        val face = Path().apply {
-            moveTo(-21f, -1f); lineTo(-12f, -14f); lineTo(-5f, -1f); close()
-            moveTo(7f, -1f); lineTo(15f, -14f); lineTo(22f, -1f); close()
-            moveTo(-20f, 9f); lineTo(21f, 9f); lineTo(14f, 20f); lineTo(-12f, 20f); close()
-        }
-        canvas.drawPath(face, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 170) }
-        val crown = Path().apply {
-            moveTo(-28f, -23f); lineTo(-25f, -42f); lineTo(-12f, -31f); lineTo(0f, -46f)
-            lineTo(12f, -31f); lineTo(25f, -42f); lineTo(28f, -23f); close()
-        }
-        canvas.drawPath(crown, motifPaint)
-        canvas.drawRoundRect(-28f, -26f, 28f, -20f, 3f, 3f, motifPaint)
-        drawSpark(canvas, 34f, -39f, 4f)
-    }
-
-    private fun drawEvergreen(canvas: Canvas) {
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 145) }
-        val tree = Path().apply {
-            moveTo(0f, -43f); lineTo(-20f, -16f); lineTo(-10f, -16f); lineTo(-29f, 9f)
-            lineTo(-16f, 9f); lineTo(-34f, 31f); lineTo(34f, 31f); lineTo(16f, 9f)
-            lineTo(29f, 9f); lineTo(10f, -16f); lineTo(20f, -16f); close()
-        }
-        canvas.drawPath(tree, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 170) }
-        canvas.drawRect(-5f, 28f, 5f, 42f, motifPaint)
-        for ((x, y) in listOf(-13f to -10f, 12f to -1f, -6f to 11f, 17f to 20f, -18f to 19f)) {
-            canvas.drawCircle(x, y, 3f, motifPaint)
-        }
-        drawSnowflake(canvas, -38f, -30f, 5f)
-        drawSnowflake(canvas, 40f, 4f, 4f)
-    }
-
-    private fun drawTurtleSun(canvas: Canvas) {
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 2.5f
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 145) }
-        for (angle in 0 until 360 step 45) {
-            val rad = Math.toRadians(angle.toDouble())
-            canvas.drawLine((35 * kotlin.math.cos(rad)).toFloat(), (35 * kotlin.math.sin(rad)).toFloat(),
-                (45 * kotlin.math.cos(rad)).toFloat(), (45 * kotlin.math.sin(rad)).toFloat(), motifPaint)
-        }
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 115) }
-        canvas.drawCircle(0f, 0f, 28f, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 185) }
-        canvas.drawOval(-28f, -13f, 24f, 21f, motifPaint)
-        canvas.drawCircle(27f, -7f, 10f, motifPaint)
-        canvas.drawOval(-43f, -12f, -25f, 0f, motifPaint)
-        canvas.drawOval(-34f, 12f, -18f, 28f, motifPaint)
-        canvas.drawOval(3f, 14f, 19f, 30f, motifPaint)
-        canvas.drawOval(5f, -25f, 20f, -10f, motifPaint)
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 2f
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 145) }
-        canvas.drawOval(-17f, -8f, 13f, 16f, motifPaint)
-        canvas.drawLine(-2f, -8f, -2f, 16f, motifPaint)
-    }
-
-    private fun drawNinePetals(canvas: Canvas) {
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 145) }
-        for (i in 0 until 9) {
-            val angle = Math.toRadians((i * 40 - 90).toDouble())
-            val x = (26 * kotlin.math.cos(angle)).toFloat()
-            val y = (26 * kotlin.math.sin(angle)).toFloat()
-            canvas.save(); canvas.rotate((i * 40).toFloat(), x, y)
-            canvas.drawOval(x - 8f, y - 14f, x + 8f, y + 14f, motifPaint)
-            canvas.restore()
-        }
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 185) }
-        canvas.drawCircle(0f, 0f, 12f, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.top, 180) }
-        canvas.drawCircle(0f, 0f, 5f, motifPaint)
-        drawSpark(canvas, -40f, -8f, 4f); drawSpark(canvas, 40f, 9f, 4f)
-    }
-
-    private fun drawSlayer(canvas: Canvas) {
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 4f
-        motifPaint.strokeCap = Paint.Cap.ROUND
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 155) }
-        canvas.drawArc(-37f, -40f, 37f, 40f, -70f, 250f, false, motifPaint)
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 190) }
-        val blade = Path().apply {
-            moveTo(7f, 30f); lineTo(29f, -36f); lineTo(14f, -13f); lineTo(-2f, 11f); close()
-        }
-        canvas.drawPath(blade, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 190) }
-        canvas.drawRoundRect(-16f, 8f, 16f, 13f, 2f, 2f, motifPaint)
-        canvas.drawRect(-3f, 12f, 3f, 34f, motifPaint)
-        drawSpark(canvas, -34f, -31f, 4f); drawSpark(canvas, 37f, 27f, 4f)
-    }
-
-    private fun drawDiya(canvas: Canvas) {
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 165) }
-        val flame = Path().apply {
-            moveTo(0f, -42f); cubicTo(19f, -24f, 15f, -9f, 0f, -3f)
-            cubicTo(-15f, -9f, -16f, -25f, 0f, -42f); close()
-        }
-        canvas.drawPath(flame, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.top, 205) }
-        canvas.drawOval(-5f, -24f, 5f, -7f, motifPaint)
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 195) }
-        val bowl = Path().apply {
-            moveTo(-37f, 1f); cubicTo(-25f, 11f, -25f, 32f, 0f, 38f)
-            cubicTo(25f, 32f, 25f, 11f, 37f, 1f); close()
-        }
-        canvas.drawPath(bowl, motifPaint)
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 2f
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 180) }
-        canvas.drawLine(-35f, 2f, 35f, 2f, motifPaint)
-        motifPaint.style = Paint.Style.FILL
-        drawSpark(canvas, -39f, -27f, 4f); drawSpark(canvas, 39f, -27f, 4f)
-    }
-
-    private fun drawAnchor(canvas: Canvas) {
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 5f
-        motifPaint.strokeCap = Paint.Cap.ROUND
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 155) }
-        canvas.drawLine(0f, -33f, 0f, 25f, motifPaint)
-        canvas.drawLine(-23f, -15f, 23f, -15f, motifPaint)
-        canvas.drawArc(-34f, -5f, 34f, 47f, 0f, 180f, false, motifPaint)
-        canvas.drawCircle(0f, -35f, 8f, motifPaint)
-        val left = Path().apply { moveTo(-34f, 25f); lineTo(-32f, 45f); lineTo(-13f, 36f) }
-        val right = Path().apply { moveTo(34f, 25f); lineTo(32f, 45f); lineTo(13f, 36f) }
-        canvas.drawPath(left, motifPaint); canvas.drawPath(right, motifPaint)
-        motifPaint.strokeWidth = 2.4f
-        canvas.drawArc(-47f, 20f, -7f, 42f, 190f, 145f, false, motifPaint)
-        canvas.drawArc(7f, 20f, 47f, 42f, 205f, 145f, false, motifPaint)
-    }
-
-    private fun drawClock(canvas: Canvas) {
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 4f
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 175) }
-        canvas.drawCircle(0f, 0f, 32f, motifPaint)
-        motifPaint.strokeWidth = 2f
-        for (angle in 0 until 360 step 30) {
-            val rad = Math.toRadians(angle.toDouble())
-            val inner = if (angle % 90 == 0) 26f else 28f
-            canvas.drawLine((inner * kotlin.math.cos(rad)).toFloat(), (inner * kotlin.math.sin(rad)).toFloat(),
-                (36 * kotlin.math.cos(rad)).toFloat(), (36 * kotlin.math.sin(rad)).toFloat(), motifPaint)
-        }
-        motifPaint.strokeWidth = 4f
-        canvas.drawLine(0f, 0f, 0f, -20f, motifPaint)
-        canvas.drawLine(0f, 0f, 17f, 8f, motifPaint)
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.accent, 165) }
-        canvas.drawCircle(0f, 0f, 5f, motifPaint)
-        for ((x, y) in listOf(-44f to -34f, 44f to -33f, 45f to 35f, -45f to 36f)) drawSpark(canvas, x, y, 5f)
-    }
-
-    private fun drawSpark(canvas: Canvas, x: Float, y: Float, radius: Float) {
-        motifPaint.style = Paint.Style.FILL
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 165) }
-        val path = Path().apply {
-            moveTo(x, y - radius); lineTo(x + radius * .24f, y - radius * .24f)
-            lineTo(x + radius, y); lineTo(x + radius * .24f, y + radius * .24f)
-            lineTo(x, y + radius); lineTo(x - radius * .24f, y + radius * .24f)
-            lineTo(x - radius, y); lineTo(x - radius * .24f, y - radius * .24f); close()
-        }
-        canvas.drawPath(path, motifPaint)
-    }
-
-    private fun drawSnowflake(canvas: Canvas, x: Float, y: Float, r: Float) {
-        motifPaint.style = Paint.Style.STROKE
-        motifPaint.strokeWidth = 1.8f
-        motifPaint.color = LauncherThemeManager.run { alpha(theme.highlight, 150) }
-        canvas.drawLine(x - r, y, x + r, y, motifPaint)
-        canvas.drawLine(x, y - r, x, y + r, motifPaint)
-        canvas.drawLine(x - r * .7f, y - r * .7f, x + r * .7f, y + r * .7f, motifPaint)
-        canvas.drawLine(x - r * .7f, y + r * .7f, x + r * .7f, y - r * .7f, motifPaint)
-        motifPaint.style = Paint.Style.FILL
-    }
-
-    override fun setAlpha(alpha: Int) { drawableAlpha = alpha.coerceIn(0, 255); invalidateSelf() }
-    override fun setColorFilter(colorFilter: ColorFilter?) { filter = colorFilter; invalidateSelf() }
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }

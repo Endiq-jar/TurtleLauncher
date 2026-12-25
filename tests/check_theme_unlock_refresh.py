@@ -30,15 +30,13 @@ values = next(item for item in arrays.findall("string-array")
               if item.attrib.get("name") == "launcher_theme_values")
 assert reward_themes == {item.text for item in values.findall("item")[3:]}
 
-# Guard both requested visual changes: softened palette roles and actual shaded voxel faces.
+# Theme palettes now use separate Minecraft-style scene images instead of canvas-drawn motifs.
 assert "softenTone(rawAccent" in manager and "softenTone(rawHighlight" in manager
 assert "#D5DBE0" in manager and "#AEB8C1" in manager
-assert "drawVoxelBackdrop(canvas, w, h)" in manager
-assert "drawIsoCube(" in manager
-assert "canvas.drawPath(left, motifPaint)" in manager
-assert "canvas.drawPath(right, motifPaint)" in manager
-assert "canvas.drawPath(top, motifPaint)" in manager
-assert "drawMotif(canvas)" not in manager[manager.index("override fun draw(canvas: Canvas)"):manager.index("private fun drawVoxelBackdrop")]
+assert 'getIdentifier(imageName, "drawable", view.context.packageName)' in manager
+for key in reward_themes:
+    assert (MAIN / "res/drawable-nodpi" / f"theme_bg_{key}.webp").is_file(), key
+assert "ThemeBackdropDrawable(preset)" in manager
 
 strings = ET.parse(MAIN / "res/values/strings.xml").getroot()
 assert any(item.attrib.get("name") == "redeem_theme_unlocked" for item in strings.findall("string"))

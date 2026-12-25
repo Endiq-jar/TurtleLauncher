@@ -35,19 +35,24 @@ object LauncherThemeManager {
     data class Preset(
         val key: String,
         val title: String,
-        val top: Int,
-        val bottom: Int,
-        val accent: Int,
-        val highlight: Int,
+        private val rawTop: Int,
+        private val rawBottom: Int,
+        private val rawAccent: Int,
+        private val rawHighlight: Int,
         val motif: Motif,
         val light: Boolean = false,
     ) {
-        val textPrimary: Int get() = if (light) color("#17242B") else color("#F5F7FA")
-        val textSecondary: Int get() = if (light) color("#52636A") else color("#C2CDD8")
+        // Pull the campaign colors toward soft neutral surfaces so long sessions are calmer.
+        val top: Int get() = if (light) blend(rawTop, color("#E8ECE9"), .12f) else blend(rawTop, color("#333940"), .58f)
+        val bottom: Int get() = if (light) blend(rawBottom, color("#D8DEDB"), .12f) else blend(rawBottom, color("#383E45"), .46f)
+        val accent: Int get() = softenTone(rawAccent, .34f)
+        val highlight: Int get() = softenTone(rawHighlight, .38f)
+        val textPrimary: Int get() = if (light) color("#303A40") else color("#D5DBE0")
+        val textSecondary: Int get() = if (light) color("#66737A") else color("#AEB8C1")
         val surface: Int get() = blend(top, bottom, .48f)
         val surfaceElevated: Int get() = blend(top, bottom, .70f)
-        val border: Int get() = alpha(highlight, if (light) 110 else 135)
-        val onAccent: Int get() = if (luminance(accent) > .55) color("#14201E") else color("#FFF9F4")
+        val border: Int get() = alpha(highlight, if (light) 64 else 82)
+        val onAccent: Int get() = if (luminance(accent) > .55) color("#26302E") else color("#E6E8E5")
     }
 
     /** Every saved selector value has a concrete palette; no selection falls back to a no-op. */
@@ -85,7 +90,12 @@ object LauncherThemeManager {
         return byKey[key] ?: byKey.getValue("dark")
     }
 
-    /** Applies the selected palette to the view tree and keeps the illustrated wallpaper visible. */
+    /** Apply theme text, icon and control colors without replacing a custom dialog surface. */
+    fun applyPaletteToDialog(view: View) {
+        applyTextAndIconPalette(view, current(view.context))
+    }
+
+    /** Applies the selected palette to the view tree and keeps the voxel wallpaper visible. */
     fun applyToView(view: View) {
         val preset = current(view.context)
         view.background = ThemeBackdropDrawable(preset)
@@ -104,8 +114,8 @@ object LauncherThemeManager {
             }
             backgroundView.imageAlpha = 255
         }
-        findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.96f)
-        findOptionalView(view, "top_layout")?.background = surfaceDrawable(preset, density, 0.96f)
+        findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.90f)
+        findOptionalView(view, "top_layout")?.background = surfaceDrawable(preset, density, 0.90f)
         (findOptionalView(view, "app_title_text") as? TextView)?.setTextColor(preset.textPrimary)
         listOf("download_button", "setting_button").forEach { name ->
             (findOptionalView(view, name) as? ImageView)?.imageTintList = ColorStateList.valueOf(preset.accent)
@@ -121,8 +131,8 @@ object LauncherThemeManager {
                 item.background = if (item.isSelected) GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 16f * density
-                    setColor(alpha(preset.accent, 42))
-                    setStroke(stroke, alpha(preset.highlight, 190))
+                    setColor(alpha(preset.accent, 28))
+                    setStroke(stroke, alpha(preset.highlight, 104))
                 } else GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 16f * density
@@ -141,19 +151,19 @@ object LauncherThemeManager {
             intArrayOf(blend(preset.surface, preset.accent, .18f), blend(preset.surfaceElevated, preset.accent, .24f)),
         ).apply {
             cornerRadius = 26f * density
-            setStroke(stroke, alpha(preset.highlight, 150))
+            setStroke(stroke, alpha(preset.highlight, 90))
         }
-        view.findViewById<View>(R.id.launcher_footer)?.background = surfaceDrawable(preset, density, .92f)
-        view.findViewById<View>(R.id.play_layout)?.background = surfaceDrawable(preset, density, .96f)
+        view.findViewById<View>(R.id.launcher_footer)?.background = surfaceDrawable(preset, density, .88f)
+        view.findViewById<View>(R.id.play_layout)?.background = surfaceDrawable(preset, density, .90f)
         listOf(R.id.stats_card, R.id.terracotta_button, R.id.last_log_card, R.id.version, R.id.manager_profile_button)
-            .forEach { id -> view.findViewById<View>(id)?.background = surfaceDrawable(preset, density, .94f) }
+            .forEach { id -> view.findViewById<View>(id)?.background = surfaceDrawable(preset, density, .90f) }
         view.findViewById<View>(R.id.play_button)?.apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(preset.accent, blend(preset.accent, preset.highlight, .3f)),
             ).apply {
                 cornerRadius = 18f * density
-                setStroke(stroke, alpha(preset.highlight, 190))
+                setStroke(stroke, alpha(preset.highlight, 104))
             }
             if (this is TextView) setTextColor(preset.onAccent)
         }
@@ -305,9 +315,13 @@ object LauncherThemeManager {
         (Color.green(a) * (1f - amount) + Color.green(b) * amount).toInt(),
         (Color.blue(a) * (1f - amount) + Color.blue(b) * amount).toInt(),
     )
+    private fun softenTone(source: Int, amount: Float): Int {
+        val gray = (Color.red(source) * .2126f + Color.green(source) * .7152f + Color.blue(source) * .0722f).toInt()
+        return blend(source, Color.rgb(gray, gray, gray), amount)
+    }
 }
 
-/** Lightweight vector wallpaper: themed glows, constellations and an oversized reward emblem. */
+/** Soft, themed wallpaper with a low-contrast isometric voxel landscape. */
 private class ThemeBackdropDrawable(private val theme: LauncherThemeManager.Preset) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val motifPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -324,8 +338,8 @@ private class ThemeBackdropDrawable(private val theme: LauncherThemeManager.Pres
         val h = bounds.height().toFloat().coerceAtLeast(1f)
         gradient = LinearGradient(0f, 0f, w, h, theme.top, theme.bottom, Shader.TileMode.CLAMP)
         glow = RadialGradient(w * .78f, h * .72f, min(w, h) * .72f,
-            intArrayOf(LauncherThemeManager.run { alpha(theme.highlight, 70) },
-                LauncherThemeManager.run { alpha(theme.accent, 26) }, Color.TRANSPARENT),
+            intArrayOf(LauncherThemeManager.run { alpha(theme.highlight, 32) },
+                LauncherThemeManager.run { alpha(theme.accent, 16) }, Color.TRANSPARENT),
             floatArrayOf(0f, .46f, 1f), Shader.TileMode.CLAMP)
     }
 
@@ -345,44 +359,134 @@ private class ThemeBackdropDrawable(private val theme: LauncherThemeManager.Pres
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        // Quiet luminous rings and little star points keep large blank panels from feeling flat.
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = (min(w, h) * .003f).coerceAtLeast(1f)
-        paint.color = LauncherThemeManager.run { alpha(theme.highlight, 22) }
-        canvas.drawCircle(w * .80f, h * .70f, min(w, h) * .40f, paint)
-        paint.strokeWidth *= 1.6f
-        paint.color = LauncherThemeManager.run { alpha(theme.highlight, 13) }
-        canvas.drawCircle(w * .80f, h * .70f, min(w, h) * .52f, paint)
-        paint.style = Paint.Style.FILL
-        val seed = theme.key.hashCode()
-        for (i in 0 until 36) {
-            val x = ((i * 73 + seed * 3) and 0x7fffffff) % 1000 / 1000f * w
-            val y = ((i * 139 + seed * 7) and 0x7fffffff) % 1000 / 1000f * h
-            val radius = if (i % 7 == 0) 2.2f else 1.15f
-            paint.color = LauncherThemeManager.run { alpha(theme.highlight, if (i % 7 == 0) 105 else 48) }
-            canvas.drawCircle(x, y, radius, paint)
-            if (i % 7 == 0) {
-                paint.color = LauncherThemeManager.run { alpha(theme.highlight, 42) }
-                canvas.drawLine(x - 4f, y, x + 4f, y, paint)
-                canvas.drawLine(x, y - 4f, x, y + 4f, paint)
-            }
-        }
-
-        val motifSave = canvas.save()
-        val size = min(w, h) * .60f
-        canvas.translate(w * .79f, h * .70f)
-        canvas.scale(size / 100f, size / 100f)
-        drawMotif(canvas)
-        canvas.restoreToCount(motifSave)
+        drawVoxelBackdrop(canvas, w, h)
 
         // A subtle lower vignette preserves readable text over the artwork.
         paint.shader = LinearGradient(0f, h * .38f, 0f, h,
-            intArrayOf(Color.TRANSPARENT, LauncherThemeManager.run { alpha(theme.top, 75) }),
+            intArrayOf(Color.TRANSPARENT, LauncherThemeManager.run { alpha(theme.top, 48) }),
             floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
         canvas.drawRect(0f, h * .38f, w, h, paint)
         paint.shader = null
         canvas.restoreToCount(save)
     }
+
+    private fun drawVoxelBackdrop(canvas: Canvas, width: Float, height: Float) {
+        val unit = min(width / 7.8f, height / 3.8f).coerceAtLeast(24f)
+        val halfWidth = unit * .5f
+        val halfHeight = unit * .25f
+        val depth = unit * .34f
+        val rows = 5
+        val columns = (width / halfWidth).toInt() + 2
+        val lastDiagonal = columns + rows - 2
+        val firstY = maxOf(height * .20f, height * .66f - lastDiagonal * halfHeight * .5f)
+        val seed = theme.key.hashCode()
+
+        // The small shrine sits behind the terrain and is built from the same voxel faces.
+        val landmarkX = width * .79f
+        val landmarkTop = height * .40f
+        for (tier in 0..2) {
+            val size = unit * (1.02f - tier * .16f)
+            val faceH = size * .25f
+            val faceD = size * .36f
+            val top = landmarkTop - tier * (faceH * 2f + faceD)
+            drawIsoCube(
+                canvas, landmarkX, top, size * .5f, faceH, faceD,
+                LauncherThemeManager.run { alpha(blend(theme.surface, theme.highlight, .34f), 122 - tier * 18) },
+                LauncherThemeManager.run { alpha(blend(theme.top, Color.BLACK, .18f), 116 - tier * 18) },
+                LauncherThemeManager.run { alpha(blend(theme.surface, theme.top, .30f), 126 - tier * 18) },
+            )
+        }
+        // A few suspended cubes add depth, but stay low contrast behind the launcher panels.
+        listOf(
+            Triple(width * .18f, height * .32f, .34f),
+            Triple(width * .37f, height * .47f, .22f),
+            Triple(width * .91f, height * .28f, .26f),
+        ).forEach { (x, y, scale) ->
+            val size = unit * scale
+            drawIsoCube(
+                canvas, x, y, size * .5f, size * .25f, size * .30f,
+                LauncherThemeManager.run { alpha(blend(theme.surface, theme.accent, .22f), 62) },
+                LauncherThemeManager.run { alpha(blend(theme.top, Color.BLACK, .18f), 58) },
+                LauncherThemeManager.run { alpha(blend(theme.surface, theme.top, .28f), 64) },
+            )
+        }
+
+        // Isometric grid is painter-sorted along its diagonals so the side faces overlap naturally.
+        for (diagonal in 0..lastDiagonal) {
+            for (row in 0 until rows) {
+                val column = diagonal - row
+                if (column !in 0 until columns) continue
+                val x = width * .5f + (column - (columns - 1) * .5f) * halfWidth -
+                    (row - (rows - 1) * .5f) * halfWidth
+                val y = firstY + (column + row) * halfHeight
+                if (y < height * .14f || y > height + unit) continue
+                val variation = ((column * 17 + row * 29 + seed) and 3)
+                val lift = variation * unit * .035f
+                val topColor = LauncherThemeManager.run {
+                    alpha(blend(theme.surface, if ((column + row) % 5 == 0) theme.highlight else theme.accent, .16f), 116)
+                }
+                val leftColor = LauncherThemeManager.run {
+                    alpha(blend(theme.top, Color.BLACK, .22f + variation * .025f), 118)
+                }
+                val rightColor = LauncherThemeManager.run {
+                    alpha(blend(theme.surface, theme.top, .30f), 126)
+                }
+                drawIsoCube(canvas, x, y - lift, halfWidth, halfHeight, depth, topColor, leftColor, rightColor)
+            }
+        }
+    }
+
+    private fun drawIsoCube(
+        canvas: Canvas,
+        centerX: Float,
+        topY: Float,
+        halfWidth: Float,
+        halfHeight: Float,
+        depth: Float,
+        topColor: Int,
+        leftColor: Int,
+        rightColor: Int,
+    ) {
+        val top = Path().apply {
+            moveTo(centerX, topY)
+            lineTo(centerX + halfWidth, topY + halfHeight)
+            lineTo(centerX, topY + halfHeight * 2f)
+            lineTo(centerX - halfWidth, topY + halfHeight)
+            close()
+        }
+        val left = Path().apply {
+            moveTo(centerX - halfWidth, topY + halfHeight)
+            lineTo(centerX, topY + halfHeight * 2f)
+            lineTo(centerX, topY + halfHeight * 2f + depth)
+            lineTo(centerX - halfWidth, topY + halfHeight + depth)
+            close()
+        }
+        val right = Path().apply {
+            moveTo(centerX + halfWidth, topY + halfHeight)
+            lineTo(centerX, topY + halfHeight * 2f)
+            lineTo(centerX, topY + halfHeight * 2f + depth)
+            lineTo(centerX + halfWidth, topY + halfHeight + depth)
+            close()
+        }
+        motifPaint.style = Paint.Style.FILL
+        motifPaint.colorFilter = filter
+        motifPaint.color = withDrawableAlpha(leftColor)
+        canvas.drawPath(left, motifPaint)
+        motifPaint.color = withDrawableAlpha(rightColor)
+        canvas.drawPath(right, motifPaint)
+        motifPaint.color = withDrawableAlpha(topColor)
+        canvas.drawPath(top, motifPaint)
+        motifPaint.style = Paint.Style.STROKE
+        motifPaint.strokeWidth = (halfWidth * .018f).coerceAtLeast(.7f)
+        motifPaint.color = withDrawableAlpha(LauncherThemeManager.run { alpha(theme.highlight, 30) })
+        canvas.drawPath(top, motifPaint)
+        motifPaint.style = Paint.Style.FILL
+    }
+
+    private fun withDrawableAlpha(color: Int): Int = LauncherThemeManager.alpha(
+        color,
+        (Color.alpha(color) * drawableAlpha / 255).coerceIn(0, 255),
+    )
 
     private fun drawMotif(canvas: Canvas) {
         val outline = LauncherThemeManager.run { alpha(theme.highlight, 80) }

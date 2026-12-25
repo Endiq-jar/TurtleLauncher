@@ -548,6 +548,7 @@
     <string name="redeem_button">Redeem</string>
     <string name="redeem_section_description">Enter a campaign code to unlock an exclusive reward and add it to your collection.</string>
     <string name="redeem_collection_title">Your collection</string>
+    <string name="redeem_theme_unlocked">%1$s unlocked. Open Launcher Settings → Launcher Theme to choose it.</string>
     <string name="redeem_loading">Checking your rewards…</string>
     <string name="redeem_empty_collection">Your collection will appear here after a successful redemption.</string>
     <string name="redeem_working">Checking the bundled campaign list…</string>

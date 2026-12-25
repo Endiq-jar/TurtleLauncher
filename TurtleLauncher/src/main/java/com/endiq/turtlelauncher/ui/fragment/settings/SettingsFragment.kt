@@ -7,7 +7,6 @@ import android.os.Looper
 import android.text.Editable
 import android.view.inputmethod.EditorInfo
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.widget.GridLayout
 import android.widget.ImageView
@@ -20,6 +19,7 @@ import android.view.ViewGroup
 import com.endiq.anim.AnimPlayer
 import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.databinding.FragmentSettingsBinding
 import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.ui.dialog.MembershipCapeDialog
@@ -185,7 +185,13 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
                 result.fold(
                     onSuccess = { redeemed ->
                         binding.redeemCodeInput.text?.clear()
-                        showRedeemStatus(redeemed.message + "  ·  " + redeemed.reward.rarity, success = true)
+                        val reward = redeemed.reward
+                        val status = if (reward.type.equals("theme", ignoreCase = true) && !reward.cosmeticId.isNullOrBlank()) {
+                            getString(R.string.redeem_theme_unlocked, reward.name)
+                        } else {
+                            redeemed.message + "  ·  " + reward.rarity
+                        }
+                        showRedeemStatus(status, success = true)
                         loadRewardCollection()
                     },
                     onFailure = { error ->
@@ -229,6 +235,7 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density + .5f).toInt()
         val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy").withZone(ZoneId.systemDefault())
+        val palette = LauncherThemeManager.current(requireContext())
         rewards.forEachIndexed { index, reward ->
             val tile = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL
@@ -236,8 +243,8 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
                 setPadding(dp(5), dp(8), dp(5), dp(8))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(10).toFloat()
-                    setColor(Color.rgb(19, 31, 47))
-                    setStroke(dp(1), Color.rgb(53, 77, 99))
+                    setColor(palette.surface)
+                    setStroke(dp(1), palette.border)
                 }
                 contentDescription = "${reward.name}, ${reward.rarity}"
             }
@@ -255,14 +262,14 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
                 textSize = 11f
                 maxLines = 2
                 gravity = android.view.Gravity.CENTER
-                setTextColor(Color.rgb(236, 240, 244))
+                setTextColor(palette.textPrimary)
                 setPadding(0, dp(4), 0, 0)
             })
             tile.addView(TextView(requireContext()).apply {
                 text = reward.rarity
                 textSize = 9f
                 gravity = android.view.Gravity.CENTER
-                setTextColor(Color.rgb(235, 184, 86))
+                setTextColor(palette.highlight)
             })
             val cosmeticId = reward.cosmeticId?.takeIf { it.isNotBlank() }
             if (reward.type == "cape" && cosmeticId != null) {
@@ -279,7 +286,7 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
                     text = "Tap to apply"
                     textSize = 8f
                     gravity = android.view.Gravity.CENTER
-                    setTextColor(Color.rgb(84, 213, 165))
+                    setTextColor(palette.accent)
                 })
             }
             val acquired = runCatching { dateFormat.format(Instant.parse(reward.acquiredAt)) }.getOrDefault("")
@@ -287,7 +294,7 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
                 text = acquired
                 textSize = 8f
                 gravity = android.view.Gravity.CENTER
-                setTextColor(Color.rgb(153, 174, 194))
+                setTextColor(palette.textSecondary)
             })
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(index / 3),
@@ -303,9 +310,8 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
 
     private fun showRedeemStatus(message: String, success: Boolean) {
         binding.redeemStatus.text = message
-        binding.redeemStatus.setTextColor(
-            if (success) Color.rgb(84, 213, 165) else Color.rgb(255, 133, 126),
-        )
+        val palette = LauncherThemeManager.current(requireContext())
+        binding.redeemStatus.setTextColor(if (success) palette.accent else palette.highlight)
         binding.redeemStatus.visibility = View.VISIBLE
     }
 

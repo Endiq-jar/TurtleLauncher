@@ -154,19 +154,7 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.root.post { activity?.recreate() }
         }
 
-        val availableThemeKeys = LauncherThemeManager.availableThemes(context).map { it.key }.toSet()
-        val allThemeNames = context.resources.getStringArray(R.array.launcher_theme_names)
-        val allThemeValues = context.resources.getStringArray(R.array.launcher_theme_values)
-        val themeOptions = allThemeValues.indices.filter { allThemeValues[it] in availableThemeKeys }
-        ListSettingsWrapper(
-            context,
-            AllSettings.launcherTheme,
-            binding.launcherThemeLayout,
-            binding.launcherThemeTitle,
-            binding.launcherThemeValue,
-            themeOptions.map { allThemeNames[it] }.toTypedArray(),
-            themeOptions.map { allThemeValues[it] }.toTypedArray()
-        ).setRequiresReboot()
+        setupLauncherThemePicker(context)
 
         ListSettingsWrapper(
             context,
@@ -302,6 +290,37 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.notificationPermissionRequest
         )
         setupNotificationRequestPreference(notificationPermissionRequest)
+    }
+
+    private var lastThemePickerValues: List<String> = emptyList()
+    private var lastSelectedThemeValue: String? = null
+
+    private fun setupLauncherThemePicker(context: android.content.Context) {
+        val availableThemeKeys = LauncherThemeManager.availableThemes(context).map { it.key }.toSet()
+        val names = context.resources.getStringArray(R.array.launcher_theme_names)
+        val values = context.resources.getStringArray(R.array.launcher_theme_values)
+        val availableIndices = values.indices.filter { values[it] in availableThemeKeys }
+        val pickerNames = availableIndices.map { names[it] }.toTypedArray()
+        val pickerValues = availableIndices.map { values[it] }.toTypedArray()
+        val selectedValue = AllSettings.launcherTheme.getValue()
+        if (pickerValues.toList() == lastThemePickerValues && selectedValue == lastSelectedThemeValue) return
+
+        lastThemePickerValues = pickerValues.toList()
+        lastSelectedThemeValue = selectedValue
+        ListSettingsWrapper(
+            context,
+            AllSettings.launcherTheme,
+            binding.launcherThemeLayout,
+            binding.launcherThemeTitle,
+            binding.launcherThemeValue,
+            pickerNames,
+            pickerValues,
+        ).setRequiresReboot()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::binding.isInitialized && view != null) setupLauncherThemePicker(requireContext())
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

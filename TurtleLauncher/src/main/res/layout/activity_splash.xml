@@ -158,7 +158,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
 
-                <ImageView
+                <com.endiq.turtlelauncher.ui.view.LogoImageView
                     android:id="@+id/extraction_logo"
                     android:layout_width="72dp"
                     android:layout_height="72dp"

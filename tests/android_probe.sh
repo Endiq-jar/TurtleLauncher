@@ -25,7 +25,8 @@ if ! grep -q 'Status: ok' <<< "$START_RESULT"; then
   exit 1
 fi
 
-# Give Application/Activity startup and first-frame initialization time to finish.
+# Let first-run setup finish. SplashActivity unpacks bundled runtime files asynchronously before
+# launching LauncherActivity, so package foreground alone does not mean sidebar navigation exists.
 sleep 15
 if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
   echo "Launcher process exited before the startup probe completed." >&2
@@ -33,13 +34,17 @@ if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
   exit 1
 fi
 
-# The first-run splash can legitimately redirect to storage setup or the main launcher.
-# Require an activity from our package in the foreground instead of insisting on SplashActivity.
-FOREGROUND_ACTIVITY="$(adb shell dumpsys activity activities \
-  | grep -E 'mResumedActivity|topResumedActivity' \
-  | grep -F "$APP_ID" || true)"
+FOREGROUND_ACTIVITY=""
+for attempt in {1..90}; do
+  FOREGROUND_ACTIVITY="$(adb shell dumpsys activity activities \
+    | grep -E 'mResumedActivity|topResumedActivity' \
+    | grep -F "$APP_ID/net.endiq.launcher.LauncherActivity" || true)"
+  [[ -n "$FOREGROUND_ACTIVITY" ]] && break
+  sleep 2
+done
 if [[ -z "$FOREGROUND_ACTIVITY" ]]; then
-  echo "No TurtleLauncher activity remained in the foreground after startup." >&2
+  echo "LauncherActivity did not reach the foreground after first-run setup." >&2
+  adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true
   adb logcat -d -b crash -v brief | tail -200
   exit 1
 fi

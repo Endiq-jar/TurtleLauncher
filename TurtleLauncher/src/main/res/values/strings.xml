@@ -400,6 +400,12 @@
     <string name="account_login_done">Login Complete</string>
     <string name="account_add">Add Account</string>
     <string name="account_no_saved_accounts">No Saved Accounts</string>
+    <string name="account_switcher_title">Quick account switcher</string>
+    <string name="account_switcher_description">Choose the account for your next game launch. The account in a game that is already running will not change.</string>
+    <string name="account_switcher_empty">No saved accounts. Add an account from the Account screen first.</string>
+    <string name="account_switcher_select">Switch account</string>
+    <string name="account_switcher_selected">%1$s is selected for the next game launch.</string>
+    <string name="account_manage">Manage accounts</string>
     <string name="account_remove">This account will be removed from the launcher, are you sure you want to do this?</string>
     <string name="account_remove_login_type_title">Remove Login Method: %s</string>
     <string name="account_remove_login_type_message">This login method will be removed from the launcher, but it will not remove your existing account. Are you sure you want to do this?</string>

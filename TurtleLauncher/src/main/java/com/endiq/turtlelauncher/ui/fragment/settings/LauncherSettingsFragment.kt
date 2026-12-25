@@ -38,6 +38,15 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
         this.parentFragment = parentFragment
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (::binding.isInitialized) {
+            com.endiq.turtlelauncher.ui.subassembly.account.AccountSwitcherSettingsBinder.refresh(
+                requireContext(), binding.accountSwitcherCurrentAccount
+            )
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -49,6 +58,20 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
+        com.endiq.turtlelauncher.ui.subassembly.account.AccountSwitcherSettingsBinder.bind(
+            context,
+            binding.accountSwitcherCurrentAccount,
+            binding.accountSwitcherButton,
+            binding.accountSwitcherManageButton,
+            Runnable {
+                ZHTools.swapFragmentWithAnim(
+                    this,
+                    com.endiq.turtlelauncher.ui.fragment.AccountFragment::class.java,
+                    com.endiq.turtlelauncher.ui.fragment.AccountFragment.TAG,
+                    null,
+                )
+            },
+        )
         binding.subSettingsBackButton.setOnClickListener { com.endiq.turtlelauncher.utils.ZHTools.onBackPressed(requireActivity()) }
 
         SwitchSettingsWrapper(

@@ -341,6 +341,10 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             // Menu
             mGameMenuBinding = ViewGameMenuBinding.inflate(getLayoutInflater());
             mMenuSettingsInitListener = new MenuSettingsInitListener(mGameMenuBinding);
+            mGameMenuBinding.inGameAccountSwitcher.setOnClickListener(v ->
+                    com.endiq.turtlelauncher.ui.dialog.AccountSwitcherDialog.show(
+                            this, this::refreshInGameAccountSwitcher));
+            refreshInGameAccountSwitcher();
 
             binding.mainNavigationView.removeAllViews();
             binding.mainNavigationView.addView(mGameMenuBinding.getRoot());
@@ -696,6 +700,16 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 Logging.w("MainActivity", "Failed to put clipboard data from the game", t);
             }
         });
+    }
+
+    private void refreshInGameAccountSwitcher() {
+        if (mGameMenuBinding == null) return;
+        net.endiq.launcher.value.MinecraftAccount account =
+                com.endiq.turtlelauncher.feature.accounts.AccountsManager.INSTANCE.getCurrentAccount();
+        String label = account == null
+                ? getString(R.string.account_switcher_empty)
+                : account.username + "  ·  " + com.endiq.turtlelauncher.feature.accounts.AccountUtils.getAccountTypeName(this, account);
+        mGameMenuBinding.inGameAccountName.setText(label);
     }
 
     @Override

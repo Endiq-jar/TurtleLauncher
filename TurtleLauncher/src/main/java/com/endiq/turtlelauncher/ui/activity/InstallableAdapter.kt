@@ -17,6 +17,13 @@ class InstallableAdapter(
     private var completedTasksCount = 0
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var progressListener: ((completed: Int, total: Int, activeItem: String?) -> Unit)? = null
+
+    fun setProgressListener(listener: (completed: Int, total: Int, activeItem: String?) -> Unit): InstallableAdapter {
+        progressListener = listener
+        reportProgress()
+        return this
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemInstallableBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -48,7 +55,10 @@ class InstallableAdapter(
                         setTaskRunningListener(object : OnTaskRunningListener {
                             override fun onTaskStart() {
                                 item.isRunning = true
-                                updateUI { notifyItemChanged(index) }
+                                updateUI {
+                                    notifyItemChanged(index)
+                                    progressListener?.invoke(completedTasksCount, itemCount, item.name)
+                                }
                             }
 
                             override fun onTaskEnd() {
@@ -67,10 +77,19 @@ class InstallableAdapter(
     @Synchronized
     private fun updateTaskCount(index: Int) {
         completedTasksCount++
-        updateUI { notifyItemChanged(index) }
+        updateUI {
+            notifyItemChanged(index)
+            progressListener?.invoke(completedTasksCount, itemCount, items.firstOrNull { it.isRunning }?.name)
+        }
 
         if (completedTasksCount >= itemCount) {
             updateUI { listener.onAllTasksCompleted() }
+        }
+    }
+
+    private fun reportProgress() {
+        updateUI {
+            progressListener?.invoke(completedTasksCount, itemCount, items.firstOrNull { it.isRunning }?.name)
         }
     }
 

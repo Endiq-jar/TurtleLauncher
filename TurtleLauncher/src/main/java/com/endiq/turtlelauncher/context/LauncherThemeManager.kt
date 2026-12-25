@@ -92,15 +92,24 @@ object LauncherThemeManager {
         applyTextAndIconPalette(view, preset)
 
         val density = view.resources.displayMetrics.density
-        val stroke = (density).toInt().coerceAtLeast(1)
+        val stroke = density.toInt().coerceAtLeast(1)
         view.rootView.findViewById<ImageView>(R.id.background_view)?.let { backgroundView ->
-            // The main-menu fallback is a flat ColorDrawable. Keep user-selected photos intact.
-            if (backgroundView.drawable == null || backgroundView.drawable is ColorDrawable) {
+            // BackgroundManager resets the ImageView to a ColorDrawable before loading a
+            // wallpaper. Replace that fallback every time, but never discard a user's photo.
+            val image = backgroundView.drawable
+            backgroundView.background = ThemeBackdropDrawable(preset)
+            if (image == null || image is ColorDrawable || image is ThemeBackdropDrawable) {
                 backgroundView.setImageDrawable(ThemeBackdropDrawable(preset))
-                backgroundView.alpha = .42f
+                backgroundView.alpha = 1f
             }
+            backgroundView.imageAlpha = 255
         }
-        findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.90f)
+        findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.96f)
+        findOptionalView(view, "top_layout")?.background = surfaceDrawable(preset, density, 0.96f)
+        (findOptionalView(view, "app_title_text") as? TextView)?.setTextColor(preset.textPrimary)
+        listOf("download_button", "setting_button").forEach { name ->
+            (findOptionalView(view, name) as? ImageView)?.imageTintList = ColorStateList.valueOf(preset.accent)
+        }
         listOf(
             "sidebar_home_button", "sidebar_versions_button", "sidebar_downloads_button",
             "sidebar_library_button", "sidebar_friends_button", "sidebar_tools_button",
@@ -159,35 +168,128 @@ object LauncherThemeManager {
     }
 
     private fun applyTextAndIconPalette(root: View, preset: Preset) {
-        val resources = root.resources
         val context = root.context
-        fun colorOf(id: Int): Int? = runCatching { resources.getColor(id, context.theme) }.getOrNull()
-        val primary = setOfNotNull(colorOf(R.color.turtle_text_primary), colorOf(R.color.turtle_primary_text), colorOf(R.color.new_text_primary))
-        val secondary = setOfNotNull(colorOf(R.color.turtle_text_secondary), colorOf(R.color.turtle_text_muted), colorOf(R.color.new_text_secondary))
-        val accents = setOfNotNull(colorOf(R.color.accent_primary), colorOf(R.color.miuix_primary), colorOf(R.color.turtle_primary_accent), colorOf(R.color.palette_primary))
+        val primaryText = colorResources(context,
+            "turtle_text_primary", "turtle_primary_text", "new_text_primary", "new_input_text",
+            "menu_bar_text", "black_or_white", "turtle_icon_color", "miuix_on_primary",
+            "miuix_on_secondary", "miuix_on_background", "miuix_on_surface",
+            "new_button_secondary_text",
+        )
+        val secondaryText = colorResources(context,
+            "turtle_text_secondary", "turtle_text_muted", "new_text_secondary", "new_text_muted",
+            "new_text_disabled", "turtle_text_disabled", "new_nav_inactive_icon",
+            "miuix_on_surface_variant_summary", "miuix_on_secondary_variant",
+            "miuix_on_secondary_container", "miuix_on_background_variant",
+        )
+        val accents = colorResources(context,
+            "accent_primary", "palette_primary", "settings_category", "button_background",
+            "menu_progress", "turtle_accent", "turtle_accent_bright", "turtle_accent_glow",
+            "turtle_text_terminal", "launch_button_color", "new_primary_blue",
+            "new_primary_blue_hover", "new_primary_blue_pressed", "new_primary_blue_glow",
+            "new_button_primary_background", "new_nav_active_icon", "new_input_focus_border",
+            "new_version_card_selected_border", "new_border_selected", "turtle_border_focus",
+            "icon_tint", "file_icon_tint",
+            "miuix_primary", "miuix_primary_variant",
+        )
+        val highlights = colorResources(context,
+            "palette_secondary", "accent_cyan", "turtle_accent_dim", "new_cyan_accent",
+            "new_cyan_accent_hover", "new_cyan_accent_pressed", "miuix_secondary",
+        )
+        val surfaces = colorResources(context,
+            "background_menu_element", "bg_card", "turtle_surface",
+            "turtle_surface_variant", "turtle_bg_elevated", "new_background_secondary",
+            "new_background_cards_panels", "new_background_elevated_cards", "new_input_background",
+            "new_version_card_background", "new_button_secondary_background", "dialog_background",
+            "panel_translucent", "miuix_secondary",
+            "miuix_secondary_variant", "miuix_secondary_container", "miuix_surface",
+            "miuix_surface_variant", "miuix_surface_container", "miuix_surface_container_highest",
+        )
+        val backgrounds = colorResources(context,
+            "background_app", "background_app_error", "bg_deep", "turtle_bg_surface",
+            "turtle_bg_sidebar", "new_background_main", "miuix_background",
+        )
+        val topSurfaces = colorResources(context,
+            "background_menu_top", "background_menu_top_error", "turtle_bg_navbar",
+            "new_background_sidebar_topbar", "miuix_secondary_variant",
+        )
+        val borders = colorResources(context,
+            "turtle_divider", "turtle_border_subtle", "turtle_border_default", "turtle_stroke",
+            "new_border_default", "new_border_hover", "new_input_border", "new_version_card_border",
+            "miuix_outline", "miuix_divider_line",
+        )
+        val roleMap = HashMap<Int, Int>()
+        fun map(colors: Set<Int>, replacement: Int) = colors.forEach { roleMap[it] = replacement }
+        map(primaryText, preset.textPrimary)
+        map(secondaryText, preset.textSecondary)
+        map(accents, preset.accent)
+        map(highlights, preset.highlight)
+        map(surfaces, preset.surfaceElevated)
+        map(backgrounds, preset.top)
+        map(topSurfaces, preset.surface)
+        map(borders, preset.border)
+        map(colorResources(context, "background_item_selected", "background_sponsor_advanced", "new_cyan_glow"), alpha(preset.highlight, 44))
+        map(colorResources(context, "background_ripple_effect", "turtle_accent_ripple", "launch_button_ripple",
+            "background_sponsor_intermediate", "text_background_fill"), alpha(preset.accent, 44))
+        map(colorResources(context, "background_item_disabled"), alpha(preset.surface, 56))
+        map(colorResources(context, "background_overlay", "turtle_overlay_scrim", "game_panel_overlay"), alpha(preset.top, 150))
+        val onAccent = colorResources(context, "turtle_text_on_accent", "new_button_primary_text", "miuix_on_primary")
+        onAccent.forEach { roleMap[it] = preset.onAccent }
+
+        fun remap(color: Int): Int? = roleMap[color] ?: run {
+            // Plain black/white/neutral grays are common inline XML colors; make those
+            // follow every preset too, while leaving semantic red/green indicators intact.
+            val red = Color.red(color); val green = Color.green(color); val blue = Color.blue(color)
+            val spread = maxOf(red, green, blue) - minOf(red, green, blue)
+            if (spread <= 18) {
+                val lightness = (red + green + blue) / 3
+                if (lightness < 52 || lightness > 218) preset.textPrimary else preset.textSecondary
+            } else null
+        }
+
         fun visit(node: View) {
-            if (node is TextView && !node.textColors.isStateful) {
-                val existing = node.currentTextColor
-                when (existing) {
-                    in primary -> node.setTextColor(preset.textPrimary)
-                    in secondary -> node.setTextColor(preset.textSecondary)
-                    in accents -> node.setTextColor(preset.accent)
+            val resourceName = runCatching {
+                if (node.id == View.NO_ID) "" else node.resources.getResourceEntryName(node.id)
+            }.getOrDefault("").lowercase()
+            if (node is TextView) {
+                remap(node.textColors.defaultColor)?.let(node::setTextColor)
+                if (node is android.widget.Button) {
+                    node.backgroundTintList = ColorStateList.valueOf(preset.accent)
+                    node.setTextColor(preset.onAccent)
                 }
             }
             if (node is ImageView) {
-                val tint = node.imageTintList
-                if (tint != null && !tint.isStateful) {
-                    when (tint.defaultColor) {
-                        in primary -> node.imageTintList = ColorStateList.valueOf(preset.textPrimary)
-                        in secondary -> node.imageTintList = ColorStateList.valueOf(preset.textSecondary)
-                        in accents -> node.imageTintList = ColorStateList.valueOf(preset.accent)
-                    }
-                }
+                node.imageTintList?.defaultColor?.let(::remap)?.let { node.imageTintList = ColorStateList.valueOf(it) }
+            }
+            if (node is android.widget.ProgressBar) {
+                node.indeterminateTintList = ColorStateList.valueOf(preset.accent)
+                node.progressTintList = ColorStateList.valueOf(preset.accent)
+                node.progressBackgroundTintList = ColorStateList.valueOf(alpha(preset.accent, 48))
+            }
+            if (node is android.widget.CompoundButton) {
+                node.buttonTintList = ColorStateList.valueOf(preset.accent)
+            }
+
+            node.backgroundTintList?.defaultColor?.let(::remap)?.let { node.backgroundTintList = ColorStateList.valueOf(it) }
+            when (val bg = node.background) {
+                is ColorDrawable -> remap(bg.color)?.let(bg::setColor)
+                is GradientDrawable -> bg.color?.defaultColor?.let(::remap)?.let(bg::setColor)
+            }
+            val isSurface = node is ViewGroup && listOf("card", "panel", "row", "item", "chip", "section", "surface")
+                .any(resourceName::contains)
+            if (isSurface) {
+                node.backgroundTintList = ColorStateList.valueOf(
+                    if (node.isSelected) alpha(preset.accent, 44) else preset.surface,
+                )
             }
             if (node is ViewGroup) for (index in 0 until node.childCount) visit(node.getChildAt(index))
         }
         visit(root)
     }
+
+    private fun colorResources(context: Context, vararg names: String): Set<Int> = names.mapNotNull { name ->
+        val id = context.resources.getIdentifier(name, "color", context.packageName)
+        if (id == 0) null else runCatching { context.resources.getColor(id, context.theme) }.getOrNull()
+    }.toSet()
 
     private fun findOptionalView(root: View, name: String): View? {
         val id = root.resources.getIdentifier(name, "id", root.context.packageName)

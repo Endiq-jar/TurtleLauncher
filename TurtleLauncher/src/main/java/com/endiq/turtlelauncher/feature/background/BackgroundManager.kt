@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import com.bumptech.glide.Glide
 import com.endiq.turtlelauncher.InfoDistributor
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.utils.path.PathManager
 import com.endiq.turtlelauncher.utils.file.FileTools.Companion.mkdirs
@@ -63,15 +64,24 @@ object BackgroundManager {
         backgroundView.setImageDrawable(
             ContextCompat.getDrawable(context, R.color.background_app)
         )
+        LauncherThemeManager.applyToView(backgroundView.rootView)
 
         val backgroundImage = getBackgroundModel(backgroundType) ?: run {
             callback?.callback(false)
+            LauncherThemeManager.applyToView(backgroundView.rootView)
             return
         }
 
+        val themedCallback = CallbackDrawableImageViewTarget.Callback { loaded ->
+            if (loaded) backgroundView.alpha = .18f // match the wallpaper scrim declared by the launcher layout
+            callback?.callback(loaded)
+            // Palette-derived top bar and widget tints must be reapplied after Glide swaps
+            // the ImageView drawable (and after a default/custom wallpaper change).
+            LauncherThemeManager.applyToView(backgroundView.rootView)
+        }
         Glide.with(backgroundView).load(backgroundImage)
             .centerCrop()
-            .into(CallbackDrawableImageViewTarget(backgroundView, callback))
+            .into(CallbackDrawableImageViewTarget(backgroundView, themedCallback))
     }
 
     @JvmStatic

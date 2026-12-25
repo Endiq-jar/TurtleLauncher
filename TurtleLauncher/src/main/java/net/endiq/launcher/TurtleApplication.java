@@ -33,10 +33,9 @@ public class TurtleApplication extends Application {
 	@Override
 	public void onCreate() {
 		applyLauncherTimeZone();
-		// Dark-only launcher. Set the night mode before any Activity, dialog or resource
-		// lookup happens so every window starts from the dark theme and the night colour
-		// resources - no light flash on a light-mode device, no partial theming.
-		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+		// Let the System palette follow device night mode; explicit launcher palettes are
+		// applied over the window and resource colors by LauncherThemeManager.
+		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
 
 		// 04b_30 is loaded from assets, then enforced by MiuixViewInflater, the activity/
 		// fragment lifecycle font pass, and explicit dialog/programmatic-view hooks. Keeping

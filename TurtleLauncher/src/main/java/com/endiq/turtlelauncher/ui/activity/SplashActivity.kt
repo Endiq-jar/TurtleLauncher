@@ -7,8 +7,8 @@ import android.os.Build
 import android.os.Bundle
 import androidx.core.app.ActivityCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.InfoCenter
-import com.endiq.turtlelauncher.InfoDistributor
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.ActivitySplashBinding
 import com.endiq.turtlelauncher.feature.unpack.Components
@@ -27,6 +27,9 @@ import net.endiq.launcher.Tools
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : BaseActivity() {
     private var isStarted: Boolean = false
+    private var singleFilesTaskStarted = false
+    private var singleFilesReady = false
+    private var componentTasksReady = false
     private lateinit var binding: ActivitySplashBinding
     private lateinit var installableAdapter: InstallableAdapter
     private val items: MutableList<InstallableItem> = ArrayList()
@@ -39,20 +42,36 @@ class SplashActivity : BaseActivity() {
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.titleText.text = InfoDistributor.APP_NAME
-        binding.splashText.setText(R.string.splash_screen_desc)
-        // A user-picked logo (LogoPickerFragment) is applied by LogoImageView/AnimatedLogo.bind
-        // from the inflated layout, so it also survives the hover/press animation.
-        // Assemble the splash top-to-bottom: turtle logo, name, status text, button.
+        binding.titleText.setText(R.string.splash_onboarding_title)
+        binding.splashText.setText(R.string.splash_onboarding_subtitle)
+        binding.extractionStatus.setText(R.string.splash_onboarding_status_idle)
+        LauncherThemeManager.applyToView(binding.root)
+        binding.extractionProgress.max = 100
+        binding.extractionProgress.progress = 0
+        binding.extractionOrbit.setProgress(0f)
         binding.root.post {
             TurtleTransitions.stagger(
-                listOf(binding.splashLogo, binding.titleText, binding.splashText, binding.startButton),
-                55L
+                listOf(binding.splashLogo, binding.titleText, binding.splashText, binding.onboardingArtCard,
+                    binding.onboardingStatusCard, binding.recyclerView, binding.startButton),
+                45L
             )
         }
         binding.recyclerView.apply {
             layoutManager = LinearLayoutManager(this@SplashActivity)
             adapter = installableAdapter
+        }
+        installableAdapter.setProgressListener { completed, total, activeItem ->
+            val safeTotal = total.coerceAtLeast(1)
+            val percent = ((completed.coerceIn(0, safeTotal) * 100f) / safeTotal).toInt()
+            binding.extractionProgress.progress = percent
+            binding.setupPercent.text = getString(R.string.splash_onboarding_progress_percent, percent)
+            binding.setupProgressCount.text = getString(R.string.splash_onboarding_progress_count, completed.coerceAtMost(total), total)
+            binding.extractionOrbit.setProgress(percent / 100f)
+            if (isStarted) {
+                binding.extractionStatus.text = activeItem?.let {
+                    getString(R.string.splash_onboarding_status_working, it)
+                } ?: getString(R.string.splash_onboarding_status_finishing)
+            }
         }
 
         binding.startButton.apply {
@@ -60,9 +79,11 @@ class SplashActivity : BaseActivity() {
                 if (isStarted) return@setOnClickListener
                 isStarted = true
                 isEnabled = false
-                alpha = 0.5f
+                alpha = 0.86f
+                text = getString(R.string.splash_onboarding_starting)
                 binding.setupProgress.visibility = android.view.View.VISIBLE
-                binding.splashText.setText(R.string.splash_screen_installing)
+                binding.extractionStatus.setText(R.string.splash_onboarding_status_finishing)
+                binding.splashText.setText(R.string.splash_onboarding_status_finishing)
                 installableAdapter.startAllTasks()
             }
             isClickable = false
@@ -139,22 +160,58 @@ class SplashActivity : BaseActivity() {
         }
         items.sort()
         installableAdapter = InstallableAdapter(items) {
-            toMain()
+            onComponentTasksCompleted()
         }
     }
     
     private fun checkEnd() {
-        installableAdapter.checkAllTask()
+        if (singleFilesTaskStarted) return
+        singleFilesTaskStarted = true
+        binding.setupProgress.visibility = android.view.View.VISIBLE
+        binding.extractionStatus.setText(R.string.splash_onboarding_files_status)
+        if (items.isEmpty()) {
+            componentTasksReady = true
+        } else {
+            installableAdapter.checkAllTask()
+        }
         Task.runTask {
             UnpackSingleFilesTask(this).run()
+            runOnUiThread { onSingleFilesReady() }
         }.execute()
+    }
 
-        binding.startButton.isClickable = true
+    private fun onSingleFilesReady() {
+        singleFilesReady = true
+        binding.setupProgress.visibility = android.view.View.GONE
+        if (componentTasksReady) {
+            toMain()
+        } else {
+            binding.extractionStatus.setText(R.string.splash_onboarding_status_idle)
+            binding.startButton.isClickable = true
+        }
+    }
+
+    private fun onComponentTasksCompleted() {
+        componentTasksReady = true
+        if (singleFilesReady) toMain()
     }
 
     private fun toMain() {
-        startActivity(Intent(this, LauncherActivity::class.java))
-        finish()
+        if (::binding.isInitialized) {
+            binding.extractionStatus.setText(R.string.splash_onboarding_status_complete)
+            binding.splashText.setText(R.string.splash_onboarding_status_complete)
+            binding.setupProgress.visibility = android.view.View.GONE
+            binding.extractionProgress.progress = 100
+            binding.setupPercent.text = getString(R.string.splash_onboarding_progress_percent, 100)
+            binding.extractionOrbit.setProgress(1f)
+            binding.root.animate().alpha(0f).setDuration(260).withEndAction {
+                startActivity(Intent(this, LauncherActivity::class.java))
+                finish()
+            }.start()
+        } else {
+            startActivity(Intent(this, LauncherActivity::class.java))
+            finish()
+        }
     }
 
     companion object {

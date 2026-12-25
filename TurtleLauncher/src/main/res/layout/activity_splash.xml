@@ -2,111 +2,285 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/splash_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_app">
+    android:background="@color/background_app"
+    tools:ignore="ContentDescription">
 
-    <!-- Top bar matching navbar color -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/title_layout"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:background="@color/background_app"
-        android:elevation="4dp"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:id="@+id/title_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:textColor="@color/accent_primary"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.04"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
-
-        <!-- Bottom accent line -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/accent_primary"
-            android:alpha="0.3"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-    <!-- Animated turtle logo: static poster at rest, WebP frames + a slow glide
-         transform while hovered, pressed, focused or clicked (see AnimatedLogo /
-         AnimatedIcon). -->
-    <com.endiq.turtlelauncher.ui.view.LogoImageView
-        android:id="@+id/splash_logo"
-        android:layout_width="112dp"
-        android:layout_height="112dp"
-        android:contentDescription="@string/artwork_ic_turtle_full"
-        android:padding="4dp"
-        android:scaleType="centerInside"
-        android:src="@drawable/ic_turtle_full"
-        app:layout_constraintBottom_toTopOf="@id/setup_progress"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
-
-    <com.endiq.turtlelauncher.ui.miuix.MiuixProgressBar
-        android:id="@+id/setup_progress"
-        style="?android:attr/progressBarStyleLarge"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:indeterminateTint="@color/accent_primary"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/splash_text"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/splash_logo"/>
-
-    <!-- Status text -->
-    <TextView
-        android:id="@+id/splash_text"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:textColor="@color/turtle_text_secondary"
-        android:textSize="14sp"
-        android:lineSpacingExtra="2dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/setup_progress"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_view"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/onboarding_scroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:visibility="gone"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:paddingHorizontal="22dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="18dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
-
-    <!-- Setup Launcher button -->
-    <com.endiq.turtlelauncher.ui.view.AnimButton
-        android:id="@+id/start_button"
-        android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_margin="16dp"
-        android:background="@drawable/bg_button_gradient"
-        android:text="@string/splash_screen_setup_launcher"
-        android:textColor="@color/turtle_text_on_accent"
-        android:textStyle="bold"
-        android:textSize="14sp"
-        android:letterSpacing="0.08"
-        android:stateListAnimator="@null"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
+        <LinearLayout
+            android:id="@+id/onboarding_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.endiq.turtlelauncher.ui.view.LogoImageView
+                    android:id="@+id/splash_logo"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:contentDescription="@string/artwork_ic_turtle_full"
+                    android:padding="2dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_turtle_full" />
+
+                <TextView
+                    android:id="@+id/splash_brand_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:layout_weight="1"
+                    android:letterSpacing="0.11"
+                    android:text="@string/splash_onboarding_brand"
+                    android:textColor="@color/turtle_text_secondary"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/background_icon_chip"
+                    android:gravity="center"
+                    android:paddingHorizontal="12dp"
+                    android:text="02  /  03"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/onboarding_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/background_icon_chip"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/splash_onboarding_step_welcome"
+                    android:textColor="@color/turtle_text_disabled"
+                    android:textSize="11sp" />
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="1dp"
+                    android:background="@color/turtle_border_subtle" />
+
+                <TextView
+                    android:id="@+id/setup_step_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/splash_onboarding_step_setup"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="1dp"
+                    android:background="@color/turtle_border_subtle" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/splash_onboarding_step_ready"
+                    android:textColor="@color/turtle_text_disabled"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/title_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="23dp"
+                android:gravity="center"
+                android:letterSpacing="-0.02"
+                android:text="@string/splash_onboarding_title"
+                android:textColor="@color/turtle_text_primary"
+                android:textSize="27sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/splash_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:text="@string/splash_onboarding_subtitle"
+                android:textColor="@color/turtle_text_secondary"
+                android:textSize="13sp" />
+
+            <FrameLayout
+                android:id="@+id/onboarding_art_card"
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginTop="21dp"
+                android:background="@drawable/background_icon_chip"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <com.endiq.turtlelauncher.ui.activity.ExtractionOrbitView
+                    android:id="@+id/extraction_orbit"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <ImageView
+                    android:id="@+id/extraction_logo"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/artwork_ic_turtle_full"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_turtle_full" />
+
+                <TextView
+                    android:id="@+id/extraction_art_caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginBottom="13dp"
+                    android:letterSpacing="0.04"
+                    android:text="@string/splash_onboarding_core_files"
+                    android:textColor="@color/turtle_text_secondary"
+                    android:textSize="10sp" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/onboarding_status_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/background_item"
+                android:orientation="vertical"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="13dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixProgressBar
+                        android:id="@+id/setup_progress"
+                        style="?android:attr/progressBarStyleSmall"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:indeterminateTint="@color/accent_primary"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+
+                    <TextView
+                        android:id="@+id/extraction_status"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="@string/splash_onboarding_status_idle"
+                        android:textColor="@color/turtle_text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/setup_percent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0%"
+                        android:textColor="@color/accent_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/extraction_progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_marginTop="12dp"
+                    android:max="100"
+                    android:progress="0"
+                    android:progressBackgroundTint="@color/turtle_border_subtle"
+                    android:progressTint="@color/accent_primary" />
+
+                <TextView
+                    android:id="@+id/setup_progress_count"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:text="0 of 0 components"
+                    android:textColor="@color/turtle_text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_view"
+                android:layout_width="match_parent"
+                android:layout_height="155dp"
+                android:layout_marginTop="12dp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                android:scrollbars="none"
+                android:visibility="visible"
+                tools:listitem="@layout/item_installable" />
+
+            <com.endiq.turtlelauncher.ui.view.AnimButton
+                android:id="@+id/start_button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="15dp"
+                android:background="@drawable/bg_button_gradient"
+                android:letterSpacing="0.02"
+                android:stateListAnimator="@null"
+                android:text="@string/splash_onboarding_start"
+                android:textColor="@color/turtle_text_on_accent"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/setup_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="@string/splash_onboarding_keep_open"
+                android:textColor="@color/turtle_text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

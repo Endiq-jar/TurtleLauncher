@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Keep the all-branches Android emulator probe from silently losing coverage."""
+from pathlib import Path
+
+workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/probe.yml").read_text()
+required = (
+    "  push:\n    branches: ['**']",
+    "  pull_request:",
+    "testDebugUnitTest",
+    "assembleDebug",
+    "reactivecircus/android-emulator-runner@v2",
+    "adb install -r",
+    "SplashActivity",
+    "pidof",
+    "FATAL EXCEPTION",
+)
+for marker in required:
+    assert marker in workflow, f"Android app probe is missing: {marker}"
+print("Probe workflow runs on every branch push and unit-tests, installs, and launches the app on an emulator.")

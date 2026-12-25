@@ -1,0 +1,128 @@
+name: Android App Probe
+
+on:
+  # Exercise every branch push, not just pushes to main. Pull requests and manual runs
+  # are included as well so the probe can be rerun without an extra commit.
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-app-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: Build, unit test, and launch on Android emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK, NDK, and CMake used by the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          # sdkmanager succeeds after all licenses are accepted; yes exits via SIGPIPE then.
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
+          sdkmanager --install \
+            "platforms;android-37" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "platform-tools" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Run repository probes and unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for probe in tests/check_*.py; do
+            # This packaging probe requires a release APK; this workflow builds a debug APK.
+            [[ "$probe" == "tests/check_apk.py" ]] && continue
+            echo "===== $probe ====="
+            python3 "$probe"
+          done
+          python3 -m unittest discover -s tests/backend -v
+          tests/native/run.sh
+          tests/native/run-discord.sh
+          ./gradlew :TurtleLauncher:testDebugUnitTest --no-daemon --stacktrace -Darch=x86_64
+
+      - name: Build emulator APK
+        run: ./gradlew :TurtleLauncher:assembleDebug --no-daemon --stacktrace -Darch=x86_64
+
+      - name: Boot emulator, install app, and probe launcher startup
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: |
+            set -euo pipefail
+            APP_ID=com.endiq.turtlelauncher.debug
+            APK="$(find TurtleLauncher/build/outputs/apk/debug -maxdepth 2 -type f -name '*.apk' -print -quit)"
+            if [[ -z "$APK" ]]; then
+              echo "No debug APK was produced for the x86_64 emulator." >&2
+              exit 1
+            fi
+            adb install -r "$APK"
+            adb logcat -c
+            adb shell am force-stop "$APP_ID" || true
+            START_RESULT="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.ui.activity.SplashActivity" 2>&1)"
+            printf '%s\n' "$START_RESULT"
+            grep -q 'Status: ok' <<< "$START_RESULT"
+            # Give Application/Activity startup and first-frame initialization time to finish.
+            sleep 15
+            if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
+              echo "Launcher process exited before the startup probe completed." >&2
+              adb logcat -d -b crash -v brief | tail -200
+              exit 1
+            fi
+            if ! adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F "$APP_ID"; then
+              echo "SplashActivity did not remain resumed after launch." >&2
+              adb logcat -d -b crash -v brief | tail -200
+              exit 1
+            fi
+            if adb logcat -d -b crash -v brief | grep -E -A12 'FATAL EXCEPTION|Fatal signal' | grep -F "$APP_ID"; then
+              echo "A fatal app crash was recorded during the startup probe." >&2
+              adb logcat -d -b crash -v brief | tail -200
+              exit 1
+            fi
+            echo "Android emulator probe passed: debug APK installed and SplashActivity remained alive."
+
+      - name: Capture emulator logcat on failure
+        if: failure()
+        run: adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true
+
+      - name: Upload emulator crash log on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-probe-logcat
+          path: /tmp/android-probe-logcat.txt
+          if-no-files-found: ignore

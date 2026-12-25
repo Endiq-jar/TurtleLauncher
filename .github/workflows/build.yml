@@ -220,7 +220,8 @@ jobs:
           SUMMARY=$(grep -E "^FAILURE:|^\\* What went wrong:|^Execution failed for task|^> Task .*FAILED" "$LOG" | tail -12 || true)
           # Put the actionable compiler/linker diagnostics first: the GitHub annotation view
           # truncates long Gradle stack traces, which otherwise hide the actual native error.
-          DIAGNOSTICS=$(grep -Ei "(^|[[:space:]])(fatal )?error:|undefined (reference|symbol)|clang: error|ld\\.lld: error|ninja: error|FAILED:|No such file or directory|CMake Error" "$LOG" | tail -40 || true)
+          # Kotlin compiler messages use `e:`/`w:` prefixes rather than `error:`.
+          DIAGNOSTICS=$(grep -Ei "^(e|w): |(^|[[:space:]])(fatal )?error:|undefined (reference|symbol)|clang: error|ld\\.lld: error|ninja: error|FAILED:|No such file or directory|CMake Error" "$LOG" | tail -40 || true)
           ERRORS=$(printf '%s\n%s' "$SUMMARY" "$DIAGNOSTICS")
           # assembleRelease also runs lintVitalRelease, whose findings are in its own report
           # rather than in the Gradle output.

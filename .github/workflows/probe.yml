@@ -95,13 +95,19 @@ jobs:
       - name: Build emulator APK
         run: ./gradlew :TurtleLauncher:assembleDebug --no-daemon --stacktrace -Darch=x86_64
 
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
       - name: Boot emulator, install app, and probe launcher startup
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
-          profile: pixel_2
+          profile: pixel_7_pro
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           script: |
@@ -139,7 +145,13 @@ jobs:
 
       - name: Capture emulator logcat on failure
         if: failure()
-        run: adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true
+        run: |
+          DEVICE="$(adb devices | awk '/^emulator-[0-9]+[[:space:]]+device$/ { print $1; exit }')"
+          if [ -n "$DEVICE" ]; then
+            timeout 20s adb -s "$DEVICE" logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true
+          else
+            echo "No booted emulator was available to collect logcat." > /tmp/android-probe-logcat.txt
+          fi
 
       - name: Upload emulator crash log on failure
         if: failure()

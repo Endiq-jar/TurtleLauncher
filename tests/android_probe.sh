@@ -4,6 +4,8 @@
 set -euo pipefail
 
 APP_ID=com.endiq.turtlelauncher.debug
+SCREENSHOT_DIR="${GITHUB_WORKSPACE:-$PWD}/probe-screenshots"
+mkdir -p "$SCREENSHOT_DIR"
 APK="$(find TurtleLauncher/build/outputs/apk/debug -maxdepth 2 -type f -name '*.apk' -print -quit)"
 if [[ -z "$APK" ]]; then
   echo "No debug APK was produced for the x86_64 emulator." >&2
@@ -42,6 +44,10 @@ if [[ -z "$FOREGROUND_ACTIVITY" ]]; then
   exit 1
 fi
 printf '%s\n' "$FOREGROUND_ACTIVITY"
+
+# Capture all reachable primary sidebar destinations and settings sub-pages. This deliberately
+# avoids external Help, credential-dependent account flows, and destructive import/launch actions.
+python3 tests/capture_ui_screens.py "$SCREENSHOT_DIR"
 
 CRASH_LOG="$(adb logcat -d -b crash -v brief || true)"
 if grep -E -A12 'FATAL EXCEPTION|Fatal signal' <<< "$CRASH_LOG" | grep -F "$APP_ID"; then

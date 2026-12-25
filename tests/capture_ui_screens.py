@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Capture the launcher destinations that the emulator probe can navigate without credentials."""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+OUTPUT = Path(sys.argv[1] if len(sys.argv) > 1 else "probe-screenshots")
+OUTPUT.mkdir(parents=True, exist_ok=True)
+
+# Full app destinations accessible from LauncherActivity's persistent sidebar.
+SIDEBAR_SCREENS = (
+    ("home", "sidebar_home_button"),
+    ("versions", "sidebar_versions_button"),
+    ("downloads", "sidebar_downloads_button"),
+    ("library", "sidebar_library_button"),
+    ("friends", "sidebar_friends_button"),
+    ("tools", "sidebar_tools_button"),
+    ("settings-hub", "sidebar_settings_button"),
+    ("about", "sidebar_about_button"),
+)
+
+# Each card in SettingsFragment opens a dedicated settings screen.
+SETTINGS_SCREENS = (
+    ("settings-launcher", "launcher_settings_row"),
+    ("settings-account", "account_settings_row"),
+    ("settings-shizuku", "shizuku_settings_row"),
+    ("settings-discord", "discord_settings_row"),
+    ("settings-video", "video_settings_row"),
+    ("settings-game", "game_settings_row"),
+    ("settings-java", "java_settings_row"),
+    ("settings-hud", "hud_settings_row"),
+    ("settings-controls", "controls_settings_row"),
+    ("settings-mouse-keyboard", "mouse_keyboard_settings_row"),
+    ("settings-optimization", "optimization_settings_row"),
+    ("settings-phone", "phone_settings_row"),
+    ("settings-accessibility", "accessibility_settings_row"),
+    ("settings-recording", "recording_settings_row"),
+    ("settings-emotes", "emotes_settings_row"),
+    ("settings-experimental", "experimental_settings_row"),
+    ("settings-about", "about_settings_row"),
+)
+
+
+def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(["adb", *args], text=True, capture_output=True)
+    if check and result.returncode:
+        raise RuntimeError(f"adb {' '.join(args)} failed ({result.returncode}): {result.stderr.strip()}")
+    return result
+
+
+def screen_size() -> tuple[int, int]:
+    output = adb("shell", "wm", "size").stdout
+    matches = re.findall(r"(\d+)x(\d+)", output)
+    if not matches:
+        raise RuntimeError(f"Could not determine emulator size: {output}")
+    return tuple(map(int, matches[-1]))
+
+
+WIDTH, HEIGHT = screen_size()
+
+
+def capture(name: str) -> None:
+    path = OUTPUT / f"{name}.png"
+    with path.open("wb") as image:
+        result = subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=image, stderr=subprocess.PIPE)
+    if result.returncode or not path.is_file() or path.stat().st_size < 1024:
+        raise RuntimeError(f"Screenshot capture failed for {name}: {result.stderr.decode(errors='replace')}")
+    print(f"Captured {path}")
+
+
+def hierarchy() -> ET.Element:
+    adb("shell", "uiautomator", "dump", "/sdcard/probe-window.xml", check=False)
+    result = adb("shell", "cat", "/sdcard/probe-window.xml", check=False)
+    try:
+        return ET.fromstring(result.stdout)
+    except ET.ParseError as error:
+        raise RuntimeError(f"Could not parse UI hierarchy: {result.stdout[:500]}") from error
+
+
+def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
+    root = hierarchy()
+    for node in root.iter("node"):
+        full_id = node.attrib.get("resource-id", "")
+        if full_id.endswith(f"/id/{resource_id}"):
+            match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+            if match:
+                return tuple(map(int, match.groups()))
+    return None
+
+
+def tap_resource(resource_id: str, *, scroll_x: float) -> None:
+    for attempt in range(8):
+        bounds = find_bounds(resource_id)
+        if bounds:
+            left, top, right, bottom = bounds
+            x, y = (left + right) // 2, (top + bottom) // 2
+            if 0 <= x < WIDTH and 0 <= y < HEIGHT and right > left and bottom > top:
+                adb("shell", "input", "tap", str(x), str(y))
+                time.sleep(1.4)
+                return
+            # A row below the viewport becomes visible after scrolling content upward.
+            direction = "down" if top < 0 else "up"
+        else:
+            direction = "up"
+        x = max(1, min(WIDTH - 2, int(WIDTH * scroll_x)))
+        if direction == "up":
+            adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .80)), str(x), str(int(HEIGHT * .36)), "450")
+        else:
+            adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .30)), str(x), str(int(HEIGHT * .78)), "450")
+        time.sleep(.5)
+    raise RuntimeError(f"Could not find a visible, tappable view with id {resource_id}")
+
+
+def capture_sidebar_pages() -> None:
+    for name, resource_id in SIDEBAR_SCREENS:
+        tap_resource(resource_id, scroll_x=.08)
+        capture(name)
+
+
+def capture_settings_pages() -> None:
+    # Enter Settings from the persistent nav; keep the hub's scroll state when returning.
+    tap_resource("sidebar_settings_button", scroll_x=.08)
+    for name, resource_id in SETTINGS_SCREENS:
+        tap_resource(resource_id, scroll_x=.72)
+        capture(name)
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1.2)
+        # A child screen should return to the settings hub. If a screen opened a dialog,
+        # the first back closes it; try once more only when the row itself is still absent.
+        if find_bounds("launcher_settings_row") is None:
+            adb("shell", "input", "keyevent", "4")
+            time.sleep(1.2)
+
+
+def main() -> None:
+    capture_sidebar_pages()
+    capture_settings_pages()
+    print(f"Captured {len(list(OUTPUT.glob('*.png')))} launcher screenshots in {OUTPUT}")
+
+
+if __name__ == "__main__":
+    main()

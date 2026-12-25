@@ -5,6 +5,8 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 workflow = (root / ".github/workflows/probe.yml").read_text()
 probe_script = (root / "tests/android_probe.sh").read_text()
+screenshot_script = (root / "tests/capture_ui_screens.py").read_text()
+screenshot_docs = (root / "tests/ANDROID_PROBE_SCREENSHOTS.md").read_text()
 workflow_required = (
     "  push:\n    branches: ['**']",
     "  pull_request:",
@@ -20,6 +22,10 @@ workflow_required = (
     "reactivecircus/android-emulator-runner@v2",
     "profile: pixel_7_pro",
     "script: bash tests/android_probe.sh",
+    "Upload launcher screenshots",
+    "name: android-probe-screenshots",
+    "path: probe-screenshots/*.png",
+    "if: always()",
 )
 for marker in workflow_required:
     assert marker in workflow, f"Android app workflow is missing: {marker}"
@@ -31,7 +37,25 @@ probe_required = (
     "No TurtleLauncher activity remained in the foreground",
     "FATAL EXCEPTION",
     "/tmp/android-probe-logcat.txt",
+    "capture_ui_screens.py",
+    '"$SCREENSHOT_DIR"',
 )
 for marker in probe_required:
     assert marker in probe_script, f"Android startup probe is missing: {marker}"
-print("Probe workflow runs on every branch push and unit-tests, installs, and launches the app on an emulator.")
+
+screenshot_screens = (
+    "sidebar_home_button", "sidebar_versions_button", "sidebar_downloads_button",
+    "sidebar_library_button", "sidebar_friends_button", "sidebar_tools_button",
+    "sidebar_settings_button", "sidebar_about_button", "launcher_settings_row",
+    "account_settings_row", "shizuku_settings_row", "discord_settings_row",
+    "video_settings_row", "game_settings_row", "java_settings_row", "hud_settings_row",
+    "controls_settings_row", "mouse_keyboard_settings_row", "optimization_settings_row",
+    "phone_settings_row", "accessibility_settings_row", "recording_settings_row",
+    "emotes_settings_row", "experimental_settings_row", "about_settings_row",
+)
+for screen in screenshot_screens:
+    assert screen in screenshot_script, f"Screenshot coverage is missing: {screen}"
+for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):
+    assert excluded_flow not in screenshot_script, f"Unsafe external/action flow was added to screenshot navigation: {excluded_flow}"
+assert "external/action flows" in screenshot_docs
+print("Probe workflow builds, tests, launches, and captures primary sidebar and settings screens on Android.")

@@ -123,6 +123,15 @@ jobs:
             echo "No booted emulator was available to collect logcat." > /tmp/android-probe-logcat.txt
           fi
 
+      - name: Upload launcher screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-probe-screenshots
+          path: probe-screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Upload emulator crash log on failure
         if: failure()
         uses: actions/upload-artifact@v6

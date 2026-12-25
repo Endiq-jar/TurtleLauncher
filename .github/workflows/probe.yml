@@ -61,7 +61,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Run repository probes and unit tests
+      - name: Run repository regression probes
         shell: bash
         run: |
           set -euo pipefail
@@ -71,10 +71,17 @@ jobs:
             echo "===== $probe ====="
             python3 "$probe"
           done
-          python3 -m unittest discover -s tests/backend -v
+
+      - name: Run backend unit tests
+        run: python3 -m unittest discover -s tests/backend -v
+
+      - name: Run native bridge tests
+        run: |
           tests/native/run.sh
           tests/native/run-discord.sh
-          ./gradlew :TurtleLauncher:testDebugUnitTest --no-daemon --stacktrace -Darch=x86_64
+
+      - name: Run Android unit tests
+        run: ./gradlew :TurtleLauncher:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build emulator APK
         run: ./gradlew :TurtleLauncher:assembleDebug --no-daemon --stacktrace -Darch=x86_64

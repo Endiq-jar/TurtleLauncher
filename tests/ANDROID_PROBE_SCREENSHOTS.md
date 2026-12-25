@@ -11,8 +11,9 @@ HUD, Controls, Mouse & Keyboard, Optimization, Phone, Accessibility, Recording, 
 Experimental, and Settings About.
 
 This is a screen-coverage smoke test, not an exhaustive traversal of every dialog or state.
-On a clean, disposable emulator only, it completes the app's bundled first-run setup when the
-Start button is enabled so that the main launcher can be reached; this can unpack bundled
-runtime files into the emulator's app-specific storage. It does not invoke Help (external link),
+If the splash or missing-storage activity blocks startup on a clean emulator, the probe opens
+LauncherActivity directly. It deliberately skips the optional first-run install/setup action so
+no component downloads, unpacking, or file-management actions are triggered. It does not invoke
+Help (external link),
 Run JAR, Import Modpack, or Share Logs (external/action flows), and it does not submit credentials,
 redeem codes, or touch personal files.

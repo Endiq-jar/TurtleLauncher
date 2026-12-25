@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 OUTPUT = Path(sys.argv[1] if len(sys.argv) > 1 else "probe-screenshots")
+APP_ID = sys.argv[2] if len(sys.argv) > 2 else "com.endiq.turtlelauncher.debug"
 OUTPUT.mkdir(parents=True, exist_ok=True)
 
 # Full app destinations accessible from LauncherActivity's persistent sidebar.
@@ -121,9 +122,9 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
 
 
 def wait_for_launcher() -> None:
-    """Finish bundled first-run setup on the disposable CI emulator, then require the home UI."""
-    setup_started = False
-    for attempt in range(180):
+    """Reach the primary UI without triggering setup, downloads, or file-management actions."""
+    main_activity_requested = False
+    for _ in range(30):
         activities = adb("shell", "dumpsys", "activity", "activities").stdout
         foreground_lines = [
             line for line in activities.splitlines()
@@ -132,26 +133,20 @@ def wait_for_launcher() -> None:
         if any("net.endiq.launcher.LauncherActivity" in line for line in foreground_lines):
             print("LauncherActivity is foreground; starting screen traversal")
             return
-        if any("net.endiq.launcher.MissingStorageActivity" in line for line in foreground_lines):
-            capture("startup-storage-blocked")
-            raise RuntimeError("Launcher is blocked by MissingStorageActivity on this emulator")
-        if any("SplashActivity" in line for line in foreground_lines) and not setup_started:
-            start = find_node("start_button")
-            if start and start[0].get("clickable") == "true" and start[0].get("enabled") == "true":
-                bounds = start[1]
-                if bounds:
-                    left, top, right, bottom = bounds
-                    x, y = (left + right) // 2, (top + bottom) // 2
-                    if 0 <= x < WIDTH and 0 <= y < HEIGHT and right > left and bottom > top:
-                        adb("shell", "input", "tap", str(x), str(y))
-                        setup_started = True
-                        print("Started bundled first-run setup on the clean emulator")
-            if attempt % 5 == 4:
-                x = WIDTH // 2
-                adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .80)), str(x), str(int(HEIGHT * .32)), "450")
+        startup_is_blocking = any(
+            "SplashActivity" in line or "net.endiq.launcher.MissingStorageActivity" in line
+            for line in foreground_lines
+        )
+        if startup_is_blocking and not main_activity_requested:
+            # Splash first-run setup may offer bundled installs that write/delete component files,
+            # while MissingStorageActivity can be shown on a pristine AVD. The probe intentionally
+            # skips those optional setup actions and opens the primary UI directly instead.
+            result = adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/net.endiq.launcher.LauncherActivity")
+            print(result.stdout.strip())
+            main_activity_requested = True
         time.sleep(2)
     capture("startup-blocked")
-    raise RuntimeError("LauncherActivity did not reach the foreground after first-run setup")
+    raise RuntimeError("LauncherActivity did not reach the foreground after safe startup fallback")
 
 
 def capture_sidebar_pages() -> None:

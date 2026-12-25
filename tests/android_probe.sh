@@ -16,9 +16,6 @@ fi
 trap 'if [[ $? -ne 0 ]]; then timeout 20s adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true; fi' EXIT
 
 adb install -r "$APK"
-# Android's per-app external-files directory can be absent on a pristine AVD. Create only this
-# empty, app-scoped root so the launcher's storage-mounted check can enter first-run setup.
-adb shell mkdir -p "/sdcard/Android/data/$APP_ID/files"
 adb logcat -c
 adb shell am force-stop "$APP_ID" || true
 START_RESULT="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.ui.activity.SplashActivity" 2>&1)"
@@ -49,7 +46,7 @@ printf '%s\n' "$FOREGROUND_ACTIVITY"
 
 # Capture all reachable primary sidebar destinations and settings sub-pages. This deliberately
 # avoids external Help, credential-dependent account flows, and destructive import/launch actions.
-python3 tests/capture_ui_screens.py "$SCREENSHOT_DIR"
+python3 tests/capture_ui_screens.py "$SCREENSHOT_DIR" "$APP_ID"
 
 CRASH_LOG="$(adb logcat -d -b crash -v brief || true)"
 if grep -E -A12 'FATAL EXCEPTION|Fatal signal' <<< "$CRASH_LOG" | grep -F "$APP_ID"; then

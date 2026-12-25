@@ -6,6 +6,8 @@ workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/probe.yml")
 required = (
     "  push:\n    branches: ['**']",
     "  pull_request:",
+    '--sdk_root="$SDK_ROOT" --install',
+    "platforms;android-37",
     "testDebugUnitTest",
     "assembleDebug",
     "reactivecircus/android-emulator-runner@v2",

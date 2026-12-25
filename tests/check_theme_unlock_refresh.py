@@ -28,7 +28,7 @@ reward_themes = {item["cosmeticId"] for item in catalog if item.get("type") == "
 arrays = ET.parse(MAIN / "res/values/headings_array.xml").getroot()
 values = next(item for item in arrays.findall("string-array")
               if item.attrib.get("name") == "launcher_theme_values")
-assert reward_themes == {item.text for item in values.findall("item")[3:]}
+assert reward_themes == {item.text for item in values.findall("item")[4:]}
 
 # Theme palettes now use separate Minecraft-style scene images instead of canvas-drawn motifs.
 assert "softenTone(rawAccent" in manager and "softenTone(rawHighlight" in manager

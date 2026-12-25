@@ -49,6 +49,7 @@
         <item>@string/setting_launcher_theme_system</item>
         <item>@string/setting_launcher_theme_light</item>
         <item>@string/setting_launcher_theme_dark</item>
+        <item>@string/setting_launcher_theme_liquid_glass</item>
         <item>@string/setting_launcher_theme_blood_moon</item>
         <item>@string/setting_launcher_theme_halloween_king</item>
         <item>@string/setting_launcher_theme_christmas</item>
@@ -64,6 +65,7 @@
         <item>system</item>
         <item>light</item>
         <item>dark</item>
+        <item>liquid_glass</item>
         <item>reward_blood_moon</item>
         <item>reward_halloween_king</item>
         <item>reward_christmas</item>

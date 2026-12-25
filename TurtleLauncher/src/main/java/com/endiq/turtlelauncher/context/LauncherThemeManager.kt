@@ -2,6 +2,8 @@ package com.endiq.turtlelauncher.context
 
 import android.content.Context
 import android.content.res.Configuration
+import android.app.ActivityManager
+import android.os.Build
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -59,6 +61,7 @@ object LauncherThemeManager {
         Preset("system", "System", color("#0A0E1A"), color("#15223A"), color("#00CDB0"), color("#65F2D8"), Motif.SOLAR_TURTLE),
         Preset("light", "Light", color("#EDF4F1"), color("#D7E6E0"), color("#087B68"), color("#13A88D"), Motif.SOLAR_TURTLE, light = true),
         Preset("dark", "Dark", color("#090E18"), color("#131F32"), color("#00CDB0"), color("#65F2D8"), Motif.SOLAR_TURTLE),
+        Preset("liquid_glass", "Liquid Glass", color("#101B32"), color("#070C18"), color("#68D6EA"), color("#D4F8FF"), Motif.SOLAR_TURTLE),
         Preset("reward_blood_moon", "Blood Moon", color("#100D20"), color("#351326"), color("#A8233B"), color("#F06B63"), Motif.BLOOD_MOON),
         Preset("reward_halloween_king", "Halloween King", color("#140E20"), color("#35172A"), color("#A94719"), color("#F1A447"), Motif.PUMPKIN_CROWN),
         Preset("reward_christmas", "Christmas", color("#081B1D"), color("#123A32"), color("#17684D"), color("#E4C773"), Motif.EVERGREEN),
@@ -71,7 +74,7 @@ object LauncherThemeManager {
     )
     private val byKey = presets.associateBy { it.key }
 
-    private val freeThemeKeys = setOf("system", "light", "dark")
+    private val freeThemeKeys = setOf("system", "light", "dark", "liquid_glass")
 
     fun availableThemes(context: Context): List<Preset> = presets.filter { preset ->
         preset.key in freeThemeKeys || RedeemApi.ownsTheme(context, preset.key)
@@ -121,8 +124,8 @@ object LauncherThemeManager {
             }
             backgroundView.imageAlpha = 255
         }
-        findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.90f)
-        findOptionalView(view, "top_layout")?.background = surfaceDrawable(preset, density, 0.90f)
+        findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.90f, view.context)
+        findOptionalView(view, "top_layout")?.background = surfaceDrawable(preset, density, 0.90f, view.context)
         (findOptionalView(view, "app_title_text") as? TextView)?.setTextColor(preset.textPrimary)
         listOf("download_button", "setting_button").forEach { name ->
             (findOptionalView(view, name) as? ImageView)?.imageTintList = ColorStateList.valueOf(preset.accent)
@@ -135,7 +138,9 @@ object LauncherThemeManager {
             "sidebar_about_button", "sidebar_help_button",
         ).forEach { name ->
             findOptionalView(view, name)?.let { item ->
-                item.background = if (item.isSelected) GradientDrawable().apply {
+                item.background = if (item.isSelected && preset.key == "liquid_glass") {
+                    surfaceDrawable(preset, density, .9f, view.context)
+                } else if (item.isSelected) GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 16f * density
                     setColor(alpha(preset.accent, 28))
@@ -151,37 +156,55 @@ object LauncherThemeManager {
             "top_bar_logo_button", "top_bar_storage_button", "top_bar_download_button",
             "top_bar_tasks_button", "top_bar_music_button", "top_bar_cursor_button",
             "top_bar_ai_button", "top_bar_settings_button", "top_bar_account_chip",
-        ).forEach { name -> findOptionalView(view, name)?.background = surfaceDrawable(preset, density, .78f) }
+        ).forEach { name -> findOptionalView(view, name)?.background = surfaceDrawable(preset, density, .78f, view.context) }
         findOptionalView(view, "launcher_main_panel")?.setBackgroundColor(Color.TRANSPARENT)
-        view.findViewById<View>(R.id.home_top_bar)?.background = GradientDrawable(
+        view.findViewById<View>(R.id.home_top_bar)?.background = if (preset.key == "liquid_glass") {
+            surfaceDrawable(preset, density, .88f, view.context)
+        } else GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(blend(preset.surface, preset.accent, .18f), blend(preset.surfaceElevated, preset.accent, .24f)),
         ).apply {
             cornerRadius = 26f * density
             setStroke(stroke, alpha(preset.highlight, 90))
         }
-        view.findViewById<View>(R.id.launcher_footer)?.background = surfaceDrawable(preset, density, .88f)
-        view.findViewById<View>(R.id.play_layout)?.background = surfaceDrawable(preset, density, .90f)
+        view.findViewById<View>(R.id.launcher_footer)?.background = surfaceDrawable(preset, density, .88f, view.context)
+        view.findViewById<View>(R.id.play_layout)?.background = surfaceDrawable(preset, density, .90f, view.context)
         listOf(R.id.stats_card, R.id.terracotta_button, R.id.last_log_card, R.id.version, R.id.manager_profile_button)
-            .forEach { id -> view.findViewById<View>(id)?.background = surfaceDrawable(preset, density, .90f) }
+            .forEach { id -> view.findViewById<View>(id)?.background = surfaceDrawable(preset, density, .90f, view.context) }
         view.findViewById<View>(R.id.play_button)?.apply {
-            background = GradientDrawable(
+            background = if (preset.key == "liquid_glass") {
+                surfaceDrawable(preset, density, .96f, view.context)
+            } else GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(preset.accent, blend(preset.accent, preset.highlight, .3f)),
             ).apply {
                 cornerRadius = 18f * density
                 setStroke(stroke, alpha(preset.highlight, 104))
             }
-            if (this is TextView) setTextColor(preset.onAccent)
+            if (this is TextView) setTextColor(if (preset.key == "liquid_glass") preset.textPrimary else preset.onAccent)
         }
     }
 
-    private fun surfaceDrawable(preset: Preset, density: Float, opacity: Float) = GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        intArrayOf(alpha(preset.surface, (255 * opacity).toInt()), alpha(preset.surfaceElevated, (255 * opacity).toInt())),
-    ).apply {
-        cornerRadius = 16f * density
-        setStroke((density).toInt().coerceAtLeast(1), preset.border)
+    private fun surfaceDrawable(preset: Preset, density: Float, opacity: Float, context: Context): Drawable {
+        if (preset.key == "liquid_glass") {
+            val lowRam = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice ?: true
+            val useAgsl = Build.VERSION.SDK_INT >= 33 && !lowRam
+            return LiquidGlassSurfaceDrawable(
+                density = density,
+                opacity = opacity,
+                useAgsl = useAgsl,
+                baseColor = preset.surface,
+                accentColor = preset.accent,
+                highlightColor = preset.highlight,
+            )
+        }
+        return GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(alpha(preset.surface, (255 * opacity).toInt()), alpha(preset.surfaceElevated, (255 * opacity).toInt())),
+        ).apply {
+            cornerRadius = 16f * density
+            setStroke((density).toInt().coerceAtLeast(1), preset.border)
+        }
     }
 
     private fun applyTextAndIconPalette(root: View, preset: Preset) {
@@ -291,12 +314,26 @@ object LauncherThemeManager {
                 is ColorDrawable -> remap(bg.color)?.let(bg::setColor)
                 is GradientDrawable -> bg.color?.defaultColor?.let(::remap)?.let(bg::setColor)
             }
-            val isSurface = node is ViewGroup && listOf("card", "panel", "row", "item", "chip", "section", "surface")
-                .any(resourceName::contains)
+            val surfaceNames = if (preset.key == "liquid_glass") {
+                listOf("card", "panel", "section", "surface")
+            } else listOf("card", "panel", "row", "item", "chip", "section", "surface")
+            val isSurface = node is ViewGroup && surfaceNames.any(resourceName::contains)
             if (isSurface) {
-                node.backgroundTintList = ColorStateList.valueOf(
-                    if (node.isSelected) alpha(preset.accent, 44) else preset.surface,
-                )
+                if (preset.key == "liquid_glass") {
+                    node.backgroundTintList = null
+                    node.background = LiquidGlassSurfaceDrawable(
+                        density = node.resources.displayMetrics.density,
+                        opacity = .78f,
+                        useAgsl = false,
+                        baseColor = preset.surface,
+                        accentColor = preset.accent,
+                        highlightColor = preset.highlight,
+                    )
+                } else {
+                    node.backgroundTintList = ColorStateList.valueOf(
+                        if (node.isSelected) alpha(preset.accent, 44) else preset.surface,
+                    )
+                }
             }
             if (node is ViewGroup) for (index in 0 until node.childCount) visit(node.getChildAt(index))
         }

@@ -1037,6 +1037,7 @@
     <string name="setting_launcher_theme_system">Follow System Theme</string>
     <string name="setting_launcher_theme_light">Light Mode</string>
     <string name="setting_launcher_theme_dark">Dark Mode</string>
+    <string name="setting_launcher_theme_liquid_glass">Liquid Glass</string>
     <string name="setting_launcher_theme_summary">Choose a reward-inspired launcher skin with its own illustrated wallpaper and matching home accents. Restart to apply.</string>
     <string name="setting_launcher_theme_blood_moon">Blood Moon</string>
     <string name="setting_launcher_theme_halloween_king">Halloween King</string>

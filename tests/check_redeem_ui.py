@@ -64,7 +64,7 @@ assert len(theme_rewards) == 9
 arrays_root = ET.parse(MAIN / "res/values/headings_array.xml").getroot()
 theme_keys = next(node for node in arrays_root.findall("string-array")
                   if node.attrib.get("name") == "launcher_theme_values")
-assert {entry["cosmeticId"] for entry in theme_rewards} == {item.text for item in theme_keys.findall("item")[3:]}
+assert {entry["cosmeticId"] for entry in theme_rewards} == {item.text for item in theme_keys.findall("item")[4:]}
 api_source = api
 assert "fun unlockedThemes(context: Context): Set<String>" in api_source
 assert "fun ownsTheme(context: Context, themeId: String)" in api_source

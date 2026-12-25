@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import re
 import struct
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / "TurtleLauncher/src/main"
@@ -37,6 +38,15 @@ assert all(not title.startswith("SkinMC Cape") for _, title in registered_capes)
 regular_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
 member_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/MembershipCapeDialog.kt").read_text()
 all_capes = set()
+formal_names = {
+    "skinmc_148953": "golden_dune", "skinmc_161945": "tidal_breaker", "skinmc_166449": "frostlight_mosaic",
+    "skinmc_174360": "cosmic_ember", "skinmc_174369": "deepsea_pulse", "skinmc_174371": "quartz_haze",
+    "skinmc_174625": "neon_reef", "skinmc_174714": "glacier_breeze", "skinmc_174722": "celestial_drift",
+    "skinmc_174724": "shadow_crest",
+}
+with ZipFile(MAIN / "assets/bundled_capes.zip") as cape_archive:
+    cape_data = {name: cape_archive.read(name) for name in cape_archive.namelist()}
+assert not (MAIN / "assets/membership_capes").exists()
 
 for code, cape_ids in CODE_CAPES.items():
     reward = by_code[code]
@@ -45,8 +55,8 @@ for code, cape_ids in CODE_CAPES.items():
         all_capes.add(cape_id)
         registry_entry = next(line for line in registry.splitlines() if f'MembershipCape("{cape_id}"' in line)
         assert f'unlockCosmeticId = "{reward["cosmeticId"]}"' in registry_entry
-        texture = MAIN / "assets/bundled_capes" / f"{cape_id}.png"
-        data = texture.read_bytes()
+        asset_name = formal_names.get(cape_id, cape_id) + ".png"
+        data = cape_data[asset_name]
         assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid cape PNG: {texture}"
         assert struct.unpack(">II", data[16:24]) == (64, 32), texture.name
 
@@ -54,5 +64,5 @@ assert len(all_capes) == 19
 assert "BundledCapeGallery" not in regular_picker, "new textures must not be freely selectable before redeeming"
 assert "MembershipCapes.available(ownedCosmeticIds)" in member_picker
 assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in registry
-assert "context.assets.open(cape.assetPath)" in registry
+assert "BundledCosmeticAssets.open(context, cape.assetPath)" in registry
 print("All 19 supplied capes use their existing cape campaigns; added theme campaigns do not change cape gating.")

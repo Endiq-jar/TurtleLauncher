@@ -253,7 +253,7 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = reward.name
                 runCatching {
-                    requireContext().assets.open("badges/${reward.artId}.png").use { BitmapFactory.decodeStream(it) }
+                    com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(requireContext(), "badges/${reward.artId}.png").use { BitmapFactory.decodeStream(it) }
                 }.getOrNull()?.let(::setImageBitmap)
             }
             tile.addView(icon)

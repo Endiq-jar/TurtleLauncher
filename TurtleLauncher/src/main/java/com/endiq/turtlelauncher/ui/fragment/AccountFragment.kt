@@ -368,7 +368,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 detailBadge.visibility = View.GONE
             } else {
                 runCatching {
-                    requireContext().assets.open("badges/${equippedBadge.artId}.png").use { stream ->
+                    com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(requireContext(), "badges/${equippedBadge.artId}.png").use { stream ->
                         detailBadge.setImageBitmap(BitmapFactory.decodeStream(stream))
                     }
                     detailBadge.contentDescription = equippedBadge.name

@@ -18,6 +18,7 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.membership.MembershipCapes
 import com.endiq.turtlelauncher.feature.membership.JavaAnimatedCapeBridge
 import com.endiq.turtlelauncher.feature.version.VersionsManager
+import com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets
 
 /** Shows capes unlocked by redeemed campaign codes for the selected account. */
 class MembershipCapeDialog(
@@ -154,14 +155,14 @@ class MembershipCapeDialog(
 
     private fun loadFrame(view: ImageView, assetPath: String) {
         runCatching {
-            activity.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+            BundledCosmeticAssets.open(activity, assetPath).use { BitmapFactory.decodeStream(it) }
         }.getOrNull()?.let(view::setImageBitmap)
     }
 
     private fun animatePreview(view: ImageView, asset: String) {
         val frames = (0..2).mapNotNull { frame ->
             runCatching {
-                activity.assets.open("membership_capes/" + if (frame == 0) "$asset.png" else "${asset}_frame$frame.png")
+                BundledCosmeticAssets.open(activity, if (frame == 0) "$asset.png" else "${asset}_frame$frame.png")
                     .use { BitmapFactory.decodeStream(it) }
             }.getOrNull()
         }

@@ -116,7 +116,7 @@ public class AccountAdapter extends RecyclerView.Adapter<AccountAdapter.Holder> 
                 if (reward == null) return;
 
                 String path = "badges/" + reward.getArtId() + ".png";
-                try (java.io.InputStream input = mContext.getAssets().open(path)) {
+                try (java.io.InputStream input = com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(mContext, path)) {
                     Bitmap bitmap = BitmapFactory.decodeStream(input);
                     if (bitmap != null) {
                         binding.equippedBadge.setImageBitmap(bitmap);

@@ -2,6 +2,7 @@
 """Static checks for the offline Settings redemption path and bundled catalog."""
 from pathlib import Path
 import json
+from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,7 +56,9 @@ assert len({entry["rewardId"] for entry in catalog}) == 61
 assert len({entry["artId"] for entry in catalog}) == 61
 assert all(entry["enabled"] for entry in catalog)
 assert {entry["timezone"] for entry in catalog} == {"Pacific/Auckland"}
-assert all((MAIN / "assets/badges" / f"{entry['artId']}.png").is_file() for entry in catalog)
+with ZipFile(MAIN / "assets/badges.zip") as badge_archive:
+    badge_names = set(badge_archive.namelist())
+assert all(f"{entry['artId']}.png" in badge_names for entry in catalog)
 theme_rewards = [entry for entry in catalog if entry["type"] == "theme"]
 assert len(theme_rewards) == 9
 arrays_root = ET.parse(MAIN / "res/values/headings_array.xml").getroot()

@@ -118,7 +118,7 @@ class WardrobeDialog(
             }
             if (artId != null) {
                 runCatching {
-                    activity.assets.open("badges/$artId.png").use { stream ->
+                    com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(activity, "badges/$artId.png").use { stream ->
                         icon.setImageBitmap(BitmapFactory.decodeStream(stream))
                     }
                 }.onFailure { error -> Logging.e("WardrobeDialog", "Could not read badge artwork $artId.", error) }

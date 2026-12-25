@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static regression checks for subscription removal, cape support, and in-game AI."""
 from pathlib import Path
+from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 
 repo = Path(__file__).resolve().parents[1]
@@ -27,17 +28,22 @@ assert "InGameTurtleAiDialog(this).show()" in activity
 assert "TurtleAssistant.respond" in panel and "MotionEvent.ACTION_MOVE" in panel
 assert "heightPixels * .48f" in panel
 capes = (main / "java/com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
-cape_assets = main / "assets/membership_capes"
-cape_pngs = list(cape_assets.glob("*.png"))
-assert len(cape_pngs) == 27
+cape_archive_path = main / "assets/bundled_capes.zip"
+with ZipFile(cape_archive_path) as cape_archive:
+    cape_pngs = [name for name in cape_archive.namelist() if name.endswith(".png")]
+    cape_data = {name: cape_archive.read(name) for name in cape_pngs}
+assert len(cape_pngs) == 46, "all membership and campaign capes should share one packed archive"
+assert not (main / "assets/membership_capes").exists()
 import struct
-base_capes = [cape_assets / f"{name}.png" for name in (
+from zipfile import ZipFile
+from zipfile import ZipFile
+base_capes = [f"{name}.png" for name in (
     "aurora", "ember", "ocean", "royal", "sakura", "prism", "circuit", "frost", "desert", "nebula", "verdant", "crimson", "storm", "solar", "moonlit"
 )]
-assert len({p.read_bytes() for p in base_capes}) == 15, "cape designs must be distinct"
-for path in base_capes:
-    assert path.read_bytes()[:4] == bytes((137, 80, 78, 71))
-    assert struct.unpack(">II", path.read_bytes()[16:24]) == (64, 32), path.name
+assert len({cape_data[name] for name in base_capes}) == 15, "cape designs must be distinct"
+for name in base_capes:
+    assert cape_data[name][:4] == bytes((137, 80, 78, 71))
+    assert struct.unpack(">II", cape_data[name][16:24]) == (64, 32), name
 assert "SkinCapeHistoryStore.recordApplied" in capes
 assert not plans_path.exists(), "capes must no longer be sold or unlocked through a tier picker"
 assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in capes
@@ -50,9 +56,15 @@ new_cape_ids = (
     "millionth_customer", "moonlight_trail", "snow_man", "black_spade", "warden",
 )
 assert len(new_cape_ids) == 19
+formal_names = {
+    "skinmc_148953": "golden_dune", "skinmc_161945": "tidal_breaker", "skinmc_166449": "frostlight_mosaic",
+    "skinmc_174360": "cosmic_ember", "skinmc_174369": "deepsea_pulse", "skinmc_174371": "quartz_haze",
+    "skinmc_174625": "neon_reef", "skinmc_174714": "glacier_breeze", "skinmc_174722": "celestial_drift",
+    "skinmc_174724": "shadow_crest",
+}
 for cape_id in new_cape_ids:
-    texture = main / "assets/bundled_capes" / f"{cape_id}.png"
-    assert texture.is_file()
+    asset_name = formal_names.get(cape_id, cape_id) + ".png"
+    assert asset_name in cape_data
     assert f'MembershipCape("{cape_id}"' in capes
     assert f'"{cape_id}"' in capes
 

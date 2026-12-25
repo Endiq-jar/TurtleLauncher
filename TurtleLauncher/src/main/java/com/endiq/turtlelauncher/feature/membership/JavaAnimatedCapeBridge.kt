@@ -8,6 +8,7 @@ import com.endiq.turtlelauncher.feature.download.utils.ModLoaderUtils
 import com.endiq.turtlelauncher.feature.mod.ModrinthDirectApi
 import com.endiq.turtlelauncher.feature.version.Version
 import com.endiq.turtlelauncher.launch.starling.StarlingUtils
+import com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets
 import net.endiq.launcher.Tools
 import java.io.File
 import java.io.FileOutputStream
@@ -63,7 +64,7 @@ object JavaAnimatedCapeBridge {
                 0 -> "${cape.id}.png"
                 else -> "${cape.id}_frame$frame.png"
             }
-            val bitmap = context.assets.open("membership_capes/$name").use { BitmapFactory.decodeStream(it) }
+            val bitmap = BundledCosmeticAssets.open(context, "${cape.assetDirectory}/$name").use { BitmapFactory.decodeStream(it) }
                 ?: error("Could not decode the cape frame ${cape.title}.")
             bitmap
         }

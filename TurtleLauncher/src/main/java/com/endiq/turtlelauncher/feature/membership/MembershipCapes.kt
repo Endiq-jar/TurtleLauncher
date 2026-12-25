@@ -5,6 +5,7 @@ import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.feature.skin.SkinCapeHistoryStore
 import com.endiq.turtlelauncher.utils.path.PathManager
+import com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets
 import java.io.File
 
 /** Reward-gated cape textures. Each design is available only after its redeem code is claimed. */
@@ -12,11 +13,12 @@ data class MembershipCape(
     val id: String,
     val title: String,
     val animatedPreview: Boolean = false,
-    val assetDirectory: String = "membership_capes",
+    val assetDirectory: String = "bundled_capes",
     val unlockCosmeticId: String = id,
+    val assetFileName: String = "$id.png",
 ) {
-    val assetPath: String get() = "$assetDirectory/$id.png"
-    val assetBasePath: String get() = "$assetDirectory/$id"
+    val assetPath: String get() = "$assetDirectory/$assetFileName"
+    val assetBasePath: String get() = "$assetDirectory/${assetFileName.removeSuffix(".png")}"
 }
 
 object MembershipCapes {
@@ -38,20 +40,20 @@ object MembershipCapes {
         MembershipCape("moonlit", "Lunar Cartographer"),
         // These 19 supplied designs are granted by existing cape reward codes. A few established
         // campaigns intentionally unlock a pair of variants without adding or changing code strings.
-        MembershipCape("skinmc_148953", "Golden Dune", assetDirectory = "bundled_capes", unlockCosmeticId = "moonlit"),
+        MembershipCape("skinmc_148953", "Golden Dune", assetDirectory = "bundled_capes", unlockCosmeticId = "moonlit", assetFileName = "golden_dune.png"),
         MembershipCape("moonlight_trail", "Moonpath", assetDirectory = "bundled_capes", unlockCosmeticId = "moonlit"),
-        MembershipCape("skinmc_161945", "Tidal Breaker", assetDirectory = "bundled_capes", unlockCosmeticId = "sakura"),
+        MembershipCape("skinmc_161945", "Tidal Breaker", assetDirectory = "bundled_capes", unlockCosmeticId = "sakura", assetFileName = "tidal_breaker.png"),
         MembershipCape("aurora_free", "Prismatic Aurora", assetDirectory = "bundled_capes", unlockCosmeticId = "sakura"),
-        MembershipCape("skinmc_166449", "Frostlight Mosaic", assetDirectory = "bundled_capes", unlockCosmeticId = "royal"),
+        MembershipCape("skinmc_166449", "Frostlight Mosaic", assetDirectory = "bundled_capes", unlockCosmeticId = "royal", assetFileName = "frostlight_mosaic.png"),
         MembershipCape("black_spade", "Violet Ace", assetDirectory = "bundled_capes", unlockCosmeticId = "royal"),
-        MembershipCape("skinmc_174360", "Cosmic Ember", assetDirectory = "bundled_capes", unlockCosmeticId = "prism"),
+        MembershipCape("skinmc_174360", "Cosmic Ember", assetDirectory = "bundled_capes", unlockCosmeticId = "prism", assetFileName = "cosmic_ember.png"),
         MembershipCape("community_bd645038", "Cyber Bloom", assetDirectory = "bundled_capes", unlockCosmeticId = "prism"),
-        MembershipCape("skinmc_174369", "Deepsea Pulse", assetDirectory = "bundled_capes", unlockCosmeticId = "verdant"),
-        MembershipCape("skinmc_174371", "Quartz Haze", assetDirectory = "bundled_capes", unlockCosmeticId = "ocean"),
-        MembershipCape("skinmc_174625", "Neon Reef", assetDirectory = "bundled_capes", unlockCosmeticId = "aurora"),
-        MembershipCape("skinmc_174714", "Glacier Breeze", assetDirectory = "bundled_capes", unlockCosmeticId = "circuit"),
-        MembershipCape("skinmc_174722", "Celestial Drift", assetDirectory = "bundled_capes", unlockCosmeticId = "crimson"),
-        MembershipCape("skinmc_174724", "Shadow Crest", assetDirectory = "bundled_capes", unlockCosmeticId = "solar"),
+        MembershipCape("skinmc_174369", "Deepsea Pulse", assetDirectory = "bundled_capes", unlockCosmeticId = "verdant", assetFileName = "deepsea_pulse.png"),
+        MembershipCape("skinmc_174371", "Quartz Haze", assetDirectory = "bundled_capes", unlockCosmeticId = "ocean", assetFileName = "quartz_haze.png"),
+        MembershipCape("skinmc_174625", "Neon Reef", assetDirectory = "bundled_capes", unlockCosmeticId = "aurora", assetFileName = "neon_reef.png"),
+        MembershipCape("skinmc_174714", "Glacier Breeze", assetDirectory = "bundled_capes", unlockCosmeticId = "circuit", assetFileName = "glacier_breeze.png"),
+        MembershipCape("skinmc_174722", "Celestial Drift", assetDirectory = "bundled_capes", unlockCosmeticId = "crimson", assetFileName = "celestial_drift.png"),
+        MembershipCape("skinmc_174724", "Shadow Crest", assetDirectory = "bundled_capes", unlockCosmeticId = "solar", assetFileName = "shadow_crest.png"),
         MembershipCape("legacy_22923c6e", "Mosswood Relic", assetDirectory = "bundled_capes", unlockCosmeticId = "ember"),
         MembershipCape("crafter_twitchcon", "Copper Forge", assetDirectory = "bundled_capes", unlockCosmeticId = "nebula"),
         MembershipCape("millionth_customer", "Golden Milestone", assetDirectory = "bundled_capes", unlockCosmeticId = "frost"),
@@ -69,7 +71,7 @@ object MembershipCapes {
         val account = requireNotNull(AccountsManager.currentAccount) { "Add a Minecraft account first." }
         val destination = File(PathManager.DIR_USER_SKIN, "${account.uniqueUUID}_cape.png")
         destination.parentFile?.mkdirs()
-        context.assets.open(cape.assetPath).use { input ->
+        BundledCosmeticAssets.open(context, cape.assetPath).use { input ->
             destination.outputStream().use { output -> input.copyTo(output) }
         }
         SkinCapeHistoryStore.recordApplied("cape", destination, "Turtle ${cape.title}")

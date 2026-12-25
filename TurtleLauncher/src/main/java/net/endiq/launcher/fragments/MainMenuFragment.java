@@ -381,8 +381,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         try {
             RedeemApi.Reward reward = EquippedBadgeStore.equippedReward(requireContext(), account);
             if (reward == null) return;
-            try (java.io.InputStream input = requireContext().getAssets()
-                    .open("badges/" + reward.getArtId() + ".png")) {
+            try (java.io.InputStream input = com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(requireContext(), "badges/" + reward.getArtId() + ".png")) {
                 Bitmap bitmap = BitmapFactory.decodeStream(input);
                 if (bitmap == null) return;
                 binding.topBarEquippedBadge.setImageBitmap(bitmap);

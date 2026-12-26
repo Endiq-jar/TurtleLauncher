@@ -146,6 +146,21 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
         else:
             adb("shell", "input", "swipe", str(x), str(int(height * .30)), str(x), str(int(height * .78)), "450")
         time.sleep(.5)
+    # A row can become present on the final scroll after the last loop lookup, especially
+    # while the settings grid is completing its layout animation. Re-read and make one final
+    # hit-test before reporting a missing view.
+    width, height = screen_size()
+    final_node = find_node(resource_id)
+    final_bounds = final_node[1] if final_node else None
+    if final_bounds:
+        left, top, right, bottom = final_bounds
+        left, top = max(0, left), max(0, top)
+        right, bottom = min(width, right), min(height, bottom)
+        if right > left and bottom > top:
+            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+            time.sleep(1.4)
+            return
+
     visible = [
         f"{node.attrib.get('resource-id', '')}:{node.attrib.get('text', '')[:48]}:{node.attrib.get('bounds', '')}"
         for node in hierarchy().iter("node")

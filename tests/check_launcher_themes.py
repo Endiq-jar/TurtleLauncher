@@ -34,6 +34,7 @@ assert 'getIdentifier(imageName, "drawable", view.context.packageName)' in manag
 assert "R.id.launcher_theme_wallpaper_drawable" in manager
 for key in ["dark", "light", "liquid_glass", *expected]:
     assert (MAIN / "res/drawable-nodpi" / f"theme_bg_{key}.webp").is_file(), f"Missing illustrated backdrop for {key}"
+assert 'findOptionalView(view, "crash_card")?.background = surfaceDrawable(preset, density, 0.90f, view.context)' in manager
 assert "applyTextAndIconPalette(view, preset)" in manager
 assert "R.id.play_button" in manager and "R.id.home_top_bar" in manager
 assert "LauncherThemeManager.current(context)" in (MAIN / "java/com/endiq/turtlelauncher/ui/miuix/MiuixTheme.kt").read_text()

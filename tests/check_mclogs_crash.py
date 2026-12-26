@@ -11,6 +11,7 @@ privacy = (main / "java/com/endiq/turtlelauncher/feature/log/CrashLogPrivacy.kt"
 layout = ET.parse(main / "res/layout/activity_error.xml").getroot()
 
 assert "binding.uploadMclogs.setOnClickListener" in activity
+assert "LauncherThemeManager.applyToView(binding.root)" in activity
 assert "CrashLogPrivacy.redact(advancedLogContent)" in activity
 assert ".setPositiveButton(R.string.crash_upload_confirm)" in activity
 assert "MclogsUploader.upload(reviewed)" in activity

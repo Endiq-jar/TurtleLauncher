@@ -602,37 +602,51 @@ public class MinecraftDownloader {
             if (parent == null || (!parent.isDirectory() && !parent.mkdirs())) {
                 throw new IOException("Cannot create dependency directory for " + mTargetPath);
             }
-            File temporary = new File(parent, mTargetPath.getName() + ".part-" + UUID.randomUUID());
-            try {
-                DownloadUtils.ensureSha1(temporary, mTargetSha1, () -> {
-                    DownloadMirror.downloadFileMirrored(mDownloadClass, mTargetUrl, temporary,
-                            getLocalBuffer(), this);
-                    return null;
-                });
-                if (!temporary.isFile() || temporary.length() == 0L) {
-                    throw new IOException("Download produced an empty dependency: " + mTargetUrl);
-                }
-                if (mDownloadSize > 0 && temporary.length() != mDownloadSize) {
-                    throw new IOException("Downloaded dependency size mismatch for " + mTargetUrl +
-                            " (expected " + mDownloadSize + ", got " + temporary.length() + ")");
-                }
-                if (temporary.getName().toLowerCase(java.util.Locale.ROOT).contains(".aar.part-")
-                        && !NativesExtractor.isValidAarForDevice(temporary)) {
-                    throw new IOException("Downloaded Android native archive is invalid or has no libraries for this device ABI: " + mTargetUrl);
-                }
+            // ensureSha1 performs its own 5 attempts when a trusted hash exists. For libraries
+            // whose repository omits .sha1 (some AARs), retry the whole isolated temp-file
+            // transaction so interrupted/truncated responses cannot become the cached file.
+            int attempts = Tools.isValidString(mTargetSha1) ? 1 : 3;
+            Exception lastError = null;
+            for (int attempt = 1; attempt <= attempts; attempt++) {
+                File temporary = new File(parent, mTargetPath.getName() + ".part-" + UUID.randomUUID());
                 try {
-                    Files.move(temporary.toPath(), mTargetPath.toPath(),
-                            StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
-                    Files.move(temporary.toPath(), mTargetPath.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    DownloadUtils.ensureSha1(temporary, mTargetSha1, () -> {
+                        DownloadMirror.downloadFileMirrored(mDownloadClass, mTargetUrl, temporary,
+                                getLocalBuffer(), this);
+                        return null;
+                    });
+                    if (!temporary.isFile() || temporary.length() == 0L) {
+                        throw new IOException("Download produced an empty dependency: " + mTargetUrl);
+                    }
+                    if (mDownloadSize > 0 && temporary.length() != mDownloadSize) {
+                        throw new IOException("Downloaded dependency size mismatch for " + mTargetUrl +
+                                " (expected " + mDownloadSize + ", got " + temporary.length() + ")");
+                    }
+                    if (temporary.getName().toLowerCase(java.util.Locale.ROOT).contains(".aar.part-")
+                            && !NativesExtractor.isValidAarForDevice(temporary)) {
+                        throw new IOException("Downloaded Android native archive is invalid or has no libraries for this device ABI: " + mTargetUrl);
+                    }
+                    try {
+                        Files.move(temporary.toPath(), mTargetPath.toPath(),
+                                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                    } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                        Files.move(temporary.toPath(), mTargetPath.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    lastError = null;
+                    break;
+                } catch (Exception e) {
+                    lastError = e;
+                    Logging.w("MinecraftDownloader", "Dependency download attempt " + attempt + "/" + attempts +
+                            " failed for " + mTargetUrl, e);
+                } finally {
+                    if (temporary.exists() && !temporary.delete()) {
+                        Logging.w("MinecraftDownloader", "Could not remove incomplete download " + temporary);
+                    }
                 }
-            } catch (Exception e) {
-                if(!mSkipIfFailed) throw e;
-                Logging.w("MinecraftDownloader", "Optional dependency download failed: " + mTargetUrl, e);
-            } finally {
-                if (temporary.exists() && !temporary.delete()) {
-                    Logging.w("MinecraftDownloader", "Could not remove incomplete download " + temporary);
-                }
+            }
+            if (lastError != null) {
+                if(!mSkipIfFailed) throw lastError;
+                Logging.w("MinecraftDownloader", "Optional dependency download failed: " + mTargetUrl, lastError);
             }
             mProcessedFileCounter.incrementAndGet();
         }

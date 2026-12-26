@@ -13,6 +13,8 @@ assert "scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES," i
 assert "nativeArchive.url, null, 0, false" in downloader, "JNA AAR must not be silently skipped"
 assert "UUID.randomUUID()" in downloader and "StandardCopyOption.ATOMIC_MOVE" in downloader
 assert "NativesExtractor.isValidAarForDevice(temporary)" in downloader
+assert "int attempts = Tools.isValidString(mTargetSha1) ? 1 : 3;" in downloader
+assert "skipIfFailed = false;" in downloader, "the JNA JAR itself is a required library too"
 assert "isValidAarForDevice(source)" in extractor
 assert "Expected an Android AAR native archive" in extractor
 assert "Files.move(temporary.toPath(), entryDestination.toPath()" in extractor

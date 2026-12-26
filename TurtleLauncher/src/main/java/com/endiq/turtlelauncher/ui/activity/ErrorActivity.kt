@@ -432,8 +432,6 @@ class ErrorActivity : BaseActivity() {
         val errorText = if (extras.getBoolean(BUNDLE_IS_SIGNAL)) R.string.game_singnal_message else R.string.game_exit_message
         val diagnosis = extras.getString(BUNDLE_DIAGNOSIS)
 
-        val context = this
-
         binding.apply {
             this.errorTitle.setText(R.string.generic_wrong_tip)
             this.errorText.apply {

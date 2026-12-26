@@ -17,6 +17,9 @@ assert "UUID.randomUUID()" in downloader and "StandardCopyOption.ATOMIC_MOVE" in
 assert "NativesExtractor.isValidAarForDevice(temporary)" in downloader
 assert "int attempts = Tools.isValidString(mTargetSha1) ? 1 : 3;" in downloader
 assert "skipIfFailed = false;" in downloader, "the JNA JAR itself is a required library too"
+for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64"):
+    assert (root / f"TurtleLauncher/src/main/jniLibs/{abi}/libjnidispatch.so").is_file(), abi
+assert '"-Djna.boot.library.path=" + DIR_NATIVE_LIB' in (root / "TurtleLauncher/src/main/java/net/endiq/launcher/utils/JREUtils.java").read_text()
 assert "isValidAarForDevice(source)" in extractor
 assert "Expected an Android AAR native archive" in extractor
 assert "Files.move(temporary.toPath(), entryDestination.toPath()" in extractor

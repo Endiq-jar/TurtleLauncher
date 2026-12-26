@@ -44,6 +44,9 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             com.endiq.turtlelauncher.ui.subassembly.account.AccountSwitcherSettingsBinder.refresh(
                 requireContext(), binding.accountSwitcherCurrentAccount
             )
+            // Rebuild theme choices whenever this settings page becomes visible; rewards can
+            // be redeemed in the parent Settings screen while this fragment is retained.
+            setupLauncherThemePicker(requireContext())
         }
     }
 

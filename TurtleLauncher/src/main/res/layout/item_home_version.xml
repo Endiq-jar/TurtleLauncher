@@ -45,7 +45,7 @@
             android:textSize="10sp" />
     </LinearLayout>
 
-    <ImageView
+    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
         android:id="@+id/current_version_mark"
         android:layout_width="18dp"
         android:layout_height="18dp"

@@ -147,6 +147,7 @@ def main() -> None:
     # The launcher screenshot traversal leaves us on a settings page. Return Home and open
     # version management. Choose the exact release from Mojang's manifest rather than relying
     # on the launcher's cached manifest's newest entry or a hardcoded version number.
+    print("Navigating Home → Versions → version catalog.", flush=True)
     tap_id("sidebar_home_button")
     tap_id("sidebar_versions_button")
     tap_id("install_new")
@@ -156,10 +157,15 @@ def main() -> None:
     if not match:
         raise RuntimeError(f"Latest release id has an unsupported series format: {version}")
     series = f"{match.group(1)}.{match.group(2)}"
+    print(f"Opening release series {series} and filtering for {version}.", flush=True)
     tap_text(series, resource_id="series_label")
     tap_id("search_version_detail")
     adb("shell", "input", "text", version.replace(" ", "%s"))
     time.sleep(1)
+    # Hide the soft keyboard while still on the selector so it cannot intercept the install FAB
+    # after the version row navigates to the install screen.
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(.5)
     tap_text(version, resource_id="version_row_name")
     tap_id("install_fab")
     tap_id("install_button")
@@ -189,7 +195,9 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        print(f"LATEST MINECRAFT PROBE FAILED: {error}", file=sys.stderr, flush=True)
+        message = str(error).replace("%", "%25").replace("\r", " ").replace("\n", " ")
+        print(f"LATEST MINECRAFT PROBE FAILED: {message}", file=sys.stderr, flush=True)
+        print(f"::error title=Latest Minecraft emulator probe::{message}", file=sys.stderr, flush=True)
         try:
             adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/minecraft-probe-failure.xml", check=False)
             print("Failure UI hierarchy:", adb("shell", "cat", "/sdcard/minecraft-probe-failure.xml", check=False), file=sys.stderr)

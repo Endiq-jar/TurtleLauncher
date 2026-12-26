@@ -174,8 +174,14 @@ def wait_for_launcher() -> None:
 
 def dismiss_immersive_cling() -> None:
     """Dismiss Android's first-use fullscreen education overlay if the AVD presents it."""
-    node = find_node("ok")
-    if not node or "got it" not in node[0].get("text", "").strip().lower():
+    node = None
+    for _ in range(10):
+        candidate = find_node("ok")
+        if candidate and "got it" in candidate[0].get("text", "").strip().lower():
+            node = candidate
+            break
+        time.sleep(.5)
+    if not node:
         return
 
     # Prefer the dialog's Back action (reliable across portrait/landscape coordinate spaces),
@@ -252,6 +258,8 @@ def main() -> None:
     wait_for_launcher()
     dismiss_immersive_cling()
     capture("home")
+    # Android may show immersive-mode education only after the first home frame is drawn.
+    dismiss_immersive_cling()
     capture_home_version_dropdown()
     capture_sidebar_pages()
     capture_settings_pages()

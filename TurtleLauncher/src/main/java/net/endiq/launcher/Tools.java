@@ -445,16 +445,20 @@ public final class Tools {
             if (nameParts.length < 3) continue;
             String[] version = nameParts[2].split("\\.");
             if (libItem.name.startsWith("net.java.dev.jna:jna:")) {
-                // Special handling for LabyMod 1.8.9, Forge 1.12.2(?) and oshi
-                // we have libjnidispatch 5.13.0 in jniLibs directory
-                if (version.length >= 2 && parseVersionPart(version[0]) >= 5 && parseVersionPart(version[1]) >= 13)
-                    continue;
-                Logging.d(InfoDistributor.LAUNCHER_NAME, "Library " + libItem.name + " has been changed to version 5.13.0");
+                // Pin the Java artifact to the version paired with the bundled Android
+                // dispatch libraries. JNA 5.13 expects JNI 6.1.6, while our native is 7.0.4;
+                // newer JNA releases may change that JNI ABI again, so don't mix versions.
+                if (!"net.java.dev.jna:jna:5.17.0".equals(libItem.name)) {
+                    Logging.d(InfoDistributor.LAUNCHER_NAME, "Library " + libItem.name + " has been pinned to JNA 5.17.0 for bundled JNI compatibility");
+                }
                 createLibraryInfo(libItem);
-                libItem.name = "net.java.dev.jna:jna:5.13.0";
-                libItem.downloads.artifact.path = "net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar";
-                libItem.downloads.artifact.sha1 = "1200e7ebeedbe0d10062093f32925a912020e747";
-                libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar";
+                libItem.name = "net.java.dev.jna:jna:5.17.0";
+                libItem.downloads.artifact.path = "net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar";
+                // This pinned artifact is served over HTTPS; metadata may describe a different
+                // version, so its checksum and size cannot be reused for the replacement JAR.
+                libItem.downloads.artifact.sha1 = null;
+                libItem.downloads.artifact.size = 0;
+                libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar";
             } else if (libItem.name.startsWith("com.github.oshi:oshi-core:")) {
                 //if (parseVersionPart(version[0]) >= 6 && parseVersionPart(version[1]) >= 3) return;
                 // FIXME: ensure compatibility

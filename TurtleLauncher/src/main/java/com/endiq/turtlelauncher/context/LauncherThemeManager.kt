@@ -98,11 +98,17 @@ object LauncherThemeManager {
         applyTextAndIconPalette(view, current(view.context))
     }
 
-    /** Applies the selected palette and its matching background image to the view tree. */
-    fun applyToView(view: View) {
+    /**
+     * Applies the selected palette and its matching background image to the view tree.
+     *
+     * Fragment screens hosted by LauncherActivity must keep their root transparent: the
+     * activity's persistent background_view is behind the FragmentContainerView, and an opaque
+     * gradient on every fragment root would hide the selected wallpaper on every destination.
+     */
+    fun applyToView(view: View, revealHostWallpaper: Boolean = false) {
         val preset = current(view.context)
         val hasWallpaperView = view.rootView.findViewById<ImageView>(R.id.background_view) != null
-        view.background = if (preset.key == "liquid_glass" && hasWallpaperView) {
+        view.background = if (revealHostWallpaper || (preset.key == "liquid_glass" && hasWallpaperView)) {
             ColorDrawable(Color.TRANSPARENT)
         } else ThemeBackdropDrawable(preset)
         applyTextAndIconPalette(view, preset)

@@ -18,6 +18,15 @@ assert "R.id.launcher_theme_wallpaper_drawable" in manager
 assert "backgroundView.background = ThemeBackdropDrawable(preset)" in manager
 assert "LauncherThemeManager.applyToView(backgroundView.rootView)" in backgrounds
 assert "LauncherThemeManager.applyToView(it)" in lifecycle
+assert "LauncherThemeManager.applyToView(view, revealHostWallpaper)" in lifecycle
+assert "findViewById<android.view.View>(com.endiq.turtlelauncher.R.id.background_view)" in lifecycle
+assert "fun applyToView(view: View, revealHostWallpaper: Boolean = false)" in manager
+assert "if (revealHostWallpaper || (preset.key == \"liquid_glass\" && hasWallpaperView))" in manager
+assert "ColorDrawable(Color.TRANSPARENT)" in manager
+launcher_layout = ET.parse(MAIN / "res/layout/activity_launcher.xml").getroot()
+launcher_ids = [node.attrib.get(ANDROID + "id", "") for node in launcher_layout.iter()]
+assert launcher_ids.index("@+id/background_view") < launcher_ids.index("@+id/container_fragment"), \
+    "launcher wallpaper must be drawn below every fragment screen"
 assert "fun colors(context: Context?): MiuixColorScheme" in miuix
 for token in ("primaryText", "secondaryText", "accents", "highlights", "surfaces", "backgrounds", "borders"):
     assert f"val {token} = colorResources" in manager

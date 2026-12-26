@@ -45,7 +45,7 @@ assert main_panel is not None
 assert main_panel.attrib.get("{http://schemas.android.com/apk/res/android}background") == "@android:color/transparent"
 
 lifecycle = (MAIN / "java/com/endiq/turtlelauncher/context/BrandFontLifecycleCallbacks.kt").read_text()
-assert "LauncherThemeManager.applyToView(view)" in lifecycle
+assert "LauncherThemeManager.applyToView(view, revealHostWallpaper)" in lifecycle
 assert ".setRequiresReboot()" in (MAIN / "java/com/endiq/turtlelauncher/ui/fragment/settings/LauncherSettingsFragment.kt").read_text()
 
 strings = ET.parse(MAIN / "res/values/strings.xml").getroot()

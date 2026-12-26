@@ -25,7 +25,7 @@ assert "bg.color?.defaultColor?.let(roleMap::get)" in manager
 assert '"category"' in manager
 assert (MAIN / "res/drawable-nodpi/theme_bg_liquid_glass.webp").is_file()
 lifecycle = (MAIN / "java/com/endiq/turtlelauncher/context/BrandFontLifecycleCallbacks.kt").read_text()
-assert "LauncherThemeManager.applyToView(view)" in lifecycle
+assert "LauncherThemeManager.applyToView(view, revealHostWallpaper)" in lifecycle
 
 glass = (MAIN / "java/com/endiq/turtlelauncher/context/LiquidGlassSurfaceDrawable.kt").read_text()
 assert "android.graphics.RuntimeShader(SOURCE)" in glass

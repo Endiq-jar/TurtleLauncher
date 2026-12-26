@@ -437,6 +437,10 @@ public final class Tools {
         if (libraries == null) return;
         for (DependentLibrary libItem : libraries) {
             if (libItem == null || libItem.name == null) continue;
+            // Mojang's 26.3/26.4 SDL metadata carries desktop `-mojang` LWJGL builds.
+            // Resolve these to the matching Android-enabled 3.4.3 module set before
+            // downloads and classpath assembly, as MojoLauncher does for the same metadata.
+            if (net.endiq.launcher.tasks.MojangLwjglCompat.apply(libItem)) continue;
             String[] nameParts = libItem.name.split(":");
             if (nameParts.length < 3) continue;
             String[] version = nameParts[2].split("\\.");

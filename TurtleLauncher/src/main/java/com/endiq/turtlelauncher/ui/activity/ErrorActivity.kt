@@ -11,7 +11,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.PopupMenu
 import android.widget.Toast
-import android.widget.ProgressDialog
+import android.app.ProgressDialog
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView

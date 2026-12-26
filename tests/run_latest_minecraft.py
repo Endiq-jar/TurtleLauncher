@@ -129,6 +129,16 @@ def screen_size() -> tuple[int, int]:
     return tuple(map(int, found[-1]))
 
 
+def wait_for_installed_version_row(version: str, timeout: int = 90) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if matching_nodes(resource_id="version_name", text=version):
+            print(f"Launcher version manager lists installed Minecraft {version}.", flush=True)
+            return
+        time.sleep(2)
+    raise TimeoutError(f"Version manager did not list Minecraft {version} after refresh")
+
+
 def wait_for_version_download(version: str, deadline: float) -> None:
     pattern = f"*/versions/{version}/{version}.json"
     while time.monotonic() < deadline:
@@ -189,7 +199,14 @@ def main() -> None:
 
     wait_for_version_download(version, deadline)
 
-    # Installer completion returns to Home; select the newly installed version in Home's picker.
+    # Refresh the launcher's filesystem snapshot: installation returns to Home before the
+    # asynchronous download finishes, and VersionsManager can otherwise still hold its old list.
+    return_to_home()
+    tap_id("sidebar_versions_button", scroll_x=.08)
+    tap_id("refresh_button")
+    wait_for_installed_version_row(version)
+
+    # Select the now-visible installed version in Home's picker.
     return_to_home()
     tap_id("version")
     tap_text(version, resource_id="version_name")

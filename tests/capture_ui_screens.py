@@ -172,6 +172,22 @@ def wait_for_launcher() -> None:
     raise RuntimeError("LauncherActivity did not reach the foreground after safe startup fallback")
 
 
+def dismiss_immersive_cling() -> None:
+    """Dismiss Android's first-use fullscreen education overlay if the AVD presents it."""
+    node = find_node("ok")
+    if not node or "got it" not in node[0].get("text", "").strip().lower():
+        return
+    bounds = node[1]
+    if not bounds:
+        return
+    left, top, right, bottom = bounds
+    x, y = (left + right) // 2, (top + bottom) // 2
+    if 0 <= x < WIDTH and 0 <= y < HEIGHT:
+        adb("shell", "input", "tap", str(x), str(y))
+        time.sleep(1.2)
+        print("Dismissed Android immersive-mode first-use overlay")
+
+
 def capture_home_version_dropdown() -> None:
     # Target the visible label, not the generic parent id `version` (also used by the
     # version-picker dialog layout). Tapping this non-clickable child bubbles to the card.
@@ -213,6 +229,7 @@ def capture_settings_pages() -> None:
 def main() -> None:
     capture("startup")
     wait_for_launcher()
+    dismiss_immersive_cling()
     capture("home")
     capture_home_version_dropdown()
     capture_sidebar_pages()

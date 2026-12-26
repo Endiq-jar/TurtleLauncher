@@ -78,4 +78,15 @@ if [[ "$SCREEN_CAPTURE_STATUS" -ne 0 ]]; then
   exit "$SCREEN_CAPTURE_STATUS"
 fi
 
-echo "Android emulator probe passed: app launched, screenshots captured, and no fatal crash was recorded."
+# Resolve Mojang's latest release at runtime, install it through the launcher UI, select it,
+# and press Play. Success requires the in-game rendering callback, not merely a launch intent.
+MINECRAFT_PROBE_OUTPUT="$SCREENSHOT_DIR" python3 tests/run_latest_minecraft.py "$APP_ID" 3000
+
+CRASH_LOG="$(adb logcat -d -b crash -v brief || true)"
+if grep -E -A12 'FATAL EXCEPTION|Fatal signal' <<< "$CRASH_LOG" | grep -F "$APP_ID"; then
+  echo "A fatal app crash was recorded during Minecraft startup." >&2
+  printf '%s\n' "$CRASH_LOG" | tail -200
+  exit 1
+fi
+
+echo "Android emulator probe passed: launcher startup/UI checks succeeded and Minecraft reached rendering startup."

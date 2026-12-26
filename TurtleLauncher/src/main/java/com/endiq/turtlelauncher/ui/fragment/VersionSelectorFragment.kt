@@ -22,7 +22,7 @@ import org.greenrobot.eventbus.ThreadMode
 
 class VersionSelectorFragment : FragmentWithAnim(R.layout.fragment_version) {
     companion object {
-        const val TAG: String = "FileSelectorFragment"
+        const val TAG: String = "VersionSelectorFragment"
     }
 
     private lateinit var binding: FragmentVersionBinding

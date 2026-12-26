@@ -1,5 +1,8 @@
 package com.endiq.turtlelauncher.feature.download
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
+import com.endiq.turtlelauncher.context.BrandFont
 import android.content.Context
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -98,7 +101,7 @@ class VersionAdapter(
                 val containsProgress = ProgressKeeper.containsProgress(key)
                 if (containsProgress) {
                     setViewAnim(itemView, Animations.Shake)
-                    Toast.makeText(mContext, mContext.getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(mContext, mContext.getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT).show()
                 }
                 containsProgress
             }
@@ -126,7 +129,7 @@ class VersionAdapter(
         }
 
         private fun getTagTextView(value: String): TextView {
-            val textView = TextView(mContext)
+            val textView = BrandFont.newTextView(mContext)
             textView.text = value
             val layoutParams = FlexboxLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,

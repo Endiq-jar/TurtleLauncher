@@ -10,6 +10,7 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLauncherBinding
 import com.endiq.turtlelauncher.event.single.PageOpacityChangeEvent
 import com.endiq.turtlelauncher.feature.network.DualChannelNetwork
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.feature.update.UpdateUtils
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.fragment.CustomBackgroundFragment
@@ -37,6 +38,18 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
         this.parentFragment = parentFragment
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (::binding.isInitialized) {
+            com.endiq.turtlelauncher.ui.subassembly.account.AccountSwitcherSettingsBinder.refresh(
+                requireContext(), binding.accountSwitcherCurrentAccount
+            )
+            // Rebuild theme choices whenever this settings page becomes visible; rewards can
+            // be redeemed in the parent Settings screen while this fragment is retained.
+            setupLauncherThemePicker(requireContext())
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -48,6 +61,20 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val context = requireContext()
+        com.endiq.turtlelauncher.ui.subassembly.account.AccountSwitcherSettingsBinder.bind(
+            context,
+            binding.accountSwitcherCurrentAccount,
+            binding.accountSwitcherButton,
+            binding.accountSwitcherManageButton,
+            Runnable {
+                ZHTools.swapFragmentWithAnim(
+                    this,
+                    com.endiq.turtlelauncher.ui.fragment.AccountFragment::class.java,
+                    com.endiq.turtlelauncher.ui.fragment.AccountFragment.TAG,
+                    null,
+                )
+            },
+        )
         binding.subSettingsBackButton.setOnClickListener { com.endiq.turtlelauncher.utils.ZHTools.onBackPressed(requireActivity()) }
 
         SwitchSettingsWrapper(
@@ -153,14 +180,19 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.root.post { activity?.recreate() }
         }
 
+        setupLauncherThemePicker(context)
+
         ListSettingsWrapper(
             context,
-            AllSettings.launcherTheme,
-            binding.launcherThemeLayout,
-            binding.launcherThemeTitle,
-            binding.launcherThemeValue,
-            R.array.launcher_theme_names, R.array.launcher_theme_values
-        ).setRequiresReboot()
+            AllSettings.fontFamily,
+            binding.fontFamilyLayout,
+            binding.fontFamilyTitle,
+            binding.fontFamilyValue,
+            R.array.launcher_font_family_names,
+            R.array.launcher_font_family_values
+        ).setOnItemChangedListener {
+            binding.root.post { activity?.recreate() }
+        }
 
         BaseSettingsWrapper(
             context,
@@ -258,6 +290,25 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.acceptPreReleaseUpdates
         )
 
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoModUpdateCheck,
+            binding.autoModUpdateCheckLayout,
+            binding.autoModUpdateCheck
+        )
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoResourcePackUpdateCheck,
+            binding.autoResourcePackUpdateCheckLayout,
+            binding.autoResourcePackUpdateCheck
+        )
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoShaderPackUpdateCheck,
+            binding.autoShaderPackUpdateCheckLayout,
+            binding.autoShaderPackUpdateCheck
+        )
+
         val notificationPermissionRequest = SwitchSettingsWrapper(
             context,
             AllSettings.notificationPermissionRequest,
@@ -265,6 +316,37 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.notificationPermissionRequest
         )
         setupNotificationRequestPreference(notificationPermissionRequest)
+    }
+
+    private var lastThemePickerValues: List<String> = emptyList()
+    private var lastSelectedThemeValue: String? = null
+
+    private fun setupLauncherThemePicker(context: android.content.Context) {
+        val availableThemeKeys = LauncherThemeManager.availableThemes(context).map { it.key }.toSet()
+        val names = context.resources.getStringArray(R.array.launcher_theme_names)
+        val values = context.resources.getStringArray(R.array.launcher_theme_values)
+        val availableIndices = values.indices.filter { values[it] in availableThemeKeys }
+        val pickerNames = availableIndices.map { names[it] }.toTypedArray()
+        val pickerValues = availableIndices.map { values[it] }.toTypedArray()
+        val selectedValue = AllSettings.launcherTheme.getValue()
+        if (pickerValues.toList() == lastThemePickerValues && selectedValue == lastSelectedThemeValue) return
+
+        lastThemePickerValues = pickerValues.toList()
+        lastSelectedThemeValue = selectedValue
+        ListSettingsWrapper(
+            context,
+            AllSettings.launcherTheme,
+            binding.launcherThemeLayout,
+            binding.launcherThemeTitle,
+            binding.launcherThemeValue,
+            pickerNames,
+            pickerValues,
+        ).setRequiresReboot()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::binding.isInitialized && view != null) setupLauncherThemePicker(requireContext())
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

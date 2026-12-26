@@ -1,7 +1,10 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.annotation.SuppressLint
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -39,6 +42,8 @@ import com.endiq.turtlelauncher.feature.accounts.LocalAccountUtils.Companion.che
 import com.endiq.turtlelauncher.feature.accounts.LocalAccountUtils.Companion.openDialog
 import com.endiq.turtlelauncher.feature.accounts.OtherLoginHelper
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.feature.rewards.EquippedBadgeStore
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.feature.login.OtherLoginApi
 import com.endiq.turtlelauncher.feature.login.Servers
 import com.endiq.turtlelauncher.feature.login.Servers.Server
@@ -86,7 +91,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             } else {
                 TaskExecutors.runInUIThread {
                     activity?.let {
-                        Toast.makeText(
+                        TurtleToast.make(
                             it,
                             R.string.tasks_ongoing,
                             Toast.LENGTH_SHORT
@@ -132,12 +137,12 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             override fun onRefresh(account: MinecraftAccount) {
                 if (!isTaskRunning()) {
                     if (!NetworkUtils.isNetworkAvailable(context)) {
-                        Toast.makeText(context, R.string.account_login_no_network, Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(context, R.string.account_login_no_network, Toast.LENGTH_SHORT).show()
                         return
                     }
                     AccountsManager.performLogin(context, account)
                 } else {
-                    Toast.makeText(context, R.string.tasks_ongoing, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(context, R.string.tasks_ongoing, Toast.LENGTH_SHORT).show()
                 }
             }
 
@@ -161,7 +166,11 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             override fun onWardrobeOpen(account: MinecraftAccount) {
                 com.endiq.turtlelauncher.ui.dialog.WardrobeDialog(
                     requireActivity() as androidx.appcompat.app.AppCompatActivity,
-                    account
+                    account,
+                    onBadgeEquipped = {
+                        updateAccountDetail()
+                        mAccountAdapter.notifyDataSetChanged()
+                    },
                 ).show()
             }
         })
@@ -178,12 +187,12 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 AccountsManager.currentAccount?.let { account ->
                     if (!isTaskRunning()) {
                         if (!NetworkUtils.isNetworkAvailable(context)) {
-                            Toast.makeText(context, R.string.account_login_no_network, Toast.LENGTH_SHORT).show()
+                            TurtleToast.make(context, R.string.account_login_no_network, Toast.LENGTH_SHORT).show()
                         } else {
                             AccountsManager.performLogin(context, account)
                         }
                     } else {
-                        Toast.makeText(context, R.string.tasks_ongoing, Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(context, R.string.tasks_ongoing, Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -191,7 +200,11 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 AccountsManager.currentAccount?.let { account ->
                     com.endiq.turtlelauncher.ui.dialog.WardrobeDialog(
                         requireActivity() as androidx.appcompat.app.AppCompatActivity,
-                        account
+                        account,
+                        onBadgeEquipped = {
+                            updateAccountDetail()
+                            mAccountAdapter.notifyDataSetChanged()
+                        },
                     ).show()
                 }
             }
@@ -215,7 +228,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 AccountsManager.currentAccount?.let { account ->
                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("uuid", account.uniqueUUID))
-                    Toast.makeText(context, R.string.generic_copied, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(context, R.string.generic_copied, Toast.LENGTH_SHORT).show()
                 }
             }
 
@@ -311,6 +324,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 detailName.text = null
                 detailType.text = null
                 detailUuid.text = null
+                detailBadge.visibility = View.GONE
                 skinPreviewView?.onPause()
                 return
             }
@@ -344,6 +358,26 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             detailName.text = account.username
             detailType.text = AccountUtils.getAccountTypeName(requireContext(), account)
             detailUuid.text = account.uniqueUUID
+            val equippedBadgeId = EquippedBadgeStore.get(requireContext(), account)
+            val equippedBadge = runCatching {
+                RedeemApi.collection(requireContext(), account).firstOrNull {
+                    it.id == equippedBadgeId && it.type.equals("badge", ignoreCase = true)
+                }
+            }.getOrNull()
+            if (equippedBadge == null) {
+                detailBadge.visibility = View.GONE
+            } else {
+                runCatching {
+                    com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(requireContext(), "badges/${equippedBadge.artId}.png").use { stream ->
+                        detailBadge.setImageBitmap(BitmapFactory.decodeStream(stream))
+                    }
+                    detailBadge.contentDescription = equippedBadge.name
+                    detailBadge.visibility = View.VISIBLE
+                }.onFailure { error ->
+                    Logging.e(TAG, "Could not display the equipped reward badge.", error)
+                    detailBadge.visibility = View.GONE
+                }
+            }
         }
     }
 
@@ -574,7 +608,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             Logging.e("Add Other Server (direct)", Tools.printToString(e))
             runCatching { mProgressDialog.dismiss() }
             if (isAdded) {
-                Toast.makeText(
+                TurtleToast.make(
                     requireContext(),
                     getString(R.string.other_login_error) + (e.message ?: e.toString()),
                     Toast.LENGTH_LONG
@@ -649,7 +683,7 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
             Logging.e("Add Other Server", Tools.printToString(e))
             runCatching { mProgressDialog.dismiss() }
             if (isAdded) {
-                Toast.makeText(
+                TurtleToast.make(
                     requireContext(),
                     getString(R.string.other_login_error) + (e.message ?: e.toString()),
                     Toast.LENGTH_LONG

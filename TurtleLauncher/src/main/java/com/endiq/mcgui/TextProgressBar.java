@@ -11,6 +11,7 @@ import android.widget.ProgressBar;
 
 import androidx.annotation.StringRes;
 
+import com.endiq.turtlelauncher.context.BrandFont;
 import com.endiq.turtlelauncher.ui.miuix.MiuixColorScheme;
 import com.endiq.turtlelauncher.ui.miuix.MiuixTheme;
 
@@ -56,6 +57,7 @@ public class TextProgressBar extends ProgressBar {
         mFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         mFillPaint.setStyle(Paint.Style.FILL);
         mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        BrandFont.stampPaint(getContext(), mTextPaint);
         mTextPaint.setFlags(Paint.FAKE_BOLD_TEXT_FLAG);
     }
 

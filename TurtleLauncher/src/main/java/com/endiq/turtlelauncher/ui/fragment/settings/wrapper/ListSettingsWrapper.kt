@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.setting.Settings
 import com.endiq.turtlelauncher.setting.unit.StringSettingUnit
 import com.endiq.turtlelauncher.ui.miuix.MiuixIconsDrawables
@@ -118,6 +119,7 @@ class ListSettingsWrapper(
                 win.setDimAmount(if (MiuixTheme.isDarkMode(context)) 0.60f else 0.30f)
                 val content = win.decorView.findViewById<View>(android.R.id.content)
                 if (content != null) {
+                    LauncherThemeManager.applyPaletteToDialog(content)
                     content.background = MiuixSquircleDrawable(
                         fillColor = colors.background,
                         cornerRadiusPx = radiusPx,
@@ -137,6 +139,15 @@ class ListSettingsWrapper(
                         .setDuration(260L)
                         .setInterpolator(MiuixSpring.folmeInterpolator(0.9f, 0.3f, 260L))
                         .start()
+                }
+                dialog.listView?.post {
+                    val choices = dialog.listView ?: return@post
+                    for (index in 0 until choices.childCount) {
+                        (choices.getChildAt(index) as? android.widget.CheckedTextView)?.apply {
+                            setTextColor(colors.onSurface)
+                            checkMarkTintList = android.content.res.ColorStateList.valueOf(colors.primary)
+                        }
+                    }
                 }
             }
         }

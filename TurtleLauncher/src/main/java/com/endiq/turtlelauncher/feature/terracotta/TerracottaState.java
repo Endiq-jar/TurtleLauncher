@@ -14,8 +14,10 @@ import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
 
 import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 @Keep
 public abstract class TerracottaState {
@@ -265,9 +267,12 @@ public abstract class TerracottaState {
                 case "host-starting":
                     return new HostStarting(index, state);
                 case "host-ok": {
-                    String code = requireMember(obj, "room", state).getAsString();
-                    int profileIndex = requireMember(obj, "profile_index", state).getAsInt();
-                    List<TerracottaProfile> profiles = deserializeProfiles(obj, context, state);
+                    // The invite code is the essential HostOK payload. Keep this state
+                    // renderable even when optional player/profile metadata is omitted by a
+                    // backend version; one malformed auxiliary field must not hide the code.
+                    String code = readHostCode(obj);
+                    int profileIndex = optionalInt(obj, "profile_index", 0);
+                    List<TerracottaProfile> profiles = deserializeOptionalProfiles(obj, context);
                     return new HostOK(index, state, code, profileIndex, profiles);
                 }
                 case "guest-connecting":
@@ -294,6 +299,57 @@ public abstract class TerracottaState {
             }
         }
 
+        private static String readHostCode(JsonObject obj) {
+            // Keep the known native key first, then accept common API/schema aliases.
+            for (String key : new String[] {"room", "code", "room_code", "invite_code"}) {
+                String candidate = readCodeValue(obj.get(key));
+                if (candidate != null && !candidate.trim().isEmpty()) return candidate.trim();
+            }
+            return "";
+        }
+
+        private static String readCodeValue(JsonElement value) {
+            if (value == null || value.isJsonNull()) return null;
+            if (value.isJsonPrimitive()) return value.getAsString();
+            if (!value.isJsonObject()) return null;
+            JsonObject nested = value.getAsJsonObject();
+            for (String key : new String[] {"code", "room_code", "invite_code"}) {
+                JsonElement child = nested.get(key);
+                if (child != null && child.isJsonPrimitive()) {
+                    String candidate = child.getAsString();
+                    if (!candidate.trim().isEmpty()) return candidate;
+                }
+            }
+            return null;
+        }
+
+        private static int optionalInt(JsonObject obj, String name, int fallback) {
+            JsonElement element = obj.get(name);
+            if (element == null || element.isJsonNull() || !element.isJsonPrimitive()) return fallback;
+            try {
+                return element.getAsInt();
+            } catch (RuntimeException ignored) {
+                return fallback;
+            }
+        }
+
+        private static List<TerracottaProfile> deserializeOptionalProfiles(
+            JsonObject obj, JsonDeserializationContext context
+        ) {
+            JsonElement profiles = obj.get("profiles");
+            if (profiles == null || profiles.isJsonNull() || !profiles.isJsonArray()) {
+                return Collections.emptyList();
+            }
+            try {
+                List<TerracottaProfile> parsed = context.deserialize(
+                    profiles, new com.google.gson.reflect.TypeToken<List<TerracottaProfile>>() {}.getType());
+                return parsed == null ? Collections.emptyList() : parsed;
+            } catch (RuntimeException ignored) {
+                // Preserve the valid invite code if only optional player metadata is malformed.
+                return Collections.emptyList();
+            }
+        }
+
         private static JsonElement requireMember(JsonObject obj, String name, String state) throws JsonParseException {
             JsonElement element = obj.get(name);
             if (element == null || element.isJsonNull()) {
@@ -311,6 +367,21 @@ public abstract class TerracottaState {
             }
             return profiles;
         }
+    }
+
+    /**
+     * Terracotta may update the current state payload without incrementing its event index.
+     * Publish state-class transitions at the same index, and specifically allow a HostOK
+     * snapshot's invite code to fill in later. Identical same-index snapshots remain quiet.
+     */
+    public static boolean shouldPublish(Ready previous, Ready next) {
+        if (next == null) return false;
+        if (previous == null) return true;
+        if (next.getIndex() > previous.getIndex()) return true;
+        if (next.getIndex() < previous.getIndex()) return false;
+        if (previous.getClass() != next.getClass()) return true;
+        return previous instanceof HostOK && next instanceof HostOK
+            && !Objects.equals(((HostOK) previous).getCode(), ((HostOK) next).getCode());
     }
 
     public static final Gson GSON = new GsonBuilder()

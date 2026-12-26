@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Keep the all-branches Android emulator probe from silently losing coverage."""
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+workflow = (root / ".github/workflows/probe.yml").read_text()
+probe_script = (root / "tests/android_probe.sh").read_text()
+screenshot_script = (root / "tests/capture_ui_screens.py").read_text()
+screenshot_docs = (root / "tests/ANDROID_PROBE_SCREENSHOTS.md").read_text()
+workflow_required = (
+    "  push:\n    branches: ['**']",
+    "  pull_request:",
+    '--sdk_root="$SDK_ROOT" --install',
+    "platforms;android-35",
+    "Remove Termux-only AAPT2 override",
+    "android.aapt2FromMavenOverride/d",
+    "org.gradle.jvmargs=-Xmx4g",
+    "testDebugUnitTest",
+    "assembleDebug",
+    "Enable KVM for Android emulator",
+    'OPTIONS+="static_node=kvm"',
+    "reactivecircus/android-emulator-runner@v2",
+    "profile: pixel_7_pro",
+    "script: bash tests/android_probe.sh",
+    "Upload launcher screenshots",
+    "name: android-probe-screenshots",
+    "path: probe-screenshots/",
+    "if: always()",
+    '>> /tmp/android-probe-logcat.txt 2>&1',
+    'elif [ ! -s /tmp/android-probe-logcat.txt ]; then',
+)
+for marker in workflow_required:
+    assert marker in workflow, f"Android app workflow is missing: {marker}"
+
+probe_required = (
+    "adb install -r",
+    'android.permission.POST_NOTIFICATIONS',
+    'settings put secure immersive_mode_confirmations confirmed',
+    'mkdir -p "/sdcard/Android/data/$APP_ID/files"',
+    'navigation-result.txt',
+    '::error title=Screenshot navigation details::',
+    "com.endiq.turtlelauncher.ui.activity.SplashActivity",
+    'pidof "$APP_ID:launcher"',
+    "FATAL EXCEPTION",
+    "/tmp/android-probe-logcat.txt",
+    "capture_ui_screens.py",
+    '"$SCREENSHOT_DIR"',
+)
+for marker in probe_required:
+    assert marker in probe_script, f"Android startup probe is missing: {marker}"
+assert probe_script.index("capture_ui_screens.py") < probe_script.index('CRASH_LOG="$(adb logcat')
+assert "SCREEN_CAPTURE_STATUS" in probe_script
+
+screenshot_screens = (
+    "sidebar_home_button", "sidebar_downloads_button",
+    "sidebar_library_button", "sidebar_friends_button", "sidebar_tools_button",
+    "sidebar_settings_button", "sidebar_about_button", "launcher_settings_row",
+    "account_settings_row", "shizuku_settings_row", "discord_settings_row",
+    "video_settings_row", "game_settings_row", "java_settings_row", "hud_settings_row",
+    "controls_settings_row", "mouse_keyboard_settings_row", "optimization_settings_row",
+    "phone_settings_row", "accessibility_settings_row", "recording_settings_row",
+    "emotes_settings_row", "experimental_settings_row", "about_settings_row",
+)
+for screen in screenshot_screens:
+    assert screen in screenshot_script, f"Screenshot coverage is missing: {screen}"
+for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivity did not reach the foreground after safe startup fallback", "dismiss_immersive_cling()", 'find_node("ok")', "got it", "am", "start", "APP_ID", "home-version-dropdown", 'tap_resource("version"', "struct.unpack", "screencap", "timeout=20"):
+    assert marker in screenshot_script, f"Screenshot preflight is missing: {marker}"
+tap_resource = screenshot_script.split("def tap_resource(", 1)[1].split("\ndef ", 1)[0]
+assert "width, height = screen_size()" in tap_resource, "Tap coordinates must follow live display rotation"
+assert "WIDTH" not in tap_resource and "HEIGHT" not in tap_resource, "Tap/swipe coordinates cannot use stale display dimensions"
+assert "attempt dimensions/bounds={attempts}" in tap_resource, "Failed taps must report display and node geometry"
+assert "-?\\d+" in screenshot_script, "Hierarchy bounds must support negative coordinates"
+find_node = screenshot_script.split("def find_node(", 1)[1].split("\ndef ", 1)[0]
+assert 'full_id.endswith(f":id/{resource_id}")' in find_node, "Resource matching must account for Android's package:id/name syntax"
+assert "first_match" in find_node and "bounds[2] > bounds[0]" in find_node, "Duplicate IDs must prefer a non-empty UI hit target"
+main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
+assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")
+for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):
+    assert excluded_flow not in screenshot_script, f"Unsafe external/action flow was added to screenshot navigation: {excluded_flow}"
+assert "external/action flows" in screenshot_docs
+assert "run_latest_minecraft.py" not in probe_script
+assert "no game was installed or launched" in probe_script
+print("Probe workflow builds and captures primary sidebar and settings screens on Android without installing or launching a game.")

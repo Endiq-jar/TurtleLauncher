@@ -273,6 +273,29 @@ if "social_reconnect_discord" not in friends_ui:
 if "DiscordOAuthClient.reconnect(" not in friends_ui:
     errors.append("FriendsFragment.kt: Reconnect must call DiscordOAuthClient.reconnect()")
 
+# --- Friends/LAN host invite-code delivery -----------------------------------
+lan_fragment = java / "ui/fragment/TerracottaFragment.kt"
+lan_state = java / "feature/terracotta/TerracottaState.java"
+lan_fragment_text = lan_fragment.read_text()
+lan_state_text = lan_state.read_text()
+if "showHostCodeDialog(code)" not in lan_fragment_text or "terracotta_host_code_share_message" not in lan_fragment_text:
+    errors.append("TerracottaFragment.kt: show the generated host invite code in a visible success dialog")
+if '.setPositiveButton(R.string.terracotta_copy)' not in lan_fragment_text or "copyToClipboard(code, R.string.terracotta_code_copied)" not in lan_fragment_text:
+    errors.append("TerracottaFragment.kt: the host-code dialog must offer a working Copy action")
+if "lastHostCodeDialogCode" not in lan_fragment_text:
+    errors.append("TerracottaFragment.kt: show the code if it arrives after the initial HostOK state")
+if "showHostCodeMissingDialog()" not in lan_fragment_text or "exportLogs()" not in lan_fragment_text:
+    errors.append("TerracottaFragment.kt: explain and export diagnostics when host-ok has no invite code")
+if "readHostCode(obj)" not in lan_state_text or '"room", "code", "room_code", "invite_code"' not in lan_state_text:
+    errors.append("TerracottaState.java: accept room/code aliases for host invite codes")
+if "TerracottaState.shouldPublish(current, next)" not in (java / "feature/terracotta/Terracotta.java").read_text():
+    errors.append("Terracotta polling must publish same-index HostOK payload updates")
+if "deserializeOptionalProfiles(obj, context)" not in lan_state_text:
+    errors.append("TerracottaState.java: optional profile metadata must not discard a valid host code")
+for resource in ("terracotta_host_code_share_message", "terracotta_host_code_missing_message"):
+    if f'name="{resource}"' not in (res / "values/strings.xml").read_text():
+        errors.append(f"strings.xml: missing Friends/LAN host-code message {resource}")
+
 # --- Scope hygiene ------------------------------------------------------------
 # The OAuth2 URL Generator in the Developer Portal offers bot-only scopes (bot,
 # applications.*, webhook.incoming). Pasting them into Settings makes Discord reject the

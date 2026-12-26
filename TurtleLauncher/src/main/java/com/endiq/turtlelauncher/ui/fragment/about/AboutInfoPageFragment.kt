@@ -124,8 +124,8 @@ class AboutInfoPageFragment() : Fragment(R.layout.fragment_about_info_page) {
         mAboutData.add(
             AboutItemBean(
                 resources.getDrawable(R.drawable.ic_launch_link, requireContext().theme),
-                "Zalith Launcher 2",
-                "SDL3 integration this port is based on (GPL-3.0)",
+                "Turtle Launcher",
+                "Upstream SDL3 integration source (GPL-3.0)",
                 AboutItemButtonBean(
                     requireActivity(),
                     "Github",

@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.activity
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -10,15 +11,22 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.PopupMenu
 import android.widget.Toast
-import androidx.core.content.ContextCompat
+import android.app.ProgressDialog
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import com.endiq.turtlelauncher.InfoCenter
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.ActivityErrorBinding
 import com.endiq.turtlelauncher.feature.log.AiCrashAdvisor
 import com.endiq.turtlelauncher.feature.log.CrashAnalyzer
 import com.endiq.turtlelauncher.feature.log.GameLogcat
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.feature.log.MclogsUploader
+import com.endiq.turtlelauncher.feature.log.CrashLogPrivacy
 import com.endiq.turtlelauncher.feature.log.SelfHealingManager
+import com.endiq.turtlelauncher.launch.LaunchGame
 import com.endiq.turtlelauncher.feature.shizuku.ShizukuActions
 import com.endiq.turtlelauncher.task.TaskExecutors
 import com.endiq.turtlelauncher.utils.ZHTools
@@ -36,6 +44,7 @@ class ErrorActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityErrorBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        LauncherThemeManager.applyToView(binding.root)
 
         val extras = intent.extras
         extras ?: run {
@@ -48,10 +57,11 @@ class ErrorActivity : BaseActivity() {
             startActivity(Intent(this@ErrorActivity, SplashActivity::class.java))
         }
         binding.shareLog.setOnClickListener { ZHTools.shareLogs(this) }
+        binding.uploadMclogs.setOnClickListener { showMclogsReview() }
         binding.toggleAdvancedLog.setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard?.setPrimaryClip(ClipData.newPlainText("crash_log", advancedLogContent))
-            Toast.makeText(this, R.string.crash_log_copied, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.crash_log_copied, Toast.LENGTH_SHORT).show()
         }
 
         binding.tabGameLogs.setOnClickListener { selectTab(isGameLogs = true) }
@@ -135,6 +145,85 @@ class ErrorActivity : BaseActivity() {
         binding.advancedLogText.text = advancedLogContent
     }
 
+    /** Always show the exact sanitized public payload and ask for explicit consent first. */
+    private fun showMclogsReview() {
+        val reviewed = CrashLogPrivacy.redact(advancedLogContent)
+        if (reviewed.isBlank() || reviewed == "<no log available>") {
+            TurtleToast.make(this, R.string.crash_upload_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val density = resources.displayMetrics.density
+            setPadding((20 * density).toInt(), 0, (20 * density).toInt(), 0)
+            addView(TextView(context).apply {
+                setText(R.string.crash_upload_review_message)
+                setPadding(0, 0, 0, (10 * density).toInt())
+            })
+            addView(ScrollView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    (resources.displayMetrics.heightPixels * .48f).toInt().coerceAtLeast((180 * density).toInt()),
+                )
+                addView(TextView(context).apply {
+                    text = reviewed
+                    setTextIsSelectable(true)
+                    setTextSize(12f)
+                })
+            })
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.crash_upload_review_title)
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.crash_upload_confirm) { _, _ -> uploadReviewedLog(reviewed) }
+            .show()
+    }
+
+    private fun uploadReviewedLog(reviewed: String) {
+        binding.uploadMclogs.isEnabled = false
+        val progress = ProgressDialog(this).apply {
+            setMessage(getString(R.string.crash_upload_progress))
+            setCancelable(false)
+            show()
+        }
+        TaskExecutors.getDefault().execute {
+            val result = runCatching {
+                when (val upload = MclogsUploader.upload(reviewed)) {
+                    is MclogsUploader.Result.Success -> upload.url
+                    is MclogsUploader.Result.Failure -> throw java.io.IOException(upload.message)
+                }
+            }
+            TaskExecutors.runInUIThread {
+                progress.dismiss()
+                if (isFinishing || isDestroyed) return@runInUIThread
+                binding.uploadMclogs.isEnabled = true
+                result.onSuccess { url ->
+                    androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.crash_upload_success)
+                        .setMessage(url)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setNeutralButton(R.string.crash_upload_open_link) { _, _ ->
+                            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        }
+                        .setPositiveButton(R.string.crash_upload_copy_link) { _, _ ->
+                            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
+                                ClipData.newPlainText("mclo.gs log", url),
+                            )
+                            TurtleToast.make(this, R.string.crash_upload_link_copied, Toast.LENGTH_SHORT).show()
+                        }
+                        .show()
+                }.onFailure { error ->
+                    TurtleToast.make(
+                        this,
+                        getString(R.string.crash_upload_failed, error.localizedMessage ?: "network error"),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
+    }
+
     /**
      * Calls the (separate, opt-in) AI crash advisor on the current log tail and shows the
      * result in place of the local rule-based diagnosis, once it comes back. A no-op if AI
@@ -204,6 +293,18 @@ class ErrorActivity : BaseActivity() {
                 }
                 true
             }
+            popup.menu.add(getString(R.string.crash_report_github)).setOnMenuItemClickListener {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Endiq-jar/TurtleLauncher/issues/new")))
+                }
+                true
+            }
+            popup.menu.add(getString(R.string.crash_report_discord)).setOnMenuItemClickListener {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/8TfuMhM8tD")))
+                }
+                true
+            }
         }
         popup.show()
     }
@@ -224,9 +325,51 @@ class ErrorActivity : BaseActivity() {
                     binding.selfHealStatus.visibility = View.GONE
                 } else {
                     binding.selfHealStatus.text = outcome.summary
+                    val allRepairsSucceeded = outcome.steps.isNotEmpty() &&
+                        outcome.steps.all { it.result.success }
+                    if (allRepairsSucceeded && gameVersion != null) {
+                        if (mayAutoRelaunch(diagnoses, gameVersion)) {
+                            binding.selfHealStatus.append("\n" + getString(R.string.crash_auto_relaunching))
+                            binding.selfHealStatus.postDelayed({
+                                if (isFinishing || isDestroyed) return@postDelayed
+                                runCatching { LaunchGame.preLaunch(this, gameVersion) }
+                                    .onFailure { error ->
+                                        Logging.e("ErrorActivity", "Could not relaunch after crash repair", error)
+                                        TurtleToast.make(this, R.string.crash_auto_relaunch_failed, Toast.LENGTH_LONG).show()
+                                    }
+                            }, 900L)
+                        } else {
+                            binding.selfHealStatus.append("\n" + getString(R.string.crash_auto_relaunch_loop_guard))
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /** Avoids an automatic crash/relaunch loop for the same diagnosis within a short window. */
+    private fun mayAutoRelaunch(
+        diagnoses: List<CrashAnalyzer.Diagnosis>,
+        gameVersion: com.endiq.turtlelauncher.feature.version.Version
+    ): Boolean {
+        val signature = buildString {
+            append(gameVersion.getVersionName()).append('|')
+            diagnoses.forEach { diagnosis ->
+                append(diagnosis.title).append(':')
+                diagnosis.repairActions.forEach { action -> append(action.type.name).append(',') }
+                append(';')
+            }
+        }
+        val prefs = getSharedPreferences("crash_auto_relaunch_guard", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val previous = prefs.getString("signature", null)
+        val previousAt = prefs.getLong("attempted_at", 0L)
+        if (signature == previous && now - previousAt < 10 * 60 * 1000L) return false
+        prefs.edit()
+            .putString("signature", signature)
+            .putLong("attempted_at", now)
+            .apply()
+        return true
     }
 
     /** Runs [action] off the UI thread, then reports the result and refreshes the fix text. */
@@ -235,7 +378,7 @@ class ErrorActivity : BaseActivity() {
             val result = runCatching { CrashAnalyzer.executeRepair(action, gameVersion) }
                 .getOrElse { e -> CrashAnalyzer.RepairResult(false, e.message ?: "Repair failed") }
             TaskExecutors.runInUIThread {
-                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                TurtleToast.make(this, result.message, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -250,9 +393,9 @@ class ErrorActivity : BaseActivity() {
             TaskExecutors.runInUIThread {
                 binding.crashExportButton.isEnabled = true
                 if (file == null) {
-                    Toast.makeText(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(this, R.string.crash_export_failed, Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, getString(R.string.crash_export_saved, file.name), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(this, getString(R.string.crash_export_saved, file.name), Toast.LENGTH_LONG).show()
                     FileTools.shareFile(this, file)
                 }
             }
@@ -268,7 +411,6 @@ class ErrorActivity : BaseActivity() {
 
         binding.apply {
             this.errorTitle.text = InfoCenter.replaceName(context, R.string.error_fatal)
-            this.background.setBackgroundColor(ContextCompat.getColor(context, R.color.background_app_error))
         }
 
         // Prefer the on-disk crash report (it has device/version info too); fall back to the raw stack trace.
@@ -290,8 +432,6 @@ class ErrorActivity : BaseActivity() {
         val errorText = if (extras.getBoolean(BUNDLE_IS_SIGNAL)) R.string.game_singnal_message else R.string.game_exit_message
         val diagnosis = extras.getString(BUNDLE_DIAGNOSIS)
 
-        val context = this
-
         binding.apply {
             this.errorTitle.setText(R.string.generic_wrong_tip)
             this.errorText.apply {
@@ -302,7 +442,6 @@ class ErrorActivity : BaseActivity() {
             this.errorTip.visibility = View.VISIBLE
             this.errorNoScreenshot.visibility = View.VISIBLE
 
-            this.background.setBackgroundColor(ContextCompat.getColor(context, R.color.turtle_surface))
         }
 
         showFixTips(diagnosis)

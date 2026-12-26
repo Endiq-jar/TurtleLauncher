@@ -10,8 +10,14 @@ import java.io.FileInputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.Locale;
+import java.util.UUID;
 import java.util.zip.CRC32;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -26,7 +32,9 @@ public class NativesExtractor {
     }
 
     private static ArrayList<String> createLibraryBlacklist() {
-        String[] includedLibraryNames = new File(PathManager.DIR_NATIVE_LIB).list();
+        String nativeLibPath = PathManager.DIR_NATIVE_LIB;
+        String[] includedLibraryNames = nativeLibPath == null ? null : new File(nativeLibPath).list();
+        if (includedLibraryNames == null) includedLibraryNames = new String[0];
         ArrayList<String> blacklist = new ArrayList<>(includedLibraryNames.length);
         for(String libraryName : includedLibraryNames) {
             // allow overriding jnidispatch (as the integrated version may be too old)
@@ -52,7 +60,35 @@ public class NativesExtractor {
         throw new RuntimeException("Unknown CPU architecture: "+architecture);
     }
 
+    /** Validate ZIP structure and require at least one native for the running Android ABI. */
+    public static boolean isValidAarForDevice(File source) {
+        if (source == null || !source.isFile() || source.length() < 22L) return false;
+        String nativePrefix;
+        try {
+            nativePrefix = "jni/" + getAarArchitectureName() + "/";
+        } catch (RuntimeException unsupportedAbi) {
+            return false;
+        }
+        try (ZipFile zip = new ZipFile(source)) {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                if (!entry.isDirectory() && entry.getName().startsWith(nativePrefix)
+                        && entry.getName().endsWith(".so") && entry.getSize() > 0L) return true;
+            }
+        } catch (IOException invalidArchive) {
+            return false;
+        }
+        return false;
+    }
+
     public void extractFromAar(File source) throws IOException {
+        if (source == null || !source.getName().toLowerCase(Locale.ROOT).endsWith(".aar")) {
+            throw new IOException("Expected an Android AAR native archive, got " + source);
+        }
+        if (!isValidAarForDevice(source)) {
+            throw new IOException("Invalid or incomplete Android native archive for ABI " + getAarArchitectureName() + ": " + source);
+        }
         byte[] buffer = new byte[8192];
         try (FileInputStream fileInputStream = new FileInputStream(source);
              ZipInputStream zipInputStream = new ZipInputStream(fileInputStream)) {
@@ -93,8 +129,24 @@ public class NativesExtractor {
             // File in archive is the same as the local one, don't extract
             if(realSize == expectedSize && realCrc32 == expectedCrc32) return;
         }
-        // copyInputStreamToFile copies the stream to a file and then closes it.
-        org.apache.commons.io.FileUtils.copyInputStreamToFile(sourceStream, entryDestination);
+        File parent = entryDestination.getParentFile();
+        if (parent == null || (!parent.isDirectory() && !parent.mkdirs())) {
+            throw new IOException("Cannot create native extraction directory for " + entryDestination);
+        }
+        File temporary = new File(parent, entryDestination.getName() + ".part-" + UUID.randomUUID());
+        try {
+            // Write and close a sibling temporary first so a process death cannot leave a
+            // truncated .so that appears valid on the next launch.
+            org.apache.commons.io.FileUtils.copyInputStreamToFile(sourceStream, temporary);
+            try {
+                Files.move(temporary.toPath(), entryDestination.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(temporary.toPath(), entryDestination.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            if (temporary.exists() && !temporary.delete()) temporary.deleteOnExit();
+        }
     }
 
 

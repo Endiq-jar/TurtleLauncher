@@ -25,7 +25,10 @@ import net.endiq.launcher.value.MinecraftLibraryArtifact;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.UUID;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -38,8 +41,6 @@ import java.util.concurrent.locks.ReentrantLock;
 public class MinecraftDownloader {
     private static final double ONE_MEGABYTE = (1024d * 1024d);
     public static final String MINECRAFT_RES = "https://resources.download.minecraft.net/";
-    private static final String MAVEN_CENTRAL_REPO1 = "https://repo1.maven.org/maven2/";
-
     /** Serializes game-file preparation so a Fast Boot background preload and a real launch
      *  never download/extract the same version's files at the same time (which could corrupt
      *  them). The second caller simply waits, then finds everything already in place. */
@@ -121,16 +122,37 @@ public class MinecraftDownloader {
             }
             Exception thrownException = mDownloaderThreadException.get();
             if(thrownException != null) {
+                // The first failed task used to break the wait loop while sibling workers kept
+                // writing library files. Stop and join them before returning the error; native
+                // extraction must never race an unfinished dependency download.
+                stopDownloadsAndWait(downloaderPool);
                 throw thrownException;
-            } else {
-                ensureJarFileCopy();
-                extractNatives(versionName);
             }
-        }catch (InterruptedException e) {
-            // Interrupted while waiting, which means that the download was cancelled.
-            // Kill all downloading threads immediately, and ignore any exceptions thrown by them
-            downloaderPool.shutdownNow();
+            ensureJarFileCopy();
+            extractNatives(versionName);
+        } catch (InterruptedException e) {
+            // Cancellation must fail the install instead of reporting success to its listener.
+            stopDownloadsAndWait(downloaderPool);
+            Thread.currentThread().interrupt();
+            throw new IOException("Minecraft dependency download was cancelled", e);
         }
+    }
+
+    /** Stop sibling downloads and do not release the per-version lock while they still write. */
+    private void stopDownloadsAndWait(ThreadPoolExecutor pool) {
+        pool.shutdownNow();
+        boolean interrupted = false;
+        while (true) {
+            try {
+                if (pool.awaitTermination(30, TimeUnit.SECONDS)) break;
+                Logging.w("MinecraftDownloader", "Waiting for cancelled dependency downloads to stop");
+            } catch (InterruptedException e) {
+                // Keep joining the workers even if another cancellation arrives. Restore the
+                // interrupt after no task can still mutate this version's library files.
+                interrupted = true;
+            }
+        }
+        if (interrupted) Thread.currentThread().interrupt();
     }
 
     @NonNull
@@ -351,24 +373,68 @@ public class MinecraftDownloader {
      * @param dependentLibrary the DependentLibrary to get the path from
      * @throws IOException in case if download scheduling fails.
      */
-    private void scheduleNativeLibraryDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
+    private void scheduleNativeLibraryDownload(DependentLibrary dependentLibrary) throws IOException {
         String libArtifactPath = Tools.artifactToPath(dependentLibrary);
-        if (libArtifactPath == null) return;
-        String path = FileUtils.removeExtension(libArtifactPath) + ".aar";
-        String downloadUrl = baseRepository + path;
-        File targetPath = new File(ProfilePathHome.getLibrariesHome(), path);
+        if (libArtifactPath == null) {
+            throw new IOException("JNA library metadata has no downloadable artifact path: " + dependentLibrary.name);
+        }
+        MinecraftLibraryArtifact artifact = dependentLibrary.downloads != null
+                ? dependentLibrary.downloads.artifact : null;
+        final NativeArchiveResolver.Artifact nativeArchive;
+        try {
+            nativeArchive = NativeArchiveResolver.resolve(
+                    libArtifactPath,
+                    artifact != null ? artifact.url : null,
+                    dependentLibrary.url
+            );
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Cannot resolve Android JNA native archive for " + dependentLibrary.name, e);
+        }
+        File targetPath = new File(ProfilePathHome.getLibrariesHome(), nativeArchive.getPath());
         mDeclaredNatives.add(targetPath);
-        scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES, downloadUrl, null, 0, true);
+        // This is a required dependency, not an optional classifier. Fail installation on any
+        // download/integrity/archive error rather than continue into NativesExtractor with ENOENT.
+        scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES,
+                nativeArchive.getUrl(), null, 0, false);
+    }
+
+    /** Mojang only publishes the Java JAR for JNA 5.17+/-mojang; Android's native is bundled. */
+    private static boolean usesBundledJnaNative(String libraryName) {
+        final String prefix = "net.java.dev.jna:jna:";
+        if (libraryName == null || !libraryName.startsWith(prefix)) return false;
+        String version = libraryName.substring(prefix.length());
+        if (version.toLowerCase(java.util.Locale.ROOT).contains("-mojang")) return true;
+        String[] components = version.split("[.-]");
+        try {
+            int major = Integer.parseInt(components[0]);
+            int minor = Integer.parseInt(components[1]);
+            return major > 5 || (major == 5 && minor >= 17);
+        } catch (RuntimeException malformedVersion) {
+            return false;
+        }
     }
 
     private void scheduleLibraryDownloads(DependentLibrary[] dependentLibraries) throws IOException {
         Tools.preProcessLibraries(dependentLibraries);
         growDownloadList(dependentLibraries.length);
         for(DependentLibrary dependentLibrary : dependentLibraries) {
+            if(dependentLibrary.name == null) continue;
             if(dependentLibrary.name.startsWith("org.lwjgl:lwjgl-glfw")) continue;
+            if(dependentLibrary.name.startsWith("org.lwjgl:") && dependentLibrary.name.contains(":natives-")) continue;
             // Special handling for JNA Android natives
+            boolean skipIfFailed = true;
             if(dependentLibrary.name.startsWith("net.java.dev.jna:jna:")) {
-                scheduleNativeLibraryDownload(MAVEN_CENTRAL_REPO1, dependentLibrary);
+                skipIfFailed = false;
+                if (usesBundledJnaNative(dependentLibrary.name)) {
+                    // JNA 5.17+ and Mojang's -mojang builds publish the Java JAR but not a
+                    // companion Android AAR on libraries.minecraft.net. The app bundles
+                    // libjnidispatch.so for every ABI and JREUtils points JNA at that folder.
+                    // Avoid deriving a nonexistent .aar URL (HTTP 404); keep downloading the
+                    // metadata-declared JNA JAR below.
+                    Logging.i("NewMCDownloader", "Using bundled Android JNA native for " + dependentLibrary.name);
+                } else {
+                    scheduleNativeLibraryDownload(dependentLibrary);
+                }
             }
 
             String libArtifactPath = Tools.artifactToPath(dependentLibrary);
@@ -376,7 +442,6 @@ public class MinecraftDownloader {
 
             String sha1 = null, url = null;
             long size = 0;
-            boolean skipIfFailed = true;
             if(dependentLibrary.downloads != null) {
                 if(dependentLibrary.downloads.artifact != null) {
                     MinecraftLibraryArtifact artifact = dependentLibrary.downloads.artifact;
@@ -391,9 +456,11 @@ public class MinecraftDownloader {
                 }
             }
             if(url == null) {
-                url = (dependentLibrary.url == null
+                String repository = dependentLibrary.url == null
                         ? "https://libraries.minecraft.net/"
-                        : dependentLibrary.url.replace("http://","https://")) + libArtifactPath;
+                        : dependentLibrary.url.trim().replace("http://", "https://");
+                if (!repository.endsWith("/")) repository += "/";
+                url = repository + libArtifactPath;
             }
             if(!AllSettings.getCheckLibraries().getValue() || AllSettings.getFastBoot().getValue()) sha1 = null;
             scheduleDownload(new File(ProfilePathHome.getLibrariesHome(), libArtifactPath),
@@ -522,41 +589,95 @@ public class MinecraftDownloader {
             }
         }
 
+        private boolean hasUsableExistingFile() {
+            if (!mTargetPath.isFile() || !mTargetPath.canRead()) return false;
+            return !mTargetPath.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".aar")
+                    || NativesExtractor.isValidAarForDevice(mTargetPath);
+        }
+
         private void runCatching() throws Exception {
             boolean hashCheckingWanted = AllSettings.getCheckLibraries().getValue() && !AllSettings.getFastBoot().getValue();
             if(mDownloadClass == DownloadMirror.DOWNLOAD_CLASS_LIBRARIES && !Tools.isValidString(mTargetSha1) && hashCheckingWanted) {
-                // If we're downloading a library, try to get sha1 since it might be available as a file
+                // Use repository metadata's checksum where present; the AAR URL is derived from
+                // the corresponding version metadata JAR URL, so its .sha1 is repository-local.
                 tryGetLibrarySha1();
             }
             if(Tools.isValidString(mTargetSha1)) {
                 verifyFileSha1();
             }else {
-                mTargetSha1 = null; // Nullify SHA1 as DownloadUtils.ensureSha1 only checks for null,
-                                    // not for string validity
-                if(mTargetPath.exists()) finishWithoutDownloading();
-                else downloadFile();
+                mTargetSha1 = null; // ensureSha1 treats null as "no checksum known".
+                if(hasUsableExistingFile()) finishWithoutDownloading();
+                else {
+                    if (mTargetPath.exists() && !mTargetPath.delete()) {
+                        throw new IOException("Cannot remove incomplete dependency file: " + mTargetPath);
+                    }
+                    downloadFile();
+                }
             }
         }
         
         private void verifyFileSha1() throws Exception {
-            if(mTargetPath.isFile() && mTargetPath.canRead() && Tools.compareSHA1(mTargetPath, mTargetSha1)) {
+            if(hasUsableExistingFile() && Tools.compareSHA1(mTargetPath, mTargetSha1)) {
                 finishWithoutDownloading();
             } else {
-                // Rely on the download function to throw an IOE in case if the file is not
-                // writable/not a file/etc...
                 downloadFile();
             }
         }
         
         private void downloadFile() throws Exception {
-            try {
-                DownloadUtils.ensureSha1(mTargetPath, mTargetSha1, () -> {
-                    DownloadMirror.downloadFileMirrored(mDownloadClass, mTargetUrl, mTargetPath,
-                            getLocalBuffer(), this);
-                    return null;
-                });
-            }catch (Exception e) {
-                if(!mSkipIfFailed) throw e;
+            File parent = mTargetPath.getParentFile();
+            if (parent == null || (!parent.isDirectory() && !parent.mkdirs())) {
+                throw new IOException("Cannot create dependency directory for " + mTargetPath);
+            }
+            // ensureSha1 performs its own 5 attempts when a trusted hash exists. For libraries
+            // whose repository omits .sha1 (some AARs), retry the whole isolated temp-file
+            // transaction so interrupted/truncated responses cannot become the cached file.
+            int attempts = Tools.isValidString(mTargetSha1) ? 1 : 3;
+            Exception lastError = null;
+            for (int attempt = 1; attempt <= attempts; attempt++) {
+                File temporary = new File(parent, mTargetPath.getName() + ".part-" + UUID.randomUUID());
+                try {
+                    DownloadUtils.ensureSha1(temporary, mTargetSha1, () -> {
+                        DownloadMirror.downloadFileMirrored(mDownloadClass, mTargetUrl, temporary,
+                                getLocalBuffer(), this);
+                        return null;
+                    });
+                    if (!temporary.isFile() || temporary.length() == 0L) {
+                        throw new IOException("Download produced an empty dependency: " + mTargetUrl);
+                    }
+                    if (mDownloadSize > 0 && temporary.length() != mDownloadSize) {
+                        throw new IOException("Downloaded dependency size mismatch for " + mTargetUrl +
+                                " (expected " + mDownloadSize + ", got " + temporary.length() + ")");
+                    }
+                    if (temporary.getName().toLowerCase(java.util.Locale.ROOT).contains(".aar.part-")
+                            && !NativesExtractor.isValidAarForDevice(temporary)) {
+                        throw new IOException("Downloaded Android native archive is invalid or has no libraries for this device ABI: " + mTargetUrl);
+                    }
+                    try {
+                        Files.move(temporary.toPath(), mTargetPath.toPath(),
+                                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                    } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                        Files.move(temporary.toPath(), mTargetPath.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    lastError = null;
+                    break;
+                } catch (Exception e) {
+                    lastError = e;
+                    Logging.w("MinecraftDownloader", "Dependency download attempt " + attempt + "/" + attempts +
+                            " failed for " + mTargetUrl, e);
+                    if (e instanceof DownloadUtils.HttpStatusException &&
+                            ((DownloadUtils.HttpStatusException) e).getStatusCode() == 404) break;
+                } finally {
+                    if (temporary.exists() && !temporary.delete()) {
+                        Logging.w("MinecraftDownloader", "Could not remove incomplete download " + temporary);
+                    }
+                }
+            }
+            if (lastError != null) {
+                if(!mSkipIfFailed) {
+                    throw new IOException("Required dependency download failed: " + mTargetPath.getName() + " from " + mTargetUrl, lastError);
+                }
+                Logging.w("MinecraftDownloader", "Optional dependency download failed: " + mTargetUrl, lastError);
             }
             mProcessedFileCounter.incrementAndGet();
         }

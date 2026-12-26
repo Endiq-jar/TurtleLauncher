@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.download
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -137,7 +138,9 @@ class InfoAdapter(
                 tagsLayout.removeAllViews()
 
                 val downloadCount = NumberWithUnits.formatNumberWithUnit(item.downloadCount, ZHTools.isEnglish(mContext))
-                tagsLayout.addView(getTagTextView(mContext, R.string.download_info_downloads, downloadCount))
+                val countLabel = if (item.platform == Platform.GITHUB) R.string.download_info_stars
+                    else R.string.download_info_downloads
+                tagsLayout.addView(getTagTextView(mContext, countLabel, downloadCount))
 
                 item.author?.let {
                     val authorSJ = StringJoiner(", ")
@@ -171,6 +174,9 @@ class InfoAdapter(
             return when (platform) {
                 Platform.MODRINTH -> ContextCompat.getDrawable(mContext, R.drawable.ic_modrinth)
                 Platform.CURSEFORGE -> ContextCompat.getDrawable(mContext, R.drawable.ic_curseforge)
+                Platform.GITHUB -> ContextCompat.getDrawable(mContext, R.drawable.ic_github)
+                // Horizon is a website-only handoff, so it never produces adapter results.
+                Platform.HORIZON -> null
             }
         }
 
@@ -209,7 +215,7 @@ class InfoAdapter(
 
         @JvmStatic
         fun createCategoryView(context: Context): TextView {
-            return TextView(context).apply {
+            return BrandFont.newTextView(context).apply {
                 id = View.generateViewId()
                 layoutParams = ViewGroup.MarginLayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -226,7 +232,7 @@ class InfoAdapter(
 
         @JvmStatic
         fun getTagTextView(context: Context, string: Int, value: String): TextView {
-            val textView = TextView(context)
+            val textView = BrandFont.newTextView(context)
             textView.text = StringUtils.insertSpace(context.getString(string), value)
             val layoutParams = FlexboxLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,

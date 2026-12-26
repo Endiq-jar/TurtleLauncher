@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Capture the launcher destinations that the emulator probe can navigate without credentials."""
+from __future__ import annotations
+
+import re
+import struct
+import subprocess
+import sys
+import time
+import traceback
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+OUTPUT = Path(sys.argv[1] if len(sys.argv) > 1 else "probe-screenshots")
+APP_ID = sys.argv[2] if len(sys.argv) > 2 else "com.endiq.turtlelauncher.debug"
+OUTPUT.mkdir(parents=True, exist_ok=True)
+
+# Full app destinations accessible from LauncherActivity's persistent sidebar.
+SIDEBAR_SCREENS = (
+    ("home", "sidebar_home_button"),
+    ("downloads", "sidebar_downloads_button"),
+    ("library", "sidebar_library_button"),
+    ("friends", "sidebar_friends_button"),
+    ("tools", "sidebar_tools_button"),
+    ("settings-hub", "sidebar_settings_button"),
+    ("about", "sidebar_about_button"),
+)
+
+# Each card in SettingsFragment opens a dedicated settings screen.
+SETTINGS_SCREENS = (
+    ("settings-launcher", "launcher_settings_row"),
+    ("settings-account", "account_settings_row"),
+    ("settings-shizuku", "shizuku_settings_row"),
+    ("settings-discord", "discord_settings_row"),
+    ("settings-video", "video_settings_row"),
+    ("settings-game", "game_settings_row"),
+    ("settings-java", "java_settings_row"),
+    ("settings-hud", "hud_settings_row"),
+    ("settings-controls", "controls_settings_row"),
+    ("settings-mouse-keyboard", "mouse_keyboard_settings_row"),
+    ("settings-optimization", "optimization_settings_row"),
+    ("settings-phone", "phone_settings_row"),
+    ("settings-accessibility", "accessibility_settings_row"),
+    ("settings-recording", "recording_settings_row"),
+    ("settings-emotes", "emotes_settings_row"),
+    ("settings-experimental", "experimental_settings_row"),
+    ("settings-about", "about_settings_row"),
+)
+
+
+def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(["adb", *args], text=True, capture_output=True, timeout=20)
+    if check and result.returncode:
+        raise RuntimeError(f"adb {' '.join(args)} failed ({result.returncode}): {result.stderr.strip()}")
+    return result
+
+
+def screen_size() -> tuple[int, int]:
+    # `wm size` reports the physical portrait dimensions even when the launcher has
+    # requested landscape. Read the actual rotated framebuffer dimensions instead.
+    result = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=20)
+    if result.returncode == 0 and result.stdout[:8] == b"\x89PNG\r\n\x1a\n" and len(result.stdout) >= 24:
+        return struct.unpack(">II", result.stdout[16:24])
+    output = adb("shell", "wm", "size").stdout
+    matches = re.findall(r"(\d+)x(\d+)", output)
+    if not matches:
+        raise RuntimeError(f"Could not determine emulator size: {output}")
+    return tuple(map(int, matches[-1]))
+
+def capture(name: str) -> None:
+    path = OUTPUT / f"{name}.png"
+    with path.open("wb") as image:
+        result = subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=image, stderr=subprocess.PIPE, timeout=20)
+    if result.returncode or not path.is_file() or path.stat().st_size < 1024:
+        raise RuntimeError(f"Screenshot capture failed for {name}: {result.stderr.decode(errors='replace')}")
+    manifest = OUTPUT / "navigation-result.txt"
+    previous = manifest.read_text() if manifest.exists() else "Screenshot capture started.\n"
+    manifest.write_text(previous + f"captured: {path.name} ({path.stat().st_size} bytes)\n")
+    print(f"Captured {path}")
+
+
+def hierarchy() -> ET.Element:
+    last_output = ""
+    for attempt in range(3):
+        dump = adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/probe-window.xml", check=False)
+        result = adb("shell", "cat", "/sdcard/probe-window.xml", check=False)
+        last_output = f"dump stdout={dump.stdout[:200]!r} stderr={dump.stderr[:200]!r}; xml={result.stdout[:500]!r}"
+        try:
+            return ET.fromstring(result.stdout)
+        except ET.ParseError:
+            if attempt < 2:
+                time.sleep(.6)
+    raise RuntimeError(f"Could not parse UI hierarchy after retries: {last_output}")
+
+
+def find_node(resource_id: str) -> tuple[dict[str, str], tuple[int, int, int, int] | None] | None:
+    first_match: tuple[dict[str, str], tuple[int, int, int, int] | None] | None = None
+    for node in hierarchy().iter("node"):
+        full_id = node.attrib.get("resource-id", "")
+        if full_id.endswith(f":id/{resource_id}"):
+            match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.attrib.get("bounds", ""))
+            bounds = tuple(map(int, match.groups())) if match else None
+            candidate = (node.attrib, bounds)
+            if first_match is None:
+                first_match = candidate
+            # Android can expose hidden duplicate IDs before the actual visible view.
+            # Prefer a non-empty hit target so navigation doesn't get stuck on that copy.
+            if bounds and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                return candidate
+    return first_match
+
+
+def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
+    node = find_node(resource_id)
+    return node[1] if node else None
+
+
+def recover_system_anr() -> bool:
+    """Dismiss the AVD's transient Pixel Launcher 'isn't responding' sheet by choosing Wait."""
+    node = find_node("aerr_wait")
+    bounds = node[1] if node else None
+    if not bounds:
+        return False
+    left, top, right, bottom = bounds
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    print("Tapped Wait on the emulator's Pixel Launcher ANR dialog")
+    time.sleep(3)
+    return True
+
+
+def tap_resource(resource_id: str, *, scroll_x: float) -> None:
+    attempts: list[str] = []
+    for attempt in range(8):
+        # The app can rotate after startup. Hierarchy coordinates and input coordinates must
+        # use the same live framebuffer dimensions, not dimensions captured before rotation.
+        width, height = screen_size()
+        node = find_node(resource_id)
+        bounds = node[1] if node else None
+        attempts.append(f"{width}x{height} bounds={node[0].get('bounds') if node else None}")
+        if bounds:
+            left, top, right, bottom = bounds
+            raw_top = top
+            # Tap the visible intersection when a card is partially clipped by a rotated pane.
+            left, top = max(0, left), max(0, top)
+            right, bottom = min(width, right), min(height, bottom)
+            if right > left and bottom > top:
+                x, y = (left + right) // 2, (top + bottom) // 2
+                adb("shell", "input", "tap", str(x), str(y))
+                time.sleep(1.4)
+                return
+            # A row below the viewport becomes visible after scrolling content upward.
+                direction = "down" if raw_top < 0 else "up"
+        else:
+            if recover_system_anr():
+                continue
+            direction = "up"
+        x = max(1, min(width - 2, int(width * scroll_x)))
+        if direction == "up":
+            adb("shell", "input", "swipe", str(x), str(int(height * .80)), str(x), str(int(height * .36)), "450")
+        else:
+            adb("shell", "input", "swipe", str(x), str(int(height * .30)), str(x), str(int(height * .78)), "450")
+        time.sleep(.5)
+    # A row can become present on the final scroll after the last loop lookup, especially
+    # while the settings grid is completing its layout animation. Re-read and make one final
+    # hit-test before reporting a missing view.
+    width, height = screen_size()
+    final_node = find_node(resource_id)
+    final_bounds = final_node[1] if final_node else None
+    if final_bounds:
+        left, top, right, bottom = final_bounds
+        left, top = max(0, left), max(0, top)
+        right, bottom = min(width, right), min(height, bottom)
+        if right > left and bottom > top:
+            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+            time.sleep(1.4)
+            return
+
+    visible = [
+        f"{node.attrib.get('resource-id', '')}:{node.attrib.get('text', '')[:48]}:{node.attrib.get('bounds', '')}"
+        for node in hierarchy().iter("node")
+        if node.attrib.get("resource-id")
+    ]
+    raise RuntimeError(
+        f"Could not find a visible, tappable view with id {resource_id}; "
+        f"attempt dimensions/bounds={attempts}; visible resource nodes={visible[:100]}"
+    )
+
+
+def wait_for_launcher() -> None:
+    """Reach the home UI without running the optional runtime install wizard."""
+    main_activity_requested = False
+    for _ in range(30):
+        activities = adb("shell", "dumpsys", "activity", "activities").stdout
+        foreground_lines = [
+            line for line in activities.splitlines()
+            if re.search(r"mResumedActivity|topResumedActivity", line)
+        ]
+        if any("net.endiq.launcher.LauncherActivity" in line for line in foreground_lines):
+            time.sleep(2)
+            print("LauncherActivity is foreground; starting screen traversal")
+            return
+        startup_is_blocking = any(
+            "SplashActivity" in line or "net.endiq.launcher.MissingStorageActivity" in line
+            for line in foreground_lines
+        )
+        if startup_is_blocking and not main_activity_requested:
+            # Do not invoke the first-run installer: it may unpack/delete large runtime folders.
+            # The emulator probe only needs the app's navigation UI, so enter LauncherActivity
+            # directly after allowing SplashActivity to initialize the application process.
+            result = adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/net.endiq.launcher.LauncherActivity")
+            print(result.stdout.strip())
+            main_activity_requested = True
+        time.sleep(2)
+    capture("startup-blocked")
+    raise RuntimeError("LauncherActivity did not reach the foreground after safe startup fallback")
+
+
+def dismiss_immersive_cling() -> None:
+    """Dismiss Android's first-use fullscreen education overlay if the AVD presents it."""
+    node = None
+    for _ in range(10):
+        candidate = find_node("ok")
+        if candidate and "got it" in candidate[0].get("text", "").strip().lower():
+            node = candidate
+            break
+        time.sleep(.5)
+    if not node:
+        return
+
+    # Prefer the dialog's Back action (reliable across portrait/landscape coordinate spaces),
+    # then click the actual button bounds if Android keeps the education sheet open.
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(.8)
+    node = find_node("ok")
+    if not node or "got it" not in node[0].get("text", "").strip().lower():
+        print("Dismissed Android immersive-mode first-use overlay with Back")
+        return
+
+    bounds = node[1]
+    if not bounds:
+        raise RuntimeError("Android immersive-mode overlay has no Got it button bounds")
+    left, top, right, bottom = bounds
+    x, y = (left + right) // 2, (top + bottom) // 2
+    current_width, current_height = screen_size()
+    if not (0 <= x < current_width and 0 <= y < current_height):
+        raise RuntimeError(
+            f"Got it button bounds {bounds} exceed current framebuffer {current_width}x{current_height}"
+        )
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(1.2)
+    node = find_node("ok")
+    if node and "got it" in node[0].get("text", "").strip().lower():
+        adb("shell", "input", "keyevent", "66")
+        time.sleep(.8)
+        node = find_node("ok")
+    if node and "got it" in node[0].get("text", "").strip().lower():
+        raise RuntimeError(f"Android immersive-mode overlay did not dismiss; button bounds were {bounds}")
+    print(f"Dismissed Android immersive-mode first-use overlay (button bounds {bounds})")
+
+
+def capture_home_version_dropdown() -> None:
+    # Tap the selector card itself; its child label can be present in the hierarchy while
+    # Android reports zero-sized/off-viewport bounds after landscape rotation.
+    try:
+        tap_resource("version", scroll_x=.70)
+    except RuntimeError:
+        capture("home-version-picker-missing")
+        raise
+    capture("home-version-dropdown")
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(1.2)
+
+
+def capture_sidebar_pages() -> None:
+    # The activity enters on Home, which main() captures before any navigation. Avoid an
+    # unnecessary tap so the first useful screenshot is guaranteed even if later nav fails.
+    for name, resource_id in SIDEBAR_SCREENS:
+        if name == "home":
+            continue
+        tap_resource(resource_id, scroll_x=.08)
+        capture(name)
+
+
+def capture_settings_pages() -> None:
+    # Enter Settings from the persistent nav; keep the hub's scroll state when returning.
+    tap_resource("sidebar_settings_button", scroll_x=.08)
+    for name, resource_id in SETTINGS_SCREENS:
+        tap_resource(resource_id, scroll_x=.72)
+        capture(name)
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1.2)
+        # A child screen should return to the settings hub. If a screen opened a dialog,
+        # the first back closes it; try once more only when the row itself is still absent.
+        if find_bounds("launcher_settings_row") is None:
+            adb("shell", "input", "keyevent", "4")
+            time.sleep(1.2)
+
+
+def main() -> None:
+    capture("startup")
+    wait_for_launcher()
+    dismiss_immersive_cling()
+    capture("home")
+    # Android may show immersive-mode education only after the first home frame is drawn.
+    dismiss_immersive_cling()
+    capture_home_version_dropdown()
+    capture_sidebar_pages()
+    capture_settings_pages()
+    print(f"Captured {len(list(OUTPUT.glob('*.png')))} launcher screenshots in {OUTPUT}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BaseException:
+        with (OUTPUT / "navigation-result.txt").open("a") as manifest:
+            manifest.write("FAILED\n")
+            manifest.write(traceback.format_exc())
+        raise

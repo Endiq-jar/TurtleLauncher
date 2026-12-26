@@ -70,6 +70,8 @@ assert "width, height = screen_size()" in tap_resource, "Tap coordinates must fo
 assert "WIDTH" not in tap_resource and "HEIGHT" not in tap_resource, "Tap/swipe coordinates cannot use stale display dimensions"
 assert "attempt dimensions/bounds={attempts}" in tap_resource, "Failed taps must report display and node geometry"
 assert "-?\\d+" in screenshot_script, "Hierarchy bounds must support negative coordinates"
+find_node = screenshot_script.split("def find_node(", 1)[1].split("\ndef ", 1)[0]
+assert "first_match" in find_node and "bounds[2] > bounds[0]" in find_node, "Duplicate IDs must prefer a non-empty UI hit target"
 main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
 assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")
 for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):

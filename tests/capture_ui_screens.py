@@ -95,13 +95,20 @@ def hierarchy() -> ET.Element:
 
 
 def find_node(resource_id: str) -> tuple[dict[str, str], tuple[int, int, int, int] | None] | None:
+    first_match: tuple[dict[str, str], tuple[int, int, int, int] | None] | None = None
     for node in hierarchy().iter("node"):
         full_id = node.attrib.get("resource-id", "")
         if full_id.endswith(f"/id/{resource_id}"):
             match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.attrib.get("bounds", ""))
             bounds = tuple(map(int, match.groups())) if match else None
-            return node.attrib, bounds
-    return None
+            candidate = (node.attrib, bounds)
+            if first_match is None:
+                first_match = candidate
+            # Android can expose hidden duplicate IDs before the actual visible view.
+            # Prefer a non-empty hit target so navigation doesn't get stuck on that copy.
+            if bounds and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                return candidate
+    return first_match
 
 
 def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:

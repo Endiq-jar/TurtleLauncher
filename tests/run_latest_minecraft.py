@@ -89,16 +89,8 @@ def tap_id(resource_id: str, *, attempts: int = 10, scroll_x: float = .70) -> No
 
 
 def return_to_home() -> None:
-    """Walk back out of nested settings screens, then select the persistent Home destination."""
-    for attempt in range(5):
-        if matching_nodes(resource_id="sidebar_home_button"):
-            tap_id("sidebar_home_button")
-            return
-        print(f"Home sidebar entry not visible yet; backing out of screen (attempt {attempt + 1}).", flush=True)
-        adb("shell", "input", "keyevent", "4")
-        time.sleep(1.2)
-    visible = [node.attrib.get("resource-id", "") for node in hierarchy().iter("node") if node.attrib.get("resource-id")]
-    raise RuntimeError(f"Could not return to launcher Home; visible view IDs: {visible[:60]}")
+    """Select Home from the persistent sidebar, scrolling that sidebar back to its top if needed."""
+    tap_id("sidebar_home_button", attempts=10, scroll_x=.08)
 
 
 def tap_text(text: str, *, resource_id: str | None = None, attempts: int = 20) -> None:
@@ -162,7 +154,7 @@ def main() -> None:
     # on the launcher's cached manifest's newest entry or a hardcoded version number.
     print("Navigating Home → Versions → version catalog.", flush=True)
     return_to_home()
-    tap_id("sidebar_versions_button")
+    tap_id("sidebar_versions_button", scroll_x=.08)
     tap_id("install_new")
     # The series cards are ordered newest-first; narrow via the series search field's nearest
     # matching card by selecting the series label parsed from the manifest version identifier.

@@ -13,107 +13,107 @@
 
     <!-- ── Canonical palette ───────────────────────────────────────── -->
     <!-- Calm evergreen: muted sage primary, soft eucalyptus secondary -->
-    <color name="palette_primary">#648B72</color>
-    <color name="palette_secondary">#A7C0AE</color>
+    <color name="palette_primary">#6B9876</color>
+    <color name="palette_secondary">#B2CBB7</color>
 
     <!-- ── Main Background ─────────────────────────────────────────── -->
     <!-- Low-glare forest-charcoal canvas -->
-    <color name="background_app">#111816</color>
-    <color name="background_app_error">#111816</color>
+    <color name="background_app">#111813</color>
+    <color name="background_app_error">#111813</color>
     <color name="background_overlay">#88000000</color>
 
     <!-- ── Top Bar ─────────────────────────────────────────────────── -->
-    <color name="background_menu_top">#151E1A</color>
-    <color name="background_menu_top_error">#151E1A</color>
-    <color name="background_menu_element">#151E1A</color>
-    <color name="background_ripple_effect">#33648B72</color>
+    <color name="background_menu_top">#18231B</color>
+    <color name="background_menu_top_error">#18231B</color>
+    <color name="background_menu_element">#18231B</color>
+    <color name="background_ripple_effect">#336B9876</color>
 
     <!-- ── Buttons ─────────────────────────────────────────────────── -->
-    <color name="button_background">#648B72</color>
+    <color name="button_background">#6B9876</color>
 
     <!-- ── Dialog ─────────────────────────────────────────────────── -->
-    <color name="dialog_background">#EE151E1A</color>
+    <color name="dialog_background">#F21A251D</color>
 
     <!-- ── Menu ───────────────────────────────────────────────────── -->
-    <color name="menu_bar_text">#E2E8E3</color>
-    <color name="menu_progress">#648B72</color>
+    <color name="menu_bar_text">#E7EEE8</color>
+    <color name="menu_progress">#6B9876</color>
 
     <!-- ── Cards ──────────────────────────────────────────────────── -->
-    <color name="background_item_selected">#33A7C0AE</color>
-    <color name="background_item_disabled">#333B443D</color>
+    <color name="background_item_selected">#336B9876</color>
+    <color name="background_item_disabled">#333D493F</color>
 
     <!-- ── Sponsor ────────────────────────────────────────────────── -->
-    <color name="background_sponsor_intermediate">#55648B72</color>
-    <color name="background_sponsor_advanced">#55A7C0AE</color>
+    <color name="background_sponsor_intermediate">#556B9876</color>
+    <color name="background_sponsor_advanced">#55B2CBB7</color>
 
     <!-- ── Categories ─────────────────────────────────────────────── -->
-    <color name="mod_category_fill">#33151E1A</color>
-    <color name="text_background_fill">#33151E1A</color>
+    <color name="mod_category_fill">#3318231B</color>
+    <color name="text_background_fill">#3318231B</color>
 
     <!-- ── Primary Accent ────────────────────────────────────────── -->
-    <color name="settings_category">#648B72</color>
-    <color name="accent_primary">#648B72</color>
+    <color name="settings_category">#6B9876</color>
+    <color name="accent_primary">#6B9876</color>
 
     <!-- ── Secondary accents ──────────────────────────────────────── -->
-    <color name="accent_cyan">#A7C0AE</color>
+    <color name="accent_cyan">#B2CBB7</color>
     <color name="accent_orange">#D5B66C</color>
     <color name="favorite_color">#D77D79</color>
 
     <!-- ── Icon / Text defaults ────────────────────────────────────── -->
-    <color name="turtle_icon_color">#E2E8E3</color>
-    <color name="turtle_primary_text">#E2E8E3</color>
-    <color name="turtle_text_primary">#E2E8E3</color>
+    <color name="turtle_icon_color">#E7EEE8</color>
+    <color name="turtle_primary_text">#E7EEE8</color>
+    <color name="turtle_text_primary">#E7EEE8</color>
 
     <!-- ── Glass / dark surfaces ─────────────────────────────────── -->
-    <color name="bg_deep">#111816</color>
-    <color name="bg_card">#1A2420</color>
+    <color name="bg_deep">#111813</color>
+    <color name="bg_card">#1B271F</color>
 
     <!-- ── Surfaces ────────────────────────────────────────────────── -->
     <!-- Quietly elevated surfaces with restrained, low-glare borders -->
-    <color name="turtle_surface">#1A2420</color>
-    <color name="turtle_surface_variant">#232F29</color>
-    <color name="turtle_divider">#344139</color>
-    <color name="turtle_stroke">#33648B72</color>
+    <color name="turtle_surface">#1B271F</color>
+    <color name="turtle_surface_variant">#243329</color>
+    <color name="turtle_divider">#35463A</color>
+    <color name="turtle_stroke">#443B9876</color>
 
     <!-- ── Extended aliases ────────────────────────────────────────── -->
-    <color name="turtle_accent_glow">#648B72</color>
-    <color name="turtle_accent_dim">#A7C0AE</color>
-    <color name="turtle_accent_ripple">#33648B72</color>
-    <color name="launch_button_color">#648B72</color>
-    <color name="launch_button_hover">#729B80</color>
-    <color name="launch_button_pressed">#55785F</color>
-    <color name="launch_button_ripple">#33648B72</color>
+    <color name="turtle_accent_glow">#336B9876</color>
+    <color name="turtle_accent_dim">#B2CBB7</color>
+    <color name="turtle_accent_ripple">#336B9876</color>
+    <color name="launch_button_color">#6B9876</color>
+    <color name="launch_button_hover">#7DAA88</color>
+    <color name="launch_button_pressed">#587F62</color>
+    <color name="launch_button_ripple">#336B9876</color>
 
     <!-- Background layers -->
-    <color name="turtle_bg_surface">#111816</color>
-    <color name="turtle_bg_elevated">#1A2420</color>
-    <color name="turtle_bg_navbar">#151E1A</color>
-    <color name="turtle_bg_sidebar">#111816</color>
-    <color name="turtle_bg_terminal">#0C1210</color>
+    <color name="turtle_bg_surface">#111813</color>
+    <color name="turtle_bg_elevated">#1B271F</color>
+    <color name="turtle_bg_navbar">#18231B</color>
+    <color name="turtle_bg_sidebar">#111813</color>
+    <color name="turtle_bg_terminal">#0C120E</color>
 
     <!-- Text -->
-    <color name="turtle_text_secondary">#A9B5AC</color>
-    <color name="turtle_text_disabled">#77847B</color>
-    <color name="turtle_text_on_accent">#06190E</color>
-    <color name="turtle_text_terminal">#648B72</color>
+    <color name="turtle_text_secondary">#AAB9AD</color>
+    <color name="turtle_text_disabled">#78877C</color>
+    <color name="turtle_text_on_accent">#0D1710</color>
+    <color name="turtle_text_terminal">#91B99A</color>
 
     <!-- Borders -->
-    <color name="turtle_border_subtle">#344139</color>
-    <color name="turtle_border_default">#344139</color>
+    <color name="turtle_border_subtle">#2B3A30</color>
+    <color name="turtle_border_default">#35463A</color>
 
     <color name="turtle_hc_border">#E2E8E3</color>
     <color name="turtle_hc_text_secondary">#E2E8E3</color>
     <color name="turtle_hc_surface">#111816</color>
 
     <!-- Semantic states -->
-    <color name="turtle_error">#D77D79</color>
-    <color name="turtle_warning">#D5B66C</color>
-    <color name="turtle_success">#78B28E</color>
+    <color name="turtle_error">#D98782</color>
+    <color name="turtle_warning">#D7B978</color>
+    <color name="turtle_success">#80B88E</color>
 
     <!-- Overlays -->
-    <color name="turtle_glass_overlay">#22A7C0AE</color>
-    <color name="turtle_shadow_color">#66000000</color>
-    <color name="turtle_overlay_scrim">#88000000</color>
+    <color name="turtle_glass_overlay">#141B271F</color>
+    <color name="turtle_shadow_color">#55000000</color>
+    <color name="turtle_overlay_scrim">#99000000</color>
 
     <color name="turtle_stat_fps">#78B28E</color>
     <color name="turtle_stat_ram">#A7C0AE</color>
@@ -121,39 +121,39 @@
     <color name="turtle_stat_ping">#D77D79</color>
 
     <!-- ── Panel / overlay tokens ──────────────────────────────────── -->
-    <color name="panel_translucent">#DD151E1A</color>
-    <color name="game_panel_overlay">#80151E1A</color>
+    <color name="panel_translucent">#F21B271F</color>
+    <color name="game_panel_overlay">#801B271F</color>
     <color name="turtle_highlight_subtle">#22E2E8E3</color>
 
     <!-- Backgrounds -->
-    <color name="new_background_main">#111816</color>
-    <color name="new_background_secondary">#1A2420</color>
-    <color name="new_background_cards_panels">#1A2420</color>
-    <color name="new_background_elevated_cards">#232F29</color>
-    <color name="new_background_sidebar_topbar">#151E1A</color>
+    <color name="new_background_main">#111813</color>
+    <color name="new_background_secondary">#1B271F</color>
+    <color name="new_background_cards_panels">#1B271F</color>
+    <color name="new_background_elevated_cards">#243329</color>
+    <color name="new_background_sidebar_topbar">#18231B</color>
 
     <!-- Primary Accent: calm sage -->
-    <color name="new_primary_blue">#648B72</color>
-    <color name="new_primary_blue_hover">#729B80</color>
-    <color name="new_primary_blue_pressed">#55785F</color>
-    <color name="new_primary_blue_glow">#648B72</color>
+    <color name="new_primary_blue">#6B9876</color>
+    <color name="new_primary_blue_hover">#7DAA88</color>
+    <color name="new_primary_blue_pressed">#587F62</color>
+    <color name="new_primary_blue_glow">#336B9876</color>
 
     <!-- Secondary Accent: soft eucalyptus -->
-    <color name="new_cyan_accent">#A7C0AE</color>
-    <color name="new_cyan_accent_hover">#BDD0C1</color>
-    <color name="new_cyan_accent_pressed">#8EAA96</color>
+    <color name="new_cyan_accent">#B2CBB7</color>
+    <color name="new_cyan_accent_hover">#C5D8C9</color>
+    <color name="new_cyan_accent_pressed">#98B8A0</color>
 
     <!-- Buttons: Primary -->
-    <color name="new_button_primary_background">#648B72</color>
-    <color name="new_button_primary_hover">#729B80</color>
-    <color name="new_button_primary_pressed">#55785F</color>
-    <color name="new_button_primary_text">#06190E</color>
+    <color name="new_button_primary_background">#6B9876</color>
+    <color name="new_button_primary_hover">#7DAA88</color>
+    <color name="new_button_primary_pressed">#587F62</color>
+    <color name="new_button_primary_text">#0D1710</color>
 
     <!-- Buttons: Secondary -->
-    <color name="new_button_secondary_background">#232F29</color>
-    <color name="new_button_secondary_hover">#1A2420</color>
-    <color name="new_button_secondary_pressed">#111816</color>
-    <color name="new_button_secondary_text">#E2E8E3</color>
+    <color name="new_button_secondary_background">#243329</color>
+    <color name="new_button_secondary_hover">#1B271F</color>
+    <color name="new_button_secondary_pressed">#111813</color>
+    <color name="new_button_secondary_text">#E7EEE8</color>
 
     <!-- Buttons: Destructive -->
     <color name="new_button_destructive_background">#D77D79</color>
@@ -161,28 +161,28 @@
     <color name="new_button_destructive_text">#E2E8E3</color>
 
     <!-- Text -->
-    <color name="new_text_primary">#E2E8E3</color>
-    <color name="new_text_secondary">#A9B5AC</color>
-    <color name="new_text_muted">#77847B</color>
-    <color name="new_text_disabled">#77847B</color>
+    <color name="new_text_primary">#E7EEE8</color>
+    <color name="new_text_secondary">#AAB9AD</color>
+    <color name="new_text_muted">#78877C</color>
+    <color name="new_text_disabled">#78877C</color>
 
     <!-- Inputs -->
-    <color name="new_input_background">#1A2420</color>
-    <color name="new_input_border">#344139</color>
-    <color name="new_input_focus_border">#648B72</color>
-    <color name="new_input_placeholder">#77847B</color>
-    <color name="new_input_text">#E2E8E3</color>
+    <color name="new_input_background">#1B271F</color>
+    <color name="new_input_border">#35463A</color>
+    <color name="new_input_focus_border">#6B9876</color>
+    <color name="new_input_placeholder">#78877C</color>
+    <color name="new_input_text">#E7EEE8</color>
 
     <!-- Version Cards -->
-    <color name="new_version_card_background">#1A2420</color>
-    <color name="new_version_card_border">#344139</color>
-    <color name="new_version_card_selected_border">#648B72</color>
-    <color name="new_version_card_hover_glow">#A7C0AE</color>
+    <color name="new_version_card_background">#1B271F</color>
+    <color name="new_version_card_border">#35463A</color>
+    <color name="new_version_card_selected_border">#6B9876</color>
+    <color name="new_version_card_hover_glow">#B2CBB7</color>
 
     <!-- Navigation -->
-    <color name="new_nav_active_icon">#648B72</color>
-    <color name="new_nav_inactive_icon">#77847B</color>
-    <color name="new_nav_active_indicator">#A7C0AE</color>
+    <color name="new_nav_active_icon">#6B9876</color>
+    <color name="new_nav_inactive_icon">#87968A</color>
+    <color name="new_nav_active_indicator">#B2CBB7</color>
 
     <!-- Status Colors -->
     <color name="new_status_success">#78B28E</color>

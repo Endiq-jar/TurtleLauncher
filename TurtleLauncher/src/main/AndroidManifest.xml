@@ -24694,7 +24694,7 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:theme="@style/ShareTrampolineTheme"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation">
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:screenOrientation="sensorLandscape">
             <!-- Shared log text (e.g. selected log content, or apps that share text). -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -24721,19 +24721,19 @@
         <activity
             android:name="com.endiq.turtlelauncher.ui.activity.ConfigEditorActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize" android:screenOrientation="sensorLandscape" />
         <activity
             android:name="com.endiq.turtlelauncher.ui.activity.RecordingsGalleryActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:screenOrientation="sensorLandscape" />
         <activity
             android:name="com.endiq.turtlelauncher.ui.activity.ScreenshotsGalleryActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:screenOrientation="sensorLandscape" />
         <activity
             android:name="com.endiq.turtlelauncher.ui.activity.MediaGalleryActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:screenOrientation="sensorLandscape" />
         <activity android:name="net.endiq.launcher.ShowErrorActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation"
-            android:theme="@style/TurtleErrorDialogTheme" />
+            android:theme="@style/TurtleErrorDialogTheme" android:screenOrientation="sensorLandscape" />
         <activity
             android:process=":gui_installer"
             android:name="net.endiq.launcher.JavaGUILauncherActivity"

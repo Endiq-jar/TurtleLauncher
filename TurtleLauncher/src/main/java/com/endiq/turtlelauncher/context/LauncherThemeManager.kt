@@ -59,9 +59,9 @@ object LauncherThemeManager {
 
     /** Every saved selector value has a concrete palette; no selection falls back to a no-op. */
     val presets = listOf(
-        Preset("system", "System", color("#0A0E1A"), color("#15223A"), color("#00CDB0"), color("#65F2D8"), Motif.SOLAR_TURTLE),
+        Preset("system", "System", color("#0B120E"), color("#14211B"), color("#36D98B"), color("#87D7B4"), Motif.SOLAR_TURTLE),
         Preset("light", "Light", color("#EDF4F1"), color("#D7E6E0"), color("#087B68"), color("#13A88D"), Motif.SOLAR_TURTLE, light = true),
-        Preset("dark", "Dark", color("#090E18"), color("#131F32"), color("#00CDB0"), color("#65F2D8"), Motif.SOLAR_TURTLE),
+        Preset("dark", "Dark", color("#0B120E"), color("#14211B"), color("#36D98B"), color("#87D7B4"), Motif.SOLAR_TURTLE),
         Preset("liquid_glass", "Liquid Glass", color("#101B32"), color("#070C18"), color("#68D6EA"), color("#D4F8FF"), Motif.SOLAR_TURTLE),
         Preset("reward_blood_moon", "Blood Moon", color("#100D20"), color("#351326"), color("#A8233B"), color("#F06B63"), Motif.BLOOD_MOON),
         Preset("reward_halloween_king", "Halloween King", color("#140E20"), color("#35172A"), color("#A94719"), color("#F1A447"), Motif.PUMPKIN_CROWN),

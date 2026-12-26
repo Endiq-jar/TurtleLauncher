@@ -146,9 +146,29 @@
                 android:textColor="@color/turtle_text_secondary"
                 android:layout_marginBottom="@dimen/space_s"/>
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:layout_marginBottom="@dimen/space_s"
+                android:text="@string/emotes_library_title"
+                android:textColor="@color/turtle_text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_s"
+                android:text="@string/emotes_library_subtitle"
+                android:textColor="@color/turtle_text_secondary"
+                android:textSize="11sp" />
+
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="480dp">
+                android:layout_height="480dp"
+                android:background="@drawable/background_card"
+                android:padding="@dimen/_2sdp">
 
                 <WebView
                     android:id="@+id/emotes_web_view"

@@ -59,8 +59,10 @@
             android:layout_width="0dp"
             android:layout_height="@dimen/_35sdp"
             android:layout_weight="1"
-            android:background="@drawable/background_edit_box"
+            android:background="@drawable/background_tool_chip"
             android:gravity="center"
+            android:textColor="@color/turtle_text_primary"
+            android:textStyle="bold"
             android:text="@string/pixel_editor_tool_pencil" />
 
         <TextView
@@ -69,8 +71,10 @@
             android:layout_height="@dimen/_35sdp"
             android:layout_marginStart="@dimen/padding_medium"
             android:layout_weight="1"
-            android:background="@drawable/background_edit_box"
+            android:background="@drawable/background_tool_chip"
             android:gravity="center"
+            android:textColor="@color/turtle_text_primary"
+            android:textStyle="bold"
             android:text="@string/pixel_editor_tool_eraser" />
 
         <TextView
@@ -79,8 +83,10 @@
             android:layout_height="@dimen/_35sdp"
             android:layout_marginStart="@dimen/padding_medium"
             android:layout_weight="1"
-            android:background="@drawable/background_edit_box"
+            android:background="@drawable/background_tool_chip"
             android:gravity="center"
+            android:textColor="@color/turtle_text_primary"
+            android:textStyle="bold"
             android:text="@string/pixel_editor_tool_fill" />
 
         <TextView
@@ -89,8 +95,10 @@
             android:layout_height="@dimen/_35sdp"
             android:layout_marginStart="@dimen/padding_medium"
             android:layout_weight="1"
-            android:background="@drawable/background_edit_box"
+            android:background="@drawable/background_tool_chip"
             android:gravity="center"
+            android:textColor="@color/turtle_text_primary"
+            android:textStyle="bold"
             android:text="@string/pixel_editor_undo" />
 
         <TextView
@@ -99,8 +107,10 @@
             android:layout_height="@dimen/_35sdp"
             android:layout_marginStart="@dimen/padding_medium"
             android:layout_weight="1"
-            android:background="@drawable/background_edit_box"
+            android:background="@drawable/background_tool_chip"
             android:gravity="center"
+            android:textColor="@color/turtle_text_primary"
+            android:textStyle="bold"
             android:text="@string/generic_clear" />
     </LinearLayout>
 

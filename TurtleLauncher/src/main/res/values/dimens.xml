@@ -10,8 +10,8 @@
     <dimen name="padding_medium">@dimen/padding_small</dimen>
 
     <!-- Premium corner radii — generous and modern -->
-    <dimen name="radius_card">14dp</dimen>
-    <dimen name="radius_button">10dp</dimen>
+    <dimen name="radius_card">18dp</dimen>
+    <dimen name="radius_button">12dp</dimen>
     <dimen name="radius_dialog">20dp</dimen>
     <dimen name="radius_pill">999dp</dimen>
     <dimen name="elevation_card">0dp</dimen>

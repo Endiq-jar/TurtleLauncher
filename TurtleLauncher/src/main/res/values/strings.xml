@@ -655,6 +655,17 @@
     <!-- Home screen dashboard (top bar + statistics cards) -->
     <string name="main_top_bar_title">Turtle\nLauncher</string>
     <string name="main_top_bar_subtitle">Smooth • Fast • Modern </string>
+    <string name="main_home_hero_eyebrow">YOUR NEXT WORLD STARTS HERE</string>
+    <string name="download_browser_title">Explore content</string>
+    <string name="download_browser_subtitle">Mods, packs, worlds and shaders for your setup.</string>
+    <string name="file_manager_title">Your files</string>
+    <string name="file_manager_subtitle">Browse and organize launcher storage.</string>
+    <string name="custom_cursor_subtitle">Create, preview and manage your pointer designs.</string>
+    <string name="music_subtitle">Manage your soundtrack and playback preferences.</string>
+    <string name="emotes_library_title">Community emote library</string>
+    <string name="emotes_library_subtitle">Browse and preview the latest community creations.</string>
+    <string name="main_home_hero_title">Make room for adventure.</string>
+    <string name="main_home_hero_subtitle">Versions, tools and friends — ready when you are.</string>
     <string name="main_section_statistics">Today\'s Statistics</string>
     <string name="main_stats_weekly_label">Play Time (Last 7 Days)</string>
     <string name="main_last_log_label">Last Game Log</string>

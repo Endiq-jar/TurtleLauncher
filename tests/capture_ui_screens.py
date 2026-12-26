@@ -177,15 +177,36 @@ def dismiss_immersive_cling() -> None:
     node = find_node("ok")
     if not node or "got it" not in node[0].get("text", "").strip().lower():
         return
+
+    # Prefer the dialog's Back action (reliable across portrait/landscape coordinate spaces),
+    # then click the actual button bounds if Android keeps the education sheet open.
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(.8)
+    node = find_node("ok")
+    if not node or "got it" not in node[0].get("text", "").strip().lower():
+        print("Dismissed Android immersive-mode first-use overlay with Back")
+        return
+
     bounds = node[1]
     if not bounds:
-        return
+        raise RuntimeError("Android immersive-mode overlay has no Got it button bounds")
     left, top, right, bottom = bounds
     x, y = (left + right) // 2, (top + bottom) // 2
-    if 0 <= x < WIDTH and 0 <= y < HEIGHT:
-        adb("shell", "input", "tap", str(x), str(y))
-        time.sleep(1.2)
-        print("Dismissed Android immersive-mode first-use overlay")
+    current_width, current_height = screen_size()
+    if not (0 <= x < current_width and 0 <= y < current_height):
+        raise RuntimeError(
+            f"Got it button bounds {bounds} exceed current framebuffer {current_width}x{current_height}"
+        )
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(1.2)
+    node = find_node("ok")
+    if node and "got it" in node[0].get("text", "").strip().lower():
+        adb("shell", "input", "keyevent", "66")
+        time.sleep(.8)
+        node = find_node("ok")
+    if node and "got it" in node[0].get("text", "").strip().lower():
+        raise RuntimeError(f"Android immersive-mode overlay did not dismiss; button bounds were {bounds}")
+    print(f"Dismissed Android immersive-mode first-use overlay (button bounds {bounds})")
 
 
 def capture_home_version_dropdown() -> None:

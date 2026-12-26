@@ -60,7 +60,7 @@ screenshot_screens = (
 )
 for screen in screenshot_screens:
     assert screen in screenshot_script, f"Screenshot coverage is missing: {screen}"
-for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivity did not reach the foreground after first-run setup", "start_button", "am", "start", "APP_ID", "home-version-dropdown", 'tap_resource("version"', "struct.unpack", "screencap"):
+for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivity did not reach the foreground after safe startup fallback", "am", "start", "APP_ID", "home-version-dropdown", 'tap_resource("version"', "struct.unpack", "screencap", "timeout=20"):
     assert marker in screenshot_script, f"Screenshot preflight is missing: {marker}"
 main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
 assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")

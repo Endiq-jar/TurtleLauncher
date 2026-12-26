@@ -13,9 +13,8 @@ Experimental, and Settings About. The probe also captures the home screen's Mine
 picker dropdown, including its install action and installed-version entries.
 
 This is a screen-coverage smoke test, not an exhaustive traversal of every dialog or state.
-On a clean, disposable emulator, the probe creates only the app-scoped external-files root and
-completes bundled first-run setup if the Start button is enabled; this keeps the primary UI
-reachable without credentials or network downloads. The setup applies only to the empty emulator.
-It does not invoke Help (external link),
+On a clean emulator, the probe creates only the app-scoped external-files root. If SplashActivity
+or MissingStorageActivity blocks navigation, it starts LauncherActivity directly and does not run
+the optional first-run runtime installer. It does not invoke Help (external link),
 Run JAR, Import Modpack, or Share Logs (external/action flows), and it does not submit credentials,
 redeem codes, or touch personal files.

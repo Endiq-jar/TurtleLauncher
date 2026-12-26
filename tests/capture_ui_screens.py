@@ -50,7 +50,7 @@ SETTINGS_SCREENS = (
 
 
 def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
-    result = subprocess.run(["adb", *args], text=True, capture_output=True)
+    result = subprocess.run(["adb", *args], text=True, capture_output=True, timeout=20)
     if check and result.returncode:
         raise RuntimeError(f"adb {' '.join(args)} failed ({result.returncode}): {result.stderr.strip()}")
     return result
@@ -59,7 +59,7 @@ def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 def screen_size() -> tuple[int, int]:
     # `wm size` reports the physical portrait dimensions even when the launcher has
     # requested landscape. Read the actual rotated framebuffer dimensions instead.
-    result = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True)
+    result = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=20)
     if result.returncode == 0 and result.stdout[:8] == b"\x89PNG\r\n\x1a\n" and len(result.stdout) >= 24:
         return struct.unpack(">II", result.stdout[16:24])
     output = adb("shell", "wm", "size").stdout
@@ -74,7 +74,7 @@ WIDTH, HEIGHT = screen_size()
 def capture(name: str) -> None:
     path = OUTPUT / f"{name}.png"
     with path.open("wb") as image:
-        result = subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=image, stderr=subprocess.PIPE)
+        result = subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=image, stderr=subprocess.PIPE, timeout=20)
     if result.returncode or not path.is_file() or path.stat().st_size < 1024:
         raise RuntimeError(f"Screenshot capture failed for {name}: {result.stderr.decode(errors='replace')}")
     manifest = OUTPUT / "navigation-result.txt"
@@ -86,7 +86,7 @@ def capture(name: str) -> None:
 def hierarchy() -> ET.Element:
     last_output = ""
     for attempt in range(3):
-        dump = adb("shell", "uiautomator", "dump", "/sdcard/probe-window.xml", check=False)
+        dump = adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/probe-window.xml", check=False)
         result = adb("shell", "cat", "/sdcard/probe-window.xml", check=False)
         last_output = f"dump stdout={dump.stdout[:200]!r} stderr={dump.stderr[:200]!r}; xml={result.stdout[:500]!r}"
         try:
@@ -136,10 +136,9 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
 
 
 def wait_for_launcher() -> None:
-    """Reach Home on the clean emulator, completing only bundled first-run setup if needed."""
-    setup_started = False
+    """Reach the home UI without running the optional runtime install wizard."""
     main_activity_requested = False
-    for attempt in range(180):
+    for _ in range(30):
         activities = adb("shell", "dumpsys", "activity", "activities").stdout
         foreground_lines = [
             line for line in activities.splitlines()
@@ -149,33 +148,20 @@ def wait_for_launcher() -> None:
             time.sleep(2)
             print("LauncherActivity is foreground; starting screen traversal")
             return
-
-        is_splash = any("SplashActivity" in line for line in foreground_lines)
-        is_storage_blocked = any("net.endiq.launcher.MissingStorageActivity" in line for line in foreground_lines)
-        if is_splash and not setup_started:
-            start = find_node("start_button")
-            if start and start[0].get("clickable") == "true" and start[0].get("enabled") == "true":
-                bounds = start[1]
-                if bounds:
-                    left, top, right, bottom = bounds
-                    x, y = (left + right) // 2, (top + bottom) // 2
-                    if 0 <= x < WIDTH and 0 <= y < HEIGHT and right > left and bottom > top:
-                        adb("shell", "input", "tap", str(x), str(y))
-                        setup_started = True
-                        print("Started bundled first-run setup on the clean emulator")
-            if not setup_started and attempt % 5 == 4:
-                x = WIDTH // 2
-                adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .80)), str(x), str(int(HEIGHT * .32)), "450")
-        elif is_storage_blocked and not main_activity_requested:
-            # Storage-blocked splash can appear on a fresh Android image despite its app-scoped
-            # directory being prepared by the probe. Starting LauncherActivity exposes the
-            # primary UI without touching external user data.
+        startup_is_blocking = any(
+            "SplashActivity" in line or "net.endiq.launcher.MissingStorageActivity" in line
+            for line in foreground_lines
+        )
+        if startup_is_blocking and not main_activity_requested:
+            # Do not invoke the first-run installer: it may unpack/delete large runtime folders.
+            # The emulator probe only needs the app's navigation UI, so enter LauncherActivity
+            # directly after allowing SplashActivity to initialize the application process.
             result = adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/net.endiq.launcher.LauncherActivity")
             print(result.stdout.strip())
             main_activity_requested = True
         time.sleep(2)
     capture("startup-blocked")
-    raise RuntimeError("LauncherActivity did not reach the foreground after first-run setup")
+    raise RuntimeError("LauncherActivity did not reach the foreground after safe startup fallback")
 
 
 def capture_home_version_dropdown() -> None:

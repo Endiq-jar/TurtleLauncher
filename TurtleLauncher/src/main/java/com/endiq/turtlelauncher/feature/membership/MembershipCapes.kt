@@ -64,6 +64,12 @@ object MembershipCapes {
     fun available(ownedCosmeticIds: Set<String>): List<MembershipCape> =
         all.filter { it.unlockCosmeticId in ownedCosmeticIds }
 
+    /** Resolves the current account's unlocked designs through the shared reward ownership API. */
+    fun available(context: Context): List<MembershipCape> =
+        all.filter { cape ->
+            RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)
+        }
+
     /** Applies a cape only after checking the selected account's local redeemed collection. */
     fun apply(
         context: Context,

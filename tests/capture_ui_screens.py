@@ -132,7 +132,15 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
         else:
             adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .30)), str(x), str(int(HEIGHT * .78)), "450")
         time.sleep(.5)
-    raise RuntimeError(f"Could not find a visible, tappable view with id {resource_id}")
+    visible = [
+        f"{node.attrib.get('resource-id', '')}:{node.attrib.get('text', '')[:48]}"
+        for node in hierarchy().iter("node")
+        if node.attrib.get("resource-id")
+    ]
+    raise RuntimeError(
+        f"Could not find a visible, tappable view with id {resource_id}; "
+        f"visible resource nodes={visible[:100]}"
+    )
 
 
 def wait_for_launcher() -> None:
@@ -165,7 +173,13 @@ def wait_for_launcher() -> None:
 
 
 def capture_home_version_dropdown() -> None:
-    tap_resource("version", scroll_x=.70)
+    # Target the visible label, not the generic parent id `version` (also used by the
+    # version-picker dialog layout). Tapping this non-clickable child bubbles to the card.
+    try:
+        tap_resource("version_name", scroll_x=.70)
+    except RuntimeError:
+        capture("home-version-picker-missing")
+        raise
     capture("home-version-dropdown")
     adb("shell", "input", "keyevent", "4")
     time.sleep(1.2)

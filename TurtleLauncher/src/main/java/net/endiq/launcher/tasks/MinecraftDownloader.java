@@ -398,6 +398,22 @@ public class MinecraftDownloader {
                 nativeArchive.getUrl(), null, 0, false);
     }
 
+    /** Mojang only publishes the Java JAR for JNA 5.17+/-mojang; Android's native is bundled. */
+    private static boolean usesBundledJnaNative(String libraryName) {
+        final String prefix = "net.java.dev.jna:jna:";
+        if (libraryName == null || !libraryName.startsWith(prefix)) return false;
+        String version = libraryName.substring(prefix.length());
+        if (version.toLowerCase(java.util.Locale.ROOT).contains("-mojang")) return true;
+        String[] components = version.split("[.-]");
+        try {
+            int major = Integer.parseInt(components[0]);
+            int minor = Integer.parseInt(components[1]);
+            return major > 5 || (major == 5 && minor >= 17);
+        } catch (RuntimeException malformedVersion) {
+            return false;
+        }
+    }
+
     private void scheduleLibraryDownloads(DependentLibrary[] dependentLibraries) throws IOException {
         Tools.preProcessLibraries(dependentLibraries);
         growDownloadList(dependentLibraries.length);
@@ -409,11 +425,12 @@ public class MinecraftDownloader {
             boolean skipIfFailed = true;
             if(dependentLibrary.name.startsWith("net.java.dev.jna:jna:")) {
                 skipIfFailed = false;
-                if (dependentLibrary.name.toLowerCase(java.util.Locale.ROOT).contains("-mojang")) {
-                    // Mojang's -mojang JNA builds publish a JAR but no companion Android AAR.
-                    // The app already bundles libjnidispatch.so for each Android ABI, and
-                    // JREUtils points JNA at that native library directory. Do not synthesize
-                    // the nonexistent ...-mojang.aar URL (which returns HTTP 404).
+                if (usesBundledJnaNative(dependentLibrary.name)) {
+                    // JNA 5.17+ and Mojang's -mojang builds publish the Java JAR but not a
+                    // companion Android AAR on libraries.minecraft.net. The app bundles
+                    // libjnidispatch.so for every ABI and JREUtils points JNA at that folder.
+                    // Avoid deriving a nonexistent .aar URL (HTTP 404); keep downloading the
+                    // metadata-declared JNA JAR below.
                     Logging.i("NewMCDownloader", "Using bundled Android JNA native for " + dependentLibrary.name);
                 } else {
                     scheduleNativeLibraryDownload(dependentLibrary);

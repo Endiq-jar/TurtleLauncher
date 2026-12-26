@@ -11,8 +11,10 @@ resolver = (java / "NativeArchiveResolver.kt").read_text()
 assert "NativeArchiveResolver.resolve(" in downloader
 assert "scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES," in downloader
 assert "nativeArchive.getUrl(), null, 0, false" in downloader, "published JNA AAR downloads must remain required"
-assert 'contains("-mojang")' in downloader and "Using bundled Android JNA native" in downloader, \
-    "Mojang's JNA JAR has no published companion AAR; use the bundled ABI-specific libjnidispatch.so"
+assert 'contains("-mojang")' in downloader and "minor >= 17" in downloader
+assert "usesBundledJnaNative(dependentLibrary.name)" in downloader
+assert "Using bundled Android JNA native" in downloader, \
+    "JNA 5.17+/Mojang JARs use the bundled ABI-specific libjnidispatch.so instead of a missing AAR"
 assert "UUID.randomUUID()" in downloader and "StandardCopyOption.ATOMIC_MOVE" in downloader
 assert "NativesExtractor.isValidAarForDevice(temporary)" in downloader
 assert "int attempts = Tools.isValidString(mTargetSha1) ? 1 : 3;" in downloader

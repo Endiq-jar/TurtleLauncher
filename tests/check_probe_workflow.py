@@ -71,6 +71,7 @@ assert "WIDTH" not in tap_resource and "HEIGHT" not in tap_resource, "Tap/swipe 
 assert "attempt dimensions/bounds={attempts}" in tap_resource, "Failed taps must report display and node geometry"
 assert "-?\\d+" in screenshot_script, "Hierarchy bounds must support negative coordinates"
 find_node = screenshot_script.split("def find_node(", 1)[1].split("\ndef ", 1)[0]
+assert 'full_id.endswith(f":id/{resource_id}")' in find_node, "Resource matching must account for Android's package:id/name syntax"
 assert "first_match" in find_node and "bounds[2] > bounds[0]" in find_node, "Duplicate IDs must prefer a non-empty UI hit target"
 main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
 assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")

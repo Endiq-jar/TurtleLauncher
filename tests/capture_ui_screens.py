@@ -98,7 +98,7 @@ def find_node(resource_id: str) -> tuple[dict[str, str], tuple[int, int, int, in
     first_match: tuple[dict[str, str], tuple[int, int, int, int] | None] | None = None
     for node in hierarchy().iter("node"):
         full_id = node.attrib.get("resource-id", "")
-        if full_id.endswith(f"/id/{resource_id}"):
+        if full_id.endswith(f":id/{resource_id}"):
             match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.attrib.get("bounds", ""))
             bounds = tuple(map(int, match.groups())) if match else None
             candidate = (node.attrib, bounds)

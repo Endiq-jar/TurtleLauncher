@@ -90,7 +90,18 @@ def tap_id(resource_id: str, *, attempts: int = 10, scroll_x: float = .70) -> No
 
 def return_to_home() -> None:
     """Select Home from the persistent sidebar, scrolling that sidebar back to its top if needed."""
-    tap_id("sidebar_home_button", attempts=10, scroll_x=.08)
+    for _ in range(6):
+        nodes = matching_nodes(resource_id="sidebar_home_button")
+        if nodes:
+            tap_bounds(nodes[0][1])
+            return
+        width, height = screen_size()
+        x = max(2, int(width * .08))
+        # The sidebar's nested scroll is below its brand header. Swipe down to move that
+        # list back toward its first rows; swiping up would hide Home further below the fold.
+        adb("shell", "input", "swipe", str(x), str(int(height * .28)), str(x), str(int(height * .82)), "450")
+        time.sleep(.4)
+    raise RuntimeError("Could not find Home in the sidebar after scrolling it to the top")
 
 
 def tap_text(text: str, *, resource_id: str | None = None, attempts: int = 20) -> None:

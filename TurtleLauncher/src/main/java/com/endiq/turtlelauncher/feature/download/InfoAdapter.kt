@@ -175,6 +175,8 @@ class InfoAdapter(
                 Platform.MODRINTH -> ContextCompat.getDrawable(mContext, R.drawable.ic_modrinth)
                 Platform.CURSEFORGE -> ContextCompat.getDrawable(mContext, R.drawable.ic_curseforge)
                 Platform.GITHUB -> ContextCompat.getDrawable(mContext, R.drawable.ic_github)
+                // Horizon is a website-only handoff, so it never produces adapter results.
+                Platform.HORIZON -> null
             }
         }
 

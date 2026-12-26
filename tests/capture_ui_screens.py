@@ -68,9 +68,6 @@ def screen_size() -> tuple[int, int]:
         raise RuntimeError(f"Could not determine emulator size: {output}")
     return tuple(map(int, matches[-1]))
 
-WIDTH, HEIGHT = screen_size()
-
-
 def capture(name: str) -> None:
     path = OUTPUT / f"{name}.png"
     with path.open("wb") as image:
@@ -114,11 +111,14 @@ def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
 
 def tap_resource(resource_id: str, *, scroll_x: float) -> None:
     for attempt in range(8):
+        # The app can rotate after startup. Hierarchy coordinates and input coordinates must
+        # use the same live framebuffer dimensions, not dimensions captured before rotation.
+        width, height = screen_size()
         bounds = find_bounds(resource_id)
         if bounds:
             left, top, right, bottom = bounds
             x, y = (left + right) // 2, (top + bottom) // 2
-            if 0 <= x < WIDTH and 0 <= y < HEIGHT and right > left and bottom > top:
+            if 0 <= x < width and 0 <= y < height and right > left and bottom > top:
                 adb("shell", "input", "tap", str(x), str(y))
                 time.sleep(1.4)
                 return
@@ -126,11 +126,11 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
             direction = "down" if top < 0 else "up"
         else:
             direction = "up"
-        x = max(1, min(WIDTH - 2, int(WIDTH * scroll_x)))
+        x = max(1, min(width - 2, int(width * scroll_x)))
         if direction == "up":
-            adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .80)), str(x), str(int(HEIGHT * .36)), "450")
+            adb("shell", "input", "swipe", str(x), str(int(height * .80)), str(x), str(int(height * .36)), "450")
         else:
-            adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .30)), str(x), str(int(HEIGHT * .78)), "450")
+            adb("shell", "input", "swipe", str(x), str(int(height * .30)), str(x), str(int(height * .78)), "450")
         time.sleep(.5)
     visible = [
         f"{node.attrib.get('resource-id', '')}:{node.attrib.get('text', '')[:48]}"

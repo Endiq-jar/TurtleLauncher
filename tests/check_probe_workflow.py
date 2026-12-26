@@ -63,7 +63,7 @@ screenshot_screens = (
 )
 for screen in screenshot_screens:
     assert screen in screenshot_script, f"Screenshot coverage is missing: {screen}"
-for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivity did not reach the foreground after safe startup fallback", "dismiss_immersive_cling()", 'find_node("ok")', "got it", "am", "start", "APP_ID", "home-version-dropdown", 'tap_resource("version_name"', "struct.unpack", "screencap", "timeout=20"):
+for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivity did not reach the foreground after safe startup fallback", "dismiss_immersive_cling()", 'find_node("ok")', "got it", "am", "start", "APP_ID", "home-version-dropdown", 'tap_resource("version"', "struct.unpack", "screencap", "timeout=20"):
     assert marker in screenshot_script, f"Screenshot preflight is missing: {marker}"
 tap_resource = screenshot_script.split("def tap_resource(", 1)[1].split("\ndef ", 1)[0]
 assert "width, height = screen_size()" in tap_resource, "Tap coordinates must follow live display rotation"

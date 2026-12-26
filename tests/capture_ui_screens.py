@@ -216,10 +216,10 @@ def dismiss_immersive_cling() -> None:
 
 
 def capture_home_version_dropdown() -> None:
-    # Target the visible label, not the generic parent id `version` (also used by the
-    # version-picker dialog layout). Tapping this non-clickable child bubbles to the card.
+    # Tap the selector card itself; its child label can be present in the hierarchy while
+    # Android reports zero-sized/off-viewport bounds after landscape rotation.
     try:
-        tap_resource("version_name", scroll_x=.70)
+        tap_resource("version", scroll_x=.70)
     except RuntimeError:
         capture("home-version-picker-missing")
         raise

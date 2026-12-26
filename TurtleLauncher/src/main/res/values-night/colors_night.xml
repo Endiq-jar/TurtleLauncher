@@ -75,58 +75,58 @@
     <!-- ============================================================
          Core Semantic Tokens mapped to Miuix
          ============================================================ -->
-    <color name="palette_primary">#FF648B72</color>
-    <color name="palette_secondary">#FFA7C0AE</color>
+    <color name="palette_primary">#6B9876</color>
+    <color name="palette_secondary">#B2CBB7</color>
     <color name="palette_accent">#FFE2E8E3</color>
     <color name="palette_neutral">#FFA9B5AC</color>
 
     <color name="turtle_bg_deep">#FF111816</color>
-    <color name="turtle_bg_surface">#FF111816</color>
+    <color name="turtle_bg_surface">#111813</color>
     <color name="turtle_bg_card">#FF1A2420</color>
-    <color name="turtle_bg_elevated">#FF232F29</color>
+    <color name="turtle_bg_elevated">#1B271F</color>
     <color name="turtle_bg_input">#FF232F29</color>
-    <color name="turtle_bg_terminal">#FF0C1210</color>
-    <color name="turtle_glass_overlay">#E61A2420</color>
+    <color name="turtle_bg_terminal">#0C120E</color>
+    <color name="turtle_glass_overlay">#141B271F</color>
 
     <color name="turtle_accent">@color/pastel_green_400</color>
     <color name="turtle_accent_bright">@color/pastel_green_200</color>
     <color name="turtle_accent_pressed">@color/pastel_green_500</color>
-    <color name="turtle_accent_dim">#FF648B72</color>
-    <color name="turtle_accent_glow">#33648B72</color>
+    <color name="turtle_accent_dim">#B2CBB7</color>
+    <color name="turtle_accent_glow">#336B9876</color>
     <color name="turtle_accent_subtle">@color/pastel_green_900</color>
-    <color name="turtle_accent_ripple">#33648B72</color>
+    <color name="turtle_accent_ripple">#336B9876</color>
     <color name="turtle_highlight_subtle">#22F1F6F2</color>
 
-    <color name="turtle_border_subtle">#FF344139</color>
-    <color name="turtle_border_default">#FF344139</color>
+    <color name="turtle_border_subtle">#2B3A30</color>
+    <color name="turtle_border_default">#35463A</color>
     <color name="turtle_border_focus">@color/pastel_green_400</color>
-    <color name="turtle_divider">#FF344139</color>
+    <color name="turtle_divider">#35463A</color>
 
-    <color name="turtle_text_primary">#FFE2E8E3</color>
-    <color name="turtle_text_secondary">#FFA9B5AC</color>
+    <color name="turtle_text_primary">#E7EEE8</color>
+    <color name="turtle_text_secondary">#AAB9AD</color>
     <color name="turtle_text_muted">#FF77847B</color>
-    <color name="turtle_text_on_accent">#FF111816</color>
+    <color name="turtle_text_on_accent">#0D1710</color>
 
-    <color name="turtle_success">#FF78B28E</color>
-    <color name="turtle_warning">#FFD5B66C</color>
-    <color name="turtle_error">#FFD77D79</color>
+    <color name="turtle_success">#80B88E</color>
+    <color name="turtle_warning">#D7B978</color>
+    <color name="turtle_error">#D98782</color>
     <color name="turtle_info">@color/pastel_green_400</color>
 
     <color name="new_background_dark">#FF111816</color>
-    <color name="new_background_cards_panels">#FF1A2420</color>
+    <color name="new_background_cards_panels">#1B271F</color>
     <color name="new_accent_primary">@color/pastel_green_400</color>
     <color name="new_accent_secondary">@color/pastel_green_300</color>
-    <color name="new_text_primary">#FFE2E8E3</color>
-    <color name="new_text_secondary">#FFA9B5AC</color>
+    <color name="new_text_primary">#E7EEE8</color>
+    <color name="new_text_secondary">#AAB9AD</color>
     <color name="new_success_highlight">#FF78B28E</color>
     <color name="new_error_danger">#FFD77D79</color>
 
-    <color name="bg_deep">@color/turtle_bg_deep</color>
+    <color name="bg_deep">#111813</color>
     <color name="bg_surface">@color/turtle_bg_surface</color>
-    <color name="bg_card">@color/turtle_bg_card</color>
+    <color name="bg_card">#1B271F</color>
     <color name="bg_elevated">@color/turtle_bg_elevated</color>
     <color name="glass_overlay">@color/turtle_glass_overlay</color>
-    <color name="accent_primary">@color/turtle_accent</color>
+    <color name="accent_primary">#6B9876</color>
     <color name="accent_primary_pressed">@color/turtle_accent_pressed</color>
     <color name="accent_secondary">@color/turtle_accent_bright</color>
     <color name="accent_glow">@color/turtle_accent_glow</color>
@@ -138,24 +138,24 @@
     <color name="turtle_primary_accent">@color/turtle_accent</color>
     <color name="turtle_secondary_accent">@color/turtle_accent_bright</color>
     <color name="turtle_background">@color/turtle_bg_deep</color>
-    <color name="turtle_surface">@color/turtle_bg_surface</color>
-    <color name="turtle_primary_text">@color/turtle_text_primary</color>
+    <color name="turtle_surface">#1B271F</color>
+    <color name="turtle_primary_text">#E7EEE8</color>
     <color name="turtle_secondary_text">@color/turtle_text_secondary</color>
     <color name="turtle_accent_highlight">@color/turtle_success</color>
     <color name="turtle_danger">@color/turtle_error</color>
 
-    <color name="background_app">@color/turtle_bg_deep</color>
+    <color name="background_app">#111813</color>
     <color name="background_bottom_bar">@color/turtle_bg_surface</color>
     <color name="background_status_bar">#FF111816</color>
-    <color name="background_menu_top">@color/turtle_bg_card</color>
-    <color name="background_menu_element">@color/turtle_bg_card</color>
+    <color name="background_menu_top">#18231B</color>
+    <color name="background_menu_element">#18231B</color>
     <color name="background_edit_box">@color/turtle_bg_input</color>
     <color name="background_category">@color/turtle_bg_card</color>
     <color name="background_settings_item">@color/turtle_bg_card</color>
     <color name="background_overlay">#99000000</color>
-    <color name="dialog_background">@color/miuix_background</color>
-    <color name="panel_translucent">#E61A2420</color>
-    <color name="game_panel_overlay">#D9151E1A</color>
+    <color name="dialog_background">#F21A251D</color>
+    <color name="panel_translucent">#F21B271F</color>
+    <color name="game_panel_overlay">#801B271F</color>
 
     <color name="primary_text">@color/turtle_text_primary</color>
     <color name="secondary_text">@color/turtle_text_secondary</color>
@@ -166,20 +166,20 @@
     <color name="divider">@color/miuix_divider_line</color>
     <color name="menu_overlay">@color/turtle_bg_surface</color>
     <color name="menu_bar">#CC0B120E</color>
-    <color name="menu_progress">@color/miuix_primary</color>
+    <color name="menu_progress">#6B9876</color>
     <color name="menu_button">#FF232F29</color>
     <color name="minebutton_color">@color/turtle_bg_elevated</color>
 
     <!-- Mirrors values/colors.xml -->
-    <color name="background_item_disabled">#33A9B5AC</color>
-    <color name="background_item_selected">#33A7C0AE</color>
-    <color name="background_app_error">@color/turtle_bg_deep</color>
-    <color name="background_sponsor_advanced">#55A7C0AE</color>
-    <color name="background_sponsor_intermediate">#55648B72</color>
+    <color name="background_item_disabled">#333D493F</color>
+    <color name="background_item_selected">#336B9876</color>
+    <color name="background_app_error">#111813</color>
+    <color name="background_sponsor_advanced">#55B2CBB7</color>
+    <color name="background_sponsor_intermediate">#556B9876</color>
     <color name="favorite_color">#FFD77D79</color>
-    <color name="menu_bar_text">@color/miuix_on_surface</color>
-    <color name="turtle_icon_color">@color/miuix_on_surface</color>
-    <color name="turtle_stroke">@color/miuix_outline</color>
+    <color name="menu_bar_text">#E7EEE8</color>
+    <color name="turtle_icon_color">#E7EEE8</color>
+    <color name="turtle_stroke">#443B9876</color>
     <color name="turtle_hc_border">@color/miuix_on_surface</color>
     <color name="turtle_hc_text_secondary">@color/miuix_on_surface</color>
     <color name="turtle_hc_surface">@color/turtle_bg_deep</color>

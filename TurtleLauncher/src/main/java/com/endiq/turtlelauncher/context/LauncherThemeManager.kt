@@ -288,7 +288,10 @@ object LauncherThemeManager {
         // after a theme switch must be idempotent: old theme tints cannot be mistaken for neutral
         // text and then painted onto a card background.
         val oldPrimary = presets.map { it.textPrimary }.toSet()
-        val oldSecondary = presets.map { it.textSecondary }.toSet()
+        // Legacy neutral text colors remain recognized after upgrading from older palettes.
+        // Remap them to the selected preset so recycled views never retain stale gray text.
+        val oldSecondary = presets.map { it.textSecondary }.toSet() +
+            setOf(color("#D5DBE0"), color("#AEB8C1"))
         val oldAccents = presets.map { it.accent }.toSet()
         val oldHighlights = presets.map { it.highlight }.toSet()
         val oldSurfaces = presets.flatMap { listOf(it.surface, it.surfaceElevated) }.toSet()

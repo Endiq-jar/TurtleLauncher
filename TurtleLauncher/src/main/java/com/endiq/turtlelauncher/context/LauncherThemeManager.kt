@@ -45,12 +45,12 @@ object LauncherThemeManager {
         val light: Boolean = false,
     ) {
         // Pull the campaign colors toward soft neutral surfaces so long sessions are calmer.
-        val top: Int get() = if (light) blend(rawTop, color("#E8ECE9"), .12f) else blend(rawTop, color("#333940"), .58f)
-        val bottom: Int get() = if (light) blend(rawBottom, color("#D8DEDB"), .12f) else blend(rawBottom, color("#383E45"), .46f)
-        val accent: Int get() = softenTone(rawAccent, .34f)
-        val highlight: Int get() = softenTone(rawHighlight, .38f)
-        val textPrimary: Int get() = if (light) color("#303A40") else color("#D5DBE0")
-        val textSecondary: Int get() = if (light) color("#59666D") else color("#AEB8C1")
+        val top: Int get() = if (light) blend(rawTop, color("#EFF2ED"), .12f) else blend(rawTop, color("#303833"), .58f)
+        val bottom: Int get() = if (light) blend(rawBottom, color("#E1E7E0"), .12f) else blend(rawBottom, color("#343C37"), .46f)
+        val accent: Int get() = softenTone(rawAccent, .46f)
+        val highlight: Int get() = softenTone(rawHighlight, .50f)
+        val textPrimary: Int get() = if (light) color("#354039") else color("#E1E7E2")
+        val textSecondary: Int get() = if (light) color("#59645C") else color("#B0BBB3")
         val surface: Int get() = blend(top, bottom, .48f)
         val surfaceElevated: Int get() = blend(top, bottom, .70f)
         val border: Int get() = alpha(highlight, if (light) 64 else 82)
@@ -59,9 +59,9 @@ object LauncherThemeManager {
 
     /** Every saved selector value has a concrete palette; no selection falls back to a no-op. */
     val presets = listOf(
-        Preset("system", "System", color("#0B120E"), color("#14211B"), color("#36D98B"), color("#87D7B4"), Motif.SOLAR_TURTLE),
-        Preset("light", "Light", color("#EDF4F1"), color("#D7E6E0"), color("#087B68"), color("#13A88D"), Motif.SOLAR_TURTLE, light = true),
-        Preset("dark", "Dark", color("#0B120E"), color("#14211B"), color("#36D98B"), color("#87D7B4"), Motif.SOLAR_TURTLE),
+        Preset("system", "System", color("#111816"), color("#1A2420"), color("#648B72"), color("#A7C0AE"), Motif.SOLAR_TURTLE),
+        Preset("light", "Light", color("#F1F3EE"), color("#E2E8E0"), color("#426B52"), color("#698D76"), Motif.SOLAR_TURTLE, light = true),
+        Preset("dark", "Dark", color("#111816"), color("#1A2420"), color("#648B72"), color("#A7C0AE"), Motif.SOLAR_TURTLE),
         Preset("liquid_glass", "Liquid Glass", color("#101B32"), color("#070C18"), color("#68D6EA"), color("#D4F8FF"), Motif.SOLAR_TURTLE),
         Preset("reward_blood_moon", "Blood Moon", color("#100D20"), color("#351326"), color("#A8233B"), color("#F06B63"), Motif.BLOOD_MOON),
         Preset("reward_halloween_king", "Halloween King", color("#140E20"), color("#35172A"), color("#A94719"), color("#F1A447"), Motif.PUMPKIN_CROWN),

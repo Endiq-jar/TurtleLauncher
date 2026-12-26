@@ -309,6 +309,8 @@
     <!-- Version -->
     <string name="version_manager_title">Version Management</string>
     <string name="version_no_versions">No versions installed</string>
+    <string name="version_dropdown_installed">INSTALLED VERSIONS</string>
+    <string name="version_dropdown_current">Current version</string>
     <string name="version_install_new">Install new version</string>
     <string name="version_install_new_modloader">Install %s for new version</string>
     <string name="version_install_not_install">Do not install</string>

@@ -46,13 +46,23 @@ printf '%s\n' "$FOREGROUND_ACTIVITY"
 
 # Capture all reachable primary sidebar destinations and settings sub-pages. This deliberately
 # avoids external Help, credential-dependent account flows, and destructive import/launch actions.
-python3 tests/capture_ui_screens.py "$SCREENSHOT_DIR" "$APP_ID"
+SCREEN_CAPTURE_STATUS=0
+python3 tests/capture_ui_screens.py "$SCREENSHOT_DIR" "$APP_ID" || SCREEN_CAPTURE_STATUS=$?
 
 CRASH_LOG="$(adb logcat -d -b crash -v brief || true)"
 if grep -E -A12 'FATAL EXCEPTION|Fatal signal' <<< "$CRASH_LOG" | grep -F "$APP_ID"; then
-  echo "A fatal app crash was recorded during the startup probe." >&2
+  echo "A fatal app crash was recorded during the Android probe." >&2
   printf '%s\n' "$CRASH_LOG" | tail -200
   exit 1
 fi
 
-echo "Android emulator probe passed: app launched and a TurtleLauncher activity remained foreground."
+if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
+  echo "Launcher process exited during screenshot navigation." >&2
+  exit 1
+fi
+if [[ "$SCREEN_CAPTURE_STATUS" -ne 0 ]]; then
+  echo "Screenshot navigation failed with status $SCREEN_CAPTURE_STATUS; see the navigation-result artifact." >&2
+  exit "$SCREEN_CAPTURE_STATUS"
+fi
+
+echo "Android emulator probe passed: app launched, screenshots captured, and no fatal crash was recorded."

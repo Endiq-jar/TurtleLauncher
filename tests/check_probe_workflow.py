@@ -41,6 +41,8 @@ probe_required = (
 )
 for marker in probe_required:
     assert marker in probe_script, f"Android startup probe is missing: {marker}"
+assert probe_script.index("capture_ui_screens.py") < probe_script.index('CRASH_LOG="$(adb logcat')
+assert "SCREEN_CAPTURE_STATUS" in probe_script
 
 screenshot_screens = (
     "sidebar_home_button", "sidebar_versions_button", "sidebar_downloads_button",
@@ -54,7 +56,7 @@ screenshot_screens = (
 )
 for screen in screenshot_screens:
     assert screen in screenshot_script, f"Screenshot coverage is missing: {screen}"
-for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivity did not reach the foreground after safe startup fallback", "am", "start", "APP_ID"):
+for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivity did not reach the foreground after safe startup fallback", "am", "start", "APP_ID", "home-version-dropdown", 'tap_resource("version"'):
     assert marker in screenshot_script, f"Screenshot preflight is missing: {marker}"
 main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
 assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="280dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/background_card"
+    android:elevation="8dp">
+
+    <TextView
+        android:id="@+id/dropdown_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="4dp"
+        android:paddingBottom="8dp"
+        android:text="@string/main_section_selected_version"
+        android:textColor="@color/accent_primary"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+        android:id="@+id/install_new_version"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/background_item"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp">
+
+        <com.endiq.turtlelauncher.ui.view.AnimatedIconView
+            android:id="@+id/install_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_centerVertical="true"
+            android:src="@drawable/ic_download" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_toEndOf="@id/install_icon"
+            android:layout_marginStart="10dp"
+            android:text="@string/version_install_new"
+            android:textColor="@color/turtle_primary_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+    <TextView
+        android:id="@+id/installed_versions_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="4dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="6dp"
+        android:text="@string/version_dropdown_installed"
+        android:textColor="@color/turtle_text_secondary"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/empty_versions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp"
+        android:text="@string/version_no_versions"
+        android:textColor="@color/turtle_text_secondary"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/installed_versions_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:id="@+id/installed_versions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

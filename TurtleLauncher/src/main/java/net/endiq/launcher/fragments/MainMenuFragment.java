@@ -43,7 +43,7 @@ import com.endiq.turtlelauncher.ui.fragment.FilesFragment;
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim;
 import com.endiq.turtlelauncher.ui.fragment.LogViewerFragment;
 import com.endiq.turtlelauncher.ui.fragment.AccountFragment;
-import com.endiq.turtlelauncher.ui.fragment.VersionsListFragment;
+import com.endiq.turtlelauncher.ui.subassembly.version.HomeVersionDropdown;
 import com.endiq.turtlelauncher.ui.subassembly.version.VersionManagerDropdown;
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager;
 import com.endiq.turtlelauncher.feature.log.Logging;
@@ -127,7 +127,7 @@ public class MainMenuFragment extends FragmentWithAnim {
 
         binding.version.setOnClickListener(v -> {
             if (!isTaskRunning()) {
-                ZHTools.swapFragmentWithAnim(this, VersionsListFragment.class, VersionsListFragment.TAG, null);
+                new HomeVersionDropdown(this, this::refreshCurrentVersion).show(binding.version);
             } else {
                 ViewAnimUtils.setViewAnim(binding.version, Animations.Shake);
                 { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }

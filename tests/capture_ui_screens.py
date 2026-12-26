@@ -79,12 +79,17 @@ def capture(name: str) -> None:
 
 
 def hierarchy() -> ET.Element:
-    adb("shell", "uiautomator", "dump", "/sdcard/probe-window.xml", check=False)
-    result = adb("shell", "cat", "/sdcard/probe-window.xml", check=False)
-    try:
-        return ET.fromstring(result.stdout)
-    except ET.ParseError as error:
-        raise RuntimeError(f"Could not parse UI hierarchy: {result.stdout[:500]}") from error
+    last_output = ""
+    for attempt in range(3):
+        dump = adb("shell", "uiautomator", "dump", "/sdcard/probe-window.xml", check=False)
+        result = adb("shell", "cat", "/sdcard/probe-window.xml", check=False)
+        last_output = f"dump stdout={dump.stdout[:200]!r} stderr={dump.stderr[:200]!r}; xml={result.stdout[:500]!r}"
+        try:
+            return ET.fromstring(result.stdout)
+        except ET.ParseError:
+            if attempt < 2:
+                time.sleep(.6)
+    raise RuntimeError(f"Could not parse UI hierarchy after retries: {last_output}")
 
 
 def find_node(resource_id: str) -> tuple[dict[str, str], tuple[int, int, int, int] | None] | None:
@@ -135,6 +140,7 @@ def wait_for_launcher() -> None:
             if re.search(r"mResumedActivity|topResumedActivity", line)
         ]
         if any("net.endiq.launcher.LauncherActivity" in line for line in foreground_lines):
+            time.sleep(2)
             print("LauncherActivity is foreground; starting screen traversal")
             return
         startup_is_blocking = any(
@@ -151,6 +157,13 @@ def wait_for_launcher() -> None:
         time.sleep(2)
     capture("startup-blocked")
     raise RuntimeError("LauncherActivity did not reach the foreground after safe startup fallback")
+
+
+def capture_home_version_dropdown() -> None:
+    tap_resource("version", scroll_x=.70)
+    capture("home-version-dropdown")
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(1.2)
 
 
 def capture_sidebar_pages() -> None:
@@ -182,6 +195,7 @@ def main() -> None:
     capture("startup")
     wait_for_launcher()
     capture("home")
+    capture_home_version_dropdown()
     capture_sidebar_pages()
     capture_settings_pages()
     print(f"Captured {len(list(OUTPUT.glob('*.png')))} launcher screenshots in {OUTPUT}")

@@ -16,6 +16,9 @@ fi
 trap 'if [[ $? -ne 0 ]]; then timeout 20s adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true; fi' EXIT
 
 adb install -r "$APK"
+# A pristine AVD may not have created the app-scoped external-files directory yet. Creating this
+# empty directory is safe on the disposable emulator and lets SplashActivity pass its mount check.
+adb shell mkdir -p "/sdcard/Android/data/$APP_ID/files"
 # The launcher requests Android 13+ notification permission during home startup. Grant it on the
 # disposable emulator first so the system permission sheet does not block screenshot navigation.
 adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true

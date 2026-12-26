@@ -136,9 +136,10 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
 
 
 def wait_for_launcher() -> None:
-    """Reach the primary UI without triggering setup, downloads, or file-management actions."""
+    """Reach Home on the clean emulator, completing only bundled first-run setup if needed."""
+    setup_started = False
     main_activity_requested = False
-    for _ in range(30):
+    for attempt in range(180):
         activities = adb("shell", "dumpsys", "activity", "activities").stdout
         foreground_lines = [
             line for line in activities.splitlines()
@@ -148,20 +149,33 @@ def wait_for_launcher() -> None:
             time.sleep(2)
             print("LauncherActivity is foreground; starting screen traversal")
             return
-        startup_is_blocking = any(
-            "SplashActivity" in line or "net.endiq.launcher.MissingStorageActivity" in line
-            for line in foreground_lines
-        )
-        if startup_is_blocking and not main_activity_requested:
-            # Splash first-run setup may offer bundled installs that write/delete component files,
-            # while MissingStorageActivity can be shown on a pristine AVD. The probe intentionally
-            # skips those optional setup actions and opens the primary UI directly instead.
+
+        is_splash = any("SplashActivity" in line for line in foreground_lines)
+        is_storage_blocked = any("net.endiq.launcher.MissingStorageActivity" in line for line in foreground_lines)
+        if is_splash and not setup_started:
+            start = find_node("start_button")
+            if start and start[0].get("clickable") == "true" and start[0].get("enabled") == "true":
+                bounds = start[1]
+                if bounds:
+                    left, top, right, bottom = bounds
+                    x, y = (left + right) // 2, (top + bottom) // 2
+                    if 0 <= x < WIDTH and 0 <= y < HEIGHT and right > left and bottom > top:
+                        adb("shell", "input", "tap", str(x), str(y))
+                        setup_started = True
+                        print("Started bundled first-run setup on the clean emulator")
+            if not setup_started and attempt % 5 == 4:
+                x = WIDTH // 2
+                adb("shell", "input", "swipe", str(x), str(int(HEIGHT * .80)), str(x), str(int(HEIGHT * .32)), "450")
+        elif is_storage_blocked and not main_activity_requested:
+            # Storage-blocked splash can appear on a fresh Android image despite its app-scoped
+            # directory being prepared by the probe. Starting LauncherActivity exposes the
+            # primary UI without touching external user data.
             result = adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/net.endiq.launcher.LauncherActivity")
             print(result.stdout.strip())
             main_activity_requested = True
         time.sleep(2)
     capture("startup-blocked")
-    raise RuntimeError("LauncherActivity did not reach the foreground after safe startup fallback")
+    raise RuntimeError("LauncherActivity did not reach the foreground after first-run setup")
 
 
 def capture_home_version_dropdown() -> None:

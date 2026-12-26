@@ -12,6 +12,7 @@ internal object NativeArchiveResolver {
      * change only its artifact extension; use the library repository URL only when no artifact URL
      * was supplied. Never guess a fixed Maven host for a version-specific artifact.
      */
+    @JvmStatic
     fun resolve(
         artifactPath: String?,
         artifactUrl: String?,

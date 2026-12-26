@@ -10,7 +10,7 @@ resolver = (java / "NativeArchiveResolver.kt").read_text()
 
 assert "NativeArchiveResolver.resolve(" in downloader
 assert "scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES," in downloader
-assert "nativeArchive.url, null, 0, false" in downloader, "JNA AAR must not be silently skipped"
+assert "nativeArchive.getUrl(), null, 0, false" in downloader, "JNA AAR must not be silently skipped"
 assert "UUID.randomUUID()" in downloader and "StandardCopyOption.ATOMIC_MOVE" in downloader
 assert "NativesExtractor.isValidAarForDevice(temporary)" in downloader
 assert "int attempts = Tools.isValidString(mTargetSha1) ? 1 : 3;" in downloader

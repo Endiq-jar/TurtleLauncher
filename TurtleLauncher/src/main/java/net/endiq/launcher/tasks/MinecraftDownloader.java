@@ -390,12 +390,12 @@ public class MinecraftDownloader {
         } catch (IllegalArgumentException e) {
             throw new IOException("Cannot resolve Android JNA native archive for " + dependentLibrary.name, e);
         }
-        File targetPath = new File(ProfilePathHome.getLibrariesHome(), nativeArchive.path);
+        File targetPath = new File(ProfilePathHome.getLibrariesHome(), nativeArchive.getPath());
         mDeclaredNatives.add(targetPath);
         // This is a required dependency, not an optional classifier. Fail installation on any
         // download/integrity/archive error rather than continue into NativesExtractor with ENOENT.
         scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES,
-                nativeArchive.url, null, 0, false);
+                nativeArchive.getUrl(), null, 0, false);
     }
 
     private void scheduleLibraryDownloads(DependentLibrary[] dependentLibraries) throws IOException {

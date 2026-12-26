@@ -116,6 +116,19 @@ def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
     return node[1] if node else None
 
 
+def recover_system_anr() -> bool:
+    """Dismiss the AVD's transient Pixel Launcher 'isn't responding' sheet by choosing Wait."""
+    node = find_node("aerr_wait")
+    bounds = node[1] if node else None
+    if not bounds:
+        return False
+    left, top, right, bottom = bounds
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    print("Tapped Wait on the emulator's Pixel Launcher ANR dialog")
+    time.sleep(3)
+    return True
+
+
 def tap_resource(resource_id: str, *, scroll_x: float) -> None:
     attempts: list[str] = []
     for attempt in range(8):
@@ -137,8 +150,10 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
                 time.sleep(1.4)
                 return
             # A row below the viewport becomes visible after scrolling content upward.
-            direction = "down" if raw_top < 0 else "up"
+                direction = "down" if raw_top < 0 else "up"
         else:
+            if recover_system_anr():
+                continue
             direction = "up"
         x = max(1, min(width - 2, int(width * scroll_x)))
         if direction == "up":

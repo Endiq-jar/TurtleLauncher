@@ -31,6 +31,10 @@ import com.endiq.turtlelauncher.feature.skin.SkinUploader
 import com.endiq.turtlelauncher.utils.ZHTools
 import com.endiq.turtlelauncher.feature.skin.SkinCapeHistoryStore
 import com.endiq.turtlelauncher.feature.skin.TurtleSkinServer
+import com.endiq.turtlelauncher.feature.membership.MembershipCape
+import com.endiq.turtlelauncher.feature.membership.MembershipCapes
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi
+import com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.task.Task
 import com.endiq.turtlelauncher.task.TaskExecutors
@@ -327,7 +331,8 @@ class SkinCapeDialog(
         val entry: SkinCapeHistoryStore.HistoryEntry?,
         val isDefault: Boolean,
         val label: String,
-        val bitmap: Bitmap?
+        val bitmap: Bitmap?,
+        val redeemedCape: MembershipCape? = null,
     )
 
     private fun setupGallerySection() {
@@ -351,6 +356,21 @@ class SkinCapeDialog(
                 context.assets.open("steve.png").use { BitmapFactory.decodeStream(it) }
             }.onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load bundled default skin", e) }.getOrNull()
             items += GalleryDisplayItem(null, true, context.getString(R.string.skin_cape_gallery_default_label), defaultBitmap)
+        } else if (mode == "cape") {
+            // Redeemed designs are a first-class part of the Cape gallery, shown before
+            // personal apply-history entries so they are immediately discoverable.
+            val redeemedRewards = runCatching { RedeemApi.collection(context, account) }
+                .onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load redeemed capes", e) }
+                .getOrDefault(emptyList())
+                .filter { it.type.equals("cape", ignoreCase = true) }
+            val ownedCosmeticIds = redeemedRewards.mapNotNull { it.cosmeticId?.takeIf(String::isNotBlank) }.toSet()
+            MembershipCapes.available(ownedCosmeticIds).forEach { cape ->
+                val bitmap = runCatching {
+                    BundledCosmeticAssets.open(context, cape.assetPath).use { BitmapFactory.decodeStream(it) }
+                }.onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load redeemed cape preview ${cape.id}", e) }
+                    .getOrNull()
+                items += GalleryDisplayItem(null, false, cape.title, bitmap, cape)
+            }
         }
         SkinCapeHistoryStore.loadHistory(mode).forEach { entry ->
             val bitmap = runCatching {
@@ -377,15 +397,21 @@ class SkinCapeDialog(
         showProgress(true)
         Task.runTask {
             destFile.parentFile?.mkdirs()
-            if (item.isDefault) {
-                context.assets.open("steve.png").use { input ->
-                    FileOutputStream(destFile).use { out -> input.copyTo(out) }
+            when {
+                item.redeemedCape != null -> {
+                    MembershipCapes.apply(context, item.redeemedCape, account).getOrThrow()
                 }
-                // No need to record the bundled default into history - it's already a permanent gallery tile.
-            } else {
-                val entry = requireNotNull(item.entry)
-                SkinCapeHistoryStore.thumbFile(mode, entry).copyTo(destFile, overwrite = true)
-                SkinCapeHistoryStore.recordApplied(mode, destFile, item.label)
+                item.isDefault -> {
+                    context.assets.open("steve.png").use { input ->
+                        FileOutputStream(destFile).use { out -> input.copyTo(out) }
+                    }
+                    // No need to record the bundled default into history - it's already a permanent gallery tile.
+                }
+                else -> {
+                    val entry = requireNotNull(item.entry)
+                    SkinCapeHistoryStore.thumbFile(mode, entry).copyTo(destFile, overwrite = true)
+                    SkinCapeHistoryStore.recordApplied(mode, destFile, item.label)
+                }
             }
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->

@@ -6,7 +6,7 @@
     android:id="@+id/fragment_menu_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_app"
+    android:background="@android:color/transparent"
     tools:ignore="ContentDescription">
 
     <!-- ── TOP APP BAR: aurora-tinted glass bar spanning full width ── -->
@@ -429,64 +429,6 @@
                     android:paddingHorizontal="@dimen/space_m"
                     android:paddingTop="@dimen/space_m"
                     android:paddingBottom="@dimen/space_l">
-
-                    <!-- Minecraft-inspired welcome banner: gives the Home dashboard a clear
-                         visual anchor while the existing quick actions and Play console remain
-                         fully accessible beside it. -->
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="126dp"
-                        android:layout_marginBottom="@dimen/space_m"
-                        android:background="@drawable/bg_glow_card"
-                        android:clipToOutline="true">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="@string/main_home_hero_title"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/image_background_turtle_coast" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@drawable/bg_home_hero_overlay" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="@dimen/space_l"
-                            android:paddingVertical="@dimen/space_m">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/main_home_hero_eyebrow"
-                                android:textColor="@color/accent_primary"
-                                android:textSize="10sp"
-                                android:textStyle="bold"
-                                android:letterSpacing="0.08" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="@string/main_home_hero_title"
-                                android:textColor="@color/turtle_text_primary"
-                                android:textSize="21sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="3dp"
-                                android:text="@string/main_home_hero_subtitle"
-                                android:textColor="@color/turtle_text_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-                    </FrameLayout>
 
                     <!-- ── STATISTICS header ── -->
                     <TextView

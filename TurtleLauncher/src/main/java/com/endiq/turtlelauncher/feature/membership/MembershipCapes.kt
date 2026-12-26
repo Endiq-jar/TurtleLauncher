@@ -65,11 +65,17 @@ object MembershipCapes {
         all.filter { it.unlockCosmeticId in ownedCosmeticIds }
 
     /** Applies a cape only after checking the selected account's local redeemed collection. */
-    fun apply(context: Context, cape: MembershipCape): Result<File> = runCatching {
+    fun apply(
+        context: Context,
+        cape: MembershipCape,
+        account: net.endiq.launcher.value.MinecraftAccount? = AccountsManager.currentAccount,
+    ): Result<File> = runCatching {
         require(cape in all) { "Unknown cape design." }
-        require(RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)) { "Redeem this cape before applying it." }
-        val account = requireNotNull(AccountsManager.currentAccount) { "Add a Minecraft account first." }
-        val destination = File(PathManager.DIR_USER_SKIN, "${account.uniqueUUID}_cape.png")
+        val selectedAccount = requireNotNull(account) { "Add a Minecraft account first." }
+        val owned = RedeemApi.collection(context.applicationContext, selectedAccount)
+            .any { it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId }
+        require(owned) { "Redeem this cape before applying it." }
+        val destination = File(PathManager.DIR_USER_SKIN, "${selectedAccount.uniqueUUID}_cape.png")
         destination.parentFile?.mkdirs()
         BundledCosmeticAssets.open(context, cape.assetPath).use { input ->
             destination.outputStream().use { output -> input.copyTo(output) }

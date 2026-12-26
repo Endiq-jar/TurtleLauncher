@@ -111,7 +111,10 @@ object AnimatedLogo {
     }
 
     private fun prepare(view: ImageView, resource: Int, static: Drawable?, show: (Drawable?) -> Unit) {
-        if (Build.VERSION.SDK_INT < 28 || !TurtleTransitions.isEnabled()) return
+        // Android 13 / API 33's AnimatedImageDrawable can crash inside its framework end
+        // callback dispatcher on some OEM builds (including ColorOS 13). Keep the bundled
+        // static poster there; AnimatedIcon still supplies the lightweight transform motion.
+        if (Build.VERSION.SDK_INT < 28 || Build.VERSION.SDK_INT == 33 || !TurtleTransitions.isEnabled()) return
         val raw = rawResourceFor(resource)
         if (raw == 0) return
         // The request exists (and tracks hover/press/focus) before decoding finishes,

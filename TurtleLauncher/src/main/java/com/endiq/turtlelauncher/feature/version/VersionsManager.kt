@@ -75,11 +75,24 @@ object VersionsManager {
      * @see com.endiq.turtlelauncher.event.single.RefreshVersionsEvent
      */
     fun refresh(tag: String, refreshVersionInfo: Boolean = false) {
+        refreshInternal(tag, refreshVersionInfo, null)
+    }
+
+    /** Refreshes the filesystem snapshot and invokes [onComplete] after the END event. */
+    fun refreshAndThen(tag: String, refreshVersionInfo: Boolean = false, onComplete: () -> Unit) {
+        refreshInternal(tag, refreshVersionInfo, onComplete)
+    }
+
+    private fun refreshInternal(tag: String, refreshVersionInfo: Boolean, onComplete: (() -> Unit)?) {
         Logging.i("VersionsManager", "$tag initiated the refresh version task")
         coroutineScope.launch {
             refreshMutex.withLock {
                 lastRefreshTime = ZHTools.getCurrentTimeMillis()
-                handleRefreshOperation(refreshVersionInfo)
+                try {
+                    handleRefreshOperation(refreshVersionInfo)
+                } finally {
+                    onComplete?.invoke()
+                }
             }
         }
     }
@@ -87,30 +100,30 @@ object VersionsManager {
     private fun handleRefreshOperation(refreshVersionInfo: Boolean) {
         isRefreshing = true
         EventBus.getDefault().post(RefreshVersionsEvent(START))
+        try {
+            versions.clear()
 
-        versions.clear()
-
-        val versionsHome: String = ProfilePathHome.getVersionsHome()
-        File(versionsHome).listFiles()?.forEach { versionFile ->
-            runCatching {
-                processVersionFile(versionsHome, versionFile, refreshVersionInfo)
+            val versionsHome: String = ProfilePathHome.getVersionsHome()
+            File(versionsHome).listFiles()?.forEach { versionFile ->
+                runCatching {
+                    processVersionFile(versionsHome, versionFile, refreshVersionInfo)
+                }
             }
+
+            versions.sortWith { o1, o2 ->
+                var sort = -SortStrings.compareClassVersions(
+                    o1.getVersionInfo()?.minecraftVersion ?: o1.getVersionName(),
+                    o2.getVersionInfo()?.minecraftVersion ?: o2.getVersionName()
+                )
+                if (sort == 0) sort = SortStrings.compareChar(o1.getVersionName(), o2.getVersionName())
+                sort
+            }
+
+            currentGameInfo = CurrentGameInfo.refreshCurrentInfo()
+        } finally {
+            isRefreshing = false
+            EventBus.getDefault().post(RefreshVersionsEvent(END))
         }
-
-        versions.sortWith { o1, o2 ->
-            var sort = -SortStrings.compareClassVersions(
-                o1.getVersionInfo()?.minecraftVersion ?: o1.getVersionName(),
-                o2.getVersionInfo()?.minecraftVersion ?: o2.getVersionName()
-            )
-            if (sort == 0) sort = SortStrings.compareChar(o1.getVersionName(), o2.getVersionName())
-            sort
-        }
-
-        currentGameInfo = CurrentGameInfo.refreshCurrentInfo()
-
-        // Notify through the event bus that versions were refreshed.
-        EventBus.getDefault().post(RefreshVersionsEvent(END))
-        isRefreshing = false
     }
 
     private fun processVersionFile(versionsHome: String, versionFile: File, refreshVersionInfo: Boolean) {

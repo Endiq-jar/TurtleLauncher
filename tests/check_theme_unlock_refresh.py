@@ -20,6 +20,9 @@ picker = (MAIN / "java/com/endiq/turtlelauncher/ui/fragment/settings/wrapper/Lis
 assert "LauncherThemeManager.applyPaletteToDialog(content)" in picker
 assert "checkMarkTintList = android.content.res.ColorStateList.valueOf(colors.primary)" in picker
 assert "cachedThemeUnlocks = emptySet()" in api
+assert "device_unlocked_theme_ids" in api and "putStringSet(THEME_UNLOCKS" in api
+assert "key.startsWith(OWNERSHIP_PREFIX)" in api, "theme claims should remain visible across account switches"
+assert "DEVICE_THEME_OWNER" in api
 assert "RedeemApi.ownsTheme(context, preset.key)" in manager
 assert "redeem_theme_unlocked" in redeem_screen
 

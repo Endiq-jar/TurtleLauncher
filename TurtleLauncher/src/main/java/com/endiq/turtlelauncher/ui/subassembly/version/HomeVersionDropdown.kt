@@ -1,6 +1,7 @@
 package com.endiq.turtlelauncher.ui.subassembly.version
 
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -71,22 +72,36 @@ class HomeVersionDropdown(
         popup.animationStyle = R.style.TurtlePopupAnimation
 
         val density = context.resources.displayMetrics.density
-        val screenWidth = context.resources.displayMetrics.widthPixels
-        val screenHeightDp = context.resources.displayMetrics.heightPixels / density
+        val visibleFrame = Rect()
+        anchor.getWindowVisibleDisplayFrame(visibleFrame)
+        val metrics = context.resources.displayMetrics
+        val screenWidth = visibleFrame.width().takeIf { it > 0 } ?: metrics.widthPixels
+        val availableHeight = visibleFrame.height().takeIf { it > 0 } ?: metrics.heightPixels
+        val maxPopupHeight = (availableHeight - 24f * density).toInt().coerceAtLeast((120f * density).toInt())
         if (versions.isNotEmpty()) {
             val desiredListHeight = min(versions.size * (62f * density).toInt(), 300f.times(density).toInt())
                 .coerceAtLeast(min(62f.times(density).toInt(), 300f.times(density).toInt()))
-            val maxListHeight = (screenHeightDp - 220f).coerceAtLeast(120f).coerceAtMost(300f).times(density).toInt()
+            // Reserve room for the title/install row and window insets. A fixed-height
+            // ScrollView is required for Android to deliver drag gestures to the list.
+            val maxListHeight = (maxPopupHeight - 150f * density).toInt()
+                .coerceAtLeast((80f * density).toInt())
+                .coerceAtMost((300f * density).toInt())
             binding.installedVersionsScroll.layoutParams = binding.installedVersionsScroll.layoutParams.apply {
                 height = min(desiredListHeight, maxListHeight)
             }
+            binding.installedVersionsScroll.isNestedScrollingEnabled = false
+            binding.installedVersionsScroll.isVerticalScrollBarEnabled = true
+            binding.installedVersionsScroll.overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         }
 
-        binding.root.measure(View.MeasureSpec.makeMeasureSpec(screenWidth, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        binding.root.measure(
+            View.MeasureSpec.makeMeasureSpec(screenWidth, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(maxPopupHeight, View.MeasureSpec.AT_MOST),
+        )
         val popupWidth = min(binding.root.measuredWidth, screenWidth - (24f * density).toInt())
-        val maxPopupHeight = (context.resources.displayMetrics.heightPixels - 32f * density).toInt()
         popup.width = popupWidth
         popup.height = min(binding.root.measuredHeight, maxPopupHeight)
+        popup.setIsClippedToScreen(true)
 
         val anchorPosition = IntArray(2)
         anchor.getLocationOnScreen(anchorPosition)

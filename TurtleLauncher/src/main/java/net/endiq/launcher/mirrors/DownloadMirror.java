@@ -39,10 +39,12 @@ public class DownloadMirror {
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile,
                                             @Nullable byte[] buffer, Tools.DownloaderFeedback monitor) throws IOException {
         try {
-            DownloadUtils.downloadFileMonitored(getMirrorMapping(downloadClass, urlInput),
-                    outputFile, buffer, monitor);
-            return;
-        }catch (Exception e) {
+            String mirrorUrl = getMirrorMapping(downloadClass, urlInput);
+            if (!mirrorUrl.equals(urlInput)) {
+                DownloadUtils.downloadFileMonitored(mirrorUrl, outputFile, buffer, monitor);
+                return;
+            }
+        } catch (Exception e) {
             Logging.w("DownloadMirror", "Cannot find the file on the mirror", e);
             Logging.i("DownloadMirror", "Falling back to default source");
         }
@@ -59,10 +61,12 @@ public class DownloadMirror {
      */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile) throws IOException {
         try {
-            DownloadUtils.downloadFile(getMirrorMapping(downloadClass, urlInput),
-                    outputFile);
-            return;
-        }catch (Exception e) {
+            String mirrorUrl = getMirrorMapping(downloadClass, urlInput);
+            if (!mirrorUrl.equals(urlInput)) {
+                DownloadUtils.downloadFile(mirrorUrl, outputFile);
+                return;
+            }
+        } catch (Exception e) {
             Logging.w("DownloadMirror", "Cannot find the file on the mirror", e);
             Logging.i("DownloadMirror", "Falling back to default source");
         }

@@ -73,6 +73,7 @@ public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
     private FragmentLauncherBinding binding;
     private ActivityResultLauncher<Object> modpackImportLauncher;
+    private boolean homeVersionRefreshPending;
     private final net.endiq.launcher.progresskeeper.TaskCountListener tasksBadgeListener = this::updateTasksBadge;
 
     public MainMenuFragment() {
@@ -127,7 +128,18 @@ public class MainMenuFragment extends FragmentWithAnim {
 
         binding.version.setOnClickListener(v -> {
             if (!isTaskRunning()) {
-                new HomeVersionDropdown(this, this::refreshCurrentVersion).show(binding.version);
+                if (homeVersionRefreshPending) return;
+                homeVersionRefreshPending = true;
+                VersionsManager.INSTANCE.refreshAndThen("HomeVersionDropdown:open", false, () -> {
+                    TaskExecutors.runInUIThread(() -> {
+                        homeVersionRefreshPending = false;
+                        refreshCurrentVersion();
+                        if (binding != null && isAdded() && isVisible() && binding.version != null) {
+                            new HomeVersionDropdown(this, this::refreshCurrentVersion).show(binding.version);
+                        }
+                    });
+                    return kotlin.Unit.INSTANCE;
+                });
             } else {
                 ViewAnimUtils.setViewAnim(binding.version, Animations.Shake);
                 { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }

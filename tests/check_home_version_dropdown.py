@@ -9,7 +9,12 @@ popup = (root / "TurtleLauncher/src/main/res/layout/popup_home_version_dropdown.
 item = (root / "TurtleLauncher/src/main/res/layout/item_home_version.xml").read_text()
 selector = (root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/ui/fragment/VersionSelectorFragment.kt").read_text()
 
+assert 'refreshAndThen("HomeVersionDropdown:open"' in main_menu
 assert "new HomeVersionDropdown(this, this::refreshCurrentVersion).show(binding.version)" in main_menu
+assert "fun refreshAndThen" in (root / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/feature/version/VersionsManager.kt").read_text()
+assert "installedVersionsScroll.isNestedScrollingEnabled = false" in picker
+assert "setIsClippedToScreen(true)" in picker
+assert "ScrollView" in popup and "installed_versions_scroll" in popup
 assert "VersionsListFragment.class" not in main_menu
 assert "VersionsManager.getVersions().filter { it.isValid() }" in picker
 assert "VersionsManager.saveCurrentVersion(version.getVersionName())" in picker

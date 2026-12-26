@@ -431,9 +431,11 @@ public class MinecraftDownloader {
                 }
             }
             if(url == null) {
-                url = (dependentLibrary.url == null
+                String repository = dependentLibrary.url == null
                         ? "https://libraries.minecraft.net/"
-                        : dependentLibrary.url.replace("http://","https://")) + libArtifactPath;
+                        : dependentLibrary.url.trim().replace("http://", "https://");
+                if (!repository.endsWith("/")) repository += "/";
+                url = repository + libArtifactPath;
             }
             if(!AllSettings.getCheckLibraries().getValue() || AllSettings.getFastBoot().getValue()) sha1 = null;
             scheduleDownload(new File(ProfilePathHome.getLibrariesHome(), libArtifactPath),
@@ -638,6 +640,8 @@ public class MinecraftDownloader {
                     lastError = e;
                     Logging.w("MinecraftDownloader", "Dependency download attempt " + attempt + "/" + attempts +
                             " failed for " + mTargetUrl, e);
+                    if (e instanceof DownloadUtils.HttpStatusException &&
+                            ((DownloadUtils.HttpStatusException) e).getStatusCode() == 404) break;
                 } finally {
                     if (temporary.exists() && !temporary.delete()) {
                         Logging.w("MinecraftDownloader", "Could not remove incomplete download " + temporary);
@@ -645,7 +649,9 @@ public class MinecraftDownloader {
                 }
             }
             if (lastError != null) {
-                if(!mSkipIfFailed) throw lastError;
+                if(!mSkipIfFailed) {
+                    throw new IOException("Required dependency download failed: " + mTargetPath.getName() + " from " + mTargetUrl, lastError);
+                }
                 Logging.w("MinecraftDownloader", "Optional dependency download failed: " + mTargetUrl, lastError);
             }
             mProcessedFileCounter.incrementAndGet();

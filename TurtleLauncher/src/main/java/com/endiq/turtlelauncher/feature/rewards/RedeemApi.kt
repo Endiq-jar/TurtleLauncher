@@ -13,7 +13,8 @@ import net.endiq.launcher.value.MinecraftAccount
 
 /**
  * Offline, device-local campaign redemption. Codes and ownership live in the app asset and
- * SharedPreferences; this is intentionally not presented as tamper-resistant or account-synced.
+ * SharedPreferences; theme unlocks are device-wide so they survive account switches. This is
+ * intentionally not presented as tamper-resistant or server-synced.
  */
 object RedeemApi {
     data class Reward(
@@ -97,7 +98,15 @@ object RedeemApi {
         }
         val acquiredAt = trustedNow.toString()
         owned.addProperty(campaign.rewardId, acquiredAt)
-        if (!prefs.edit().putString(accountKey, owned.toString()).commit()) {
+        val edit = prefs.edit().putString(accountKey, owned.toString())
+        if (campaign.type.equals("theme", ignoreCase = true)) {
+            campaign.cosmeticId?.takeIf(String::isNotBlank)?.let { themeId ->
+                val unlockedOnDevice = prefs.getStringSet(THEME_UNLOCKS, emptySet()).orEmpty().toMutableSet()
+                unlockedOnDevice.add(themeId)
+                edit.putStringSet(THEME_UNLOCKS, unlockedOnDevice)
+            }
+        }
+        if (!edit.commit()) {
             throw RedeemException("SAVE_FAILED", "Could not save this reward on this device.")
         }
         if (campaign.type.equals("theme", ignoreCase = true)) {
@@ -109,19 +118,27 @@ object RedeemApi {
         return RedeemResult(campaign.toReward(acquiredAt), "${campaign.name} unlocked on this device.")
     }
 
-    /** Reward theme IDs owned by the currently selected Minecraft account. */
+    /** Theme IDs claimed on this installation, including claims made under another account. */
     @Synchronized
     fun unlockedThemes(context: Context): Set<String> {
-        val account = AccountsManager.currentAccount ?: return emptySet()
-        val accountKey = ownershipKey(account)
-        if (cachedThemeOwner == accountKey) return cachedThemeUnlocks
+        if (cachedThemeOwner == DEVICE_THEME_OWNER) return cachedThemeUnlocks
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val owned = readOwnership(prefs.getString(accountKey, null))
-        val unlocked = campaigns(context).asSequence()
-            .filter { it.type.equals("theme", ignoreCase = true) && owned.has(it.rewardId) }
+        val deviceUnlocks = prefs.getStringSet(THEME_UNLOCKS, emptySet()).orEmpty().toSet()
+        // Campaign redemption is explicitly local to this installation. Keep a theme visible
+        // across launcher-account switches by recognizing claims saved under any profile key.
+        val allOwnership = prefs.all.asSequence()
+            .filter { (key, value) -> key.startsWith(OWNERSHIP_PREFIX) && value is String }
+            .map { (_, value) -> readOwnership(value as String) }
+            .toList()
+        val accountUnlocks = campaigns(context).asSequence()
+            .filter { campaign ->
+                campaign.type.equals("theme", ignoreCase = true) &&
+                    allOwnership.any { owned -> owned.has(campaign.rewardId) }
+            }
             .mapNotNull { it.cosmeticId?.takeIf(String::isNotBlank) }
             .toSet()
-        cachedThemeOwner = accountKey
+        val unlocked = deviceUnlocks + accountUnlocks
+        cachedThemeOwner = DEVICE_THEME_OWNER
         cachedThemeUnlocks = unlocked
         return unlocked
     }
@@ -203,8 +220,11 @@ object RedeemApi {
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(identity.lowercase(Locale.ROOT).toByteArray())
             .joinToString("") { "%02x".format(it) }
-        return "owned_$digest"
+        return OWNERSHIP_PREFIX + digest
     }
 
     private const val PREFS = "local_redeem_collection"
+    private const val THEME_UNLOCKS = "device_unlocked_theme_ids"
+    private const val OWNERSHIP_PREFIX = "owned_"
+    private const val DEVICE_THEME_OWNER = "device-theme-unlocks"
 }

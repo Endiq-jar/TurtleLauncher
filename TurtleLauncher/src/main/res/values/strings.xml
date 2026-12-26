@@ -1785,4 +1785,15 @@
     <string name="social_setting_saved">Saved.</string>
     <string name="social_redirect_hint">Must match, character for character, a redirect URI registered on the Discord application (Developer Portal → OAuth2 → Redirects). Leave blank to use the default.</string>
     <string name="social_scopes_hint">Space-separated OAuth2 scopes. Use only identify, guilds and relationships.read - bot, applications.* and webhook.incoming need a bot token and are dropped automatically. relationships.read also has to be granted to the application by Discord before the friends list can load. Leave blank to use the defaults.</string>
+    <string name="crash_upload_mclogs">Review and upload to mclo.gs</string>
+    <string name="crash_upload_review_title">Review log before upload</string>
+    <string name="crash_upload_review_message">This will publish the redacted crash log at a public URL. Review the exact text below before continuing.</string>
+    <string name="crash_upload_confirm">Upload publicly</string>
+    <string name="crash_upload_progress">Uploading crash log…</string>
+    <string name="crash_upload_failed">Could not upload log: %1$s</string>
+    <string name="crash_upload_success">Log uploaded. Anyone with this link can view it.</string>
+    <string name="crash_upload_copy_link">Copy link</string>
+    <string name="crash_upload_link_copied">mclo.gs link copied</string>
+    <string name="crash_upload_open_link">Open link</string>
+    <string name="crash_upload_empty">No crash log is available to upload.</string>
 </resources>

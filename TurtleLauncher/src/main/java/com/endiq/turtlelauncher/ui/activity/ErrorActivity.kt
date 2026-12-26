@@ -11,14 +11,20 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.PopupMenu
 import android.widget.Toast
-import androidx.core.content.ContextCompat
+import android.widget.ProgressDialog
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import com.endiq.turtlelauncher.InfoCenter
+import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.ActivityErrorBinding
 import com.endiq.turtlelauncher.feature.log.AiCrashAdvisor
 import com.endiq.turtlelauncher.feature.log.CrashAnalyzer
 import com.endiq.turtlelauncher.feature.log.GameLogcat
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.feature.log.MclogsUploader
+import com.endiq.turtlelauncher.feature.log.CrashLogPrivacy
 import com.endiq.turtlelauncher.feature.log.SelfHealingManager
 import com.endiq.turtlelauncher.launch.LaunchGame
 import com.endiq.turtlelauncher.feature.shizuku.ShizukuActions
@@ -38,6 +44,7 @@ class ErrorActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityErrorBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        LauncherThemeManager.applyToView(binding.root)
 
         val extras = intent.extras
         extras ?: run {
@@ -50,6 +57,7 @@ class ErrorActivity : BaseActivity() {
             startActivity(Intent(this@ErrorActivity, SplashActivity::class.java))
         }
         binding.shareLog.setOnClickListener { ZHTools.shareLogs(this) }
+        binding.uploadMclogs.setOnClickListener { showMclogsReview() }
         binding.toggleAdvancedLog.setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard?.setPrimaryClip(ClipData.newPlainText("crash_log", advancedLogContent))
@@ -135,6 +143,85 @@ class ErrorActivity : BaseActivity() {
     private fun setAdvancedLog(rawText: String) {
         advancedLogContent = rawText.ifBlank { "<no log available>" }
         binding.advancedLogText.text = advancedLogContent
+    }
+
+    /** Always show the exact sanitized public payload and ask for explicit consent first. */
+    private fun showMclogsReview() {
+        val reviewed = CrashLogPrivacy.redact(advancedLogContent)
+        if (reviewed.isBlank() || reviewed == "<no log available>") {
+            TurtleToast.make(this, R.string.crash_upload_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val density = resources.displayMetrics.density
+            setPadding((20 * density).toInt(), 0, (20 * density).toInt(), 0)
+            addView(TextView(context).apply {
+                setText(R.string.crash_upload_review_message)
+                setPadding(0, 0, 0, (10 * density).toInt())
+            })
+            addView(ScrollView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    (resources.displayMetrics.heightPixels * .48f).toInt().coerceAtLeast((180 * density).toInt()),
+                )
+                addView(TextView(context).apply {
+                    text = reviewed
+                    setTextIsSelectable(true)
+                    setTextSize(12f)
+                })
+            })
+        }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(R.string.crash_upload_review_title)
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.crash_upload_confirm) { _, _ -> uploadReviewedLog(reviewed) }
+            .show()
+    }
+
+    private fun uploadReviewedLog(reviewed: String) {
+        binding.uploadMclogs.isEnabled = false
+        val progress = ProgressDialog(this).apply {
+            setMessage(getString(R.string.crash_upload_progress))
+            setCancelable(false)
+            show()
+        }
+        TaskExecutors.getDefault().execute {
+            val result = runCatching {
+                when (val upload = MclogsUploader.upload(reviewed)) {
+                    is MclogsUploader.Result.Success -> upload.url
+                    is MclogsUploader.Result.Failure -> throw java.io.IOException(upload.message)
+                }
+            }
+            TaskExecutors.runInUIThread {
+                progress.dismiss()
+                if (isFinishing || isDestroyed) return@runInUIThread
+                binding.uploadMclogs.isEnabled = true
+                result.onSuccess { url ->
+                    androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.crash_upload_success)
+                        .setMessage(url)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setNeutralButton(R.string.crash_upload_open_link) { _, _ ->
+                            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        }
+                        .setPositiveButton(R.string.crash_upload_copy_link) { _, _ ->
+                            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
+                                ClipData.newPlainText("mclo.gs log", url),
+                            )
+                            TurtleToast.make(this, R.string.crash_upload_link_copied, Toast.LENGTH_SHORT).show()
+                        }
+                        .show()
+                }.onFailure { error ->
+                    TurtleToast.make(
+                        this,
+                        getString(R.string.crash_upload_failed, error.localizedMessage ?: "network error"),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
     }
 
     /**
@@ -324,7 +411,6 @@ class ErrorActivity : BaseActivity() {
 
         binding.apply {
             this.errorTitle.text = InfoCenter.replaceName(context, R.string.error_fatal)
-            this.background.setBackgroundColor(ContextCompat.getColor(context, R.color.background_app_error))
         }
 
         // Prefer the on-disk crash report (it has device/version info too); fall back to the raw stack trace.
@@ -358,7 +444,6 @@ class ErrorActivity : BaseActivity() {
             this.errorTip.visibility = View.VISIBLE
             this.errorNoScreenshot.visibility = View.VISIBLE
 
-            this.background.setBackgroundColor(ContextCompat.getColor(context, R.color.turtle_surface))
         }
 
         showFixTips(diagnosis)

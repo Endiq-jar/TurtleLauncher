@@ -5,7 +5,7 @@
     android:id="@+id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/turtle_surface"
+    android:background="@android:color/transparent"
     android:padding="@dimen/_16sdp">
 
     <TextView
@@ -296,6 +296,19 @@
             android:textAllCaps="false"
             android:textSize="@dimen/_12ssp"
             android:text="@string/main_share_logs"/>
+
+        <com.endiq.turtlelauncher.ui.view.AnimButton
+            android:id="@+id/upload_mclogs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="0dp"
+            android:paddingVertical="@dimen/_12sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="@drawable/background_pill_outline"
+            android:textColor="#F5F7FA"
+            android:textAllCaps="false"
+            android:textSize="@dimen/_12ssp"
+            android:text="@string/crash_upload_mclogs"/>
 
         <LinearLayout
             android:layout_width="match_parent"

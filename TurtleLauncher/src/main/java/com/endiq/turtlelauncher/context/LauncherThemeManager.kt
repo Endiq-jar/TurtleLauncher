@@ -142,6 +142,9 @@ object LauncherThemeManager {
         }
         findOptionalView(view, "sidebar_panel")?.background = surfaceDrawable(preset, density, 0.90f, view.context)
         findOptionalView(view, "top_layout")?.background = surfaceDrawable(preset, density, 0.90f, view.context)
+        // Crash diagnostics are a first-class launcher destination too: keep the selected full-
+        // screen wallpaper visible and use a theme-aware translucent surface for the log card.
+        findOptionalView(view, "crash_card")?.background = surfaceDrawable(preset, density, 0.90f, view.context)
         (findOptionalView(view, "app_title_text") as? TextView)?.setTextColor(preset.textPrimary)
         listOf("download_button", "setting_button").forEach { name ->
             (findOptionalView(view, name) as? ImageView)?.imageTintList = ColorStateList.valueOf(preset.accent)

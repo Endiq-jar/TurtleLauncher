@@ -16,6 +16,7 @@ class LegacyMinecraftCompatTest {
 
     @Test
     fun `resolveRequiredJava maps legacy and modern Minecraft versions accurately`() {
+        assertEquals(25, LaunchArgs.resolveRequiredJava("26.4", 21))
         assertEquals(25, LaunchArgs.resolveRequiredJava("26.3", 21))
         assertEquals(25, LaunchArgs.resolveRequiredJava("26.2", 21))
         assertEquals(21, LaunchArgs.resolveRequiredJava("1.21.11", 21))

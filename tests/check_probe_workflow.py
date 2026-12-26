@@ -26,6 +26,8 @@ workflow_required = (
     "name: android-probe-screenshots",
     "path: probe-screenshots/",
     "if: always()",
+    '>> /tmp/android-probe-logcat.txt 2>&1',
+    'elif [ ! -s /tmp/android-probe-logcat.txt ]; then',
 )
 for marker in workflow_required:
     assert marker in workflow, f"Android app workflow is missing: {marker}"

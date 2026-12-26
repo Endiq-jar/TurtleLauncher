@@ -118,8 +118,8 @@ jobs:
         run: |
           DEVICE="$(adb devices | awk '/^emulator-[0-9]+[[:space:]]+device$/ { print $1; exit }')"
           if [ -n "$DEVICE" ]; then
-            timeout 20s adb -s "$DEVICE" logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true
-          else
+            timeout 20s adb -s "$DEVICE" logcat -d -v threadtime >> /tmp/android-probe-logcat.txt 2>&1 || true
+          elif [ ! -s /tmp/android-probe-logcat.txt ]; then
             echo "No booted emulator was available to collect logcat." > /tmp/android-probe-logcat.txt
           fi
 

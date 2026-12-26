@@ -13,6 +13,7 @@ assert "new HomeVersionDropdown(this, this::refreshCurrentVersion).show(binding.
 assert "VersionsListFragment.class" not in main_menu
 assert "VersionsManager.getVersions().filter { it.isValid() }" in picker
 assert "VersionsManager.saveCurrentVersion(version.getVersionName())" in picker
+assert "onVersionSelected: Runnable" in picker and "onVersionSelected.run()" in picker
 assert "VersionSelectorFragment::class.java" in picker
 assert "@+id/install_new_version" in popup
 assert "@+id/installed_versions" in popup

@@ -20,7 +20,7 @@ import kotlin.math.min
 /** Compact home-screen picker for selecting an installed game version or starting an install. */
 class HomeVersionDropdown(
     private val parentFragment: FragmentWithAnim,
-    private val onVersionSelected: () -> Unit
+    private val onVersionSelected: Runnable
 ) {
     fun show(anchor: View) {
         if (!parentFragment.isAdded || parentFragment.activity == null) return
@@ -57,7 +57,7 @@ class HomeVersionDropdown(
                 item.homeVersionItem.setOnClickListener {
                     if (!version.isValid() || !parentFragment.isAdded) return@setOnClickListener
                     VersionsManager.saveCurrentVersion(version.getVersionName())
-                    onVersionSelected()
+                    onVersionSelected.run()
                     popup.dismiss()
                 }
                 binding.installedVersions.addView(item.root)

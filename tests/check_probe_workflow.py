@@ -68,6 +68,8 @@ for marker in ("wait_for_launcher()", "MissingStorageActivity", "LauncherActivit
 tap_resource = screenshot_script.split("def tap_resource(", 1)[1].split("\ndef ", 1)[0]
 assert "width, height = screen_size()" in tap_resource, "Tap coordinates must follow live display rotation"
 assert "WIDTH" not in tap_resource and "HEIGHT" not in tap_resource, "Tap/swipe coordinates cannot use stale display dimensions"
+assert "attempt dimensions/bounds={attempts}" in tap_resource, "Failed taps must report display and node geometry"
+assert "-?\\d+" in screenshot_script, "Hierarchy bounds must support negative coordinates"
 main_screenshot_flow = screenshot_script.split("def main() -> None:", 1)[1]
 assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.index("capture_sidebar_pages()")
 for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):

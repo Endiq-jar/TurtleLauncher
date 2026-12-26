@@ -98,7 +98,7 @@ def find_node(resource_id: str) -> tuple[dict[str, str], tuple[int, int, int, in
     for node in hierarchy().iter("node"):
         full_id = node.attrib.get("resource-id", "")
         if full_id.endswith(f"/id/{resource_id}"):
-            match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.attrib.get("bounds", ""))
+            match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.attrib.get("bounds", ""))
             bounds = tuple(map(int, match.groups())) if match else None
             return node.attrib, bounds
     return None
@@ -110,20 +110,27 @@ def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
 
 
 def tap_resource(resource_id: str, *, scroll_x: float) -> None:
+    attempts: list[str] = []
     for attempt in range(8):
         # The app can rotate after startup. Hierarchy coordinates and input coordinates must
         # use the same live framebuffer dimensions, not dimensions captured before rotation.
         width, height = screen_size()
-        bounds = find_bounds(resource_id)
+        node = find_node(resource_id)
+        bounds = node[1] if node else None
+        attempts.append(f"{width}x{height} bounds={node[0].get('bounds') if node else None}")
         if bounds:
             left, top, right, bottom = bounds
-            x, y = (left + right) // 2, (top + bottom) // 2
-            if 0 <= x < width and 0 <= y < height and right > left and bottom > top:
+            raw_top = top
+            # Tap the visible intersection when a card is partially clipped by a rotated pane.
+            left, top = max(0, left), max(0, top)
+            right, bottom = min(width, right), min(height, bottom)
+            if right > left and bottom > top:
+                x, y = (left + right) // 2, (top + bottom) // 2
                 adb("shell", "input", "tap", str(x), str(y))
                 time.sleep(1.4)
                 return
             # A row below the viewport becomes visible after scrolling content upward.
-            direction = "down" if top < 0 else "up"
+            direction = "down" if raw_top < 0 else "up"
         else:
             direction = "up"
         x = max(1, min(width - 2, int(width * scroll_x)))
@@ -133,13 +140,13 @@ def tap_resource(resource_id: str, *, scroll_x: float) -> None:
             adb("shell", "input", "swipe", str(x), str(int(height * .30)), str(x), str(int(height * .78)), "450")
         time.sleep(.5)
     visible = [
-        f"{node.attrib.get('resource-id', '')}:{node.attrib.get('text', '')[:48]}"
+        f"{node.attrib.get('resource-id', '')}:{node.attrib.get('text', '')[:48]}:{node.attrib.get('bounds', '')}"
         for node in hierarchy().iter("node")
         if node.attrib.get("resource-id")
     ]
     raise RuntimeError(
         f"Could not find a visible, tappable view with id {resource_id}; "
-        f"visible resource nodes={visible[:100]}"
+        f"attempt dimensions/bounds={attempts}; visible resource nodes={visible[:100]}"
     )
 
 

@@ -16,6 +16,9 @@ fi
 trap 'if [[ $? -ne 0 ]]; then timeout 20s adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true; fi' EXIT
 
 adb install -r "$APK"
+# The launcher requests Android 13+ notification permission during home startup. Grant it on the
+# disposable emulator first so the system permission sheet does not block screenshot navigation.
+adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
 adb logcat -c
 adb shell am force-stop "$APP_ID" || true
 START_RESULT="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.ui.activity.SplashActivity" 2>&1)"

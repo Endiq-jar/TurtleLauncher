@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -56,12 +57,16 @@ def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 
 
 def screen_size() -> tuple[int, int]:
+    # `wm size` reports the physical portrait dimensions even when the launcher has
+    # requested landscape. Read the actual rotated framebuffer dimensions instead.
+    result = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True)
+    if result.returncode == 0 and result.stdout[:8] == b"\x89PNG\r\n\x1a\n" and len(result.stdout) >= 24:
+        return struct.unpack(">II", result.stdout[16:24])
     output = adb("shell", "wm", "size").stdout
     matches = re.findall(r"(\d+)x(\d+)", output)
     if not matches:
         raise RuntimeError(f"Could not determine emulator size: {output}")
     return tuple(map(int, matches[-1]))
-
 
 WIDTH, HEIGHT = screen_size()
 

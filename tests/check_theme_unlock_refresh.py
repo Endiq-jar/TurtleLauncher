@@ -19,10 +19,12 @@ assert "pickerValues.toList() == lastThemePickerValues" in settings
 picker = (MAIN / "java/com/endiq/turtlelauncher/ui/fragment/settings/wrapper/ListSettingsWrapper.kt").read_text()
 assert "LauncherThemeManager.applyPaletteToDialog(content)" in picker
 assert "checkMarkTintList = android.content.res.ColorStateList.valueOf(colors.primary)" in picker
-assert "cachedThemeUnlocks = emptySet()" in api
+assert "cachedThemeUnlocks" not in api and "cachedThemeOwner" not in api, \
+    "theme unlock reads must not retain a stale pre-redemption cache"
 assert "device_unlocked_theme_ids" in api and "putStringSet(THEME_UNLOCKS" in api
+assert "lowercase(Locale.ROOT) in unlockedThemes(context)" in api
 assert "key.startsWith(OWNERSHIP_PREFIX)" in api, "theme claims should remain visible across account switches"
-assert "DEVICE_THEME_OWNER" in api
+assert "prefs.getStringSet(THEME_UNLOCKS, emptySet())" in api
 assert "RedeemApi.ownsTheme(context, preset.key)" in manager
 assert "redeem_theme_unlocked" in redeem_screen
 

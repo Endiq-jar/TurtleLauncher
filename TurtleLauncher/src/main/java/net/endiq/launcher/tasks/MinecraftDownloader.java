@@ -409,7 +409,15 @@ public class MinecraftDownloader {
             boolean skipIfFailed = true;
             if(dependentLibrary.name.startsWith("net.java.dev.jna:jna:")) {
                 skipIfFailed = false;
-                scheduleNativeLibraryDownload(dependentLibrary);
+                if (dependentLibrary.name.toLowerCase(java.util.Locale.ROOT).contains("-mojang")) {
+                    // Mojang's -mojang JNA builds publish a JAR but no companion Android AAR.
+                    // The app already bundles libjnidispatch.so for each Android ABI, and
+                    // JREUtils points JNA at that native library directory. Do not synthesize
+                    // the nonexistent ...-mojang.aar URL (which returns HTTP 404).
+                    Logging.i("NewMCDownloader", "Using bundled Android JNA native for " + dependentLibrary.name);
+                } else {
+                    scheduleNativeLibraryDownload(dependentLibrary);
+                }
             }
 
             String libArtifactPath = Tools.artifactToPath(dependentLibrary);

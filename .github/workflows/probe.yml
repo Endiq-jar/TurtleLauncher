@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   probe:
-    name: Build, unit test, and launch on Android emulator
+    name: Build, unit test, and probe Android emulator
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -101,7 +101,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Boot emulator, probe launcher UI, install latest Minecraft, and launch it
+      - name: Boot emulator, probe launcher UI, and capture screenshots
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

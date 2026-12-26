@@ -78,4 +78,6 @@ assert main_screenshot_flow.index('capture("home")') < main_screenshot_flow.inde
 for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):
     assert excluded_flow not in screenshot_script, f"Unsafe external/action flow was added to screenshot navigation: {excluded_flow}"
 assert "external/action flows" in screenshot_docs
-print("Probe workflow builds, tests, launches, and captures primary sidebar and settings screens on Android.")
+assert "run_latest_minecraft.py" not in probe_script
+assert "no game was installed or launched" in probe_script
+print("Probe workflow builds and captures primary sidebar and settings screens on Android without installing or launching a game.")

@@ -10,7 +10,8 @@ Home, Versions, Downloads, Library, Friends, Tools, Settings, and About. It also
 screen listed on the Settings hub: Launcher, Account, Shizuku, Discord, Video, Game, Java,
 HUD, Controls, Mouse & Keyboard, Optimization, Phone, Accessibility, Recording, Emotes,
 Experimental, and Settings About. The probe also captures the home screen's Minecraft-version
-picker dropdown, including its install action and installed-version entries.
+picker dropdown, including its install action and installed-version entries, but does not install
+Minecraft or press Play.
 
 This is a screen-coverage smoke test, not an exhaustive traversal of every dialog or state.
 On a clean emulator, the probe creates only the app-scoped external-files root. If SplashActivity

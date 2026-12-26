@@ -68,6 +68,10 @@ if ! adb shell pidof "$APP_ID:launcher" >/dev/null; then
 fi
 if [[ "$SCREEN_CAPTURE_STATUS" -ne 0 ]]; then
   echo "Screenshot navigation failed with status $SCREEN_CAPTURE_STATUS; see the navigation-result artifact." >&2
+  if [[ -s "$SCREENSHOT_DIR/navigation-result.txt" ]]; then
+    printf '%s\\n' "$(tail -n 10 "$SCREENSHOT_DIR/navigation-result.txt" | tr '\\n' ' ')" >&2
+    echo "::error title=Screenshot navigation details::$(tail -n 10 "$SCREENSHOT_DIR/navigation-result.txt" | tr '\\n' ' ')"
+  fi
   exit "$SCREEN_CAPTURE_STATUS"
 fi
 

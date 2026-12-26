@@ -22,6 +22,8 @@ adb shell mkdir -p "/sdcard/Android/data/$APP_ID/files"
 # The launcher requests Android 13+ notification permission during home startup. Grant it on the
 # disposable emulator first so the system permission sheet does not block screenshot navigation.
 adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
+# Mark the one-time Android immersive-mode education as acknowledged so it cannot cover Home.
+adb shell settings put secure immersive_mode_confirmations confirmed || true
 adb logcat -c
 adb shell am force-stop "$APP_ID" || true
 START_RESULT="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.ui.activity.SplashActivity" 2>&1)"

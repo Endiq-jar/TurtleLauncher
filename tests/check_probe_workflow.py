@@ -35,6 +35,7 @@ for marker in workflow_required:
 probe_required = (
     "adb install -r",
     'android.permission.POST_NOTIFICATIONS',
+    'settings put secure immersive_mode_confirmations confirmed',
     'mkdir -p "/sdcard/Android/data/$APP_ID/files"',
     'navigation-result.txt',
     '::error title=Screenshot navigation details::',

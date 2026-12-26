@@ -18,7 +18,6 @@ OUTPUT.mkdir(parents=True, exist_ok=True)
 # Full app destinations accessible from LauncherActivity's persistent sidebar.
 SIDEBAR_SCREENS = (
     ("home", "sidebar_home_button"),
-    ("versions", "sidebar_versions_button"),
     ("downloads", "sidebar_downloads_button"),
     ("library", "sidebar_library_button"),
     ("friends", "sidebar_friends_button"),

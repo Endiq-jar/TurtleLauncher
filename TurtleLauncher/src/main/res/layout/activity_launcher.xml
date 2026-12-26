@@ -107,31 +107,6 @@
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
 
-                <!-- Versions -->
-                <LinearLayout
-                    android:id="@+id/sidebar_versions_button"
-                    android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:layout_marginBottom="2dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="@dimen/space_s"
-                    android:background="@drawable/background_sidebar_item"
-                    android:clickable="true"
-                    android:focusable="true">
-                    <com.endiq.turtlelauncher.ui.view.AnimatedIconView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_minecraft"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:text="@string/main_nav_versions"
-                        android:textSize="13sp"
-                        android:textColor="@color/selector_sidebar_content"/>
-                </LinearLayout>
-
                 <!-- Downloads -->
                 <LinearLayout
                     android:id="@+id/sidebar_downloads_button"

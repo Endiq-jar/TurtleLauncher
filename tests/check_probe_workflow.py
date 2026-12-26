@@ -52,7 +52,7 @@ assert probe_script.index("capture_ui_screens.py") < probe_script.index('CRASH_L
 assert "SCREEN_CAPTURE_STATUS" in probe_script
 
 screenshot_screens = (
-    "sidebar_home_button", "sidebar_versions_button", "sidebar_downloads_button",
+    "sidebar_home_button", "sidebar_downloads_button",
     "sidebar_library_button", "sidebar_friends_button", "sidebar_tools_button",
     "sidebar_settings_button", "sidebar_about_button", "launcher_settings_row",
     "account_settings_row", "shizuku_settings_row", "discord_settings_row",

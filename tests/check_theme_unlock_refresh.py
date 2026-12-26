@@ -37,7 +37,7 @@ assert reward_themes == {item.text for item in values.findall("item")[4:]}
 
 # Theme palettes now use separate Minecraft-style scene images instead of canvas-drawn motifs.
 assert "softenTone(rawAccent" in manager and "softenTone(rawHighlight" in manager
-assert "#D5DBE0" in manager and "#AEB8C1" in manager
+assert "#E1E7E2" in manager and "#B0BBB3" in manager
 assert 'getIdentifier(imageName, "drawable", view.context.packageName)' in manager
 for key in reward_themes:
     assert (MAIN / "res/drawable-nodpi" / f"theme_bg_{key}.webp").is_file(), key

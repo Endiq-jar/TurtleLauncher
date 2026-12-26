@@ -656,7 +656,7 @@ public class LauncherActivity extends BaseActivity {
     }
 
     /**
-     * Persistent left sidebar (Home/Versions/Downloads/Library/Friends/Tools/Settings/About/Help).
+     * Persistent left sidebar (Home/Downloads/Library/Friends/Tools/Settings/About/Help).
      * Each row swaps the content fragment the same way the existing top-bar/quick-action
      * buttons already do; {@link #syncSidebarSelection()} keeps the highlighted row in sync
      * with whatever fragment is actually showing, including navigation triggered from inside
@@ -665,15 +665,6 @@ public class LauncherActivity extends BaseActivity {
     private void setupSidebarNav() {
         binding.sidebarHomeButton.setSelected(true);
         binding.sidebarHomeButton.setOnClickListener(v -> Tools.backToMainMenu(this));
-
-        binding.sidebarVersionsButton.setOnClickListener(v -> {
-            Fragment fragment = getCurrentFragment();
-            if (fragment != null) {
-                ZHTools.swapFragmentWithAnim(fragment,
-                        com.endiq.turtlelauncher.ui.fragment.VersionsListFragment.class,
-                        com.endiq.turtlelauncher.ui.fragment.VersionsListFragment.TAG, null);
-            }
-        });
 
         binding.sidebarDownloadsButton.setOnClickListener(v -> {
             Fragment fragment = getCurrentFragment();
@@ -781,7 +772,7 @@ public class LauncherActivity extends BaseActivity {
     private void syncSidebarSelection() {
         Fragment current = getCurrentFragment();
         View[] rows = new View[]{
-                binding.sidebarHomeButton, binding.sidebarVersionsButton, binding.sidebarDownloadsButton,
+                binding.sidebarHomeButton, binding.sidebarDownloadsButton,
                 binding.sidebarLibraryButton, binding.sidebarFriendsButton, binding.sidebarToolsButton,
                 binding.sidebarSettingsButton, binding.sidebarAboutButton, binding.sidebarHelpButton
         };
@@ -789,8 +780,6 @@ public class LauncherActivity extends BaseActivity {
 
         if (current instanceof MainMenuFragment) {
             binding.sidebarHomeButton.setSelected(true);
-        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.VersionsListFragment) {
-            binding.sidebarVersionsButton.setSelected(true);
         } else if (current instanceof DownloadFragment || current instanceof DownloadModFragment) {
             binding.sidebarDownloadsButton.setSelected(true);
         } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.FilesFragment) {

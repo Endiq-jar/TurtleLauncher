@@ -44,7 +44,8 @@ assert 'https://www.google.com/generate_204' in trusted_time
 assert 'https://www.cloudflare.com/cdn-cgi/trace' in trusted_time
 assert "FORCE_NETWORK" in trusted_time and "MAX_SOURCE_SKEW_SECONDS" in trusted_time
 assert "getSharedPreferences(PREFS" in api and "commit()" in api
-assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in capes
+assert "RedeemApi.collection(context.applicationContext, selectedAccount)" in capes
+assert 'it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId' in capes
 assert "REDEEM_API_BASE_URL" not in api and "OkHttpClient" not in api
 
 catalog_path = MAIN / "assets/redeem_campaigns.json"

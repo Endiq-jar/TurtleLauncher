@@ -156,7 +156,7 @@ object LauncherThemeManager {
             (findOptionalView(view, name) as? ImageView)?.imageTintList = ColorStateList.valueOf(preset.accent)
         }
         listOf(
-            "sidebar_home_button", "sidebar_versions_button", "sidebar_downloads_button",
+            "sidebar_home_button", "sidebar_downloads_button",
             "sidebar_library_button", "sidebar_friends_button", "sidebar_tools_button",
             "sidebar_run_jar_button", "sidebar_import_modpack_button",
             "sidebar_share_logs_button", "sidebar_settings_button",

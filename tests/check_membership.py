@@ -46,7 +46,8 @@ for name in base_capes:
     assert struct.unpack(">II", cape_data[name][16:24]) == (64, 32), name
 assert "SkinCapeHistoryStore.recordApplied" in capes
 assert not plans_path.exists(), "capes must no longer be sold or unlocked through a tier picker"
-assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in capes
+assert "RedeemApi.collection(context.applicationContext, selectedAccount)" in capes
+assert 'it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId' in capes
 assert "it.unlockCosmeticId in ownedCosmeticIds" in capes
 assert "MembershipCapeDialog(" in (main / "java/com/endiq/turtlelauncher/ui/fragment/settings/SettingsFragment.kt").read_text()
 new_cape_ids = (

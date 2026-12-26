@@ -57,12 +57,13 @@ for code, cape_ids in CODE_CAPES.items():
         assert f'unlockCosmeticId = "{reward["cosmeticId"]}"' in registry_entry
         asset_name = formal_names.get(cape_id, cape_id) + ".png"
         data = cape_data[asset_name]
-        assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid cape PNG: {texture}"
-        assert struct.unpack(">II", data[16:24]) == (64, 32), texture.name
+        assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid cape PNG: {asset_name}"
+        assert struct.unpack(">II", data[16:24]) == (64, 32), asset_name
 
 assert len(all_capes) == 19
 assert "BundledCapeGallery" not in regular_picker, "new textures must not be freely selectable before redeeming"
 assert "MembershipCapes.available(ownedCosmeticIds)" in member_picker
-assert "RedeemApi.ownsCosmetic(context.applicationContext, cape.unlockCosmeticId)" in registry
+assert "RedeemApi.collection(context.applicationContext, selectedAccount)" in registry
+assert 'it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId' in registry
 assert "BundledCosmeticAssets.open(context, cape.assetPath)" in registry
 print("All 19 supplied capes use their existing cape campaigns; added theme campaigns do not change cape gating.")

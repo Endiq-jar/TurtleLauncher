@@ -69,8 +69,9 @@ fi
 if [[ "$SCREEN_CAPTURE_STATUS" -ne 0 ]]; then
   echo "Screenshot navigation failed with status $SCREEN_CAPTURE_STATUS; see the navigation-result artifact." >&2
   if [[ -s "$SCREENSHOT_DIR/navigation-result.txt" ]]; then
-    printf '%s\\n' "$(tail -n 10 "$SCREENSHOT_DIR/navigation-result.txt" | tr '\\n' ' ')" >&2
-    echo "::error title=Screenshot navigation details::$(tail -n 10 "$SCREENSHOT_DIR/navigation-result.txt" | tr '\\n' ' ')"
+    FAILURE_DETAILS="$(tail -n 10 "$SCREENSHOT_DIR/navigation-result.txt" | tr '\n' ' ')"
+    printf '%s\n' "$FAILURE_DETAILS" >&2
+    echo "::error title=Screenshot navigation details::$FAILURE_DETAILS"
   fi
   exit "$SCREEN_CAPTURE_STATUS"
 fi

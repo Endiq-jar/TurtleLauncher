@@ -36,6 +36,8 @@ probe_required = (
     "adb install -r",
     'android.permission.POST_NOTIFICATIONS',
     'mkdir -p "/sdcard/Android/data/$APP_ID/files"',
+    'navigation-result.txt',
+    '::error title=Screenshot navigation details::',
     "com.endiq.turtlelauncher.ui.activity.SplashActivity",
     'pidof "$APP_ID:launcher"',
     "FATAL EXCEPTION",

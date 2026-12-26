@@ -1,0 +1,54 @@
+name: Save Probe Screenshots to Branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Android App Probe run ID containing the screenshots artifact
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  save-screenshots:
+    name: Download and commit launcher screenshots
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ensure this session's branch is selected
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_NAME" != "arena/db46a96e-turtlelauncher" ]]; then
+            echo "Refusing to write screenshots outside arena/db46a96e-turtlelauncher (got $GITHUB_REF_NAME)." >&2
+            exit 1
+          fi
+
+      - name: Check out the current branch
+        uses: actions/checkout@v5
+
+      - name: Download screenshots from the Android probe run
+        uses: actions/download-artifact@v6
+        with:
+          name: android-probe-screenshots
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: screenshots
+
+      - name: Verify and commit screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          count="$(find screenshots -type f -name '*.png' | wc -l)"
+          if [[ "$count" -lt 1 ]]; then
+            echo "The downloaded probe artifact contains no PNG screenshots." >&2
+            exit 1
+          fi
+          echo "Committing $count launcher screenshots to screenshots/."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/
+          git commit -m "Add launcher screenshots from Android probe"
+          git push origin arena/db46a96e-turtlelauncher

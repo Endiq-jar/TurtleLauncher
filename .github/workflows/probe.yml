@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-app-probe-${{ github.ref }}
@@ -131,6 +131,28 @@ jobs:
           path: probe-screenshots/
           if-no-files-found: warn
           retention-days: 14
+
+      # Keep a browseable, versioned copy on this session branch as well as the short-lived
+      # Actions artifact. The marker prevents the screenshot commit from starting an endless
+      # screenshot-commit loop on the next push. Scope writes to the active Arena branch only.
+      - name: Commit launcher screenshots to the session branch
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/arena/db46a96e-turtlelauncher' && !contains(github.event.head_commit.message, '[screenshots]') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          count="$(find probe-screenshots -type f -name '*.png' | wc -l)"
+          if [[ "$count" -lt 1 ]]; then
+            echo "No emulator screenshots were captured; refusing an empty screenshots commit." >&2
+            exit 1
+          fi
+          mkdir -p screenshots
+          cp probe-screenshots/*.png screenshots/
+          cp probe-screenshots/navigation-result.txt screenshots/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/
+          git commit -m "Add launcher screenshots [screenshots]"
+          git push origin arena/db46a96e-turtlelauncher
 
       - name: Upload emulator crash log on failure
         if: failure()

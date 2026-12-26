@@ -85,7 +85,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_home_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -111,7 +111,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_downloads_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -137,7 +137,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_library_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -163,7 +163,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_friends_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -189,7 +189,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_tools_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -215,7 +215,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_run_jar_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -233,7 +233,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_install_jar_file"
-                        android:textSize="13sp"
+                        android:textSize="11sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
 
@@ -241,7 +244,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_import_modpack_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -259,7 +262,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_modpack_import"
-                        android:textSize="13sp"
+                        android:textSize="11sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
 
@@ -267,7 +273,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_share_logs_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -285,7 +291,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:text="@string/main_share_logs"
-                        android:textSize="13sp"
+                        android:textSize="11sp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false"
                         android:textColor="@color/selector_sidebar_content"/>
                 </LinearLayout>
 
@@ -300,7 +309,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_settings_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -326,7 +335,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_about_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
@@ -352,7 +361,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_help_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:paddingHorizontal="@dimen/space_s"

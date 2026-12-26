@@ -46,7 +46,7 @@
             <LinearLayout
                 android:id="@+id/top_bar_account_chip"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -479,6 +479,7 @@
                             android:id="@+id/terracotta_button"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_weight="1"
                             android:layout_marginEnd="@dimen/space_s"
                             android:orientation="vertical"

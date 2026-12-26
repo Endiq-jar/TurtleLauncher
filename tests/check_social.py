@@ -286,8 +286,12 @@ if "lastHostCodeDialogCode" not in lan_fragment_text:
     errors.append("TerracottaFragment.kt: show the code if it arrives after the initial HostOK state")
 if "showHostCodeMissingDialog()" not in lan_fragment_text or "exportLogs()" not in lan_fragment_text:
     errors.append("TerracottaFragment.kt: explain and export diagnostics when host-ok has no invite code")
-if 'obj.get("room")' not in lan_state_text or 'obj.get("code")' not in lan_state_text:
-    errors.append("TerracottaState.java: accept both room and code fields for host invite codes")
+if "readHostCode(obj)" not in lan_state_text or '"room", "code", "room_code", "invite_code"' not in lan_state_text:
+    errors.append("TerracottaState.java: accept room/code aliases for host invite codes")
+if "TerracottaState.shouldPublish(current, next)" not in (java / "feature/terracotta/Terracotta.java").read_text():
+    errors.append("Terracotta polling must publish same-index HostOK payload updates")
+if "deserializeOptionalProfiles(obj, context)" not in lan_state_text:
+    errors.append("TerracottaState.java: optional profile metadata must not discard a valid host code")
 for resource in ("terracotta_host_code_share_message", "terracotta_host_code_missing_message"):
     if f'name="{resource}"' not in (res / "values/strings.xml").read_text():
         errors.append(f"strings.xml: missing Friends/LAN host-code message {resource}")

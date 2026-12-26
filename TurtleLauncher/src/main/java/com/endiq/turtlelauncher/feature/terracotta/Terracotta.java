@@ -154,11 +154,13 @@ public class Terracotta {
             if (initialized && (!LISTENERS.isEmpty() || mode != null)) {
                 try {
                     TerracottaState.Ready current = STATE.get();
-                    int index = current == null ? -1 : current.getIndex();
                     String stateJson = TerracottaAndroidAPI.getState();
                     TerracottaState.Ready next = TerracottaState.parse(stateJson);
                     consecutiveFailures = 0;
-                    if (next.getIndex() > index && STATE.compareAndSet(current, next)) {
+                    // A newer Terracotta snapshot can carry its first usable host invite code
+                    // without advancing the event index. Do not leave the UI stuck on the
+                    // earlier blank HostOK snapshot: publish meaningful same-index changes too.
+                    if (TerracottaState.shouldPublish(current, next) && STATE.compareAndSet(current, next)) {
                         // Keep the VPN foreground notification in sync with the connection
                         // state - Zalith Launcher 2's notificationJob does the same via its
                         // EventViewModel (Event.Terracotta.VPNUpdateState).

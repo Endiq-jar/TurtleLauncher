@@ -1,2 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android"><item android:state_pressed="true"><shape android:shape="rectangle"><solid android:color="@color/miuix_tertiary_container"/><corners android:radius="8dp"/></shape></item><item><shape android:shape="rectangle"><solid android:color="@color/turtle_surface_variant"/><corners android:radius="8dp"/></shape></item></selector>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"><shape android:shape="rectangle"><solid android:color="@color/miuix_tertiary_container"/><corners android:radius="6dp"/></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="@color/turtle_surface_variant"/><corners android:radius="6dp"/></shape></item>
+</selector>

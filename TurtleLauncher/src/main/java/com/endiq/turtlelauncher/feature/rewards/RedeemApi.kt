@@ -27,9 +27,23 @@ object RedeemApi {
         val acquiredAt: String,
     )
 
-    data class RedeemResult(val reward: Reward, val message: String)
+    data class RedeemResult(val reward: Reward, val bonusRewards: List<Reward>, val message: String)
 
     class RedeemException(val code: String, message: String) : IOException(message)
+
+    private data class BonusReward(
+        val rewardId: String,
+        val name: String,
+        val rarity: String,
+        val type: String,
+        val artId: String,
+        val cosmeticId: String?,
+    ) {
+        fun toReward(acquiredAt: String) = Reward(
+            id = rewardId, name = name, rarity = rarity, type = type,
+            artId = artId, cosmeticId = cosmeticId, acquiredAt = acquiredAt,
+        )
+    }
 
     private data class Campaign(
         val id: String,
@@ -40,6 +54,7 @@ object RedeemApi {
         val type: String,
         val artId: String,
         val cosmeticId: String?,
+        val bonusReward: BonusReward?,
         val startDate: String?,
         val endDate: String?,
         val timezone: String,
@@ -97,19 +112,30 @@ object RedeemApi {
         }
         val acquiredAt = trustedNow.toString()
         owned.addProperty(campaign.rewardId, acquiredAt)
+        campaign.bonusReward?.let { bonus ->
+            if (!owned.has(bonus.rewardId)) owned.addProperty(bonus.rewardId, acquiredAt)
+        }
         val edit = prefs.edit().putString(accountKey, owned.toString())
-        if (campaign.type.equals("theme", ignoreCase = true)) {
-            campaign.cosmeticId?.takeIf(String::isNotBlank)?.let { themeId ->
-                val unlockedOnDevice = prefs.getStringSet(THEME_UNLOCKS, emptySet()).orEmpty()
-                    .mapTo(mutableSetOf()) { it.trim().lowercase(Locale.ROOT) }
-                unlockedOnDevice.add(themeId.trim().lowercase(Locale.ROOT))
-                edit.putStringSet(THEME_UNLOCKS, unlockedOnDevice)
-            }
+        val themeIds = listOfNotNull(
+            campaign.cosmeticId.takeIf { campaign.type.equals("theme", ignoreCase = true) },
+            campaign.bonusReward?.takeIf { it.type.equals("theme", ignoreCase = true) }?.cosmeticId,
+        ).filter(String::isNotBlank)
+        if (themeIds.isNotEmpty()) {
+            val unlockedOnDevice = prefs.getStringSet(THEME_UNLOCKS, emptySet()).orEmpty()
+                .mapTo(mutableSetOf()) { it.trim().lowercase(Locale.ROOT) }
+            themeIds.mapTo(unlockedOnDevice) { it.trim().lowercase(Locale.ROOT) }
+            edit.putStringSet(THEME_UNLOCKS, unlockedOnDevice)
         }
         if (!edit.commit()) {
             throw RedeemException("SAVE_FAILED", "Could not save this reward on this device.")
         }
-        return RedeemResult(campaign.toReward(acquiredAt), "${campaign.name} unlocked on this device.")
+        val bonusRewards = campaign.bonusReward?.let { listOf(it.toReward(acquiredAt)) }.orEmpty()
+        val unlockedNames = listOf(campaign.name) + bonusRewards.map { it.name }
+        return RedeemResult(
+            reward = campaign.toReward(acquiredAt),
+            bonusRewards = bonusRewards,
+            message = "${unlockedNames.joinToString(" + ")} unlocked on this device.",
+        )
     }
 
     /** Theme IDs claimed on this installation, including claims made under another account. */
@@ -125,13 +151,18 @@ object RedeemApi {
             .filter { (key, value) -> key.startsWith(OWNERSHIP_PREFIX) && value is String }
             .map { (_, value) -> readOwnership(value as String) }
             .toList()
-        val accountUnlocks = campaigns(context).asSequence()
-            .filter { campaign ->
-                campaign.type.equals("theme", ignoreCase = true) &&
-                    allOwnership.any { owned -> owned.has(campaign.rewardId) }
+        val accountUnlocks = campaigns(context).flatMap { campaign ->
+            val ownsCampaignReward = allOwnership.any { owned -> owned.has(campaign.rewardId) }
+            buildList {
+                if (campaign.type.equals("theme", ignoreCase = true) && ownsCampaignReward) {
+                    campaign.cosmeticId?.takeIf(String::isNotBlank)?.let(::add)
+                }
+                campaign.bonusReward?.takeIf { bonus ->
+                    bonus.type.equals("theme", ignoreCase = true) &&
+                        (ownsCampaignReward || allOwnership.any { owned -> owned.has(bonus.rewardId) })
+                }?.cosmeticId?.takeIf(String::isNotBlank)?.let(::add)
             }
-            .mapNotNull { it.cosmeticId?.takeIf(String::isNotBlank)?.trim()?.lowercase(Locale.ROOT) }
-            .toSet()
+        }.map { it.trim().lowercase(Locale.ROOT) }.toSet()
         return deviceUnlocks + accountUnlocks
     }
 
@@ -150,9 +181,17 @@ object RedeemApi {
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(ownershipKey(account), null),
         )
-        return campaigns(context).mapNotNull { campaign ->
-            owned.get(campaign.rewardId)?.takeIf { it.isJsonPrimitive }?.asString
-                ?.let { acquiredAt -> campaign.toReward(acquiredAt) }
+        return campaigns(context).flatMap { campaign ->
+            val primaryAcquiredAt = owned.get(campaign.rewardId)?.takeIf { it.isJsonPrimitive }?.asString
+            val bonusAcquiredAt = campaign.bonusReward?.let { bonus ->
+                owned.get(bonus.rewardId)?.takeIf { it.isJsonPrimitive }?.asString ?: primaryAcquiredAt
+            }
+            buildList {
+                primaryAcquiredAt?.let { add(campaign.toReward(it)) }
+                campaign.bonusReward?.let { bonus ->
+                    bonusAcquiredAt?.let { add(bonus.toReward(it)) }
+                }
+            }
         }.sortedByDescending { it.acquiredAt }
     }
 
@@ -175,6 +214,17 @@ object RedeemApi {
                 type = string("type") ?: "badge",
                 artId = string("artId") ?: error("missing artwork ID"),
                 cosmeticId = string("cosmeticId"),
+                bonusReward = item.get("bonusReward")?.takeUnless { it.isJsonNull }?.asJsonObject?.let { bonus ->
+                    fun bonusString(name: String): String? = bonus.get(name)?.takeUnless { it.isJsonNull }?.asString
+                    BonusReward(
+                        rewardId = bonusString("rewardId") ?: error("missing bonus reward ID"),
+                        name = bonusString("name") ?: error("missing bonus reward name"),
+                        rarity = bonusString("rarity") ?: "COMMON",
+                        type = bonusString("type") ?: error("missing bonus reward type"),
+                        artId = bonusString("artId") ?: error("missing bonus artwork ID"),
+                        cosmeticId = bonusString("cosmeticId"),
+                    )
+                },
                 startDate = string("startDate"),
                 endDate = string("endDate"),
                 timezone = string("timezone") ?: "Pacific/Auckland",

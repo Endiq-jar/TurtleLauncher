@@ -29,7 +29,7 @@ assert "RedeemApi.ownsTheme(context, preset.key)" in manager
 assert "redeem_theme_unlocked" in redeem_screen
 
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
-reward_themes = {item["cosmeticId"] for item in catalog if item.get("type") == "theme"}
+reward_themes = {item["bonusReward"]["cosmeticId"] for item in catalog if item.get("bonusReward")}
 arrays = ET.parse(MAIN / "res/values/headings_array.xml").getroot()
 values = next(item for item in arrays.findall("string-array")
               if item.attrib.get("name") == "launcher_theme_values")

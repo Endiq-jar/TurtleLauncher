@@ -54,20 +54,23 @@ catalog_path = MAIN / "assets/redeem_campaigns.json"
 catalog = json.loads(catalog_path.read_text())
 backend_catalog = json.loads((ROOT / "backend/redeem_campaigns.json").read_text())
 assert catalog == backend_catalog, "Android and backend catalog copies must remain identical"
-assert len(catalog) == 62 and len({entry["code"].upper() for entry in catalog}) == 62
-assert len({entry["rewardId"] for entry in catalog}) == 62
-assert len({entry["artId"] for entry in catalog}) == 62
+assert len(catalog) == 53 and len({entry["code"].upper() for entry in catalog}) == 53
+assert len({entry["rewardId"] for entry in catalog}) == 53
+assert len({entry["artId"] for entry in catalog}) == 53
 assert all(entry["enabled"] for entry in catalog)
 assert {entry["timezone"] for entry in catalog} == {"Pacific/Auckland"}
+bonus_rewards = [entry["bonusReward"] for entry in catalog if entry.get("bonusReward")]
+assert len(bonus_rewards) == 9 and all(item["type"] == "theme" for item in bonus_rewards)
+assert len({item["rewardId"] for item in bonus_rewards}) == 9
+assert len({item["artId"] for item in bonus_rewards}) == 9
 with ZipFile(MAIN / "assets/badges.zip") as badge_archive:
     badge_names = set(badge_archive.namelist())
 assert all(f"{entry['artId']}.png" in badge_names for entry in catalog)
-theme_rewards = [entry for entry in catalog if entry["type"] == "theme"]
-assert len(theme_rewards) == 9
+assert all(f"{entry['artId']}.png" in badge_names for entry in bonus_rewards)
 arrays_root = ET.parse(MAIN / "res/values/headings_array.xml").getroot()
 theme_keys = next(node for node in arrays_root.findall("string-array")
                   if node.attrib.get("name") == "launcher_theme_values")
-assert {entry["cosmeticId"] for entry in theme_rewards} == {item.text for item in theme_keys.findall("item")[4:]}
+assert {entry["cosmeticId"] for entry in bonus_rewards} == {item.text for item in theme_keys.findall("item")[4:]}
 api_source = api
 assert "fun unlockedThemes(context: Context): Set<String>" in api_source
 assert "fun ownsTheme(context: Context, themeId: String)" in api_source
@@ -79,4 +82,4 @@ application = (MAIN / "java/net/endiq/launcher/TurtleApplication.java").read_tex
 assert 'TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"))' in application
 jre = (MAIN / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
 assert 'TimeZone.getDefault().getID()' in jre, "Java game process should inherit launcher timezone"
-print("Offline redemption, Pacific/Auckland timezone, enabled 62-code catalog, and badge assets passed.")
+print("Offline redemption, Pacific/Auckland timezone, 53 single-code campaigns with 9 combined theme bonuses, and badge assets passed.")

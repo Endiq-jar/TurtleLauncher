@@ -37,23 +37,30 @@ class RedeemServiceTests(unittest.TestCase):
         redeem.CATALOG_PATH = self.old_catalog
         self.temp.cleanup()
 
-    def test_seed_catalog_has_62_unique_codes_and_theme_rewards(self):
+    def test_seed_catalog_has_53_codes_and_nine_combined_theme_rewards(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
-        self.assertEqual(62, len(entries))
-        self.assertEqual(62, len({redeem.normalize_code(item["code"]) for item in entries}))
-        self.assertEqual(62, len({item["rewardId"] for item in entries}))
-        self.assertEqual(62, len({item["artId"] for item in entries}))
-        themes = [item for item in entries if item["type"] == "theme"]
+        self.assertEqual(53, len(entries))
+        self.assertEqual(53, len({redeem.normalize_code(item["code"]) for item in entries}))
+        self.assertEqual(53, len({item["rewardId"] for item in entries}))
+        self.assertEqual(53, len({item["artId"] for item in entries}))
+        themes = [item["bonusReward"] for item in entries if item.get("bonusReward")]
         self.assertEqual(9, len(themes))
         self.assertEqual({
             "reward_blood_moon", "reward_halloween_king", "reward_christmas",
             "reward_solar_turtle", "reward_nine_powers", "reward_evil_slayer",
             "reward_festival_of_lights", "reward_sea_guardian", "reward_final_countdown",
         }, {item["cosmeticId"] for item in themes})
+        pairs = {item["code"]: item["bonusReward"]["cosmeticId"] for item in entries if item.get("bonusReward")}
+        self.assertEqual({
+            "1drop1": "reward_blood_moon", "halloween27": "reward_halloween_king",
+            "Xmas": "reward_christmas", "SANKRANTI27": "reward_solar_turtle",
+            "NAVRATRI27": "reward_nine_powers", "DUSSEHRA27": "reward_evil_slayer",
+            "DIWALI2027": "reward_festival_of_lights", "NAVY27": "reward_sea_guardian",
+            "COUNTDOWN27": "reward_final_countdown",
+        }, pairs)
         self.assertEqual(["1drop1", "halloween27", "Xmas", "NEW2027"], [item["code"] for item in entries[:4]])
         self.assertEqual("Pacific/Auckland", {item["timezone"] for item in entries}.pop())
         self.assertTrue(all(item["enabled"] for item in entries))
-        self.assertEqual(0, sum(not item["enabled"] for item in entries))
         cape_rewards = [item for item in entries if item["type"] == "cape"]
         self.assertEqual(16, len(cape_rewards))
         self.assertEqual(16, len({item["cosmeticId"] for item in cape_rewards}))
@@ -65,13 +72,15 @@ class RedeemServiceTests(unittest.TestCase):
         redeem.init_database()
         with redeem.connect() as db:
             self.assertEqual(16, db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='cape' AND cosmetic_id IS NOT NULL").fetchone()[0])
-            self.assertEqual(62, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+            self.assertEqual(53, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
 
     def test_every_catalog_reward_has_a_distinct_finished_png_badge(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
         badge_pack = ROOT / "TurtleLauncher" / "src" / "main" / "assets" / "badges.zip"
+        artwork_entries = [item for item in entries]
+        artwork_entries.extend(item["bonusReward"] for item in entries if item.get("bonusReward"))
         with zipfile.ZipFile(badge_pack) as archive:
-            artwork = [archive.read(f"{item['artId']}.png") for item in entries]
+            artwork = [archive.read(f"{item['artId']}.png") for item in artwork_entries]
         self.assertTrue(all(data.startswith(b"\x89PNG\r\n\x1a\n") for data in artwork))
         self.assertEqual(62, len(set(artwork)))
 
@@ -112,7 +121,7 @@ class RedeemServiceTests(unittest.TestCase):
     def test_claim_persists_and_duplicate_is_rejected(self):
         result = self.service.redeem(self.code.lower(), "account-one", "127.0.0.1")
         self.assertTrue(result["ok"])
-        self.assertEqual(1, len(self.service.collection("account-one")))
+        self.assertEqual(2, len(self.service.collection("account-one")))
         with self.assertRaises(redeem.ApiError) as caught:
             self.service.redeem(self.code, "account-one", "127.0.0.1")
         self.assertEqual("ALREADY_REDEEMED", caught.exception.code)
@@ -127,24 +136,46 @@ class RedeemServiceTests(unittest.TestCase):
         self.assertTrue(any(item["cosmeticId"] == cape["cosmeticId"] for item in self.service.collection("cape-account")))
         self.assertEqual([], self.service.collection("not-the-owner"))
 
-    def test_theme_claim_is_returned_as_a_theme_reward(self):
-        theme = next(item for item in json.loads(redeem.CATALOG_PATH.read_text()) if item["type"] == "theme")
-        result = self.service.redeem(theme["code"], "theme-account", "127.0.0.1")
-        self.assertEqual("theme", result["reward"]["type"])
-        self.assertEqual(theme["cosmeticId"], result["reward"]["cosmeticId"])
-        self.assertTrue(any(item["id"] == theme["rewardId"] for item in self.service.collection("theme-account")))
+    def test_single_badge_code_grants_and_returns_its_theme_bonus(self):
+        campaign = next(item for item in json.loads(redeem.CATALOG_PATH.read_text()) if item.get("bonusReward"))
+        bonus = campaign["bonusReward"]
+        result = self.service.redeem(campaign["code"], "theme-account", "127.0.0.1")
+        self.assertEqual("badge", result["reward"]["type"])
+        self.assertEqual(bonus, result["reward"]["bonusReward"])
+        collection = self.service.collection("theme-account")
+        self.assertTrue(any(item["id"] == campaign["rewardId"] for item in collection))
+        self.assertTrue(any(item["id"] == bonus["rewardId"] and item["type"] == "theme" for item in collection))
 
-    def test_legacy_53_campaign_database_is_upgraded_with_theme_rewards(self):
-        themes = [item for item in json.loads(redeem.CATALOG_PATH.read_text()) if item["type"] == "theme"]
+    def test_legacy_separate_theme_codes_are_retired_and_badge_rows_gain_bonuses(self):
         with redeem.connect() as db:
-            db.executemany("DELETE FROM campaigns WHERE id=?", [(item["rewardId"],) for item in themes])
-            self.assertEqual(53, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+            now = datetime(2027, 1, 1, tzinfo=ZoneInfo("UTC")).isoformat()
+            for entry in json.loads(redeem.CATALOG_PATH.read_text()):
+                bonus = entry.get("bonusReward")
+                if not bonus:
+                    continue
+                old_code = {
+                    "theme_blood_moon": "THEME_BLOOD", "theme_halloween_king": "THEME_HALLOWEEN",
+                    "theme_christmas": "THEME_CHRISTMAS", "theme_solar_turtle": "THEME_SOLAR",
+                    "theme_nine_powers": "THEME_NINE", "theme_evil_slayer": "THEME_SLAYER",
+                    "theme_festival_of_lights": "THEME_DIWALI", "theme_sea_guardian": "THEME_OCEAN",
+                    "theme_final_countdown": "THEME_COUNTDOWN",
+                }[bonus["rewardId"]]
+                db.execute("""
+                    INSERT INTO campaigns(id,code_digest,code_hint,reward_id,name,rarity,reward_type,art_id,cosmetic_id,
+                                          start_date,end_date,timezone,enabled,created_at,updated_at)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """, (bonus["rewardId"], redeem.code_hash(old_code), old_code[-2:], bonus["rewardId"],
+                      bonus["name"], bonus["rarity"], "theme", bonus["artId"], bonus["cosmeticId"],
+                      None, None, "Pacific/Auckland", 1, now, now))
         redeem.init_database()
         with redeem.connect() as db:
-            self.assertEqual(62, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
-            saved = {row[0]: (row[1], row[2]) for row in db.execute(
-                "SELECT id,reward_type,cosmetic_id FROM campaigns WHERE reward_type='theme'")}
-        self.assertEqual({item["rewardId"]: ("theme", item["cosmeticId"]) for item in themes}, saved)
+            retired = db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='theme' AND enabled=0").fetchone()[0]
+            merged = db.execute("SELECT COUNT(*) FROM campaigns WHERE bonus_reward_json IS NOT NULL").fetchone()[0]
+        self.assertEqual(9, retired)
+        self.assertEqual(9, merged)
+        with self.assertRaises(redeem.ApiError) as caught:
+            self.service.redeem("THEME_BLOOD", "legacy-theme-code-user", "127.0.0.1")
+        self.assertEqual("CAMPAIGN_DISABLED", caught.exception.code)
 
     def test_claim_is_bound_to_verified_profile_and_not_local_account_alias(self):
         self.service.redeem(self.code, "profile-uuid-one", "127.0.0.1")
@@ -155,7 +186,7 @@ class RedeemServiceTests(unittest.TestCase):
         with redeem.connect() as db:
             db.execute("UPDATE campaigns SET end_date='2026-12-31' WHERE code_digest=?",
                        (redeem.code_hash(redeem.normalize_code(self.code)),))
-        self.assertEqual(1, len(self.service.collection("account-one")))
+        self.assertEqual(2, len(self.service.collection("account-one")))
         after_override = redeem.RedeemService(
             account_verifier=lambda token: (token, "Tester"),
             clock=lambda: datetime(2027, 1, 6, 0, 0, tzinfo=ZoneInfo("Pacific/Auckland")),
@@ -174,7 +205,7 @@ class RedeemServiceTests(unittest.TestCase):
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
             results = list(executor.map(claim, range(2)))
         self.assertEqual(1, sum(result is True for result in results))
-        self.assertEqual(1, len(self.service.collection("same-account")))
+        self.assertEqual(2, len(self.service.collection("same-account")))
 
     def test_forwarded_client_ip_is_trusted_only_from_configured_proxy(self):
         handler = object.__new__(redeem.Handler)

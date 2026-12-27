@@ -37,6 +37,11 @@ RARITIES = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"}
 RATE_WINDOW_SECONDS = 600
 RATE_MAX_ATTEMPTS = 20
 TEMPORARY_DATE_OVERRIDE_THROUGH = date(2027, 1, 5)
+RETIRED_THEME_CAMPAIGNS = {
+    "theme_blood_moon", "theme_halloween_king", "theme_christmas", "theme_solar_turtle",
+    "theme_nine_powers", "theme_evil_slayer", "theme_festival_of_lights", "theme_sea_guardian",
+    "theme_final_countdown",
+}
 
 
 def utc_now() -> datetime:
@@ -98,6 +103,7 @@ def init_database() -> None:
                 reward_type TEXT NOT NULL,
                 art_id TEXT NOT NULL,
                 cosmetic_id TEXT,
+                bonus_reward_json TEXT,
                 start_date TEXT,
                 end_date TEXT,
                 timezone TEXT NOT NULL,
@@ -134,6 +140,8 @@ def init_database() -> None:
                 if item.get("type") == "cape":
                     db.execute("UPDATE campaigns SET reward_type='cape', cosmetic_id=? WHERE id=? AND reward_type='badge'",
                                (item["cosmeticId"], item["rewardId"]))
+        if "bonus_reward_json" not in campaign_columns:
+            db.execute("ALTER TABLE campaigns ADD COLUMN bonus_reward_json TEXT")
         count = db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0]
         if 0 < count < 52:
             raise RuntimeError(f"Expected at least the original 52 seeded campaigns; database contains only {count}. Refusing silent reseed.")
@@ -159,21 +167,29 @@ def seed_catalog(db: sqlite3.Connection) -> None:
         seen_codes.add(code)
         seen_rewards.add(reward_id)
         validate_campaign(item)
+        bonus_json = json.dumps(item["bonusReward"], ensure_ascii=False, separators=(",", ":")) \
+            if item.get("bonusReward") else None
         if db.execute("SELECT 1 FROM campaigns WHERE id=?", (reward_id,)).fetchone():
+            db.execute("UPDATE campaigns SET bonus_reward_json=? WHERE id=?", (bonus_json, reward_id))
             continue
         db.execute("""
             INSERT INTO campaigns(id,code_digest,code_hint,reward_id,name,rarity,reward_type,art_id,cosmetic_id,
-                                  start_date,end_date,timezone,enabled,disabled_reason,global_limit,
+                                  bonus_reward_json,start_date,end_date,timezone,enabled,disabled_reason,global_limit,
                                   per_account_limit,created_at,updated_at)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """, (
             reward_id, code_hash(code), code[-2:], reward_id, item["name"], item["rarity"],
-            item.get("type", "badge"), item["artId"], item.get("cosmeticId"),
+            item.get("type", "badge"), item["artId"], item.get("cosmeticId"), bonus_json,
             item.get("startDate"), item.get("endDate"),
             item.get("timezone", TIMEZONE), int(bool(item.get("enabled", True))),
             item.get("disabledReason"), item.get("globalLimit"),
             int(item.get("perAccountLimit", 1)), now, now,
         ))
+    for retired_id in RETIRED_THEME_CAMPAIGNS:
+        db.execute(
+            "UPDATE campaigns SET enabled=0, disabled_reason='Merged into the matching badge code', updated_at=? WHERE id=?",
+            (now, retired_id),
+        )
 
 
 def validate_campaign(item: dict[str, Any]) -> None:
@@ -191,6 +207,20 @@ def validate_campaign(item: dict[str, Any]) -> None:
             raise ValueError(f"{item['type'].capitalize()} rewards require a valid cosmeticId")
     elif cosmetic_id is not None:
         raise ValueError("cosmeticId is only valid for cape and theme rewards")
+    bonus = item.get("bonusReward")
+    if bonus is not None:
+        if item.get("type") not in ("badge", "cape") or not isinstance(bonus, dict) or bonus.get("type") != "theme":
+            raise ValueError("Only badge or cape campaigns can include a theme bonus reward")
+        if not re.fullmatch(r"[a-z0-9_]{2,64}", str(bonus.get("rewardId", ""))):
+            raise ValueError("Invalid bonus reward ID")
+        if not isinstance(bonus.get("name"), str) or not bonus["name"].strip():
+            raise ValueError("Bonus reward name is required")
+        if bonus.get("rarity") not in RARITIES:
+            raise ValueError("Unknown bonus reward rarity")
+        if not re.fullmatch(r"[a-z0-9_]{2,64}", str(bonus.get("artId", ""))):
+            raise ValueError("Invalid bonus artwork ID")
+        if not re.fullmatch(r"[a-z0-9_]{2,64}", str(bonus.get("cosmeticId", ""))):
+            raise ValueError("Theme bonus requires a valid cosmeticId")
     start, end = item.get("startDate"), item.get("endDate")
     if start and end and date.fromisoformat(start) > date.fromisoformat(end):
         raise ValueError("Campaign end date is before its start date")
@@ -246,6 +276,8 @@ def campaign_public(row: sqlite3.Row, count: int | None = None) -> dict[str, Any
         "startDate": row["start_date"], "endDate": row["end_date"],
         "timezone": row["timezone"],
     }
+    if row["bonus_reward_json"]:
+        result["bonusReward"] = json.loads(row["bonus_reward_json"])
     if count is not None:
         result["redemptionCount"] = count
     return result
@@ -331,7 +363,25 @@ class RedeemService:
                 JOIN campaigns c ON c.id=r.campaign_id
                 WHERE r.account_digest=? ORDER BY r.acquired_at DESC
             """, (account,)).fetchall()
-            return [campaign_public(row) | {"acquiredAt": row["acquired_at"]} for row in rows]
+            rewards: list[dict[str, Any]] = []
+            seen_reward_ids: set[str] = set()
+            for row in rows:
+                if row["reward_id"] not in seen_reward_ids:
+                    primary = campaign_public(row)
+                    primary.pop("bonusReward", None)
+                    rewards.append(primary | {"acquiredAt": row["acquired_at"]})
+                    seen_reward_ids.add(row["reward_id"])
+                if row["bonus_reward_json"]:
+                    bonus = json.loads(row["bonus_reward_json"])
+                    if bonus["rewardId"] not in seen_reward_ids:
+                        rewards.append({
+                            "id": bonus["rewardId"], "rewardId": bonus["rewardId"],
+                            "name": bonus["name"], "rarity": bonus["rarity"], "type": bonus["type"],
+                            "artId": bonus["artId"], "cosmeticId": bonus["cosmeticId"],
+                            "acquiredAt": row["acquired_at"], "parentRewardId": row["reward_id"],
+                        })
+                        seen_reward_ids.add(bonus["rewardId"])
+            return rewards
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -486,11 +536,12 @@ class Handler(BaseHTTPRequestHandler):
             db.execute("BEGIN IMMEDIATE")
             db.execute("""
                 INSERT INTO campaigns(id,code_digest,code_hint,reward_id,name,rarity,reward_type,art_id,cosmetic_id,
-                                      start_date,end_date,timezone,enabled,disabled_reason,global_limit,
+                                      bonus_reward_json,start_date,end_date,timezone,enabled,disabled_reason,global_limit,
                                       per_account_limit,created_at,updated_at)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, (cid, code_hash(code), code[-2:], cid, data["name"], data["rarity"], data["type"], data["artId"],
-                  data.get("cosmeticId"), data.get("startDate"), data.get("endDate"), data.get("timezone", TIMEZONE),
+                  data.get("cosmeticId"), json.dumps(data["bonusReward"], ensure_ascii=False, separators=(",", ":"))
+                  if data.get("bonusReward") else None, data.get("startDate"), data.get("endDate"), data.get("timezone", TIMEZONE),
                   int(bool(data.get("enabled", False))), data.get("disabledReason"), data.get("globalLimit"),
                   data.get("perAccountLimit", 1), now, now))
             db.commit()
@@ -503,6 +554,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ApiError(404, "NOT_FOUND", "Campaign not found.")
             current = {"rewardId": row["reward_id"], "name": row["name"], "rarity": row["rarity"],
                        "type": row["reward_type"], "artId": row["art_id"], "cosmeticId": row["cosmetic_id"],
+                       "bonusReward": json.loads(row["bonus_reward_json"]) if row["bonus_reward_json"] else None,
                        "startDate": row["start_date"],
                        "endDate": row["end_date"], "timezone": row["timezone"], "enabled": bool(row["enabled"]),
                        "disabledReason": row["disabled_reason"], "globalLimit": row["global_limit"],
@@ -511,10 +563,11 @@ class Handler(BaseHTTPRequestHandler):
             validate_campaign(current)
             with db:
                 db.execute("""
-                    UPDATE campaigns SET reward_id=?,name=?,rarity=?,reward_type=?,art_id=?,cosmetic_id=?,start_date=?,end_date=?,
-                        timezone=?,enabled=?,disabled_reason=?,global_limit=?,per_account_limit=?,updated_at=? WHERE id=?
+                    UPDATE campaigns SET reward_id=?,name=?,rarity=?,reward_type=?,art_id=?,cosmetic_id=?,bonus_reward_json=?,
+                        start_date=?,end_date=?,timezone=?,enabled=?,disabled_reason=?,global_limit=?,per_account_limit=?,updated_at=? WHERE id=?
                 """, (current["rewardId"], current["name"], current["rarity"], current["type"], current["artId"],
-                      current.get("cosmeticId"), current.get("startDate"), current.get("endDate"), current["timezone"], int(current["enabled"]),
+                      current.get("cosmeticId"), json.dumps(current["bonusReward"], ensure_ascii=False, separators=(",", ":"))
+                      if current.get("bonusReward") else None, current.get("startDate"), current.get("endDate"), current["timezone"], int(current["enabled"]),
                       current.get("disabledReason"), current.get("globalLimit"), current["perAccountLimit"],
                       utc_now().isoformat(), cid))
 

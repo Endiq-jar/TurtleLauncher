@@ -12,7 +12,15 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "id": "badge_blood_moon"
+    "id": "badge_blood_moon",
+    "bonusReward": {
+      "rewardId": "theme_blood_moon",
+      "name": "Blood Moon Theme",
+      "rarity": "MYTHIC",
+      "type": "theme",
+      "artId": "theme_blood_moon",
+      "cosmeticId": "reward_blood_moon"
+    }
   },
   {
     "code": "halloween27",
@@ -27,7 +35,15 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "id": "badge_halloween_king"
+    "id": "badge_halloween_king",
+    "bonusReward": {
+      "rewardId": "theme_halloween_king",
+      "name": "Halloween King Theme",
+      "rarity": "LEGENDARY",
+      "type": "theme",
+      "artId": "theme_halloween_king",
+      "cosmeticId": "reward_halloween_king"
+    }
   },
   {
     "code": "Xmas",
@@ -42,7 +58,15 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "id": "badge_christmas"
+    "id": "badge_christmas",
+    "bonusReward": {
+      "rewardId": "theme_christmas",
+      "name": "Christmas Theme",
+      "rarity": "LEGENDARY",
+      "type": "theme",
+      "artId": "theme_christmas",
+      "cosmeticId": "reward_christmas"
+    }
   },
   {
     "code": "NEW2027",
@@ -87,7 +111,15 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "id": "event_makar_sankranti"
+    "id": "event_makar_sankranti",
+    "bonusReward": {
+      "rewardId": "theme_solar_turtle",
+      "name": "Solar Turtle Theme",
+      "rarity": "RARE",
+      "type": "theme",
+      "artId": "theme_solar_turtle",
+      "cosmeticId": "reward_solar_turtle"
+    }
   },
   {
     "code": "GOBIND27",
@@ -669,7 +701,15 @@
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "nebula",
-    "id": "event_navratri"
+    "id": "event_navratri",
+    "bonusReward": {
+      "rewardId": "theme_nine_powers",
+      "name": "Nine Powers Theme",
+      "rarity": "EPIC",
+      "type": "theme",
+      "artId": "theme_nine_powers",
+      "cosmeticId": "reward_nine_powers"
+    }
   },
   {
     "code": "DUSSEHRA27",
@@ -684,7 +724,15 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "id": "event_dussehra"
+    "id": "event_dussehra",
+    "bonusReward": {
+      "rewardId": "theme_evil_slayer",
+      "name": "Evil Slayer Theme",
+      "rarity": "EPIC",
+      "type": "theme",
+      "artId": "theme_evil_slayer",
+      "cosmeticId": "reward_evil_slayer"
+    }
   },
   {
     "code": "DIWALI2027",
@@ -700,7 +748,15 @@
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "frost",
-    "id": "event_diwali"
+    "id": "event_diwali",
+    "bonusReward": {
+      "rewardId": "theme_festival_of_lights",
+      "name": "Festival of Lights Theme",
+      "rarity": "RARE",
+      "type": "theme",
+      "artId": "theme_festival_of_lights",
+      "cosmeticId": "reward_festival_of_lights"
+    }
   },
   {
     "code": "CHHATH27",
@@ -761,7 +817,15 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "id": "event_indian_navy_day"
+    "id": "event_indian_navy_day",
+    "bonusReward": {
+      "rewardId": "theme_sea_guardian",
+      "name": "Sea Guardian Theme",
+      "rarity": "RARE",
+      "type": "theme",
+      "artId": "theme_sea_guardian",
+      "cosmeticId": "reward_sea_guardian"
+    }
   },
   {
     "code": "XMASEVE27",
@@ -792,151 +856,15 @@
     "enabled": true,
     "globalLimit": null,
     "perAccountLimit": 1,
-    "id": "event_new_years_eve"
-  },
-  {
-    "code": "THEME_BLOOD",
-    "rewardId": "theme_blood_moon",
-    "name": "Blood Moon Theme",
-    "rarity": "MYTHIC",
-    "type": "theme",
-    "artId": "theme_blood_moon",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_blood_moon",
-    "id": "theme_blood_moon"
-  },
-  {
-    "code": "THEME_HALLOWEEN",
-    "rewardId": "theme_halloween_king",
-    "name": "Halloween King Theme",
-    "rarity": "LEGENDARY",
-    "type": "theme",
-    "artId": "theme_halloween_king",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_halloween_king",
-    "id": "theme_halloween_king"
-  },
-  {
-    "code": "THEME_CHRISTMAS",
-    "rewardId": "theme_christmas",
-    "name": "Christmas Theme",
-    "rarity": "LEGENDARY",
-    "type": "theme",
-    "artId": "theme_christmas",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_christmas",
-    "id": "theme_christmas"
-  },
-  {
-    "code": "THEME_SOLAR",
-    "rewardId": "theme_solar_turtle",
-    "name": "Solar Turtle Theme",
-    "rarity": "RARE",
-    "type": "theme",
-    "artId": "theme_solar_turtle",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_solar_turtle",
-    "id": "theme_solar_turtle"
-  },
-  {
-    "code": "THEME_NINE",
-    "rewardId": "theme_nine_powers",
-    "name": "Nine Powers Theme",
-    "rarity": "EPIC",
-    "type": "theme",
-    "artId": "theme_nine_powers",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_nine_powers",
-    "id": "theme_nine_powers"
-  },
-  {
-    "code": "THEME_SLAYER",
-    "rewardId": "theme_evil_slayer",
-    "name": "Evil Slayer Theme",
-    "rarity": "EPIC",
-    "type": "theme",
-    "artId": "theme_evil_slayer",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_evil_slayer",
-    "id": "theme_evil_slayer"
-  },
-  {
-    "code": "THEME_DIWALI",
-    "rewardId": "theme_festival_of_lights",
-    "name": "Festival of Lights Theme",
-    "rarity": "RARE",
-    "type": "theme",
-    "artId": "theme_festival_of_lights",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_festival_of_lights",
-    "id": "theme_festival_of_lights"
-  },
-  {
-    "code": "THEME_OCEAN",
-    "rewardId": "theme_sea_guardian",
-    "name": "Sea Guardian Theme",
-    "rarity": "RARE",
-    "type": "theme",
-    "artId": "theme_sea_guardian",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_sea_guardian",
-    "id": "theme_sea_guardian"
-  },
-  {
-    "code": "THEME_COUNTDOWN",
-    "rewardId": "theme_final_countdown",
-    "name": "Final Countdown Theme",
-    "rarity": "MYTHIC",
-    "type": "theme",
-    "artId": "theme_final_countdown",
-    "startDate": null,
-    "endDate": null,
-    "timezone": "Pacific/Auckland",
-    "enabled": true,
-    "globalLimit": null,
-    "perAccountLimit": 1,
-    "cosmeticId": "reward_final_countdown",
-    "id": "theme_final_countdown"
+    "id": "event_new_years_eve",
+    "bonusReward": {
+      "rewardId": "theme_final_countdown",
+      "name": "Final Countdown Theme",
+      "rarity": "MYTHIC",
+      "type": "theme",
+      "artId": "theme_final_countdown",
+      "cosmeticId": "reward_final_countdown"
+    }
   },
   {
     "code": "ANI1",

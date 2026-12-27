@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.content.Context
 import android.hardware.Sensor
@@ -133,7 +135,7 @@ class ControlSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fra
             binding.resetControllerBindingsLayout
         ) {
             Remapper.wipePreferences(context)
-            Toast.makeText(context, R.string.setting_controller_map_wiped, Toast.LENGTH_SHORT)
+            TurtleToast.make(context, R.string.setting_controller_map_wiped, Toast.LENGTH_SHORT)
                 .show()
         }
 

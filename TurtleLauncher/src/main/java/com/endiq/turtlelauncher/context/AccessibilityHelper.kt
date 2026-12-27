@@ -23,15 +23,12 @@ object AccessibilityHelper {
         }
     }
 
+    /**
+     * Retained for call-site compatibility, but intentionally a no-op: 04b_30 is the
+     * only font allowed in launcher UI, so a stored legacy `fontFamily` preference must
+     * never swap in a system typeface again. BrandFont is applied imperatively after
+     * inflation and therefore always wins over theme fontFamily attributes as well.
+     */
     @JvmStatic
-    fun applyFontFamilyOverride(context: Context) {
-        val styleRes = when (AllSettings.fontFamily.getValue()) {
-            "sans-serif" -> R.style.ThemeOverlay_Turtle_Font_Sans
-            "sans-serif-condensed" -> R.style.ThemeOverlay_Turtle_Font_Condensed
-            "serif" -> R.style.ThemeOverlay_Turtle_Font_Serif
-            "monospace" -> R.style.ThemeOverlay_Turtle_Font_Monospace
-            else -> null // "default" (or unset) - keep AppTheme's own branding font, nothing to do
-        }
-        styleRes?.let { context.theme.applyStyle(it, true) }
-    }
+    fun applyFontFamilyOverride(context: Context) = Unit
 }

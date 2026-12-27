@@ -1,6 +1,8 @@
 package com.endiq.turtlelauncher.ui.subassembly.adapter
 
 import android.annotation.SuppressLint
+import android.text.TextUtils
+import android.view.Gravity
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -86,7 +88,11 @@ class ObjectSpinnerAdapter<T>(
             binding.itemDefaultText.apply {
                 text = itemNameProvider(item)
                 typeface = spinnerView.typeface
-                gravity = spinnerView.gravity
+                gravity = Gravity.CENTER_VERTICAL
+                isSingleLine = false
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                includeFontPadding = false
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, spinnerView.textSize)
                 setTextColor(spinnerView.currentTextColor)
             }

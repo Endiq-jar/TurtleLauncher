@@ -5,7 +5,6 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.view.View
 import com.endiq.anim.animations.Animations
-import com.endiq.turtlelauncher.setting.AllSettings
 
 
 class AnimPlayer {
@@ -60,7 +59,7 @@ class AnimPlayer {
         targets.forEach { it.setLayerType(View.LAYER_TYPE_HARDWARE, null) }
 
         mAnimatorSet.apply {
-            duration = mDuration ?: AllSettings.animationSpeed.getValue().toLong()
+            duration = mDuration ?: 300L
             startDelay = mDelay ?: 0
 
             removeAllListeners()

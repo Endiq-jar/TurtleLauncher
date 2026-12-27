@@ -1,9 +1,26 @@
 package net.endiq.launcher.fragments;
+
+import android.app.Activity;
+import android.os.Handler;
+import android.os.Looper;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.endiq.turtlelauncher.feature.membership.YouTubeCapeEntitlement;
+import com.endiq.turtlelauncher.feature.membership.YouTubeSubscriptionVerifier;
+import com.endiq.turtlelauncher.ui.dialog.MembershipCapeDialog;
+import com.endiq.turtlelauncher.ui.dialog.YouTubeCapePromoDialog;
+
+import com.endiq.turtlelauncher.context.TurtleToast;
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions;
 
 import static com.endiq.turtlelauncher.event.single.RefreshVersionsEvent.MODE.END;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -39,10 +56,12 @@ import com.endiq.turtlelauncher.ui.fragment.FilesFragment;
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim;
 import com.endiq.turtlelauncher.ui.fragment.LogViewerFragment;
 import com.endiq.turtlelauncher.ui.fragment.AccountFragment;
-import com.endiq.turtlelauncher.ui.fragment.VersionsListFragment;
+import com.endiq.turtlelauncher.ui.subassembly.version.HomeVersionDropdown;
 import com.endiq.turtlelauncher.ui.subassembly.version.VersionManagerDropdown;
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager;
 import com.endiq.turtlelauncher.feature.log.Logging;
+import com.endiq.turtlelauncher.feature.rewards.EquippedBadgeStore;
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi;
 import com.endiq.turtlelauncher.utils.skin.SkinLoader;
 
 import androidx.core.content.ContextCompat;
@@ -67,6 +86,10 @@ public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
     private FragmentLauncherBinding binding;
     private ActivityResultLauncher<Object> modpackImportLauncher;
+    private ActivityResultLauncher<IntentSenderRequest> youtubeAuthorizationLauncher;
+    private AlertDialog youtubeCapeDialog;
+    private static boolean youtubeCapePromoShownThisProcess;
+    private boolean homeVersionRefreshPending;
     private final net.endiq.launcher.progresskeeper.TaskCountListener tasksBadgeListener = this::updateTasksBadge;
 
     public MainMenuFragment() {
@@ -80,6 +103,21 @@ public class MainMenuFragment extends FragmentWithAnim {
             if (uris == null || uris.isEmpty()) return;
             importModpackFromUri(uris.get(0));
         });
+        youtubeAuthorizationLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartIntentSenderForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK) {
+                    TurtleToast.make(requireContext(), "YouTube authorization was canceled.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    AuthorizationResult authorization = YouTubeSubscriptionVerifier.INSTANCE
+                        .authorizationResult(requireContext(), result.getData());
+                    verifyYouTubeCape(authorization.getAccessToken());
+                } catch (Exception error) {
+                    showYouTubeCapeError(error);
+                }
+            }
+        );
     }
 
     @Nullable
@@ -110,7 +148,7 @@ public class MainMenuFragment extends FragmentWithAnim {
             if (ProgressKeeper.getTaskCount() == 0) {
                 modpackImportLauncher.launch(null);
             } else {
-                Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+                TurtleToast.make(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             }
         });
         // Footer: launcher name, version string, and GitHub link
@@ -121,10 +159,21 @@ public class MainMenuFragment extends FragmentWithAnim {
 
         binding.version.setOnClickListener(v -> {
             if (!isTaskRunning()) {
-                ZHTools.swapFragmentWithAnim(this, VersionsListFragment.class, VersionsListFragment.TAG, null);
+                if (homeVersionRefreshPending) return;
+                homeVersionRefreshPending = true;
+                VersionsManager.INSTANCE.refreshAndThen("HomeVersionDropdown:open", false, () -> {
+                    TaskExecutors.runInUIThread(() -> {
+                        homeVersionRefreshPending = false;
+                        refreshCurrentVersion();
+                        if (binding != null && isAdded() && isVisible() && binding.version != null) {
+                            new HomeVersionDropdown(this, this::refreshCurrentVersion).show(binding.version);
+                        }
+                    });
+                    return kotlin.Unit.INSTANCE;
+                });
             } else {
                 ViewAnimUtils.setViewAnim(binding.version, Animations.Shake);
-                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> Toast.makeText(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
+                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
             }
         });
         binding.managerProfileButton.setOnClickListener(v -> {
@@ -133,7 +182,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                 new VersionManagerDropdown(this).show(binding.managerProfileButton);
             } else {
                 ViewAnimUtils.setViewAnim(binding.managerProfileButton, Animations.Shake);
-                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> Toast.makeText(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
+                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
             }
         });
 
@@ -142,17 +191,16 @@ public class MainMenuFragment extends FragmentWithAnim {
         // Community links
         binding.linkDiscordButton.setOnClickListener(v -> openUrl("https://discord.gg/8TfuMhM8tD"));
         binding.linkWebsiteButton.setOnClickListener(v -> openUrl("https://endiq-jar.github.io/endiq-shop/"));
-        binding.linkYoutubeButton.setOnClickListener(v -> openUrl("https://youtube.com/@endiq-jar?si=9sb9OnKDJG2kUnO1"));
+        binding.linkYoutubeButton.setOnClickListener(v -> openUrl(YouTubeSubscriptionVerifier.CHANNEL_URL));
 
         binding.versionName.setSelected(true);
         binding.versionInfo.setSelected(true);
 
-        // Top app bar: title/subtitle + quick-action icon row
-        binding.homeTopBarTitle.setText(com.endiq.turtlelauncher.InfoDistributor.LAUNCHER_NAME);
+        // Top app bar: quick-action icon row (brand title now lives only in the sidebar)
         binding.topBarLogoButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
             com.endiq.turtlelauncher.ui.fragment.LogoPickerFragment.class,
             com.endiq.turtlelauncher.ui.fragment.LogoPickerFragment.TAG, null));
-        binding.topBarAccountButton.setOnClickListener(v ->
+        binding.topBarAccountChip.setOnClickListener(v ->
             ZHTools.swapFragmentWithAnim(this, AccountFragment.class, AccountFragment.TAG, null));
         refreshAccountButton();
         binding.topBarStorageButton.setOnClickListener(v -> {
@@ -193,8 +241,92 @@ public class MainMenuFragment extends FragmentWithAnim {
     public void onResume() {
         super.onResume();
         if (binding == null) return;
+        refreshAccountButton();
         refreshLastGameLog();
         populateFeaturePlugins();
+        maybeShowYouTubeCapePromo();
+    }
+
+    private void maybeShowYouTubeCapePromo() {
+        if (youtubeCapePromoShownThisProcess || !isAdded() || !isResumed() || binding == null ||
+            YouTubeCapeEntitlement.INSTANCE.owns(requireContext())) return;
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            if (!isAdded() || !isResumed() || getView() == null ||
+                YouTubeCapeEntitlement.INSTANCE.owns(requireContext())) return;
+            youtubeCapePromoShownThisProcess = true;
+            youtubeCapeDialog = new YouTubeCapePromoDialog((AppCompatActivity) requireActivity())
+                .show(this::startYouTubeAuthorization);
+        }, 900L);
+    }
+
+    private void startYouTubeAuthorization() {
+        try {
+            Identity.getAuthorizationClient(requireContext())
+                .authorize(YouTubeSubscriptionVerifier.INSTANCE.authorizationRequest())
+                .addOnSuccessListener(this::handleYouTubeAuthorization)
+                .addOnFailureListener(this::showYouTubeCapeError);
+        } catch (Exception error) {
+            showYouTubeCapeError(error);
+        }
+    }
+
+    private void handleYouTubeAuthorization(AuthorizationResult result) {
+        if (result == null) {
+            showYouTubeCapeError(new IllegalStateException("Google returned no authorization result."));
+            return;
+        }
+        if (result.hasResolution()) {
+            try {
+                youtubeAuthorizationLauncher.launch(new IntentSenderRequest.Builder(
+                    result.getPendingIntent().getIntentSender()
+                ).build());
+            } catch (Exception error) {
+                showYouTubeCapeError(error);
+            }
+            return;
+        }
+        verifyYouTubeCape(result.getAccessToken());
+    }
+
+    private void verifyYouTubeCape(String accessToken) {
+        if (accessToken == null || accessToken.trim().isEmpty()) {
+            showYouTubeCapeError(new IllegalStateException("Google did not return a YouTube access token."));
+            return;
+        }
+        if (isAdded()) TurtleToast.make(requireContext(), "Checking your YouTube subscription…", Toast.LENGTH_SHORT).show();
+        android.content.Context appContext = requireContext().getApplicationContext();
+        new Thread(() -> {
+            try {
+                if (!YouTubeSubscriptionVerifier.INSTANCE.isSubscribed(accessToken)) {
+                    throw new IllegalStateException("We could not find an active subscription to @endiq-jar. Subscribe, then try verification again.");
+                }
+                if (!YouTubeCapeEntitlement.INSTANCE.grant(appContext)) {
+                    throw new IllegalStateException("Could not save the cape unlock on this device.");
+                }
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> {
+                    if (!isAdded() || getActivity() == null || getActivity().isFinishing()) return;
+                    if (youtubeCapeDialog != null) youtubeCapeDialog.dismiss();
+                    TurtleToast.make(requireContext(), "Hollow Violet unlocked!", Toast.LENGTH_LONG).show();
+                    new MembershipCapeDialog((AppCompatActivity) requireActivity(),
+                        java.util.Collections.singleton(YouTubeCapeEntitlement.COSMETIC_ID)).show();
+                });
+            } catch (Exception error) {
+                showYouTubeCapeError(error);
+            }
+        }, "Turtle-YouTube-Subscription-Check").start();
+    }
+
+    private void showYouTubeCapeError(Throwable error) {
+        if (!isAdded() || getActivity() == null) return;
+        android.app.Activity host = getActivity();
+        host.runOnUiThread(() -> {
+            if (!isAdded() || getActivity() == null || getActivity().isFinishing()) return;
+            String message = error.getLocalizedMessage();
+            TurtleToast.make(requireContext(),
+                (message == null || message.trim().isEmpty()) ? "Could not verify the YouTube subscription." : message,
+                Toast.LENGTH_LONG).show();
+        });
     }
 
     /** Populates the weekly playtime chart and today's total from {@link DailyPlaytimeStats}. */
@@ -283,7 +415,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                     try {
                         startActivity(launchIntent);
                     } catch (Exception e) {
-                        Toast.makeText(requireContext(), plugin.getPackageName(), Toast.LENGTH_LONG).show();
+                        TurtleToast.make(requireContext(), plugin.getPackageName(), Toast.LENGTH_LONG).show();
                     }
                 }
             });
@@ -346,6 +478,11 @@ public class MainMenuFragment extends FragmentWithAnim {
         // would throw if the fragment is no longer attached.
         if (binding == null || !isAdded()) return;
         MinecraftAccount account = AccountsManager.INSTANCE.getCurrentAccount();
+        binding.topBarMinecraftName.setText(account == null
+            ? getString(R.string.main_nav_account)
+            : (account.username == null || account.username.trim().isEmpty()
+                ? "Player" : account.username));
+        refreshEquippedBadge(account);
         if (account == null) {
             binding.topBarAccountButton.setImageTintList(
                 ContextCompat.getColorStateList(requireContext(), R.color.turtle_text_secondary));
@@ -359,6 +496,26 @@ public class MainMenuFragment extends FragmentWithAnim {
             );
         } catch (Exception e) {
             Logging.e("MainMenuFragment", "Failed to load avatar.", e);
+        }
+    }
+
+    private void refreshEquippedBadge(MinecraftAccount account) {
+        binding.topBarEquippedBadge.setVisibility(View.GONE);
+        binding.topBarEquippedBadge.setImageDrawable(null);
+        if (account == null) return;
+
+        try {
+            RedeemApi.Reward reward = EquippedBadgeStore.equippedReward(requireContext(), account);
+            if (reward == null) return;
+            try (java.io.InputStream input = com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(requireContext(), "badges/" + reward.getArtId() + ".png")) {
+                Bitmap bitmap = BitmapFactory.decodeStream(input);
+                if (bitmap == null) return;
+                binding.topBarEquippedBadge.setImageBitmap(bitmap);
+                binding.topBarEquippedBadge.setContentDescription(reward.getName());
+                binding.topBarEquippedBadge.setVisibility(View.VISIBLE);
+            }
+        } catch (Exception e) {
+            Logging.e("MainMenuFragment", "Failed to load the equipped account badge.", e);
         }
     }
 
@@ -460,7 +617,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            Toast.makeText(requireContext(), url, Toast.LENGTH_LONG).show();
+            TurtleToast.make(requireContext(), url, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -468,7 +625,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         if (ProgressKeeper.getTaskCount() == 0)
             Tools.installMod(requireActivity(), isCustomArgs);
         else
-            Toast.makeText(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            TurtleToast.make(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
     }
 
     private void importModpackFromUri(Uri uri) {
@@ -482,7 +639,7 @@ public class MainMenuFragment extends FragmentWithAnim {
                 EventBus.getDefault().post(new InstallLocalModpackEvent(new InstallExtra(true, copiedFile.getAbsolutePath())));
             } catch (Exception e) {
                 TaskExecutors.runInUIThread(() ->
-                    Toast.makeText(appContext, R.string.modpack_install_download_failed, Toast.LENGTH_LONG).show());
+                    TurtleToast.make(appContext, R.string.modpack_install_download_failed, Toast.LENGTH_LONG).show());
             }
         });
     }
@@ -510,6 +667,16 @@ public class MainMenuFragment extends FragmentWithAnim {
         addDelayed(animPlayer, binding.homeTopBar, Animations.FadeOut, 0L);
         addDelayed(animPlayer, binding.quickActionsRail, Animations.FadeOut, 20L);
         addDelayed(animPlayer, binding.launcherFooter, Animations.FadeOut, 40L);
+    }
+
+    /** Invoked by the sidebar's "Run JAR" row; reuses the exact tap handling (incl. the long-press confirm flow is skipped on purpose - that's still only reachable from this fragment's own button). */
+    public void triggerInstallJar() {
+        if (binding != null) binding.installJarButton.performClick();
+    }
+
+    /** Invoked by the sidebar's "Import Modpack" row; reuses the existing task-in-progress check. */
+    public void triggerModpackImport() {
+        if (binding != null) binding.modpackImportButton.performClick();
     }
 
     /** Adds [animations] for [view], delayed so several entries form one sequence. */

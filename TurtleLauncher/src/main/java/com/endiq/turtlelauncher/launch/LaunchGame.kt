@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.launch
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.Context
 import android.os.Build
@@ -54,12 +55,8 @@ class LaunchGame {
          */
         @JvmStatic
         fun preLaunch(context: Context, version: Version) {
-            // Starling is a bundled native (Rust/Vulkan) engine, not a JVM runtime: a version whose
-            // runtime is the Starling sentinel goes straight to the Starling engine, before the
-            // jar/renderer/download prep below. Without this branch the sentinel javaDir would
-            // fall through to the JVM path and every launch would fail resolving a runtime.
             if (StarlingUtils.isStarlingVersion(version)) {
-                Logging.i("LaunchGame", "Launching ${version.getVersionName()} with the bundled Starling engine")
+                Logging.i("LaunchGame", "Launching ${version.getVersionName()} with the bundled Starling Rust engine")
                 StarlingUtils.launchStarling(context, version)
                 return
             }
@@ -117,7 +114,7 @@ class LaunchGame {
                     val displayName = rendererInstance?.getRendererName() ?: rendererUniqueId
                     Logging.w("LaunchGame", "Renderer $displayName is outside its documented range " +
                             "(max=$maxVersion, min=$minVersion) for MC $mcVersion - warning shown, launch not blocked")
-                    Toast.makeText(context, context.getString(warningRes, displayName, boundary, mcVersion), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(context, context.getString(warningRes, displayName, boundary, mcVersion), Toast.LENGTH_LONG).show()
                 }
             }.onFailure { e -> Logging.e("LaunchGame", "Renderer/MC-version compatibility check failed", e) }
 
@@ -126,7 +123,7 @@ class LaunchGame {
                 val isLtw = rendererUniqueId == com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer.getUniqueIdentifier()
                 val isPowerVr = File("/vendor/lib64/libsrv_um.so").exists() || File("/vendor/lib/libsrv_um.so").exists()
                 if (isLtw && isPowerVr) {
-                    Toast.makeText(context, "LTW may fail on PowerVR GPUs. Try MobileGlues or KopperZink if no GL context is created.", Toast.LENGTH_LONG).show()
+                    TurtleToast.make(context, "LTW may fail on PowerVR GPUs. Try MobileGlues or KopperZink if no GL context is created.", Toast.LENGTH_LONG).show()
                 }
             }.onFailure { e -> Logging.e("LaunchGame", "PowerVR/LTW check failed", e) }
 
@@ -159,7 +156,7 @@ class LaunchGame {
             if (!networkAvailable) {
                 // No network: login is impossible, but the player can still launch the game
 				// (a temporary offline account with the same name is created).
-                Toast.makeText(context, context.getString(R.string.account_login_no_network), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(context, context.getString(R.string.account_login_no_network), Toast.LENGTH_SHORT).show()
                 launch(true)
                 return
             }
@@ -175,7 +172,7 @@ class LaunchGame {
                 { _ ->
                     EventBus.getDefault().post(AccountUpdateEvent())
                     TaskExecutors.runInUIThread {
-                        Toast.makeText(context, context.getString(R.string.account_login_done), Toast.LENGTH_SHORT).show()
+                        TurtleToast.make(context, context.getString(R.string.account_login_done), Toast.LENGTH_SHORT).show()
                     }
                     // Login done, launch the game for real!
                     launch()
@@ -281,12 +278,22 @@ class LaunchGame {
                 ?.removePrefix(Tools.LAUNCHERPROFILES_RTPREFIX)
                 ?: ""
 
-            if (versionRuntime.isNotEmpty()) return versionRuntime
+            if (versionRuntime.isNotEmpty()) {
+                val selectedJava = runCatching { MultiRTUtils.read(versionRuntime).javaVersion }.getOrDefault(0)
+                if (LaunchArgs.isRuntimeCompatible(targetJavaVersion, selectedJava)) {
+                    return versionRuntime
+                }
+                Logging.w(
+                    "LaunchGame",
+                    "Selected runtime '$versionRuntime' is Java $selectedJava, but Minecraft " +
+                        "${version.getVersionName()} requires Java $targetJavaVersion or newer; selecting a compatible JVM instead"
+                )
+            }
 
             var autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
             if (autoInstalled != null) {
                 val rt = MultiRTUtils.read(autoInstalled)
-                if (rt.javaVersion >= targetJavaVersion) {
+                if (LaunchArgs.isRuntimeCompatible(targetJavaVersion, rt.javaVersion)) {
                     Logging.i("LaunchGame", "Auto-installed Java runtime: $autoInstalled")
                     return autoInstalled
                 }
@@ -294,7 +301,7 @@ class LaunchGame {
                 autoInstalled = TurtleJREAutoInstaller.ensureJavaInstalled(activity, targetJavaVersion)
                 if (autoInstalled != null) {
                     val retryRt = MultiRTUtils.read(autoInstalled)
-                    if (retryRt.javaVersion >= targetJavaVersion) {
+                    if (LaunchArgs.isRuntimeCompatible(targetJavaVersion, retryRt.javaVersion)) {
                         Logging.i("LaunchGame", "Auto-installed Java runtime on retry: $autoInstalled")
                         return autoInstalled
                     }
@@ -304,19 +311,33 @@ class LaunchGame {
             }
 
             // If the version has no Java runtime set, pick a suitable one automatically.
+            if (targetJavaVersion == 8) {
+                MultiRTUtils.getExactJreName(8)?.let { return it }
+            }
             var runtime = AllSettings.defaultRuntime.getValue()
             val pickedRuntime = MultiRTUtils.read(runtime)
-            if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
-                runtime = MultiRTUtils.getNearestJreName(targetJavaVersion) ?: run {
-                    Logging.e("LaunchGame", "No installed runtime satisfies Java $targetJavaVersion (installed: '$runtime' is Java ${pickedRuntime.javaVersion}) and auto-install failed - launch will very likely crash with UnsupportedClassVersionError")
+            val defaultSatisfies = LaunchArgs.isRuntimeCompatible(targetJavaVersion, pickedRuntime.javaVersion)
+            if (pickedRuntime.javaVersion == 0 || !defaultSatisfies) {
+                val nearest = MultiRTUtils.getNearestJreName(targetJavaVersion)
+                val nearestJava = nearest?.let { runCatching { MultiRTUtils.read(it).javaVersion }.getOrDefault(0) } ?: 0
+                if (nearest != null && LaunchArgs.isRuntimeCompatible(targetJavaVersion, nearestJava)) {
+                    runtime = nearest
+                } else {
+                    val installed = listOfNotNull(
+                        runtime.takeIf { pickedRuntime.javaVersion > 0 }?.let { "$it (Java ${pickedRuntime.javaVersion})" },
+                        nearest?.let { "$it (Java $nearestJava)" },
+                    ).distinct().joinToString()
+                    val message = "Minecraft ${version.getVersionName()} requires Java $targetJavaVersion, " +
+                        "but no compatible runtime is installed${if (installed.isBlank()) "" else ": $installed"}."
+                    Logging.e("LaunchGame", message)
                     activity.runOnUiThread {
-                        Toast.makeText(
+                        TurtleToast.make(
                             activity,
                             activity.getString(R.string.game_autopick_runtime_failed) + " (" + activity.getString(R.string.game_requires_java_version, targetJavaVersion) + ")",
                             Toast.LENGTH_LONG
                         ).show()
                     }
-                    return runtime
+                    throw IllegalStateException(message)
                 }
             }
             return runtime

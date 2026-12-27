@@ -67,8 +67,6 @@ class AllSettings {
         // ── Video ──────────────────────────────────────────────────────────────
         @JvmStatic val renderer = StringSettingUnit("renderer", "acaf8100-bbaf-4d68-b30d-38bf42fcd640")
         @JvmStatic val driver   = StringSettingUnit("driver", "Turnip")
-        @JvmStatic val preferOpenGLBackend = BooleanSettingUnit("preferOpenGLBackend", true)
-        @JvmStatic val lwjglCompatMode = StringSettingUnit("lwjglCompatMode", "auto")
 
         // ── Advanced Renderer Settings ────────────────────────────────────────────
         @JvmStatic val rendererShaderCacheEnabled = BooleanSettingUnit("rendererShaderCacheEnabled", true)
@@ -97,7 +95,7 @@ class AllSettings {
         @JvmStatic val zinkPreferSystemDriver   = BooleanSettingUnit("zinkPreferSystemDriver", false)
 
         /** Auto Settings Optimizer: automatically tunes renderer/driver, RAM allocation, resolution scale, and FPS boost flags for this device at launch. */
-        @JvmStatic val autoSettingsOptimizer    = BooleanSettingUnit("autoSettingsOptimizer", true)
+        @JvmStatic val autoSettingsOptimizer    = BooleanSettingUnit("autoSettingsOptimizer", false)
 
         /**
          * Result of the last on-device GPU benchmark, stored as "score|timestampMs".
@@ -237,26 +235,20 @@ class AllSettings {
         @JvmStatic val resourceImageCache       = BooleanSettingUnit("resourceImageCache", true)
         @JvmStatic val addFullResourceName      = BooleanSettingUnit("addFullResourceName", true)
         @JvmStatic val downloadSource           = StringSettingUnit("downloadSource", "default")
-        @JvmStatic val maxDownloadThreads       = IntSettingUnit("maxDownloadThreads", 128)
+        const val MAX_DOWNLOAD_THREADS = 128
         @JvmStatic val launcherTheme            = StringSettingUnit("launcherTheme", "dark")
+        /** Free-for-now profile tier shown in the subscription/cosmetics hub. */
         /** Launcher language: "system" or a Minecraft-style locale code ("pt_br", "ja_jp", ...)
          *  from R.array.all_game_language_value. See context/LocaleHelper.kt. */
         @JvmStatic val launcherLanguage         = StringSettingUnit("launcherLanguage", "system")
         @JvmStatic val animation                = BooleanSettingUnit("animation", true)
-        @JvmStatic val animationSpeed           = IntSettingUnit("animationSpeed", 300)
-        @JvmStatic val animationEnter           = StringSettingUnit("animationEnter", "slide_up")
-        /** Screen exit animation - see com.endiq.turtlelauncher.utils.anim.ExitTransition. */
-        @JvmStatic val animationExit            = StringSettingUnit("animationExit", "slide_up")
-        @JvmStatic val pageOpacity              = IntSettingUnit("pageOpacity", 100)
         @JvmStatic val enableLogOutput          = BooleanSettingUnit("enableLogOutput", false)
         @JvmStatic val quitLauncher             = BooleanSettingUnit("quitLauncher", true)
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)
 
         // ── TurtleLauncher Mod Auto-Maintenance ─────────────────────────────────
-        /** Automatically fetch & install a mod's missing mandatory dependencies from Modrinth before launch. */
-        @JvmStatic val autoDependencyInstall    = BooleanSettingUnit("autoDependencyInstall", true)
-        /** Automatically check installed mods for newer Modrinth versions before launch and offer to update them. */
-        @JvmStatic val autoModUpdateCheck       = BooleanSettingUnit("autoModUpdateCheck", true)
+        // Dependency installs and mod/resource/shader-pack update checks run automatically;
+        // Fast Boot and the per-version cooldown can defer network work.
         @JvmStatic val performanceHeatmapEnabled = BooleanSettingUnit("performanceHeatmapEnabled", true)
         @JvmStatic val backgroundServiceOptimization = BooleanSettingUnit("backgroundServiceOptimization", true)
 
@@ -311,7 +303,7 @@ class AllSettings {
         @JvmStatic val frameSkipping            = BooleanSettingUnit("frameSkipping", false)
         /** Short GC pause target to avoid mid-frame GC stops */
         @JvmStatic val adaptiveFrameTiming      = BooleanSettingUnit("adaptiveFrameTiming", true)
-        @JvmStatic val autoMemoryCleanup        = BooleanSettingUnit("autoMemoryCleanup", false)
+        @JvmStatic val autoMemoryCleanup        = BooleanSettingUnit("autoMemoryCleanup", true)
 
         // ── TurtleLauncher Renderer/Driver Plugin Updater ───────────────────────
         /** Automatically check for renderer/driver plugin updates from upstream sources on launcher start. */
@@ -326,11 +318,11 @@ class AllSettings {
 
         // ── TurtleLauncher In-Game HUD Modules ───────────────────────────────────
         /** Clicks-per-second counter, tracked from the virtual left mouse button (attack). */
-        @JvmStatic val showCpsHud                = BooleanSettingUnit("showCpsHud", true)
+        @JvmStatic val showCpsHud                = BooleanSettingUnit("showCpsHud", false)
         /** Live WASD + Space key-press indicator. */
-        @JvmStatic val showKeystrokesHud         = BooleanSettingUnit("showKeystrokesHud", true)
+        @JvmStatic val showKeystrokesHud         = BooleanSettingUnit("showKeystrokesHud", false)
         /** Live left/right mouse-button-press indicator. */
-        @JvmStatic val showMousestrokesHud       = BooleanSettingUnit("showMousestrokesHud", true)
+        @JvmStatic val showMousestrokesHud       = BooleanSettingUnit("showMousestrokesHud", false)
         /** Session stopwatch — elapsed time since the current game session started. */
         @JvmStatic val showStopwatchHud          = BooleanSettingUnit("showStopwatchHud", false)
         /** Cumulative playtime across all sessions. */
@@ -410,10 +402,8 @@ class AllSettings {
         @JvmStatic val anrTimeoutMs             = IntSettingUnit("anrTimeoutMs", 5000)
         @JvmStatic val logRegexFilterHistory    = StringSettingUnit("logRegexFilterHistory", "")
 
-        // AI-assisted crash diagnosis: only used as a fallback when no local
-        // CrashAnalyzer rule (including custom rules) recognises the crash. Nothing is
-        // sent anywhere unless the service is enabled *and* there is a key to use.
-        @JvmStatic val aiCrashHelpEnabled       = BooleanSettingUnit("aiCrashHelpEnabled", false)
+        // AI-assisted crash diagnosis is attempted as a fallback after local rules, and
+        // contacts Gemini only when a usable API key is available.
 
         // ── Gemini ──────────────────────────────────────────────────────────
         // One provider for every AI feature (Assistant brain, crash help, skin/cape filter).
@@ -500,10 +490,8 @@ class AllSettings {
         // calls), independent of the download-source (BMCLAPI) mirror above.
         @JvmStatic val dnsServer                = StringSettingUnit("dnsServer", "cloudflare")
 
-        // Dual channel network acceleration: split a large download over Wi-Fi and mobile data at
-        // the same time (feature/network/DualChannelNetwork). On by default because the module
-        // falls back to a single stream whenever the second link is missing or unusable.
-        @JvmStatic val dualChannelNetwork       = BooleanSettingUnit("dualChannelNetwork", true)
+        // Dual-channel acceleration is automatic: the downloader uses it only when two
+        // validated links are available and safely falls back to one stream otherwise.
 
         // ── Terracotta (Friends/LAN) ──────────────────────────────────────────
         @JvmStatic val enableTerracottaNodes    = BooleanSettingUnit("enableTerracottaNodes", false)

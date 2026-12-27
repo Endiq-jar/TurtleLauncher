@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment.download.resource
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
@@ -65,11 +66,11 @@ class ModPackDownloadFragment(parentFragment: Fragment? = null) : AbstractResour
     override fun initInstallButton(installButton: Button) {
         installButton.setOnClickListener {
             if (!isTaskRunning()) {
-                Toast.makeText(requireActivity(), getString(R.string.select_modpack_local_tip), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireActivity(), getString(R.string.select_modpack_local_tip), Toast.LENGTH_SHORT).show()
                 openDocumentLauncher?.launch(null)
             } else {
                 setViewAnim(installButton, Animations.Shake)
-                Toast.makeText(requireActivity(), getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireActivity(), getString(R.string.tasks_ongoing), Toast.LENGTH_SHORT).show()
             }
         }
     }

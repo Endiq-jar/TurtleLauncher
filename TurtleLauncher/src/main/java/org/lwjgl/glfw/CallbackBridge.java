@@ -27,6 +27,32 @@ public class CallbackBridge {
     public static volatile int windowWidth, windowHeight;
     public static volatile int physicalWidth, physicalHeight;
     public static float mouseX, mouseY;
+
+    /** Optional target used while the bundled Rust engine owns the game surface. */
+    public interface HostInput {
+        void key(int key, boolean pressed);
+        void text(String text);
+        void cursor(float x, float y);
+        void mouseButton(int button, boolean pressed);
+        void scroll(double x, double y);
+        boolean isGrabbing();
+    }
+
+    private static volatile HostInput hostInput;
+
+    public static void setHostInput(HostInput input) {
+        hostInput = input;
+        setGrabbingState(input != null && input.isGrabbing());
+    }
+
+    public static boolean hasHostInput() {
+        return hostInput != null;
+    }
+
+    /** Synchronizes the cached grab state used by TurtleLauncher's touch controls. */
+    public static void setGrabbingState(boolean grabbing) {
+        onGrabStateChanged(grabbing);
+    }
     public volatile static boolean holdingAlt, holdingCapslock, holdingCtrl,
             holdingNumlock, holdingShift;
 
@@ -44,13 +70,20 @@ public class CallbackBridge {
     public static void sendCursorPos(float x, float y) {
         mouseX = x;
         mouseY = y;
-        nativeSendCursorPos(mouseX, mouseY);
+        HostInput input = hostInput;
+        if (input != null) input.cursor(x, y);
+        else nativeSendCursorPos(mouseX, mouseY);
     }
 
     public static void sendKeycode(int keycode, char keychar, int scancode, int modifiers, boolean isDown) {
         com.endiq.turtlelauncher.feature.inputstats.InputStatsTracker.onKeyEvent(keycode, isDown);
-        // TODO CHECK: This may cause input issue, not receive input!
-        if(keycode != 0)  nativeSendKey(keycode,scancode,isDown ? 1 : 0, modifiers);
+        HostInput input = hostInput;
+        if (input != null) {
+            if (keycode != 0) input.key(keycode, isDown);
+            if (isDown && keychar != '\u0000') input.text(String.valueOf(keychar));
+            return;
+        }
+        if(keycode != 0) nativeSendKey(keycode,scancode,isDown ? 1 : 0, modifiers);
         if(isDown && keychar != '\u0000') {
             nativeSendCharMods(keychar,modifiers);
             nativeSendChar(keychar);
@@ -58,8 +91,12 @@ public class CallbackBridge {
     }
 
     public static void sendChar(char keychar, int modifiers){
-        nativeSendCharMods(keychar,modifiers);
-        nativeSendChar(keychar);
+        HostInput input = hostInput;
+        if (input != null) input.text(String.valueOf(keychar));
+        else {
+            nativeSendCharMods(keychar,modifiers);
+            nativeSendChar(keychar);
+        }
     }
 
     public static void sendKeyPress(int keyCode, int modifiers, boolean status) {
@@ -85,8 +122,9 @@ public class CallbackBridge {
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
         com.endiq.turtlelauncher.feature.inputstats.InputStatsTracker.onMouseEvent(button, isDown);
-        // if (isGrabbing()) DEBUG_STRING.append("MouseGrabStrace: " + android.util.Log.getStackTraceString(new Throwable()) + "\n");
-        nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
+        HostInput input = hostInput;
+        if (input != null) input.mouseButton(button, isDown);
+        else nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
     }
 
     public static void sendMouseKeycode(int keycode) {
@@ -95,11 +133,13 @@ public class CallbackBridge {
     }
     
     public static void sendScroll(double xoffset, double yoffset) {
-        nativeSendScroll(xoffset, yoffset);
+        HostInput input = hostInput;
+        if (input != null) input.scroll(xoffset, yoffset);
+        else nativeSendScroll(xoffset, yoffset);
     }
 
     public static void sendUpdateWindowSize(int w, int h) {
-        nativeSendScreenSize(w, h);
+        if (hostInput == null) nativeSendScreenSize(w, h);
     }
 
     public static boolean isGrabbing() {

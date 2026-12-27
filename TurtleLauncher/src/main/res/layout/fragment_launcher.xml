@@ -15,9 +15,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_topbar_aurora"
-        android:paddingHorizontal="@dimen/space_m"
-        android:paddingTop="@dimen/space_s"
-        android:paddingBottom="@dimen/space_s"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -35,8 +35,8 @@
 
             <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
                 android:id="@+id/top_bar_logo_button"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:background="@drawable/background_icon_chip"
                 android:src="@drawable/ic_filetype_image"
                 android:padding="10dp"
@@ -114,8 +114,8 @@
 
             <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
                 android:id="@+id/top_bar_storage_button"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/background_icon_chip"
                 android:src="@drawable/ic_folder"

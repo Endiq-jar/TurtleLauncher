@@ -24,13 +24,13 @@ CODE_CAPES = {
     "DIWALI2027": ("frost", "millionth_customer"),
     "CHHATH27": ("desert", "snow_man"),
     "XMASEVE27": ("storm", "warden"),
-    "ANI1": ("ani1", "ani1"),
+    "ANN1VERSARY": ("ani1", "ani1"),
 }
 
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
 assert catalog == json.loads((ROOT / "backend/redeem_campaigns.json").read_text()), "offline and backend catalogs must match"
 assert len(catalog) == 53, "Cape additions must use a campaign in the shared reward catalog"
-ani1_campaign = next(entry for entry in catalog if entry["code"] == "ANI1")
+ani1_campaign = next(entry for entry in catalog if entry["code"] == "ANN1VERSARY")
 assert ani1_campaign["type"] == "cape" and ani1_campaign["cosmeticId"] == "ani1"
 assert ani1_campaign["startDate"] == "2026-07-11" and ani1_campaign["endDate"] is None
 by_code = {entry["code"].upper(): entry for entry in catalog}

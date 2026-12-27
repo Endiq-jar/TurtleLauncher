@@ -33,7 +33,7 @@ with ZipFile(cape_archive_path) as cape_archive:
     cape_pngs = [name for name in cape_archive.namelist() if name.endswith(".png")]
     # The generated subscriber pack contributes 60 cape frames and 60 promo frames;
     # retain and validate the established 46 membership/campaign assets separately.
-    existing_pngs = [name for name in cape_pngs if not name.startswith("yt_hollow_violet") and not name.startswith("promo_yt_hollow_violet_")]
+    existing_pngs = [name for name in cape_pngs if not name.startswith("yt_hollow_violet") and not name.startswith("promo_yt_hollow_violet_") and name != "ani1_hd.png" and not name.startswith("hd_ani1_") and name != "ani1.png" and not name.startswith("ani1_frame")]
     cape_data = {name: cape_archive.read(name) for name in cape_pngs}
 assert len(existing_pngs) == 46, "all existing membership and campaign cape assets must be retained"
 assert not (main / "assets/membership_capes").exists()
@@ -57,9 +57,9 @@ new_cape_ids = (
     "skinmc_148953", "skinmc_161945", "skinmc_166449", "skinmc_174360", "skinmc_174369",
     "skinmc_174371", "skinmc_174625", "skinmc_174714", "skinmc_174722", "skinmc_174724",
     "legacy_22923c6e", "aurora_free", "community_bd645038", "crafter_twitchcon",
-    "millionth_customer", "moonlight_trail", "snow_man", "black_spade", "warden",
+    "millionth_customer", "moonlight_trail", "snow_man", "black_spade", "warden", "ani1",
 )
-assert len(new_cape_ids) == 19
+assert len(new_cape_ids) == 20
 formal_names = {
     "skinmc_148953": "golden_dune", "skinmc_161945": "tidal_breaker", "skinmc_166449": "frostlight_mosaic",
     "skinmc_174360": "cosmic_ember", "skinmc_174369": "deepsea_pulse", "skinmc_174371": "quartz_haze",
@@ -96,4 +96,4 @@ assert "selectedTypeface" in font and "AllSettings.fontFamily" in font
 crash = (main / "java/com/endiq/turtlelauncher/ui/activity/ErrorActivity.kt").read_text()
 assert "allRepairsSucceeded" in crash and "LaunchGame.preLaunch(this, gameVersion)" in crash
 assert "crash_auto_relaunch_guard" in crash and "10 * 60 * 1000L" in crash
-print("Subscription removal, 34 redeem-gated cape designs, AI, update checks, fonts, presets and guarded crash relaunch passed.")
+print("Subscription removal, 35 redeem-gated cape designs, AI, update checks, fonts, presets and guarded crash relaunch passed.")

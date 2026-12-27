@@ -37,12 +37,12 @@ class RedeemServiceTests(unittest.TestCase):
         redeem.CATALOG_PATH = self.old_catalog
         self.temp.cleanup()
 
-    def test_seed_catalog_has_61_unique_codes_and_theme_rewards(self):
+    def test_seed_catalog_has_62_unique_codes_and_theme_rewards(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
-        self.assertEqual(61, len(entries))
-        self.assertEqual(61, len({redeem.normalize_code(item["code"]) for item in entries}))
-        self.assertEqual(61, len({item["rewardId"] for item in entries}))
-        self.assertEqual(61, len({item["artId"] for item in entries}))
+        self.assertEqual(62, len(entries))
+        self.assertEqual(62, len({redeem.normalize_code(item["code"]) for item in entries}))
+        self.assertEqual(62, len({item["rewardId"] for item in entries}))
+        self.assertEqual(62, len({item["artId"] for item in entries}))
         themes = [item for item in entries if item["type"] == "theme"]
         self.assertEqual(9, len(themes))
         self.assertEqual({
@@ -55,8 +55,8 @@ class RedeemServiceTests(unittest.TestCase):
         self.assertTrue(all(item["enabled"] for item in entries))
         self.assertEqual(0, sum(not item["enabled"] for item in entries))
         cape_rewards = [item for item in entries if item["type"] == "cape"]
-        self.assertEqual(15, len(cape_rewards))
-        self.assertEqual(15, len({item["cosmeticId"] for item in cape_rewards}))
+        self.assertEqual(16, len(cape_rewards))
+        self.assertEqual(16, len({item["cosmeticId"] for item in cape_rewards}))
 
     def test_old_badge_database_migrates_cape_entitlements_without_losing_claims(self):
         with redeem.connect() as db:
@@ -64,8 +64,8 @@ class RedeemServiceTests(unittest.TestCase):
             db.execute("ALTER TABLE campaigns DROP COLUMN cosmetic_id")
         redeem.init_database()
         with redeem.connect() as db:
-            self.assertEqual(15, db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='cape' AND cosmetic_id IS NOT NULL").fetchone()[0])
-            self.assertEqual(61, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+            self.assertEqual(16, db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='cape' AND cosmetic_id IS NOT NULL").fetchone()[0])
+            self.assertEqual(62, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
 
     def test_every_catalog_reward_has_a_distinct_finished_png_badge(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
@@ -73,7 +73,7 @@ class RedeemServiceTests(unittest.TestCase):
         with zipfile.ZipFile(badge_pack) as archive:
             artwork = [archive.read(f"{item['artId']}.png") for item in entries]
         self.assertTrue(all(data.startswith(b"\x89PNG\r\n\x1a\n") for data in artwork))
-        self.assertEqual(61, len(set(artwork)))
+        self.assertEqual(62, len(set(artwork)))
 
     def test_inclusive_date_end_boundary_uses_campaign_timezone(self):
         end = redeem.date_boundary("2027-01-01", True, "Pacific/Auckland")
@@ -116,14 +116,14 @@ class RedeemServiceTests(unittest.TestCase):
         self.assertEqual(theme["cosmeticId"], result["reward"]["cosmeticId"])
         self.assertTrue(any(item["id"] == theme["rewardId"] for item in self.service.collection("theme-account")))
 
-    def test_legacy_52_campaign_database_is_upgraded_with_theme_rewards(self):
+    def test_legacy_53_campaign_database_is_upgraded_with_theme_rewards(self):
         themes = [item for item in json.loads(redeem.CATALOG_PATH.read_text()) if item["type"] == "theme"]
         with redeem.connect() as db:
             db.executemany("DELETE FROM campaigns WHERE id=?", [(item["rewardId"],) for item in themes])
-            self.assertEqual(52, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+            self.assertEqual(53, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
         redeem.init_database()
         with redeem.connect() as db:
-            self.assertEqual(61, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+            self.assertEqual(62, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
             saved = {row[0]: (row[1], row[2]) for row in db.execute(
                 "SELECT id,reward_type,cosmetic_id FROM campaigns WHERE reward_type='theme'")}
         self.assertEqual({item["rewardId"]: ("theme", item["cosmeticId"]) for item in themes}, saved)

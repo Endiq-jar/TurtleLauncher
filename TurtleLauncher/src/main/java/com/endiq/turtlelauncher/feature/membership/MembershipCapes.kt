@@ -17,9 +17,11 @@ data class MembershipCape(
     val unlockCosmeticId: String = id,
     val assetFileName: String = "$id.png",
     val frameCount: Int = if (animatedPreview) 3 else 1,
+    val hdPreviewFrames: Boolean = false,
 ) {
     val assetPath: String get() = "$assetDirectory/$assetFileName"
     val assetBasePath: String get() = "$assetDirectory/${assetFileName.removeSuffix(".png")}"
+    fun hdPreviewFramePath(frame: Int): String = "$assetDirectory/hd_${id}_${frame.toString().padStart(2, '0')}.png"
 }
 
 object MembershipCapes {
@@ -37,6 +39,7 @@ object MembershipCapes {
             unlockCosmeticId = YouTubeCapeEntitlement.COSMETIC_ID,
             frameCount = 60,
         ),
+        MembershipCape("ani1", "Skybound Turtle", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 60, hdPreviewFrames = true),
         MembershipCape("circuit", "Neon Current"),
         MembershipCape("frost", "Glacier Prism"),
         MembershipCape("desert", "Dune Mirage"),

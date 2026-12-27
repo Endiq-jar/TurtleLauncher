@@ -11,7 +11,7 @@ import java.util.zip.ZipInputStream
 object BundledCosmeticAssets {
     private const val TAG = "BundledCosmeticAssets"
     private const val STAMP = "cosmetic_assets_version"
-    private const val VERSION = "3"
+    private const val VERSION = "4"
     private val packs = listOf("badges", "bundled_capes")
 
     @JvmStatic

@@ -166,9 +166,16 @@ class MembershipCapeDialog(
     private fun animatePreview(view: ImageView, cape: com.endiq.turtlelauncher.feature.membership.MembershipCape) {
         val frames = (0 until cape.frameCount.coerceAtLeast(1)).mapNotNull { frame ->
             runCatching {
-                val name = if (frame == 0) "${cape.id}.png" else "${cape.id}_frame$frame.png"
-                BundledCosmeticAssets.open(activity, "${cape.assetDirectory}/$name")
-                    .use { BitmapFactory.decodeStream(it) }
+                val path = if (cape.hdPreviewFrames) {
+                    cape.hdPreviewFramePath(frame)
+                } else {
+                    val name = if (frame == 0) "${cape.id}.png" else "${cape.id}_frame$frame.png"
+                    "${cape.assetDirectory}/$name"
+                }
+                // HD art is sampled down for the compact list cell; the original asset stays 1024².
+                val options = BitmapFactory.Options().apply { inSampleSize = if (cape.hdPreviewFrames) 8 else 1 }
+                BundledCosmeticAssets.open(activity, path)
+                    .use { BitmapFactory.decodeStream(it, null, options) }
             }.getOrNull()
         }
         if (frames.isEmpty()) return

@@ -373,7 +373,13 @@ class SkinCapeDialog(
             }
             MembershipCapes.available(ownedCosmeticIds).forEach { cape ->
                 val bitmap = runCatching {
-                    BundledCosmeticAssets.open(context, cape.assetPath).use { BitmapFactory.decodeStream(it) }
+                    val previewPath = if (cape.hdPreviewFrames) {
+                        cape.hdPreviewFramePath(cape.frameCount - 1)
+                    } else cape.assetPath
+                    val options = BitmapFactory.Options().apply { inSampleSize = if (cape.hdPreviewFrames) 4 else 1 }
+                    BundledCosmeticAssets.open(context, previewPath).use {
+                        BitmapFactory.decodeStream(it, null, options)
+                    }
                 }.onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load redeemed cape preview ${cape.id}", e) }
                     .getOrNull()
                 items += GalleryDisplayItem(null, false, cape.title, bitmap, cape)

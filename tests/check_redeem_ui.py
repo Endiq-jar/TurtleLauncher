@@ -52,9 +52,9 @@ catalog_path = MAIN / "assets/redeem_campaigns.json"
 catalog = json.loads(catalog_path.read_text())
 backend_catalog = json.loads((ROOT / "backend/redeem_campaigns.json").read_text())
 assert catalog == backend_catalog, "Android and backend catalog copies must remain identical"
-assert len(catalog) == 61 and len({entry["code"].upper() for entry in catalog}) == 61
-assert len({entry["rewardId"] for entry in catalog}) == 61
-assert len({entry["artId"] for entry in catalog}) == 61
+assert len(catalog) == 62 and len({entry["code"].upper() for entry in catalog}) == 62
+assert len({entry["rewardId"] for entry in catalog}) == 62
+assert len({entry["artId"] for entry in catalog}) == 62
 assert all(entry["enabled"] for entry in catalog)
 assert {entry["timezone"] for entry in catalog} == {"Pacific/Auckland"}
 with ZipFile(MAIN / "assets/badges.zip") as badge_archive:
@@ -77,4 +77,4 @@ application = (MAIN / "java/net/endiq/launcher/TurtleApplication.java").read_tex
 assert 'TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"))' in application
 jre = (MAIN / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
 assert 'TimeZone.getDefault().getID()' in jre, "Java game process should inherit launcher timezone"
-print("Offline redemption, Pacific/Auckland timezone, enabled 61-code catalog, and badge assets passed.")
+print("Offline redemption, Pacific/Auckland timezone, enabled 62-code catalog, and badge assets passed.")

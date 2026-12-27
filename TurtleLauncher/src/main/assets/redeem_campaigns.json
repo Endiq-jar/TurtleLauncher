@@ -937,5 +937,21 @@
     "perAccountLimit": 1,
     "cosmeticId": "reward_final_countdown",
     "id": "theme_final_countdown"
+  },
+  {
+    "code": "ANI1",
+    "rewardId": "cape_ani1",
+    "name": "Skybound Turtle",
+    "rarity": "EPIC",
+    "type": "cape",
+    "artId": "ani1",
+    "startDate": "2026-07-11",
+    "endDate": null,
+    "timezone": "Pacific/Auckland",
+    "enabled": true,
+    "globalLimit": null,
+    "perAccountLimit": 1,
+    "cosmeticId": "ani1",
+    "id": "cape_ani1"
   }
 ]

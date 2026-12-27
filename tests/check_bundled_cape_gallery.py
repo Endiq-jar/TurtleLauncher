@@ -24,16 +24,21 @@ CODE_CAPES = {
     "DIWALI2027": ("frost", "millionth_customer"),
     "CHHATH27": ("desert", "snow_man"),
     "XMASEVE27": ("storm", "warden"),
+    "ANI1": ("ani1", "ani1"),
 }
 
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
-assert len(catalog) == 61, "Cape additions must use a campaign in the shared reward catalog"
+assert catalog == json.loads((ROOT / "backend/redeem_campaigns.json").read_text()), "offline and backend catalogs must match"
+assert len(catalog) == 62, "Cape additions must use a campaign in the shared reward catalog"
+ani1_campaign = next(entry for entry in catalog if entry["code"] == "ANI1")
+assert ani1_campaign["type"] == "cape" and ani1_campaign["cosmeticId"] == "ani1"
+assert ani1_campaign["startDate"] == "2026-07-11" and ani1_campaign["endDate"] is None
 by_code = {entry["code"].upper(): entry for entry in catalog}
 registry = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
 registered_capes = re.findall(r'MembershipCape\("([^"]+)",\s*"([^"]+)"', registry)
-assert len(registered_capes) == 34
-assert len({cape_id for cape_id, _ in registered_capes}) == 34
-assert len({title for _, title in registered_capes}) == 34, "cape display names must be unique"
+assert len(registered_capes) == 35
+assert len({cape_id for cape_id, _ in registered_capes}) == 35
+assert len({title for _, title in registered_capes}) == 35, "cape display names must be unique"
 assert all(not title.startswith("SkinMC Cape") for _, title in registered_capes)
 regular_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
 member_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/MembershipCapeDialog.kt").read_text()
@@ -46,6 +51,11 @@ formal_names = {
 }
 with ZipFile(MAIN / "assets/bundled_capes.zip") as cape_archive:
     cape_data = {name: cape_archive.read(name) for name in cape_archive.namelist()}
+ani1_hd_frames = [f"hd_ani1_{i:02d}.png" for i in range(60)]
+assert all(name in cape_data for name in ani1_hd_frames), "ANI1 must include all 60 HD animation frames"
+assert struct.unpack(">II", cape_data[ani1_hd_frames[-1]][16:24]) == (1024, 1024)
+assert struct.unpack(">II", cape_data["ani1_hd.png"][16:24]) == (1024, 1024)
+assert all(struct.unpack(">II", cape_data["ani1.png" if i == 0 else f"ani1_frame{i}.png"][16:24]) == (64, 32) for i in range(60))
 assert not (MAIN / "assets/membership_capes").exists()
 
 for code, cape_ids in CODE_CAPES.items():
@@ -60,7 +70,7 @@ for code, cape_ids in CODE_CAPES.items():
         assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid cape PNG: {asset_name}"
         assert struct.unpack(">II", data[16:24]) == (64, 32), asset_name
 
-assert len(all_capes) == 19
+assert len(all_capes) == 20
 assert "BundledCapeGallery" not in regular_picker, "new textures must not be freely selectable before redeeming"
 assert "MembershipCapes.available(localOwned)" in member_picker
 assert 'id = "yt_hollow_violet"' in registry and "frameCount = 60" in registry
@@ -68,4 +78,4 @@ assert "YouTubeCapeEntitlement.owns(activity)" in member_picker
 assert "RedeemApi.collection(context.applicationContext, selectedAccount)" in registry
 assert 'it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId' in registry
 assert "BundledCosmeticAssets.open(context, cape.assetPath)" in registry
-print("All 19 supplied capes use their existing cape campaigns; added theme campaigns do not change cape gating.")
+print("All 20 code capes use the shared reward catalog and are available to Wardrobe.")

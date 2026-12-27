@@ -11,4 +11,6 @@ The hand-built turtle-head artwork has been removed. The ANI1 collection now use
 
 `tools/generate_open_capes_capes.py` converts the GIFs into two outputs per frame: a standard **64×32 Minecraft cape UV atlas** for static cape application and an HD Wardrobe preview. It also preserves each upstream GIF's 20×32 or 40×64 face pixels in a vertically stacked Open Capes strip, so Java/Fabric animation keeps the internet source's higher resolution instead of reducing it to the vanilla 10×16 face. Source speeds are mapped to Open Capes-supported FPS values.
 
-The capes are pre-rendered animations; they do not dynamically track a player's position. The ANI1 code, reward cosmetic ID, start date, and no-expiry setting are unchanged. The launcher and backend catalogs must remain synchronized.
+The capes are pre-rendered animations; they do not dynamically track a player's position. Animated in-game rendering currently uses Open Capes on compatible Java/Fabric profiles. Vanilla Minecraft and profiles using Forge, NeoForge, Quilt, or other loaders receive the standard static 64×32 cape texture; animated cape support is not universal across these runtimes. The ANI1 code, reward cosmetic ID, start date, and no-expiry setting are unchanged. The launcher and backend catalogs must remain synchronized.
+
+For the shared redeem catalog, campaign start/end dates are temporarily ignored through **January 5, 2027 inclusive**, using each campaign's timezone (currently `Pacific/Auckland`). Existing date restrictions resume on January 6, 2027.

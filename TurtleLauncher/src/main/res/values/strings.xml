@@ -561,7 +561,8 @@
     <string name="redeem_working">Checking the bundled campaign list…</string>
     <string name="redeem_local_notice">Offline collection: codes are public and rewards are saved only on this device, so they can be edited or lost. Date-limited codes require internet time verification.</string>
     <string name="membership_cape_applied">%1$s applied. Launch the selected game profile to use it.</string>
-    <string name="membership_cape_static_fallback">The static cape was applied. In-game animation requires a compatible Java + Fabric profile; vanilla profiles keep the static texture.</string>
+    <string name="membership_cape_static_fallback_local">The static cape texture was saved for this local account. Animated rendering currently requires a compatible Java + Fabric profile; vanilla, Forge, NeoForge, Quilt, and other profiles use the static texture.</string>
+    <string name="membership_cape_static_fallback_online">The cape texture was saved on this device, but vanilla Minecraft cannot apply it to a Microsoft account. Use a compatible Java + Fabric profile with Open Capes for client-side rendering; Forge, NeoForge, Quilt, and other profiles do not have animated support here.</string>
     <string name="membership_cape_java_title">Enable this animated cape in Java Minecraft?</string>
     <string name="membership_cape_java_message">This installs the open-source Open Capes client mod and Fabric API into the selected Java/Fabric profile if missing, then sets its animated cape files. Only your client renders this cape.</string>
     <string name="membership_cape_java_install">Install and animate</string>

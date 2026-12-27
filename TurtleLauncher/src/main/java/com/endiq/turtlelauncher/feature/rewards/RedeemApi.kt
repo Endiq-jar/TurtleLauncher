@@ -73,17 +73,19 @@ object RedeemApi {
             } catch (e: Exception) {
                 throw RedeemException("BAD_TIMEZONE", "This campaign has an invalid timezone.")
             }
-            try {
-                if (!TrustedRedeemTime.isInInclusiveWindow(
-                        trustedNow, campaign.timezone, campaign.startDate, campaign.endDate,
-                    )) {
-                    if (campaign.startDate != null && today.isBefore(LocalDate.parse(campaign.startDate))) {
-                        throw RedeemException("NOT_YET_ACTIVE", "This code is not active yet.")
+            if (!TrustedRedeemTime.isTemporaryDateOverrideActive(trustedNow, campaign.timezone)) {
+                try {
+                    if (!TrustedRedeemTime.isInInclusiveWindow(
+                            trustedNow, campaign.timezone, campaign.startDate, campaign.endDate,
+                        )) {
+                        if (campaign.startDate != null && today.isBefore(LocalDate.parse(campaign.startDate))) {
+                            throw RedeemException("NOT_YET_ACTIVE", "This code is not active yet.")
+                        }
+                        throw RedeemException("EXPIRED", "This campaign has ended.")
                     }
-                    throw RedeemException("EXPIRED", "This campaign has ended.")
+                } catch (e: DateTimeParseException) {
+                    throw RedeemException("BAD_CAMPAIGN_DATE", "This campaign has an invalid date.")
                 }
-            } catch (e: DateTimeParseException) {
-                throw RedeemException("BAD_CAMPAIGN_DATE", "This campaign has an invalid date.")
             }
         }
 

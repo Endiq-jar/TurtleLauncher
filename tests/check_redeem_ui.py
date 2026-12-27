@@ -35,6 +35,8 @@ assert "RedeemApi.redeem(appContext, code)" in fragment
 assert "RedeemApi.collection(appContext)" in fragment
 assert "badges/${reward.artId}.png" in fragment
 assert "redeem_campaigns.json" in api and "TrustedRedeemTime.now()" in api
+assert "isTemporaryDateOverrideActive" in (MAIN / "java/com/endiq/turtlelauncher/feature/rewards/TrustedRedeemTime.kt").read_text()
+assert "2027, 1, 5" in (MAIN / "java/com/endiq/turtlelauncher/feature/rewards/TrustedRedeemTime.kt").read_text()
 catalog_entries = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
 assert 'string("id") ?: error("missing campaign id")' in api
 assert all("id" in entry and entry["id"] == entry["rewardId"] for entry in catalog_entries)

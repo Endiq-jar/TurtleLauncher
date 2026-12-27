@@ -15,6 +15,8 @@ import com.endiq.turtlelauncher.context.TurtleToast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.feature.accounts.AccountType
+import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.membership.MembershipCapes
 import com.endiq.turtlelauncher.feature.membership.YouTubeCapeEntitlement
 import com.endiq.turtlelauncher.feature.membership.JavaAnimatedCapeBridge
@@ -43,7 +45,7 @@ class MembershipCapeDialog(
             text = if (availableCapes.isEmpty()) {
                 "Redeem a cape code to add a design to your collection."
             } else {
-                "${availableCapes.size} redeemed design(s). Animated rendering needs a compatible Java + Fabric profile; other profiles use a static texture."
+                "${availableCapes.size} redeemed design(s). Animated rendering currently needs a compatible Java + Fabric profile with Open Capes. Other setups can use the static texture with a local account skin override."
             }
             textSize = 12f
             setTextColor(Color.rgb(177, 196, 214))
@@ -120,12 +122,7 @@ class MembershipCapeDialog(
     private fun finishCapeApply(cape: com.endiq.turtlelauncher.feature.membership.MembershipCape) {
         val version = VersionsManager.getCurrentVersion()
         if (!cape.animatedPreview || !JavaAnimatedCapeBridge.isJavaFabricProfile(version)) {
-            val message = if (cape.animatedPreview) {
-                activity.getString(R.string.membership_cape_static_fallback)
-            } else {
-                activity.getString(R.string.membership_cape_applied, cape.title)
-            }
-            TurtleToast.make(activity, message, android.widget.Toast.LENGTH_LONG).show()
+            showStaticCapeStatus()
             return
         }
 
@@ -153,8 +150,17 @@ class MembershipCapeDialog(
                     }
                 }, "Turtle-Animated-Cape-Setup").start()
             }
-            .setNegativeButton(R.string.membership_cape_java_static, null)
+            .setNegativeButton(R.string.membership_cape_java_static) { _, _ -> showStaticCapeStatus() }
             .show()
+    }
+
+    private fun showStaticCapeStatus() {
+        val stringId = if (AccountsManager.currentAccount?.accountType == AccountType.LOCAL.type) {
+            R.string.membership_cape_static_fallback_local
+        } else {
+            R.string.membership_cape_static_fallback_online
+        }
+        TurtleToast.make(activity, stringId, android.widget.Toast.LENGTH_LONG).show()
     }
 
     private fun loadFrame(view: ImageView, assetPath: String) {

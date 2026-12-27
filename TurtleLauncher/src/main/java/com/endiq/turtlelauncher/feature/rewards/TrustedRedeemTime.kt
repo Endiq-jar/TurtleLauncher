@@ -17,6 +17,7 @@ import kotlin.math.abs
 /** Network time for date-limited local codes; there is deliberately no device-clock fallback. */
 internal object TrustedRedeemTime {
     private const val MAX_SOURCE_SKEW_SECONDS = 120L
+    private val TEMPORARY_DATE_OVERRIDE_THROUGH = LocalDate.of(2027, 1, 5)
     private val endpoints = listOf(
         "https://www.google.com/generate_204",
         "https://www.cloudflare.com/cdn-cgi/trace",
@@ -42,6 +43,10 @@ internal object TrustedRedeemTime {
 
     fun dateAt(instant: Instant, timezone: String): LocalDate =
         instant.atZone(ZoneId.of(timezone)).toLocalDate()
+
+    /** Temporarily ignore catalog start/end dates through Jan 5, 2027 in the campaign timezone. */
+    fun isTemporaryDateOverrideActive(instant: Instant, timezone: String): Boolean =
+        !dateAt(instant, timezone).isAfter(TEMPORARY_DATE_OVERRIDE_THROUGH)
 
     fun isInInclusiveWindow(
         instant: Instant,

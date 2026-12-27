@@ -79,6 +79,24 @@ class RedeemServiceTests(unittest.TestCase):
         end = redeem.date_boundary("2027-01-01", True, "Pacific/Auckland")
         self.assertEqual(datetime(2027, 1, 1, 23, 59, 59, 999999, tzinfo=ZoneInfo("Pacific/Auckland")), end)
 
+    def test_campaign_dates_are_ignored_through_january_fifth_in_campaign_timezone(self):
+        with redeem.connect() as db:
+            db.execute("UPDATE campaigns SET start_date='2027-01-15',end_date='2027-01-15' WHERE code_digest=?",
+                       (redeem.code_hash(redeem.normalize_code(self.code)),))
+        current = [datetime(2027, 1, 5, 23, 59, 59, tzinfo=ZoneInfo("Pacific/Auckland"))]
+        service = redeem.RedeemService(account_verifier=lambda token: (token, "Tester"), clock=lambda: current[0])
+        self.assertTrue(service.redeem(self.code, "account-through-jan-five", "127.0.0.1")["ok"])
+
+    def test_campaign_date_restrictions_resume_january_six_in_campaign_timezone(self):
+        with redeem.connect() as db:
+            db.execute("UPDATE campaigns SET start_date='2027-01-15',end_date='2027-01-15' WHERE code_digest=?",
+                       (redeem.code_hash(redeem.normalize_code(self.code)),))
+        current = [datetime(2027, 1, 6, 0, 0, 0, tzinfo=ZoneInfo("Pacific/Auckland"))]
+        service = redeem.RedeemService(account_verifier=lambda token: (token, "Tester"), clock=lambda: current[0])
+        with self.assertRaises(redeem.ApiError) as caught:
+            service.redeem(self.code, "account-after-jan-five", "127.0.0.1")
+        self.assertEqual("NOT_YET_ACTIVE", caught.exception.code)
+
     def test_start_date_is_inclusive_in_campaign_timezone(self):
         with redeem.connect() as db:
             db.execute("UPDATE campaigns SET start_date='2027-01-15' WHERE code_digest=?",
@@ -138,8 +156,12 @@ class RedeemServiceTests(unittest.TestCase):
             db.execute("UPDATE campaigns SET end_date='2026-12-31' WHERE code_digest=?",
                        (redeem.code_hash(redeem.normalize_code(self.code)),))
         self.assertEqual(1, len(self.service.collection("account-one")))
+        after_override = redeem.RedeemService(
+            account_verifier=lambda token: (token, "Tester"),
+            clock=lambda: datetime(2027, 1, 6, 0, 0, tzinfo=ZoneInfo("Pacific/Auckland")),
+        )
         with self.assertRaises(redeem.ApiError) as caught:
-            self.service.redeem(self.code, "account-two", "127.0.0.2")
+            after_override.redeem(self.code, "account-two", "127.0.0.2")
         self.assertEqual("EXPIRED", caught.exception.code)
 
     def test_concurrent_claims_are_atomic(self):

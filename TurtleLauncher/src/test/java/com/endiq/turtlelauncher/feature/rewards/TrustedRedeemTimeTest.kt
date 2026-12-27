@@ -16,6 +16,20 @@ class TrustedRedeemTimeTest {
     }
 
     @Test
+    fun temporaryDateOverrideIncludesJanuaryFifthInCampaignTimezone() {
+        assertTrue(
+            TrustedRedeemTime.isTemporaryDateOverrideActive(
+                Instant.parse("2027-01-05T10:59:59Z"), "Pacific/Auckland",
+            ),
+        )
+        assertFalse(
+            TrustedRedeemTime.isTemporaryDateOverrideActive(
+                Instant.parse("2027-01-05T11:00:00Z"), "Pacific/Auckland",
+            ),
+        )
+    }
+
+    @Test
     fun respectsInclusiveNewZealandCampaignDatesAcrossUtcMidnight() {
         assertFalse(
             TrustedRedeemTime.isInInclusiveWindow(

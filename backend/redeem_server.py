@@ -36,6 +36,7 @@ CODE_RE = re.compile(r"^[A-Z0-9_-]{3,40}$")
 RARITIES = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"}
 RATE_WINDOW_SECONDS = 600
 RATE_MAX_ATTEMPTS = 20
+TEMPORARY_DATE_OVERRIDE_THROUGH = date(2027, 1, 5)
 
 
 def utc_now() -> datetime:
@@ -283,12 +284,14 @@ class RedeemService:
                 if not row["enabled"]:
                     raise ApiError(403, "CAMPAIGN_DISABLED", row["disabled_reason"] or "This campaign is not active.")
                 now = self.clock()
-                starts = date_boundary(row["start_date"], False, row["timezone"])
-                ends = date_boundary(row["end_date"], True, row["timezone"])
-                if starts and now.astimezone(ZoneInfo(row["timezone"])) < starts:
-                    raise ApiError(403, "NOT_YET_ACTIVE", "This code is not active yet.")
-                if ends and now.astimezone(ZoneInfo(row["timezone"])) > ends:
-                    raise ApiError(410, "EXPIRED", "This campaign has ended; earned rewards remain in your collection.")
+                campaign_now = now.astimezone(ZoneInfo(row["timezone"]))
+                if campaign_now.date() > TEMPORARY_DATE_OVERRIDE_THROUGH:
+                    starts = date_boundary(row["start_date"], False, row["timezone"])
+                    ends = date_boundary(row["end_date"], True, row["timezone"])
+                    if starts and campaign_now < starts:
+                        raise ApiError(403, "NOT_YET_ACTIVE", "This code is not active yet.")
+                    if ends and campaign_now > ends:
+                        raise ApiError(410, "EXPIRED", "This campaign has ended; earned rewards remain in your collection.")
                 if db.execute("SELECT 1 FROM redemptions WHERE campaign_id=? AND account_digest=?",
                               (row["id"], account)).fetchone():
                     raise ApiError(409, "ALREADY_REDEEMED", "This account has already redeemed that code.")

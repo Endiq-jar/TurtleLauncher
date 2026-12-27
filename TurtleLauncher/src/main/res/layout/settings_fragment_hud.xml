@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="18dp"
         android:paddingVertical="@dimen/space_m">
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
@@ -79,7 +79,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/gameMenuShowMemory_title"
@@ -114,7 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/gameMenuShowNativeMemory_title"
@@ -149,7 +149,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/gameMenuShowFPS_title"
@@ -184,7 +184,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/gameMenuMemoryText_title"
@@ -219,7 +219,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/gameMenuLocation_title"
@@ -369,7 +369,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showCpsHud_title"
                         android:layout_width="wrap_content"
@@ -400,7 +400,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showKeystrokesHud_title"
                         android:layout_width="wrap_content"
@@ -431,7 +431,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showMousestrokesHud_title"
                         android:layout_width="wrap_content"
@@ -462,7 +462,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showStopwatchHud_title"
                         android:layout_width="wrap_content"
@@ -493,7 +493,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showPlaytimeHud_title"
                         android:layout_width="wrap_content"
@@ -524,7 +524,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showSystemResourcesHud_title"
                         android:layout_width="wrap_content"
@@ -555,7 +555,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showTimeHud_title"
                         android:layout_width="wrap_content"
@@ -586,7 +586,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showRamGraphHud_title"
                         android:layout_width="wrap_content"
@@ -617,7 +617,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showPingHud_title"
                         android:layout_width="wrap_content"
@@ -650,7 +650,7 @@
                     android:background="?android:attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/openScreenshotsGallery_title"
@@ -688,7 +688,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/showScreenshotButtonHud_title"
                         android:layout_width="wrap_content"
@@ -718,7 +718,7 @@
                     android:id="@+id/hudModuleScale_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/hudModuleScale_title"
                         android:layout_width="wrap_content"
@@ -751,7 +751,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
                     <TextView
                         android:id="@+id/pvpOverlayPreset_title"
                         android:layout_width="wrap_content"

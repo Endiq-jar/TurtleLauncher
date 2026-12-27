@@ -51,6 +51,12 @@ formal_names = {
 }
 with ZipFile(MAIN / "assets/bundled_capes.zip") as cape_archive:
     cape_data = {name: cape_archive.read(name) for name in cape_archive.namelist()}
+preview_only = {"ani1_hd.png"} | {f"hd_ani1_{i:02d}.png" for i in range(60)} | {
+    f"promo_yt_hollow_violet_{i:02d}.png" for i in range(60)
+}
+game_cape_textures = [name for name in cape_data if name.endswith(".png") and name not in preview_only]
+assert all(struct.unpack(">II", cape_data[name][16:24]) == (64, 32) for name in game_cape_textures), \
+    "every bundled game cape frame must use the 64x32 Minecraft UV atlas"
 ani1_hd_frames = [f"hd_ani1_{i:02d}.png" for i in range(60)]
 assert all(name in cape_data for name in ani1_hd_frames), "ANI1 must include all 60 HD animation frames"
 assert struct.unpack(">II", cape_data[ani1_hd_frames[-1]][16:24]) == (1024, 1024)
@@ -62,8 +68,10 @@ assert "HEAD_BOX = (184, 256, 328, 376)" in ani1_generator
 assert "CAPE_FRONT = (1, 1, 10, 16)" in ani1_generator
 assert "def gaze_offset(" in ani1_generator and "does not track a live player's position" in ani1_generator
 bridge = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/JavaAnimatedCapeBridge.kt").read_text()
+assert "bitmap.width == 64 && bitmap.height == 32" in bridge
 assert "bitmap.getPixels(pixels, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)" in bridge
 assert "config/capecreator" in bridge and "design.png" in bridge
+assert "bounds.outWidth == 64 && bounds.outHeight == 32" in registry
 ani1_doc = (ROOT / "docs/ANI1_CAPE.md").read_text()
 assert "standard **64×32 PNG UV atlases**" in ani1_doc
 assert "does not actually track or follow a live player" in ani1_doc

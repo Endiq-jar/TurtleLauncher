@@ -73,7 +73,9 @@ object JavaAnimatedCapeBridge {
             val strip = Bitmap.createBitmap(CAPE_WIDTH, CAPE_HEIGHT * frames.size, Bitmap.Config.ARGB_8888)
             try {
                 frames.forEachIndexed { index, bitmap ->
-                    require(bitmap.width >= 12 && bitmap.height >= 17) { "Cape texture dimensions are invalid." }
+                    require(bitmap.width == 64 && bitmap.height == 32) {
+                        "${cape.title} must use a standard 64×32 Minecraft cape atlas."
+                    }
                     val pixels = IntArray(CAPE_WIDTH * CAPE_HEIGHT)
                     bitmap.getPixels(pixels, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)
                     strip.setPixels(pixels, 0, CAPE_WIDTH, 0, index * CAPE_HEIGHT, CAPE_WIDTH, CAPE_HEIGHT)

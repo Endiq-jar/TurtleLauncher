@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the 60-frame Hollow Violet cape and launcher promo animation.
 
-Requires Pillow. The game cape's 10x16 usable pixels follow Open Capes' documented format;
-HD 512px promotional frames are bundled alongside it for the in-launcher presentation.
+Requires Pillow. Game frames use the standard 64x32 Minecraft cape UV atlas; Open Capes
+receives the 10x16 front-face crop. HD 512px promotional frames are bundled separately.
 """
 from __future__ import annotations
 
@@ -305,7 +305,7 @@ def promo_frame(base: Image.Image, icon: Image.Image, frame: int) -> Image.Image
 
 
 def cape_texture(frame: int) -> Image.Image:
-    # Render a crisp 10x16 Open Capes frame, then place it in a standard 64x64 cape template.
+    # Render a crisp 10x16 cape-face frame in the standard 64x32 Minecraft UV atlas.
     tile = Image.new("RGBA", (10, 16), (14, 11, 38, 255))
     p = tile.load()
     for y in range(16):
@@ -399,11 +399,9 @@ def cape_texture(frame: int) -> Image.Image:
                               (0,12,(130,70,237,255)),(9,11,(190,124,255,255))]:
                 p[x,y]=color
 
-    sheet = Image.new("RGBA",(64,64),(0,0,0,0))
-    # Open Capes crop region (x=1,y=1,10x16), plus a larger, clear backside preview panel.
+    sheet = Image.new("RGBA",(64,32),(0,0,0,0))
+    # Vanilla cape front UV island; remaining UV islands stay transparent.
     sheet.alpha_composite(tile,(1,1))
-    back = tile.resize((20,32),Image.Resampling.NEAREST)
-    sheet.alpha_composite(back,(22,1))
     return sheet
 
 

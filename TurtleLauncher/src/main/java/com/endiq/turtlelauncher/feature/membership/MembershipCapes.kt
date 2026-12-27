@@ -1,6 +1,7 @@
 package com.endiq.turtlelauncher.feature.membership
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.feature.skin.SkinCapeHistoryStore
@@ -90,6 +91,13 @@ object MembershipCapes {
                 .any { it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId }
         }
         require(owned) { "Redeem this cape before applying it." }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BundledCosmeticAssets.open(context, cape.assetPath).use { input ->
+            BitmapFactory.decodeStream(input, null, bounds)
+        }
+        require(bounds.outWidth == 64 && bounds.outHeight == 32) {
+            "${cape.title} must use a standard 64×32 Minecraft cape texture."
+        }
         val destination = File(PathManager.DIR_USER_SKIN, "${selectedAccount.uniqueUUID}_cape.png")
         destination.parentFile?.mkdirs()
         BundledCosmeticAssets.open(context, cape.assetPath).use { input ->

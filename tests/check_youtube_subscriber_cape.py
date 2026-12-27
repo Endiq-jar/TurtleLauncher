@@ -24,6 +24,8 @@ wardrobe = (main / "com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_
 assert "YouTubeCapeEntitlement.owns(context)" in wardrobe
 assert "MembershipCapes.available(ownedCosmeticIds)" in wardrobe and "RedeemApi.collection(context, account)" in wardrobe
 assert "def build_front_turtle_logo()" in generator and "turtle_logo_overlay" in generator
+assert "Image.new(\"RGBA\",(64,32)" in generator
+assert "standard 64x32 Minecraft cape UV atlas" in generator
 assert "3D crest" not in generator and "voxel turtle logo" not in generator
 art = root / "TurtleLauncher/src/main/assets/subscribe_cape_turtle_vortex.png"
 assert art.is_file() and not (art.parent / "subscribe_cape_sorcerer.png").exists()
@@ -43,7 +45,8 @@ with zipfile.ZipFile(archive) as z:
     for name in (promo[0], promo[34], promo[59]):
         frame = z.read(name)
         assert struct.unpack(">II", frame[16:24]) == (512, 512), "promo frames must remain HD 512x512"
-    assert struct.unpack(">II", z.read(cape[-1])[16:24]) == (64, 64)
+    for name in cape:
+        assert struct.unpack(">II", z.read(name)[16:24]) == (64, 32), f"{name} must use Minecraft's 64x32 cape atlas"
 
 badges = root / "TurtleLauncher/src/main/assets/badges.zip"
 with zipfile.ZipFile(badges) as z:

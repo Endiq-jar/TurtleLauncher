@@ -247,14 +247,8 @@ class AllSettings {
         @JvmStatic val acceptPreReleaseUpdates  = BooleanSettingUnit("acceptPreReleaseUpdates", false)
 
         // ── TurtleLauncher Mod Auto-Maintenance ─────────────────────────────────
-        /** Automatically fetch & install a mod's missing mandatory dependencies from Modrinth before launch. */
-        @JvmStatic val autoDependencyInstall    = BooleanSettingUnit("autoDependencyInstall", true)
-        /** Automatically check installed mods for newer Modrinth versions before launch and offer to update them. */
-        @JvmStatic val autoModUpdateCheck       = BooleanSettingUnit("autoModUpdateCheck", true)
-        /** Hash-identified Modrinth resource-pack update checks before launch. */
-        @JvmStatic val autoResourcePackUpdateCheck = BooleanSettingUnit("autoResourcePackUpdateCheck", true)
-        /** Hash-identified Modrinth shader-pack update checks before launch. */
-        @JvmStatic val autoShaderPackUpdateCheck = BooleanSettingUnit("autoShaderPackUpdateCheck", true)
+        // Dependency installs and mod/resource/shader-pack update checks run automatically;
+        // Fast Boot and the per-version cooldown can defer network work.
         @JvmStatic val performanceHeatmapEnabled = BooleanSettingUnit("performanceHeatmapEnabled", true)
         @JvmStatic val backgroundServiceOptimization = BooleanSettingUnit("backgroundServiceOptimization", true)
 

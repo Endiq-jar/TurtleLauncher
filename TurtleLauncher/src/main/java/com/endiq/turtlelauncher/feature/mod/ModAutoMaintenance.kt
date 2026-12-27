@@ -50,12 +50,12 @@ object ModAutoMaintenance {
         onComplete: Runnable
     ) {
         val skipNetworkChecks = recentlyChecked(version)
-        val dependencyEnabled = runCatching { AllSettings.autoDependencyInstall.getValue() }.getOrDefault(true) &&
+        val dependencyEnabled =
                 !runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false) && !skipNetworkChecks
         val networkAllowed = !runCatching { AllSettings.fastBoot.getValue() }.getOrDefault(false) && !skipNetworkChecks
-        val updateCheckEnabled = runCatching { AllSettings.autoModUpdateCheck.getValue() }.getOrDefault(true) && networkAllowed
-        val resourcePackUpdatesEnabled = runCatching { AllSettings.autoResourcePackUpdateCheck.getValue() }.getOrDefault(true) && networkAllowed
-        val shaderPackUpdatesEnabled = runCatching { AllSettings.autoShaderPackUpdateCheck.getValue() }.getOrDefault(true) && networkAllowed
+        val updateCheckEnabled = networkAllowed
+        val resourcePackUpdatesEnabled = networkAllowed
+        val shaderPackUpdatesEnabled = networkAllowed
         val conflictCheckEnabled = runCatching { AllSettings.modConflictDetection.getValue() }.getOrDefault(true)
 
         if (!dependencyEnabled && !updateCheckEnabled && !resourcePackUpdatesEnabled &&

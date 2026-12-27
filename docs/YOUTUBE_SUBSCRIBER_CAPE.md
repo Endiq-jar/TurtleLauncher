@@ -1,6 +1,6 @@
 # YouTube subscriber cape setup
 
-The launcher promotes the free **Hollow Violet** 60-frame cape on the Home screen until the user unlocks it. Its character-free anime sequence awakens blue/red energy, forms and releases a purple vortex, then reveals the actual Turtle Launcher turtle emblem as the vortex collapses and the cape settles. Users tap **Subscribe on YouTube**, then authorize the YouTube read-only scope in Google Play services. The launcher resolves `@endiq-jar` with YouTube Data API v3 and checks the signed-in user's own subscription list. The access token is held only in memory for that check and is not logged or saved.
+The launcher promotes the free **Hollow Violet** 60-frame cape on the Home screen until the user unlocks it. Its character-free Minecraft-style voxel sequence awakens blue/red block particles, forms and releases a purple vortex, then reveals an isolated, transparent 3D voxel Turtle Launcher turtle emblem as the vortex collapses and the cape settles. Users tap **Subscribe on YouTube**, then authorize the YouTube read-only scope in Google Play services. The launcher resolves `@endiq-jar` with YouTube Data API v3 and checks the signed-in user's own subscription list. The access token is held only in memory for that check and is not logged or saved.
 
 ## Build configuration required for live verification
 
@@ -17,4 +17,4 @@ The launcher checks subscription status with YouTube before recording a device-l
 
 ## Animation assets
 
-`tools/generate_subscribe_cape.py` rebuilds the 60 HD promo frames and 60 Open Capes-compatible 10×16 frames in `TurtleLauncher/src/main/assets/bundled_capes.zip`, and adds the matching collection badge to `badges.zip`. The character-free promo background source is `TurtleLauncher/src/main/assets/subscribe_cape_turtle_vortex.png`. Re-run the script with Pillow installed after editing that source.
+`tools/generate_subscribe_cape.py` rebuilds the 60 HD promo frames and 60 Open Capes-compatible 10×16 frames in `TurtleLauncher/src/main/assets/bundled_capes.zip`, and adds the matching collection badge to `badges.zip`. The character-free Minecraft voxel background source is `TurtleLauncher/src/main/assets/subscribe_cape_turtle_vortex.png`; the isolated 3D logo is generated as `TurtleLauncher/src/main/assets/turtle_launcher_voxel_3d_logo.png`. Re-run the script with Pillow installed after editing the source plate or voxel model.

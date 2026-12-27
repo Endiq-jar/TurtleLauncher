@@ -199,6 +199,12 @@
         <item name="colorAccent">@color/miuix_primary</item>
         <item name="colorPrimary">@color/miuix_primary</item>
         <item name="colorControlActivated">@color/miuix_primary</item>
+        <!-- Without this, Theme.AppCompat falls back to its own default pink/magenta
+             colorControlHighlight for every list-row ripple and radio press state in this
+             dialog (e.g. the Launcher Theme picker), flashing pink on tap instead of the
+             app's own muted accent ripple. -->
+        <item name="colorControlHighlight">@color/background_ripple_effect</item>
+        <item name="android:colorControlHighlight">@color/background_ripple_effect</item>
         <item name="android:windowAnimationStyle">@style/TurtleDialogAnimation</item>
         <item name="buttonBarPositiveButtonStyle">@style/AlertDialogButtonStyle</item>
         <item name="buttonBarNegativeButtonStyle">@style/AlertDialogButtonStyle</item>

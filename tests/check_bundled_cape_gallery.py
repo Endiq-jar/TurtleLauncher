@@ -56,6 +56,17 @@ assert all(name in cape_data for name in ani1_hd_frames), "ANI1 must include all
 assert struct.unpack(">II", cape_data[ani1_hd_frames[-1]][16:24]) == (1024, 1024)
 assert struct.unpack(">II", cape_data["ani1_hd.png"][16:24]) == (1024, 1024)
 assert all(struct.unpack(">II", cape_data["ani1.png" if i == 0 else f"ani1_frame{i}.png"][16:24]) == (64, 32) for i in range(60))
+ani1_generator = (ROOT / "tools/generate_ani1_cape.py").read_text()
+assert 'LOGO = ASSETS / "turtle_launcher_turtle_logo.png"' in ani1_generator
+assert "HEAD_BOX = (184, 256, 328, 376)" in ani1_generator
+assert "CAPE_FRONT = (1, 1, 10, 16)" in ani1_generator
+assert "def gaze_offset(" in ani1_generator and "does not track a live player's position" in ani1_generator
+bridge = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/JavaAnimatedCapeBridge.kt").read_text()
+assert "bitmap.getPixels(pixels, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)" in bridge
+assert "config/capecreator" in bridge and "design.png" in bridge
+ani1_doc = (ROOT / "docs/ANI1_CAPE.md").read_text()
+assert "standard **64×32 PNG UV atlases**" in ani1_doc
+assert "does not actually track or follow a live player" in ani1_doc
 assert not (MAIN / "assets/membership_capes").exists()
 
 for code, cape_ids in CODE_CAPES.items():

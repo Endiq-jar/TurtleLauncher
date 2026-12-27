@@ -1,2 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="@color/turtle_bg_navbar"/></shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/turtle_bg_navbar" />
+    <stroke android:width="0.5dp" android:color="@color/turtle_border_subtle" />
+</shape>

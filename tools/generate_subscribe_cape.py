@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import math
 import zipfile
+from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_DIR = ROOT / "TurtleLauncher/src/main/assets"
 ARCHIVE = ASSET_DIR / "bundled_capes.zip"
-HERO = ASSET_DIR / "subscribe_cape_turtle_vortex.png"
-LOGO = ASSET_DIR / "turtle_launcher_turtle_logo.png"
+HERO = ROOT / "tools/source_artwork/subscribe_cape_turtle_vortex.png"
 FRAMES = 60
 
 
@@ -408,7 +408,8 @@ def cape_texture(frame: int) -> Image.Image:
 def main() -> None:
     base_image = Image.open(HERO).convert("RGB").resize((512,512),Image.Resampling.LANCZOS)
     icon = build_front_turtle_logo()
-    icon.save(LOGO,optimize=True)
+    logo_png = BytesIO()
+    icon.save(logo_png, format="PNG", optimize=True)
     badge_archive = ASSET_DIR / "badges.zip"
     badge_source = promo_frame(base_image, icon, 53).crop((148, 117, 368, 337)).resize((256,256),Image.Resampling.LANCZOS)
     badge_mask = Image.new("L", (256,256), 0)
@@ -420,7 +421,7 @@ def main() -> None:
         for name in original.namelist():
             if name not in ("yt_hollow_violet.png","turtle_launcher_turtle_logo.png","turtle_launcher_voxel_3d_logo.png"): out.writestr(name, original.read(name))
         out.write(ASSET_DIR / ".yt_hollow_violet_badge.png", "yt_hollow_violet.png")
-        out.write(LOGO,"turtle_launcher_turtle_logo.png")
+        out.writestr("turtle_launcher_turtle_logo.png", logo_png.getvalue())
     badge_temp.replace(badge_archive)
     (ASSET_DIR / ".yt_hollow_violet_badge.png").unlink()
     temp = ARCHIVE.with_suffix(".tmp.zip")

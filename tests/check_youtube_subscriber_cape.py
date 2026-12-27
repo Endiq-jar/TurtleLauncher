@@ -27,13 +27,12 @@ assert "def build_front_turtle_logo()" in generator and "turtle_logo_overlay" in
 assert "Image.new(\"RGBA\",(64,32)" in generator
 assert "standard 64x32 Minecraft cape UV atlas" in generator
 assert "3D crest" not in generator and "voxel turtle logo" not in generator
-art = root / "TurtleLauncher/src/main/assets/subscribe_cape_turtle_vortex.png"
-assert art.is_file() and not (art.parent / "subscribe_cape_sorcerer.png").exists()
+art = root / "tools/source_artwork/subscribe_cape_turtle_vortex.png"
+assert art.is_file() and not (root / "TurtleLauncher/src/main/assets/subscribe_cape_turtle_vortex.png").exists()
+assert not (root / "TurtleLauncher/src/main/assets/turtle_launcher_turtle_logo.png").exists()
+assert not (art.parent / "subscribe_cape_sorcerer.png").exists()
 art_png = art.read_bytes()
 assert struct.unpack(">II", art_png[16:24]) == (1024, 1024), "character-free voxel source plate must remain HD"
-logo = root / "TurtleLauncher/src/main/assets/turtle_launcher_turtle_logo.png"
-logo_png = logo.read_bytes()
-assert struct.unpack(">II", logo_png[16:24]) == (512, 512) and logo_png[25] == 6, "logo must be a 512x512 RGBA transparent PNG"
 
 archive = root / "TurtleLauncher/src/main/assets/bundled_capes.zip"
 with zipfile.ZipFile(archive) as z:
@@ -51,6 +50,7 @@ with zipfile.ZipFile(archive) as z:
 badges = root / "TurtleLauncher/src/main/assets/badges.zip"
 with zipfile.ZipFile(badges) as z:
     assert "yt_hollow_violet.png" in z.namelist()
-    assert "turtle_launcher_turtle_logo.png" in z.namelist()
+    logo_png = z.read("turtle_launcher_turtle_logo.png")
+    assert struct.unpack(">II", logo_png[16:24]) == (512, 512) and logo_png[25] == 6
 
 print("YouTube subscriber cape: OAuth scope, popup, entitlement, badge, and 60+60 animation frames passed")

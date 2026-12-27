@@ -1,5 +1,7 @@
 package net.endiq.launcher;
 
+import com.endiq.turtlelauncher.context.TurtleToast;
+
 import static com.endiq.turtlelauncher.launch.LaunchGame.preLaunch;
 import static net.endiq.launcher.Tools.currentDisplayMetrics;
 import android.Manifest;
@@ -32,7 +34,6 @@ import com.endiq.turtlelauncher.context.ContextExecutor;
 import com.endiq.turtlelauncher.databinding.ActivityLauncherBinding;
 import com.endiq.turtlelauncher.event.single.LaunchGameEvent;
 import com.endiq.turtlelauncher.event.single.MainBackgroundChangeEvent;
-import com.endiq.turtlelauncher.event.single.PageOpacityChangeEvent;
 import com.endiq.turtlelauncher.event.single.SwapToLoginEvent;
 import com.endiq.turtlelauncher.event.sticky.MinecraftVersionValueEvent;
 import com.endiq.turtlelauncher.event.value.AddFragmentEvent;
@@ -67,6 +68,7 @@ import com.endiq.turtlelauncher.task.Task;
 import com.endiq.turtlelauncher.task.TaskExecutors;
 import com.endiq.turtlelauncher.ui.activity.BaseActivity;
 import com.endiq.turtlelauncher.ui.activity.ErrorActivity;
+import com.endiq.turtlelauncher.ui.activity.StartupIntroOverlay;
 import com.endiq.turtlelauncher.ui.dialog.EditTextDialog;
 import com.endiq.turtlelauncher.ui.dialog.TipDialog;
 import com.endiq.turtlelauncher.ui.fragment.AccountFragment;
@@ -101,7 +103,6 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.Random;
 import java.util.concurrent.Future;
 
@@ -153,14 +154,9 @@ public class LauncherActivity extends BaseActivity {
     private WeakReference<Runnable> mRequestNotificationPermissionRunnable;
 
     @Subscribe()
-    public void event(PageOpacityChangeEvent event) {
-        setPageOpacity(event.getProgress());
-    }
-
-    @Subscribe()
     public void event(MainBackgroundChangeEvent event) {
         refreshBackground();
-        setPageOpacity(AllSettings.getPageOpacity().getValue());
+        setPageOpacity();
     }
 
     @Subscribe()
@@ -174,18 +170,18 @@ public class LauncherActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void event(LaunchGameEvent event) {
         if (binding.progressLayout.hasProcesses()) {
-            Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
 
         Version version = VersionsManager.INSTANCE.getCurrentVersion();
         if (version == null) {
-            Toast.makeText(this, R.string.error_no_version, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.error_no_version, Toast.LENGTH_LONG).show();
             return;
         }
 
         if (AccountsManager.INSTANCE.getAllAccounts().isEmpty()) {
-            Toast.makeText(this, R.string.account_no_saved_accounts, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.account_no_saved_accounts, Toast.LENGTH_LONG).show();
             EventBus.getDefault().post(new SwapToLoginEvent());
             return;
         }
@@ -257,7 +253,7 @@ public class LauncherActivity extends BaseActivity {
         if (!installExtra.startInstall) return;
 
         if (binding.progressLayout.hasProcesses()) {
-            Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            TurtleToast.make(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -291,7 +287,7 @@ public class LauncherActivity extends BaseActivity {
                             InstallTask downloadTask = modLoaderWrapper.getDownloadTask();
 
                             if (downloadTask != null) {
-                                runOnUiThread(() -> Toast.makeText(this, getString(R.string.modpack_prepare_mod_loader_installation), Toast.LENGTH_SHORT).show());
+                                runOnUiThread(() -> TurtleToast.make(this, getString(R.string.modpack_prepare_mod_loader_installation), Toast.LENGTH_SHORT).show());
 
                                 Logging.i("Install Version", "Installing ModLoader: " + modLoaderWrapper.getModLoaderVersion());
                                 File file = downloadTask.run(customName);
@@ -358,6 +354,12 @@ public class LauncherActivity extends BaseActivity {
         binding = ActivityLauncherBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // A short, native-drawn opening sting on a fresh app start. It's skippable, has a
+        // remembered sound toggle, and adds no video player or media dependency.
+        if (savedInstanceState == null) {
+            new StartupIntroOverlay(this, binding.getRoot()).show();
+        }
+
         processFragment();
         processViews();
 
@@ -373,10 +375,7 @@ public class LauncherActivity extends BaseActivity {
         // is established by the Activity lifecycle callbacks and would die with the Activity.
         warmUpSocial();
 
-        // The bundled Starling engine unpacks its data ahead of the first Play press, so selecting
-        // Starling in the Runtime dropdown does not make the player watch a ~9 MB asset copy. This
-        // is a no-op when the engine is already ready or this ABI ships no engine; it runs off the
-        // main thread and never surfaces failures.
+        // Prepare the bundled Rust engine off the UI thread so the first launch is fast.
         com.endiq.turtlelauncher.launch.starling.StarlingUtils.prepareInBackground(this);
 
         // Startup/background music (see the Music screen's "Enable Startup Music" +
@@ -447,7 +446,7 @@ public class LauncherActivity extends BaseActivity {
                         final String message = success
                                 ? getString(R.string.social_linked)
                                 : getString(R.string.social_link_failed, error == null ? "" : error);
-                        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                        TurtleToast.make(this, message, Toast.LENGTH_LONG).show();
                         openFriendsScreen();
                     });
         } else if (openFriends) {
@@ -550,7 +549,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void processViews() {
         refreshBackground();
-        setPageOpacity(AllSettings.getPageOpacity().getValue());
+        setPageOpacity();
         if (binding.settingButton != null && binding.settingButton.getVisibility() != android.view.View.GONE) {
             mSettingsButtonWrapper = new SettingsButtonWrapper(binding.settingButton);
             mSettingsButtonWrapper.setOnTypeChangeListener(type -> ViewAnimUtils.setViewAnim(binding.settingButton, Animations.Pulse));
@@ -598,6 +597,8 @@ public class LauncherActivity extends BaseActivity {
                 }
             });
         }
+        setupSidebarNav();
+
         binding.appTitleText.setText(InfoDistributor.APP_NAME);
         binding.appTitleText.setOnClickListener(v -> {
             String shiftedString = StringUtils.shiftString(binding.appTitleText.getText().toString(), ShiftDirection.RIGHT, 1);
@@ -614,7 +615,7 @@ public class LauncherActivity extends BaseActivity {
         binding.progressLayout.observe(ProgressLayout.LOGIN_ACCOUNT);
         binding.progressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
         binding.progressLayout.observe(ProgressLayout.CHECKING_MODS);
-        binding.progressLayout.observe(ProgressLayout.INSTALL_HORIZON_ENGINE);
+        binding.progressLayout.observe(ProgressLayout.INSTALL_STARLING_ENGINE);
 
         binding.noticeGotButton.setOnClickListener(v -> {
             setNotice(false);
@@ -647,6 +648,146 @@ public class LauncherActivity extends BaseActivity {
         else binding.hair.setVisibility(View.GONE);
     }
 
+    /**
+     * Persistent left sidebar (Home/Downloads/Library/Friends/Tools/Settings/About/Help).
+     * Each row swaps the content fragment the same way the existing top-bar/quick-action
+     * buttons already do; {@link #syncSidebarSelection()} keeps the highlighted row in sync
+     * with whatever fragment is actually showing, including navigation triggered from inside
+     * the content itself (e.g. MainMenuFragment's own About/Friends buttons).
+     */
+    private void setupSidebarNav() {
+        binding.sidebarHomeButton.setSelected(true);
+        binding.sidebarHomeButton.setOnClickListener(v -> Tools.backToMainMenu(this));
+
+        binding.sidebarDownloadsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null && !(fragment instanceof DownloadFragment || fragment instanceof DownloadModFragment)) {
+                ZHTools.swapFragmentWithAnim(fragment, DownloadFragment.class, DownloadFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarLibraryButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                Bundle bundle = new Bundle();
+                bundle.putString(com.endiq.turtlelauncher.ui.fragment.FilesFragment.BUNDLE_LIST_PATH,
+                        com.endiq.turtlelauncher.utils.path.PathManager.DIR_GAME_HOME);
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.FilesFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.FilesFragment.TAG, bundle);
+            }
+        });
+
+        binding.sidebarFriendsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarToolsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.ControlButtonFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.ControlButtonFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarRunJarButton.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainMenuFragment) {
+                ((MainMenuFragment) current).triggerInstallJar();
+            } else {
+                Tools.backToMainMenu(this);
+                binding.getRoot().post(() -> {
+                    Fragment f = getCurrentFragment();
+                    if (f instanceof MainMenuFragment) ((MainMenuFragment) f).triggerInstallJar();
+                });
+            }
+        });
+
+        binding.sidebarImportModpackButton.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainMenuFragment) {
+                ((MainMenuFragment) current).triggerModpackImport();
+            } else {
+                Tools.backToMainMenu(this);
+                binding.getRoot().post(() -> {
+                    Fragment f = getCurrentFragment();
+                    if (f instanceof MainMenuFragment) ((MainMenuFragment) f).triggerModpackImport();
+                });
+            }
+        });
+
+        binding.sidebarShareLogsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarSettingsButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment, SettingsFragment.class, SettingsFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarAboutButton.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment,
+                        com.endiq.turtlelauncher.ui.fragment.AboutFragment.class,
+                        com.endiq.turtlelauncher.ui.fragment.AboutFragment.TAG, null);
+            }
+        });
+
+        binding.sidebarHelpButton.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://discord.gg/8TfuMhM8tD")));
+            } catch (Throwable t) {
+                Logging.w("LauncherActivity", "Could not open Help link", t);
+            }
+        });
+
+        // Keep the active row highlighted in sync with whatever fragment is actually showing,
+        // including navigation triggered from inside the content (not just the sidebar itself).
+        getSupportFragmentManager().addOnBackStackChangedListener(this::syncSidebarSelection);
+        binding.getRoot().post(this::syncSidebarSelection);
+    }
+
+    private void syncSidebarSelection() {
+        Fragment current = getCurrentFragment();
+        View[] rows = new View[]{
+                binding.sidebarHomeButton, binding.sidebarDownloadsButton,
+                binding.sidebarLibraryButton, binding.sidebarFriendsButton, binding.sidebarToolsButton,
+                binding.sidebarSettingsButton, binding.sidebarAboutButton, binding.sidebarHelpButton
+        };
+        for (View row : rows) row.setSelected(false);
+
+        if (current instanceof MainMenuFragment) {
+            binding.sidebarHomeButton.setSelected(true);
+        } else if (current instanceof DownloadFragment || current instanceof DownloadModFragment) {
+            binding.sidebarDownloadsButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.FilesFragment) {
+            binding.sidebarLibraryButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment) {
+            binding.sidebarFriendsButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.ControlButtonFragment) {
+            binding.sidebarToolsButton.setSelected(true);
+        } else if (current instanceof SettingsFragment) {
+            binding.sidebarSettingsButton.setSelected(true);
+        } else if (current instanceof com.endiq.turtlelauncher.ui.fragment.AboutFragment) {
+            binding.sidebarAboutButton.setSelected(true);
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -654,7 +795,7 @@ public class LauncherActivity extends BaseActivity {
         com.endiq.turtlelauncher.utils.anim.TurtleTransitions.onResume();
         com.endiq.turtlelauncher.task.TaskExecutors.setGameSessionActive(false);
         com.endiq.turtlelauncher.feature.turtle.BackgroundServiceManager.onGameSessionEnd();
-        setPageOpacity(AllSettings.getPageOpacity().getValue());
+        setPageOpacity();
         VersionsManager.INSTANCE.refresh("LauncherActivity:onResume", false);
         com.endiq.turtlelauncher.feature.turtle.AssetPrefetcher.prefetch(this);
         com.endiq.turtlelauncher.feature.turtle.LauncherWarmStart.warmStart(this);
@@ -697,11 +838,10 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void launchGame(Version version) {
+        // All Minecraft versions, including 26.x, use the launcher's Android JVM/LWJGL path.
+        // LaunchGame resolves the required Java major and selects/installs a compatible runtime.
         // Stop launcher music unless the scope is set to keep playing into the game too.
         com.endiq.turtlelauncher.feature.music.MusicManager.INSTANCE.onGameLaunching();
-
-        // Horizon (see HorizonUtils/the Runtime dropdown) is handled further down, inside
-        // LaunchGame.preLaunch() itself, which branches off before any JVM/account prep.
         startOnDeviceEngine(version);
     }
 
@@ -863,7 +1003,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void handleNoNotificationPermission() {
         AllSettings.getSkipNotificationPermissionCheck().put(true).save();
-        Toast.makeText(this, R.string.notification_permission_toast, Toast.LENGTH_LONG).show();
+        TurtleToast.make(this, R.string.notification_permission_toast, Toast.LENGTH_LONG).show();
     }
 
     public void askForNotificationPermission(Runnable onSuccessRunnable) {
@@ -874,8 +1014,8 @@ public class LauncherActivity extends BaseActivity {
         mRequestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
-    private void setPageOpacity(int pageOpacity) {
-        BigDecimal opacity = BigDecimal.valueOf(pageOpacity).divide(BigDecimal.valueOf(100), 10, RoundingMode.HALF_UP);
+    private void setPageOpacity() {
+        BigDecimal opacity = BigDecimal.ONE;
         float v = opacity.floatValue();
 
         binding.containerFragment.setAlpha(v);

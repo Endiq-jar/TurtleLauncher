@@ -12,6 +12,7 @@ class UnpackSingleFilesTask(val context: Context) : AbstractUnpackTask() {
     override fun run() {
         runCatching {
             copyFromAssets(context)
+            BundledCosmeticAssets.unpackIfNeeded(context)
             Tools.copyAssetFile(context, "resolv.conf", PathManager.DIR_DATA, false)
         }.getOrElse { e("AsyncAssetManager", "Failed to unpack critical components !") }
     }

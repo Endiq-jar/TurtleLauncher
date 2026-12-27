@@ -91,6 +91,8 @@ for contract in ("ACTION_HOVER_ENTER", "ACTION_DOWN", "ACTION_UP", "OnGlobalFocu
     assert contract in icon, f"AnimatedIcon missing {contract}"
 assert "InteractionWiring" in logo and "InteractionWiring" in icon, "logos and icons must share one wiring"
 assert "private class TargetWiring" not in logo, "duplicated wiring left in AnimatedLogo"
+assert "Build.VERSION.SDK_INT == 33" in logo, "API 33 must use the static WebP poster to avoid OEM framework callback crashes"
+assert "AnimatedIcon.bindLogoMotion" in logo, "API 33 static posters should retain lightweight motion"
 assert "setOnHoverListener" in wiring and "resolveTarget" in wiring
 
 ids = (main / "res/values/launcher_art_ids.xml").read_text()

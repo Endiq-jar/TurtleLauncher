@@ -1,0 +1,163 @@
+name: Android App Probe
+
+on:
+  # Exercise every branch push, not just pushes to main. Pull requests and manual runs
+  # are included as well so the probe can be rerun without an extra commit.
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-app-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: Build, unit test, and probe Android emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK components used by the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ] && [ -d "$HOME/Android/Sdk" ]; then SDK_ROOT="$HOME/Android/Sdk"; fi
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "Android sdkmanager not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "platform-tools" \
+            "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Remove Termux-only AAPT2 override
+        run: sed -i '/android.aapt2FromMavenOverride/d' gradle.properties
+
+      - name: Tune Gradle for the CI runner
+        run: |
+          sed -i '/^org.gradle.workers.max=/d;/^org.gradle.parallel=/d;/^org.gradle.jvmargs=/d;/^org.gradle.configuration-cache=/d' gradle.properties
+          printf '\n# CI overrides\norg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8\norg.gradle.parallel=true\norg.gradle.workers.max=4\norg.gradle.configuration-cache=false\n' >> gradle.properties
+          grep -E '^org.gradle' gradle.properties
+
+      - name: Run repository regression probes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for probe in tests/check_*.py; do
+            # This packaging probe requires a release APK; this workflow builds a debug APK.
+            [[ "$probe" == "tests/check_apk.py" ]] && continue
+            echo "===== $probe ====="
+            python3 "$probe"
+          done
+
+      - name: Run backend unit tests
+        run: python3 -m unittest discover -s tests/backend -v
+
+      - name: Run native bridge tests
+        run: |
+          tests/native/run.sh
+          tests/native/run-discord.sh
+
+      - name: Run Android unit tests
+        run: ./gradlew :TurtleLauncher:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Build emulator APK
+        run: ./gradlew :TurtleLauncher:assembleDebug --no-daemon --stacktrace -Darch=x86_64
+
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Boot emulator, probe launcher UI, and capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          # The action splits inline scripts by line; delegate control flow to Bash explicitly.
+          script: bash tests/android_probe.sh
+
+      - name: Capture emulator logcat on failure
+        if: failure()
+        run: |
+          DEVICE="$(adb devices | awk '/^emulator-[0-9]+[[:space:]]+device$/ { print $1; exit }')"
+          if [ -n "$DEVICE" ]; then
+            timeout 20s adb -s "$DEVICE" logcat -d -v threadtime >> /tmp/android-probe-logcat.txt 2>&1 || true
+          elif [ ! -s /tmp/android-probe-logcat.txt ]; then
+            echo "No booted emulator was available to collect logcat." > /tmp/android-probe-logcat.txt
+          fi
+
+      - name: Upload launcher screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-probe-screenshots
+          path: probe-screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Keep a browseable, versioned copy on this session branch as well as the short-lived
+      # Actions artifact. The marker prevents the screenshot commit from starting an endless
+      # screenshot-commit loop on the next push. Scope writes to the active Arena branch only.
+      - name: Commit launcher screenshots to the session branch
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/arena/db46a96e-turtlelauncher' && !contains(github.event.head_commit.message, '[screenshots]') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          count="$(find probe-screenshots -type f -name '*.png' | wc -l)"
+          if [[ "$count" -lt 1 ]]; then
+            echo "No emulator screenshots were captured; refusing an empty screenshots commit." >&2
+            exit 1
+          fi
+          mkdir -p screenshots
+          cp probe-screenshots/*.png screenshots/
+          cp probe-screenshots/navigation-result.txt screenshots/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/
+          git commit -m "Add launcher screenshots [screenshots]"
+          git push origin arena/db46a96e-turtlelauncher
+
+      - name: Upload emulator crash log on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-probe-logcat
+          path: /tmp/android-probe-logcat.txt
+          if-no-files-found: ignore

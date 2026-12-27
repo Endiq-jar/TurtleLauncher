@@ -9,10 +9,19 @@
         <item name="colorAccent">@color/miuix_primary</item>
         <item name="colorPrimary">@color/miuix_primary</item>
         <item name="colorControlActivated">@color/miuix_primary</item>
+        <!-- See values/styles.xml: without this, list rows and radio presses in this dialog
+             (e.g. the Launcher Theme picker) flash AppCompat's default pink ripple. -->
+        <item name="colorControlHighlight">@color/background_ripple_effect</item>
+        <item name="android:colorControlHighlight">@color/background_ripple_effect</item>
         <item name="android:windowAnimationStyle">@style/TurtleDialogAnimation</item>
         <item name="buttonBarPositiveButtonStyle">@style/AlertDialogButtonStyle</item>
         <item name="buttonBarNegativeButtonStyle">@style/AlertDialogButtonStyle</item>
         <item name="buttonBarNeutralButtonStyle">@style/AlertDialogButtonStyle</item>
+    </style>
+
+    <style name="TurtleErrorDialogTheme" parent="Theme.AppCompat.Dialog">
+        <item name="viewInflaterClass">com.endiq.turtlelauncher.ui.miuix.MiuixViewInflater</item>
+        <item name="android:windowAnimationStyle">@style/TurtleDialogAnimation</item>
     </style>
 
     <style name="AlertDialogButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">

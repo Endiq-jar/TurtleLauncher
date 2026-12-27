@@ -62,7 +62,9 @@ for code, cape_ids in CODE_CAPES.items():
 
 assert len(all_capes) == 19
 assert "BundledCapeGallery" not in regular_picker, "new textures must not be freely selectable before redeeming"
-assert "MembershipCapes.available(ownedCosmeticIds)" in member_picker
+assert "MembershipCapes.available(localOwned)" in member_picker
+assert 'id = "yt_hollow_violet"' in registry and "frameCount = 60" in registry
+assert "YouTubeCapeEntitlement.owns(activity)" in member_picker
 assert "RedeemApi.collection(context.applicationContext, selectedAccount)" in registry
 assert 'it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId' in registry
 assert "BundledCosmeticAssets.open(context, cape.assetPath)" in registry

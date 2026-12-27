@@ -31,8 +31,11 @@ capes = (main / "java/com/endiq/turtlelauncher/feature/membership/MembershipCape
 cape_archive_path = main / "assets/bundled_capes.zip"
 with ZipFile(cape_archive_path) as cape_archive:
     cape_pngs = [name for name in cape_archive.namelist() if name.endswith(".png")]
+    # The generated subscriber pack contributes 60 cape frames and 60 promo frames;
+    # retain and validate the established 46 membership/campaign assets separately.
+    existing_pngs = [name for name in cape_pngs if not name.startswith("yt_hollow_violet") and not name.startswith("promo_yt_hollow_violet_")]
     cape_data = {name: cape_archive.read(name) for name in cape_pngs}
-assert len(cape_pngs) == 46, "all membership and campaign capes should share one packed archive"
+assert len(existing_pngs) == 46, "all existing membership and campaign cape assets must be retained"
 assert not (main / "assets/membership_capes").exists()
 import struct
 from zipfile import ZipFile

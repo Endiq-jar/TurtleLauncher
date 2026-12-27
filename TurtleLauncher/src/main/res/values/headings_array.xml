@@ -49,12 +49,47 @@
         <item>@string/setting_launcher_theme_system</item>
         <item>@string/setting_launcher_theme_light</item>
         <item>@string/setting_launcher_theme_dark</item>
+        <item>@string/setting_launcher_theme_liquid_glass</item>
+        <item>@string/setting_launcher_theme_blood_moon</item>
+        <item>@string/setting_launcher_theme_halloween_king</item>
+        <item>@string/setting_launcher_theme_christmas</item>
+        <item>@string/setting_launcher_theme_solar_turtle</item>
+        <item>@string/setting_launcher_theme_nine_powers</item>
+        <item>@string/setting_launcher_theme_evil_slayer</item>
+        <item>@string/setting_launcher_theme_festival_of_lights</item>
+        <item>@string/setting_launcher_theme_sea_guardian</item>
+        <item>@string/setting_launcher_theme_final_countdown</item>
     </string-array>
 
     <string-array name="launcher_theme_values">
         <item>system</item>
         <item>light</item>
         <item>dark</item>
+        <item>liquid_glass</item>
+        <item>reward_blood_moon</item>
+        <item>reward_halloween_king</item>
+        <item>reward_christmas</item>
+        <item>reward_solar_turtle</item>
+        <item>reward_nine_powers</item>
+        <item>reward_evil_slayer</item>
+        <item>reward_festival_of_lights</item>
+        <item>reward_sea_guardian</item>
+        <item>reward_final_countdown</item>
+    </string-array>
+
+    <string-array name="launcher_font_family_names">
+        <item>@string/setting_font_family_default</item>
+        <item>@string/setting_font_family_sans</item>
+        <item>@string/setting_font_family_condensed</item>
+        <item>@string/setting_font_family_serif</item>
+        <item>@string/setting_font_family_monospace</item>
+    </string-array>
+    <string-array name="launcher_font_family_values">
+        <item>default</item>
+        <item>sans-serif</item>
+        <item>sans-serif-condensed</item>
+        <item>serif</item>
+        <item>monospace</item>
     </string-array>
 
     <string-array name="animation_enter_names">

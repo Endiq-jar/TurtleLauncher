@@ -1,5 +1,7 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
 
+import com.endiq.turtlelauncher.context.TurtleToast
+
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -20,9 +22,6 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.plugins.driver.DriverPluginManager
 import com.endiq.turtlelauncher.plugins.renderer.RendererPluginManager
 import com.endiq.turtlelauncher.renderer.Renderers
-import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
-import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
-import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.AllStaticSettings
 import com.endiq.turtlelauncher.task.Task
@@ -135,28 +134,8 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             ZHTools.swapFragmentWithAnim(this, com.endiq.turtlelauncher.ui.fragment.settings.RendererManagerFragment::class.java, com.endiq.turtlelauncher.ui.fragment.settings.RendererManagerFragment.TAG, null)
         }
 
-        val openglRendererId = rendererInstances.find { it.getRendererId() == MobileGluesRenderer.ID }?.getUniqueIdentifier()
-            ?: rendererInstances.find { it.getRendererId() == GL4ESRenderer.getRendererId() }?.getUniqueIdentifier()
-        val vulkanRendererId = rendererInstances.find { it.getRendererId() == KopperZinkRenderer.getRendererId() }?.getUniqueIdentifier()
-        fun applyBackend(rendererId: String?) {
-            if (rendererId == null) return
-            AllSettings.renderer.put(rendererId).save()
-            val index = renderers.rendererIdentifier.indexOf(rendererId)
-            if (index >= 0) binding.rendererValue.text = renderers.rendererNames[index]
-        }
-        val currentRendererId = AllSettings.renderer.getValue()
-        AllSettings.preferOpenGLBackend.put(currentRendererId != vulkanRendererId).save()
-        SwitchSettingsWrapper(context, AllSettings.preferOpenGLBackend, binding.graphicsBackendLayout, binding.graphicsBackendSwitch)
-            .setOnCheckedChangeListener { _, isChecked, listener ->
-                listener.onSave()
-                applyBackend(if (isChecked) openglRendererId else vulkanRendererId)
-            }
-        if (vulkanRendererId == null) {
-            // Device has no Vulkan support at all - disable the switch rather than letting
-            // the user toggle to a backend that isn't actually available.
-            binding.graphicsBackendSwitch.isEnabled = false
-            binding.graphicsBackendLayout.alpha = 0.5f
-        }
+        // Backend selection follows the renderer automatically. The renderer picker above remains
+        // available for users who want to choose a specific implementation.
 
         BaseSettingsWrapper(context, binding.rendererLocalImportLayout) {
             openDocumentLauncher.launch("zip")
@@ -215,7 +194,7 @@ class VideoSettingsFragment : AbstractSettingsFragment(R.layout.settings_fragmen
             com.endiq.turtlelauncher.launch.AutoSettingsOptimizer.apply(context)
             binding.resolutionRatio.progress = AllSettings.resolutionRatio.getValue()
             changeResolutionRatioPreview(AllSettings.resolutionRatio.getValue())
-            Toast.makeText(context, getString(R.string.setting_resolution_auto_detect), Toast.LENGTH_SHORT).show()
+            TurtleToast.make(context, getString(R.string.setting_resolution_auto_detect), Toast.LENGTH_SHORT).show()
         }
 
         // ── Video Switches ────────────────────────────────────────────────────

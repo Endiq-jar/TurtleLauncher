@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -448,7 +449,7 @@ class AiChatFragment : FragmentWithAnim(R.layout.fragment_ai_chat) {
         val textColor = requireContext().getColor(R.color.turtle_text_primary)
 
         suggestions.forEach { suggestion ->
-            val chip = TextView(requireContext())
+            val chip = BrandFont.newTextView(requireContext())
             chip.text = suggestion
             chip.textSize = 12f
             chip.setTextColor(textColor)

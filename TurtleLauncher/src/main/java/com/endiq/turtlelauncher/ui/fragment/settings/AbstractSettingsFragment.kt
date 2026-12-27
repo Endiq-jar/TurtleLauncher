@@ -22,7 +22,7 @@ abstract class AbstractSettingsFragment(layoutId: Int, private val category: Set
         }
     }
 
-    override fun onStart() {
+    open override fun onStart() {
         super.onStart()
         EventBus.getDefault().register(this)
     }

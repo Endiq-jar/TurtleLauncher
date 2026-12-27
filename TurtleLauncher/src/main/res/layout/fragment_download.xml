@@ -7,6 +7,34 @@
     android:background="@android:color/transparent"
     tools:ignore="ContentDescription">
 
+    <LinearLayout
+        android:id="@+id/download_header"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_l"
+        android:layout_marginTop="@dimen/space_m"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/download_browser_title"
+            android:textColor="@color/turtle_text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/download_browser_subtitle"
+            android:textColor="@color/turtle_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
     <!-- Horizontal pill tab bar (same DslTabLayout pattern/colors as account_type_tab in
          fragment_account.xml) replacing the old left-hand vertical sidebar. Tab item ids,
          DownloadFragment.kt's classify_tab/download_viewpager wiring and ViewPager2 paging
@@ -15,13 +43,13 @@
         android:id="@+id/classify_layout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_12sdp"
-        android:layout_marginHorizontal="@dimen/_12sdp"
+        android:layout_marginTop="@dimen/space_s"
+        android:layout_marginHorizontal="@dimen/space_l"
         android:background="@drawable/background_card"
         android:padding="@dimen/_2sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/download_header">
 
         <com.angcyo.tablayout.DslTabLayout
             android:id="@+id/classify_tab"

@@ -90,6 +90,29 @@ object TurtleJREAutoInstaller {
         Logging.i("TurtleJREAutoInstaller",
             "MC requires Java $requiredJava → ${target.description} (${target.name})")
 
+        // Java 8 (Internal-8) is bundled directly inside APK assets (components/jre8)
+        // and unpacked by UnpackJreTask — it is NOT hosted on the Mojo CDN. Use the
+        // bundled runtime directly (or unpack it from assets on the spot if missing).
+        if (target.major == 8) {
+            if (MultiRTUtils.readInternalRuntimeVersion(target.name) != null &&
+                MultiRTUtils.read(target.name).javaVersion == 8
+            ) {
+                return target.name
+            }
+            val bundledTask = com.endiq.turtlelauncher.feature.unpack.UnpackJreTask(
+                context,
+                com.endiq.turtlelauncher.feature.unpack.Jre.JAVA_8
+            )
+            if (!bundledTask.isCheckFailed()) {
+                bundledTask.run()
+                if (MultiRTUtils.forceReread(target.name).javaVersion == 8) {
+                    MultiRTUtils.writeLastUpdateTime(target.name, System.currentTimeMillis() / 1000L)
+                    Logging.i("TurtleJREAutoInstaller", "Unpacked bundled ${target.name} from APK assets")
+                    return target.name
+                }
+            }
+        }
+
         // Fast path: already installed and update interval not exceeded
         val alreadyInstalled = MultiRTUtils.readInternalRuntimeVersion(target.name) != null
         if (alreadyInstalled && !isUpdateDue(target.name)) {
@@ -116,6 +139,17 @@ object TurtleJREAutoInstaller {
     @Synchronized
     fun downloadJava(context: Context, major: Int): String {
         val target = requireNotNull(INTERNAL_JRES.firstOrNull { it.major == major })
+        if (major == 8) {
+            val bundledTask = com.endiq.turtlelauncher.feature.unpack.UnpackJreTask(
+                context,
+                com.endiq.turtlelauncher.feature.unpack.Jre.JAVA_8
+            )
+            check(!bundledTask.isCheckFailed()) { "Bundled Java 8 asset check failed" }
+            bundledTask.run()
+            check(MultiRTUtils.forceReread(target.name).javaVersion == 8) { "Failed to unpack bundled Java 8" }
+            MultiRTUtils.writeLastUpdateTime(target.name, System.currentTimeMillis() / 1000L)
+            return target.name
+        }
         downloadAndInstall(target)
         MultiRTUtils.writeLastUpdateTime(target.name, System.currentTimeMillis() / 1000L)
         return target.name

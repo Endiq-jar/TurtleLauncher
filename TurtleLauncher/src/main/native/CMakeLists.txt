@@ -5,7 +5,7 @@ include(FetchContent)
 # Pin the renderer and its submodules, never a floating release/nightly.
 FetchContent_Declare(sfpew
     GIT_REPOSITORY https://github.com/MobileGL-Dev/SimpleFPEWrapper.git
-    GIT_TAG d5d1580ce938acea3e7e4d4361fc14564575cb13
+    GIT_TAG 1b801c18c74f58482992ecf82f746f45d470d572
     GIT_SUBMODULES 3rdparty/glm 3rdparty/glslang 3rdparty/SPIRV-Cross 3rdparty/googletest
 )
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
@@ -19,6 +19,44 @@ file(READ "${sfpew_SOURCE_DIR}/CMakeLists.txt" sfpew_build)
 string(REPLACE "\${CMAKE_SOURCE_DIR}" "\${CMAKE_CURRENT_SOURCE_DIR}" sfpew_build "${sfpew_build}")
 file(WRITE "${sfpew_SOURCE_DIR}/CMakeLists.txt" "${sfpew_build}")
 add_subdirectory("${sfpew_SOURCE_DIR}" "${sfpew_BINARY_DIR}" EXCLUDE_FROM_ALL)
+
+# MojoExec is an additive renderer helper, not a replacement for TurtleLauncher's JVM/input
+# bridge. Keep the upstream source pinned by the turtleexec git submodule.
+set(MOJOEXEC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/turtleexec")
+if(EXISTS "${MOJOEXEC_SOURCE_DIR}/CMakeLists.txt")
+    add_subdirectory("${MOJOEXEC_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/turtleexec")
+    # These upstream sources include paths.h, but this revision does not track it and uses
+    # no path macros; provide a stable empty compatibility header.
+    target_include_directories(mojoexec PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
+    # Bionic intentionally omits GNU cpu_set_t/sched affinity declarations from its NDK
+    # headers. Replace upstream's glibc-specific affinity implementation with the syscall
+    # adapter below; it keeps the same JNI and MojoExec C API while building on Android.
+    get_target_property(_mojoexec_sources mojoexec SOURCES)
+    list(FILTER _mojoexec_sources EXCLUDE REGEX "affinity\\.c$")
+    set_property(TARGET mojoexec PROPERTY SOURCES "${_mojoexec_sources}")
+    target_sources(mojoexec PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/turtle_affinity.c")
+    # Keep the new linker hook usable by TurtleLauncher's pre-existing Vulkan loader too.
+    target_sources(linkerhook PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/turtle_linkerhook_compat.c")
+    # Some upstream C files rely on stdio declarations being pulled in indirectly, and
+    # fake_dlfcn.c uses bool without including stdbool.h. Pre-include stdio and provide the
+    # standard C boolean macros directly for this target (portable to all Android NDK sysroots).
+    target_compile_options(mojoexec PRIVATE -include stdio.h)
+    target_compile_definitions(mojoexec PRIVATE bool=_Bool true=1 false=0)
+    target_link_libraries(mojoexec PRIVATE android dl)
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support")
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mojoexec-support/paths.h"
+        "/* TurtleLauncher compatibility shim for the pinned upstream renderer helper. */")
+else()
+    message(WARNING "MojoExec submodule is not initialized; launcher falls back to the existing renderer bridge")
+    add_custom_target(mojoexec)
+    add_custom_target(linkerhook)
+endif()
+# The MojoExec CMake only defines fopenhook for arm64. Keep Gradle's target list valid on
+# other ABIs; the helper only attempts to load it in the arm64-only QGL redirect path.
+if(NOT TARGET fopenhook)
+    add_custom_target(fopenhook)
+endif()
+
 add_library(turtlefiledialogs SHARED file_dialog_bridge.c)
 target_link_libraries(turtlefiledialogs dl)
 add_library(lwjgl_nfd SHARED nfd_loader.c)

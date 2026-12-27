@@ -25,12 +25,9 @@
         <item name="android:textColorHint">@color/miuix_on_secondary_container</item>
         <item name="android:textSize">@dimen/_11ssp</item>
         <item name="android:textAllCaps">false</item>
-        <!-- Brand font: 04b_30 is loaded from assets/fonts/04b_30.ttf at runtime and
-             applied app-wide by BrandFont (a LayoutInflater.Factory2 installed in
-             TurtleApplication). It is an asset, not a @font resource, so aapt2 never
-             compiles the TTF - the font's unusual table set (hdmx, OS/2 v0) is handled
-             by Android's native Typeface loader instead of the build-time font compiler.
-             The accessibility font-family setting can still override with a system font. -->
+        <!-- 04b_30 is loaded from assets/fonts/04b_30.ttf and forced after view
+             inflation by the custom AppCompat inflater plus activity/fragment/dialog
+             passes. Keep it as an asset so aapt2 never compiles its unusual font tables. -->
         <item name="android:colorBackgroundCacheHint">@null</item>
 
         <!-- Accent & Control Tokens — new coral/teal palette -->
@@ -163,23 +160,6 @@
         <item name="colorSurfaceVariant">@color/turtle_hc_surface</item>
     </style>
 
-    <style name="ThemeOverlay.Turtle.Font.Sans" parent="">
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="fontFamily">sans-serif</item>
-    </style>
-    <style name="ThemeOverlay.Turtle.Font.Condensed" parent="">
-        <item name="android:fontFamily">sans-serif-condensed</item>
-        <item name="fontFamily">sans-serif-condensed</item>
-    </style>
-    <style name="ThemeOverlay.Turtle.Font.Serif" parent="">
-        <item name="android:fontFamily">serif</item>
-        <item name="fontFamily">serif</item>
-    </style>
-    <style name="ThemeOverlay.Turtle.Font.Monospace" parent="">
-        <item name="android:fontFamily">monospace</item>
-        <item name="fontFamily">monospace</item>
-    </style>
-
     <style name="DefaultTabStyle">
         <item name="tab_indicator_drawable">@drawable/selector_bar_vertical</item>
         <item name="tab_indicator_width">@dimen/_4sdp</item>
@@ -262,6 +242,7 @@
 
     <!-- Crash/error activity: dialog-styled window, so give it the dialog pop. -->
     <style name="TurtleErrorDialogTheme" parent="Theme.AppCompat.Dialog">
+        <item name="viewInflaterClass">com.endiq.turtlelauncher.ui.miuix.MiuixViewInflater</item>
         <item name="android:windowAnimationStyle">@style/TurtleDialogAnimation</item>
     </style>
 

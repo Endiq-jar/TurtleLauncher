@@ -141,11 +141,18 @@ object GraphicsTuning {
     fun resolutionPercent(profile: DeviceProfile): Int {
         if (profile.powerSaving) return 60
         val tier = if (benchTier(profile.benchmarkScore) != BenchTier.UNKNOWN) {
+            // A real GPU benchmark outranks hardware-family heuristics.
             benchTier(profile.benchmarkScore)
         } else {
-            // No benchmark yet: RAM is a weak but not useless proxy, so keep the old
-            // conservative behaviour instead of guessing something more aggressive.
-            ramTier(profile.totalRamMb)
+            // RAM is not GPU throughput. On PowerVR phones such as the Oppo F19 Pro,
+            // an 8 GB RAM tier previously selected nearly-native rendering (95% on a
+            // 1080p+ panel) despite a low-fill-rate GPU. Until the user runs the
+            // benchmark, stay at the low tier; this reduces pixel work substantially
+            // while leaving their renderer, game options and manual scale untouched.
+            when (gpuFamily(profile.gpuName)) {
+                GpuFamily.POWERVR -> BenchTier.LOW
+                else -> ramTier(profile.totalRamMb)
+            }
         }
         val base = when (tier) {
             BenchTier.LOW -> 70

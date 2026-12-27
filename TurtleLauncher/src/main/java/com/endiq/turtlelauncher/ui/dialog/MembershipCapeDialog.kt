@@ -18,7 +18,6 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.feature.accounts.AccountType
 import com.endiq.turtlelauncher.feature.accounts.AccountsManager
 import com.endiq.turtlelauncher.feature.membership.MembershipCapes
-import com.endiq.turtlelauncher.feature.membership.YouTubeCapeEntitlement
 import com.endiq.turtlelauncher.feature.membership.JavaAnimatedCapeBridge
 import com.endiq.turtlelauncher.feature.version.VersionsManager
 import com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets
@@ -37,9 +36,7 @@ class MembershipCapeDialog(
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(8), dp(14), dp(12))
         }
-        val localOwned = ownedCosmeticIds.toMutableSet().apply {
-            if (YouTubeCapeEntitlement.owns(activity)) add(YouTubeCapeEntitlement.COSMETIC_ID)
-        }
+        val localOwned = ownedCosmeticIds.toMutableSet()
         val availableCapes = MembershipCapes.available(localOwned)
         val intro = TextView(activity).apply {
             text = if (availableCapes.isEmpty()) {

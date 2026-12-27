@@ -75,6 +75,7 @@
         <item>reward_festival_of_lights</item>
         <item>reward_sea_guardian</item>
         <item>reward_final_countdown</item>
+        <item>reward_anniversary</item>
     </string-array>
 
     <string-array name="launcher_font_family_names">

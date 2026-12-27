@@ -170,7 +170,12 @@ def seed_catalog(db: sqlite3.Connection) -> None:
         bonus_json = json.dumps(item["bonusReward"], ensure_ascii=False, separators=(",", ":")) \
             if item.get("bonusReward") else None
         if db.execute("SELECT 1 FROM campaigns WHERE id=?", (reward_id,)).fetchone():
-            db.execute("UPDATE campaigns SET bonus_reward_json=? WHERE id=?", (bonus_json, reward_id))
+            # Keep code renames (for example ANI1 -> ANN1VERSARY) and bonus rewards in
+            # sync while preserving campaign windows, enablement, and redemption limits.
+            db.execute(
+                "UPDATE campaigns SET code_digest=?,code_hint=?,bonus_reward_json=?,updated_at=? WHERE id=?",
+                (code_hash(code), code[-2:], bonus_json, now, reward_id),
+            )
             continue
         db.execute("""
             INSERT INTO campaigns(id,code_digest,code_hint,reward_id,name,rarity,reward_type,art_id,cosmetic_id,

@@ -37,18 +37,19 @@ class RedeemServiceTests(unittest.TestCase):
         redeem.CATALOG_PATH = self.old_catalog
         self.temp.cleanup()
 
-    def test_seed_catalog_has_53_codes_and_nine_combined_theme_rewards(self):
+    def test_seed_catalog_has_53_codes_and_ten_combined_theme_rewards(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
         self.assertEqual(53, len(entries))
         self.assertEqual(53, len({redeem.normalize_code(item["code"]) for item in entries}))
         self.assertEqual(53, len({item["rewardId"] for item in entries}))
         self.assertEqual(53, len({item["artId"] for item in entries}))
         themes = [item["bonusReward"] for item in entries if item.get("bonusReward")]
-        self.assertEqual(9, len(themes))
+        self.assertEqual(10, len(themes))
         self.assertEqual({
             "reward_blood_moon", "reward_halloween_king", "reward_christmas",
             "reward_solar_turtle", "reward_nine_powers", "reward_evil_slayer",
             "reward_festival_of_lights", "reward_sea_guardian", "reward_final_countdown",
+            "reward_anniversary",
         }, {item["cosmeticId"] for item in themes})
         pairs = {item["code"]: item["bonusReward"]["cosmeticId"] for item in entries if item.get("bonusReward")}
         self.assertEqual({
@@ -56,7 +57,7 @@ class RedeemServiceTests(unittest.TestCase):
             "Xmas": "reward_christmas", "SANKRANTI27": "reward_solar_turtle",
             "NAVRATRI27": "reward_nine_powers", "DUSSEHRA27": "reward_evil_slayer",
             "DIWALI2027": "reward_festival_of_lights", "NAVY27": "reward_sea_guardian",
-            "COUNTDOWN27": "reward_final_countdown",
+            "COUNTDOWN27": "reward_final_countdown", "ANN1VERSARY": "reward_anniversary",
         }, pairs)
         self.assertEqual(["1drop1", "halloween27", "Xmas", "NEW2027"], [item["code"] for item in entries[:4]])
         self.assertEqual("Pacific/Auckland", {item["timezone"] for item in entries}.pop())
@@ -65,14 +66,22 @@ class RedeemServiceTests(unittest.TestCase):
         self.assertEqual(16, len(cape_rewards))
         self.assertEqual(16, len({item["cosmeticId"] for item in cape_rewards}))
 
-    def test_old_badge_database_migrates_cape_entitlements_without_losing_claims(self):
+    def test_old_badge_database_migrates_capes_and_renamed_anniversary_code(self):
         with redeem.connect() as db:
             db.execute("UPDATE campaigns SET reward_type='badge', cosmetic_id=NULL WHERE reward_type='cape'")
+            db.execute("UPDATE campaigns SET code_digest=?,code_hint=? WHERE id='cape_ani1'",
+                       (redeem.code_hash("ANI1"), "I1"))
             db.execute("ALTER TABLE campaigns DROP COLUMN cosmetic_id")
         redeem.init_database()
         with redeem.connect() as db:
             self.assertEqual(16, db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='cape' AND cosmetic_id IS NOT NULL").fetchone()[0])
             self.assertEqual(53, db.execute("SELECT COUNT(*) FROM campaigns").fetchone()[0])
+            anniversary_hash = db.execute("SELECT code_digest FROM campaigns WHERE id='cape_ani1'").fetchone()[0]
+        self.assertEqual(redeem.code_hash("ANN1VERSARY"), anniversary_hash)
+        self.assertTrue(self.service.redeem("ANN1VERSARY", "anniversary-account", "127.0.0.1")["ok"])
+        with self.assertRaises(redeem.ApiError) as caught:
+            self.service.redeem("ANI1", "old-code-account", "127.0.0.1")
+        self.assertEqual("INVALID_CODE", caught.exception.code)
 
     def test_every_catalog_reward_has_a_distinct_finished_png_badge(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
@@ -82,7 +91,7 @@ class RedeemServiceTests(unittest.TestCase):
         with zipfile.ZipFile(badge_pack) as archive:
             artwork = [archive.read(f"{item['artId']}.png") for item in artwork_entries]
         self.assertTrue(all(data.startswith(b"\x89PNG\r\n\x1a\n") for data in artwork))
-        self.assertEqual(62, len(set(artwork)))
+        self.assertEqual(63, len(set(artwork)))
 
     def test_inclusive_date_end_boundary_uses_campaign_timezone(self):
         end = redeem.date_boundary("2027-01-01", True, "Pacific/Auckland")
@@ -153,13 +162,16 @@ class RedeemServiceTests(unittest.TestCase):
                 bonus = entry.get("bonusReward")
                 if not bonus:
                     continue
-                old_code = {
+                old_codes = {
                     "theme_blood_moon": "THEME_BLOOD", "theme_halloween_king": "THEME_HALLOWEEN",
                     "theme_christmas": "THEME_CHRISTMAS", "theme_solar_turtle": "THEME_SOLAR",
                     "theme_nine_powers": "THEME_NINE", "theme_evil_slayer": "THEME_SLAYER",
                     "theme_festival_of_lights": "THEME_DIWALI", "theme_sea_guardian": "THEME_OCEAN",
                     "theme_final_countdown": "THEME_COUNTDOWN",
-                }[bonus["rewardId"]]
+                }
+                old_code = old_codes.get(bonus["rewardId"])
+                if old_code is None:
+                    continue
                 db.execute("""
                     INSERT INTO campaigns(id,code_digest,code_hint,reward_id,name,rarity,reward_type,art_id,cosmetic_id,
                                           start_date,end_date,timezone,enabled,created_at,updated_at)
@@ -172,7 +184,7 @@ class RedeemServiceTests(unittest.TestCase):
             retired = db.execute("SELECT COUNT(*) FROM campaigns WHERE reward_type='theme' AND enabled=0").fetchone()[0]
             merged = db.execute("SELECT COUNT(*) FROM campaigns WHERE bonus_reward_json IS NOT NULL").fetchone()[0]
         self.assertEqual(9, retired)
-        self.assertEqual(9, merged)
+        self.assertEqual(10, merged)
         with self.assertRaises(redeem.ApiError) as caught:
             self.service.redeem("THEME_BLOOD", "legacy-theme-code-user", "127.0.0.1")
         self.assertEqual("CAMPAIGN_DISABLED", caught.exception.code)

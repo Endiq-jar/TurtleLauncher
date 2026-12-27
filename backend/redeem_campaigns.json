@@ -880,6 +880,14 @@
     "globalLimit": null,
     "perAccountLimit": 1,
     "cosmeticId": "ani1",
-    "id": "cape_ani1"
+    "id": "cape_ani1",
+    "bonusReward": {
+      "rewardId": "theme_anniversary",
+      "name": "Anniversary Celebration Theme",
+      "rarity": "LEGENDARY",
+      "type": "theme",
+      "artId": "theme_anniversary",
+      "cosmeticId": "reward_anniversary"
+    }
   }
 ]

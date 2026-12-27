@@ -1,17 +1,5 @@
 package net.endiq.launcher.fragments;
 
-import android.app.Activity;
-import android.os.Handler;
-import android.os.Looper;
-import androidx.activity.result.IntentSenderRequest;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
-import com.google.android.gms.auth.api.identity.AuthorizationResult;
-import com.google.android.gms.auth.api.identity.Identity;
-import com.endiq.turtlelauncher.feature.membership.YouTubeCapeEntitlement;
-import com.endiq.turtlelauncher.feature.membership.YouTubeSubscriptionVerifier;
-import com.endiq.turtlelauncher.ui.dialog.MembershipCapeDialog;
-import com.endiq.turtlelauncher.ui.dialog.YouTubeCapePromoDialog;
 
 import com.endiq.turtlelauncher.context.TurtleToast;
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions;
@@ -86,9 +74,6 @@ public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
     private FragmentLauncherBinding binding;
     private ActivityResultLauncher<Object> modpackImportLauncher;
-    private ActivityResultLauncher<IntentSenderRequest> youtubeAuthorizationLauncher;
-    private AlertDialog youtubeCapeDialog;
-    private static boolean youtubeCapePromoShownThisProcess;
     private boolean homeVersionRefreshPending;
     private final net.endiq.launcher.progresskeeper.TaskCountListener tasksBadgeListener = this::updateTasksBadge;
 
@@ -103,21 +88,6 @@ public class MainMenuFragment extends FragmentWithAnim {
             if (uris == null || uris.isEmpty()) return;
             importModpackFromUri(uris.get(0));
         });
-        youtubeAuthorizationLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartIntentSenderForResult(), result -> {
-                if (result.getResultCode() != Activity.RESULT_OK) {
-                    TurtleToast.make(requireContext(), "YouTube authorization was canceled.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                try {
-                    AuthorizationResult authorization = YouTubeSubscriptionVerifier.INSTANCE
-                        .authorizationResult(requireContext(), result.getData());
-                    verifyYouTubeCape(authorization.getAccessToken());
-                } catch (Exception error) {
-                    showYouTubeCapeError(error);
-                }
-            }
-        );
     }
 
     @Nullable
@@ -191,7 +161,7 @@ public class MainMenuFragment extends FragmentWithAnim {
         // Community links
         binding.linkDiscordButton.setOnClickListener(v -> openUrl("https://discord.gg/8TfuMhM8tD"));
         binding.linkWebsiteButton.setOnClickListener(v -> openUrl("https://endiq-jar.github.io/endiq-shop/"));
-        binding.linkYoutubeButton.setOnClickListener(v -> openUrl(YouTubeSubscriptionVerifier.CHANNEL_URL));
+        binding.linkYoutubeButton.setOnClickListener(v -> openUrl("https://www.youtube.com/@endiq-jar"));
 
         binding.versionName.setSelected(true);
         binding.versionInfo.setSelected(true);
@@ -244,89 +214,6 @@ public class MainMenuFragment extends FragmentWithAnim {
         refreshAccountButton();
         refreshLastGameLog();
         populateFeaturePlugins();
-        maybeShowYouTubeCapePromo();
-    }
-
-    private void maybeShowYouTubeCapePromo() {
-        if (youtubeCapePromoShownThisProcess || !isAdded() || !isResumed() || binding == null ||
-            YouTubeCapeEntitlement.INSTANCE.owns(requireContext())) return;
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (!isAdded() || !isResumed() || getView() == null ||
-                YouTubeCapeEntitlement.INSTANCE.owns(requireContext())) return;
-            youtubeCapePromoShownThisProcess = true;
-            youtubeCapeDialog = new YouTubeCapePromoDialog((AppCompatActivity) requireActivity())
-                .show(this::startYouTubeAuthorization);
-        }, 900L);
-    }
-
-    private void startYouTubeAuthorization() {
-        try {
-            Identity.getAuthorizationClient(requireContext())
-                .authorize(YouTubeSubscriptionVerifier.INSTANCE.authorizationRequest())
-                .addOnSuccessListener(this::handleYouTubeAuthorization)
-                .addOnFailureListener(this::showYouTubeCapeError);
-        } catch (Exception error) {
-            showYouTubeCapeError(error);
-        }
-    }
-
-    private void handleYouTubeAuthorization(AuthorizationResult result) {
-        if (result == null) {
-            showYouTubeCapeError(new IllegalStateException("Google returned no authorization result."));
-            return;
-        }
-        if (result.hasResolution()) {
-            try {
-                youtubeAuthorizationLauncher.launch(new IntentSenderRequest.Builder(
-                    result.getPendingIntent().getIntentSender()
-                ).build());
-            } catch (Exception error) {
-                showYouTubeCapeError(error);
-            }
-            return;
-        }
-        verifyYouTubeCape(result.getAccessToken());
-    }
-
-    private void verifyYouTubeCape(String accessToken) {
-        if (accessToken == null || accessToken.trim().isEmpty()) {
-            showYouTubeCapeError(new IllegalStateException("Google did not return a YouTube access token."));
-            return;
-        }
-        if (isAdded()) TurtleToast.make(requireContext(), "Checking your YouTube subscription…", Toast.LENGTH_SHORT).show();
-        android.content.Context appContext = requireContext().getApplicationContext();
-        new Thread(() -> {
-            try {
-                if (!YouTubeSubscriptionVerifier.INSTANCE.isSubscribed(accessToken)) {
-                    throw new IllegalStateException("We could not find an active subscription to @endiq-jar. Subscribe, then try verification again.");
-                }
-                if (!YouTubeCapeEntitlement.INSTANCE.grant(appContext)) {
-                    throw new IllegalStateException("Could not save the cape unlock on this device.");
-                }
-                if (!isAdded()) return;
-                requireActivity().runOnUiThread(() -> {
-                    if (!isAdded() || getActivity() == null || getActivity().isFinishing()) return;
-                    if (youtubeCapeDialog != null) youtubeCapeDialog.dismiss();
-                    TurtleToast.make(requireContext(), "Hollow Violet unlocked!", Toast.LENGTH_LONG).show();
-                    new MembershipCapeDialog((AppCompatActivity) requireActivity(),
-                        java.util.Collections.singleton(YouTubeCapeEntitlement.COSMETIC_ID)).show();
-                });
-            } catch (Exception error) {
-                showYouTubeCapeError(error);
-            }
-        }, "Turtle-YouTube-Subscription-Check").start();
-    }
-
-    private void showYouTubeCapeError(Throwable error) {
-        if (!isAdded() || getActivity() == null) return;
-        android.app.Activity host = getActivity();
-        host.runOnUiThread(() -> {
-            if (!isAdded() || getActivity() == null || getActivity().isFinishing()) return;
-            String message = error.getLocalizedMessage();
-            TurtleToast.make(requireContext(),
-                (message == null || message.trim().isEmpty()) ? "Could not verify the YouTube subscription." : message,
-                Toast.LENGTH_LONG).show();
-        });
     }
 
     /** Populates the weekly playtime chart and today's total from {@link DailyPlaytimeStats}. */

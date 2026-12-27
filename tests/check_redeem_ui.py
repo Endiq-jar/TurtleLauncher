@@ -60,9 +60,9 @@ assert len({entry["artId"] for entry in catalog}) == 53
 assert all(entry["enabled"] for entry in catalog)
 assert {entry["timezone"] for entry in catalog} == {"Pacific/Auckland"}
 bonus_rewards = [entry["bonusReward"] for entry in catalog if entry.get("bonusReward")]
-assert len(bonus_rewards) == 9 and all(item["type"] == "theme" for item in bonus_rewards)
-assert len({item["rewardId"] for item in bonus_rewards}) == 9
-assert len({item["artId"] for item in bonus_rewards}) == 9
+assert len(bonus_rewards) == 10 and all(item["type"] == "theme" for item in bonus_rewards)
+assert len({item["rewardId"] for item in bonus_rewards}) == 10
+assert len({item["artId"] for item in bonus_rewards}) == 10
 with ZipFile(MAIN / "assets/badges.zip") as badge_archive:
     badge_names = set(badge_archive.namelist())
 assert all(f"{entry['artId']}.png" in badge_names for entry in catalog)
@@ -82,4 +82,4 @@ application = (MAIN / "java/net/endiq/launcher/TurtleApplication.java").read_tex
 assert 'TimeZone.setDefault(TimeZone.getTimeZone("Pacific/Auckland"))' in application
 jre = (MAIN / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
 assert 'TimeZone.getDefault().getID()' in jre, "Java game process should inherit launcher timezone"
-print("Offline redemption, Pacific/Auckland timezone, 53 single-code campaigns with 9 combined theme bonuses, and badge assets passed.")
+print("Offline redemption, Pacific/Auckland timezone, 53 single-code campaigns with 10 combined theme bonuses, and badge assets passed.")

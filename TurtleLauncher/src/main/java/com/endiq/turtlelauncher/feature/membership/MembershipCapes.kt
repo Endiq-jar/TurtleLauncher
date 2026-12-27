@@ -35,14 +35,7 @@ object MembershipCapes {
         MembershipCape("royal", "Amethyst Sovereign", true),
         MembershipCape("sakura", "Petal Eclipse", true),
         MembershipCape("prism", "Spectrum Shard", true),
-        MembershipCape(
-            id = "yt_hollow_violet",
-            title = "Hollow Violet",
-            animatedPreview = true,
-            unlockCosmeticId = YouTubeCapeEntitlement.COSMETIC_ID,
-            frameCount = 60,
-        ),
-        // ANI1 unlocks this licensed Open Capes animated collection, rather than the rejected turtle-head art.
+        // ANN1VERSARY unlocks this licensed Open Capes animated collection and its anniversary theme.
         MembershipCape("ani1", "Aurora Drift", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 40, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
         MembershipCape("open_crystal", "Crystal Radiance", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 32, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
         MembershipCape("open_ember_runes", "Ember Runes", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 40, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
@@ -100,12 +93,8 @@ object MembershipCapes {
     ): Result<File> = runCatching {
         require(cape in all) { "Unknown cape design." }
         val selectedAccount = requireNotNull(account) { "Add a Minecraft account first." }
-        val owned = if (cape.unlockCosmeticId == YouTubeCapeEntitlement.COSMETIC_ID) {
-            YouTubeCapeEntitlement.owns(context.applicationContext)
-        } else {
-            RedeemApi.collection(context.applicationContext, selectedAccount)
-                .any { it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId }
-        }
+        val owned = RedeemApi.collection(context.applicationContext, selectedAccount)
+            .any { it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId }
         require(owned) { "Redeem this cape before applying it." }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BundledCosmeticAssets.open(context, cape.assetPath).use { input ->

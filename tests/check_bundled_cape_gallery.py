@@ -58,8 +58,8 @@ open_cape_counts = {
     "open_sakura": 48, "open_storm": 32,
 }
 preview_only = {"ani1_hd.png"} | {f"hd_{cape_id}_{i:02d}.png" for cape_id, count in open_cape_counts.items() for i in range(count)} | {
-    f"promo_yt_hollow_violet_{i:02d}.png" for i in range(60)
-} | {f"open_hq_{cape_id}.png" for cape_id in open_cape_counts}
+    f"open_hq_{cape_id}.png" for cape_id in open_cape_counts
+}
 game_cape_textures = [name for name in cape_data if name.endswith(".png") and name not in preview_only]
 assert all(struct.unpack(">II", cape_data[name][16:24]) == (64, 32) for name in game_cape_textures), \
     "every bundled game cape frame must use the 64x32 Minecraft UV atlas"
@@ -114,8 +114,8 @@ for code, cape_ids in CODE_CAPES.items():
 assert len(all_capes) == 20
 assert "BundledCapeGallery" not in regular_picker, "new textures must not be freely selectable before redeeming"
 assert "MembershipCapes.available(localOwned)" in member_picker
-assert 'id = "yt_hollow_violet"' in registry and "frameCount = 60" in registry
-assert "YouTubeCapeEntitlement.owns(activity)" in member_picker
+assert not any("yt_hollow_violet" in name or name.startswith("promo_yt_hollow_violet_") for name in cape_data)
+assert "YouTubeCapeEntitlement" not in registry and "YouTubeCapeEntitlement" not in member_picker
 assert "RedeemApi.collection(context.applicationContext, selectedAccount)" in registry
 assert 'it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId' in registry
 assert "BundledCosmeticAssets.open(context, cape.assetPath)" in registry

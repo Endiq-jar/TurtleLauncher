@@ -72,6 +72,7 @@ object LauncherThemeManager {
         Preset("reward_festival_of_lights", "Festival of Lights", color("#1A1221"), color("#47271D"), color("#98501B"), color("#FFD66E"), Motif.DIYA),
         Preset("reward_sea_guardian", "Sea Guardian", color("#071722"), color("#10394B"), color("#125D78"), color("#59D5D0"), Motif.SEA_GUARDIAN),
         Preset("reward_final_countdown", "Final Countdown", color("#0C1026"), color("#20264C"), color("#4C438F"), color("#F1C56E"), Motif.COUNTDOWN),
+        Preset("reward_anniversary", "Anniversary Celebration", color("#0C1027"), color("#29152F"), color("#A987DB"), color("#F2CD73"), Motif.COUNTDOWN),
     )
     private val byKey = presets.associateBy { it.key }
 

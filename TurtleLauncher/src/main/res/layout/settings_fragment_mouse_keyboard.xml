@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="18dp"
         android:paddingVertical="@dimen/space_m">
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
@@ -78,7 +78,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/physical_mouse_mode_title"
@@ -162,7 +162,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/hide_mouse_title"
@@ -295,7 +295,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/mouse_start_title"
@@ -328,7 +328,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/custom_mouse_title"
@@ -373,7 +373,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/disableGestures_title"
@@ -408,7 +408,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/disableDoubleTap_title"
@@ -492,7 +492,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/gesture_tap_action_title"
@@ -531,7 +531,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/gesture_long_press_action_title"
@@ -589,7 +589,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/physical_key_ime_title"

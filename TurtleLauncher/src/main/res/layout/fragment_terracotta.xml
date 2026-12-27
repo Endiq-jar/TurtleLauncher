@@ -13,7 +13,7 @@
         android:background="@drawable/bg_topbar_aurora"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="20dp"
         android:paddingVertical="@dimen/space_m"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -62,7 +62,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="20dp"
         android:paddingTop="@dimen/space_l"
         android:paddingBottom="@dimen/space_l">
 
@@ -132,7 +132,7 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:visibility="gone"
-            android:layout_marginTop="@dimen/space_s">
+            android:layout_marginTop="10dp">
 
             <com.endiq.turtlelauncher.ui.view.AnimEditText
                 android:id="@+id/join_code_input"
@@ -197,7 +197,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/background_edit_box"
-            android:padding="@dimen/space_m"
+            android:padding="14dp"
             android:hint="@string/terracotta_custom_node_list_hint"
             android:textSize="14sp"
             android:textColor="@color/turtle_text_primary"
@@ -301,7 +301,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/background_card"
-            android:padding="@dimen/space_m"
+            android:padding="14dp"
             android:layout_margin="@dimen/space_l"
             android:layout_marginBottom="@dimen/space_s">
 
@@ -345,7 +345,7 @@
                 android:id="@+id/connected_players"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
+                android:layout_marginTop="10dp"
                 android:textSize="12sp"
                 android:textColor="@color/turtle_text_secondary"/>
 
@@ -353,7 +353,7 @@
                 android:id="@+id/connected_leave"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
+                android:layout_marginTop="10dp"
                 android:padding="@dimen/space_xs"
                 android:text="@string/terracotta_leave"
                 android:textSize="12sp"
@@ -367,7 +367,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/space_l"
+            android:paddingHorizontal="20dp"
             android:paddingVertical="@dimen/space_s"/>
 
         <LinearLayout
@@ -375,7 +375,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_l"
+            android:paddingHorizontal="20dp"
             android:paddingVertical="@dimen/space_m">
 
             <com.endiq.turtlelauncher.ui.view.AnimEditText
@@ -384,7 +384,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/background_edit_box"
-                android:padding="@dimen/space_m"
+                android:padding="14dp"
                 android:hint="@string/terracotta_chat_input_hint"
                 android:textSize="14sp"
                 android:textColor="@color/turtle_text_primary"

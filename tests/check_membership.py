@@ -33,7 +33,7 @@ with ZipFile(cape_archive_path) as cape_archive:
     cape_pngs = [name for name in cape_archive.namelist() if name.endswith(".png")]
     # The generated subscriber pack contributes 60 cape frames and 60 promo frames;
     # retain and validate the established 46 membership/campaign assets separately.
-    existing_pngs = [name for name in cape_pngs if not name.startswith("yt_hollow_violet") and not name.startswith("promo_yt_hollow_violet_") and name != "ani1_hd.png" and not name.startswith("hd_ani1_") and name != "ani1.png" and not name.startswith("ani1_frame")]
+    existing_pngs = [name for name in cape_pngs if not name.startswith("yt_hollow_violet") and not name.startswith("promo_yt_hollow_violet_") and name != "ani1_hd.png" and not name.startswith("hd_ani1_") and name != "ani1.png" and not name.startswith("ani1_frame") and not name.startswith("open_") and not name.startswith("hd_open_")]
     cape_data = {name: cape_archive.read(name) for name in cape_pngs}
 assert len(existing_pngs) == 46, "all existing membership and campaign cape assets must be retained"
 assert not (main / "assets/membership_capes").exists()

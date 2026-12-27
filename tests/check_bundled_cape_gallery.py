@@ -36,9 +36,9 @@ assert ani1_campaign["startDate"] == "2026-07-11" and ani1_campaign["endDate"] i
 by_code = {entry["code"].upper(): entry for entry in catalog}
 registry = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
 registered_capes = re.findall(r'MembershipCape\("([^"]+)",\s*"([^"]+)"', registry)
-assert len(registered_capes) == 35
-assert len({cape_id for cape_id, _ in registered_capes}) == 35
-assert len({title for _, title in registered_capes}) == 35, "cape display names must be unique"
+assert len(registered_capes) == 48
+assert len({cape_id for cape_id, _ in registered_capes}) == 48
+assert len({title for _, title in registered_capes}) == 48, "cape display names must be unique"
 assert all(not title.startswith("SkinMC Cape") for _, title in registered_capes)
 regular_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
 member_picker = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/MembershipCapeDialog.kt").read_text()
@@ -51,25 +51,41 @@ formal_names = {
 }
 with ZipFile(MAIN / "assets/bundled_capes.zip") as cape_archive:
     cape_data = {name: cape_archive.read(name) for name in cape_archive.namelist()}
-preview_only = {"ani1_hd.png"} | {f"hd_ani1_{i:02d}.png" for i in range(60)} | {
-    f"promo_yt_hollow_violet_{i:02d}.png" for i in range(60)
+open_cape_counts = {
+    "ani1": 40, "open_crystal": 32, "open_ember_runes": 40, "open_emblem_pulse": 32,
+    "open_fire": 24, "open_galaxy": 32, "open_gradient_flow": 40, "open_matrix": 32,
+    "open_neon_edge": 40, "open_ocean": 24, "open_portal": 24, "open_rainbow": 24,
+    "open_sakura": 48, "open_storm": 32,
 }
+preview_only = {"ani1_hd.png"} | {f"hd_{cape_id}_{i:02d}.png" for cape_id, count in open_cape_counts.items() for i in range(count)} | {
+    f"promo_yt_hollow_violet_{i:02d}.png" for i in range(60)
+} | {f"open_hq_{cape_id}.png" for cape_id in open_cape_counts}
 game_cape_textures = [name for name in cape_data if name.endswith(".png") and name not in preview_only]
 assert all(struct.unpack(">II", cape_data[name][16:24]) == (64, 32) for name in game_cape_textures), \
     "every bundled game cape frame must use the 64x32 Minecraft UV atlas"
-ani1_hd_frames = [f"hd_ani1_{i:02d}.png" for i in range(60)]
-assert all(name in cape_data for name in ani1_hd_frames), "ANI1 must include all 60 HD animation frames"
-assert struct.unpack(">II", cape_data[ani1_hd_frames[-1]][16:24]) == (1024, 1024)
 assert struct.unpack(">II", cape_data["ani1_hd.png"][16:24]) == (1024, 1024)
-assert all(struct.unpack(">II", cape_data["ani1.png" if i == 0 else f"ani1_frame{i}.png"][16:24]) == (64, 32) for i in range(60))
+for cape_id, count in open_cape_counts.items():
+    for frame in range(count):
+        game_name = f"{cape_id}.png" if frame == 0 else f"{cape_id}_frame{frame}.png"
+        hd_name = f"hd_{cape_id}_{frame:02d}.png"
+        assert struct.unpack(">II", cape_data[game_name][16:24]) == (64, 32), game_name
+        assert struct.unpack(">II", cape_data[hd_name][16:24]) == (1024, 1024), hd_name
+    strip_w, strip_h = struct.unpack(">II", cape_data[f"open_hq_{cape_id}.png"][16:24])
+    assert strip_w in (20, 40) and strip_h == strip_w * 16 // 10 * count, cape_id
+    row = next(line for line in registry.splitlines() if f'MembershipCape("{cape_id}"' in line)
+    assert f"frameCount = {count}" in row and 'unlockCosmeticId = "ani1"' in row
 ani1_generator = (ROOT / "tools/generate_ani1_cape.py").read_text()
-assert 'LOGO = ASSETS / "turtle_launcher_turtle_logo.png"' in ani1_generator
-assert "HEAD_BOX = (184, 256, 328, 376)" in ani1_generator
-assert "CAPE_FRONT = (1, 1, 10, 16)" in ani1_generator
-assert "def gaze_offset(" in ani1_generator and "does not track a live player's position" in ani1_generator
+open_cape_generator = (ROOT / "tools/generate_open_capes_capes.py").read_text()
+assert "generate_open_capes_capes" in ani1_generator
+assert "open_capes_sources/capes" in open_cape_generator
+assert "aurora" in open_cape_generator and "sakura" in open_cape_generator
+assert "MIT-licensed" in (ROOT / "tools/open_capes_sources/README.md").read_text()
+assert "OPEN_CAPES_LICENSE.txt" in cape_data
+assert (MAIN / "assets/open_capes_license.txt").is_file()
 bridge = (MAIN / "java/com/endiq/turtlelauncher/feature/membership/JavaAnimatedCapeBridge.kt").read_text()
 assert "bitmap.width == 64 && bitmap.height == 32" in bridge
-assert "bitmap.getPixels(pixels, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)" in bridge
+assert "bitmap.width in setOf(20, 40)" in bridge and "open_hq_${cape.id}.png" in bridge
+assert "bitmap.getPixels(it, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)" in bridge
 assert "config/capecreator" in bridge and "design.png" in bridge
 assert "bounds.outWidth == 64 && bounds.outHeight == 32" in registry
 cape_dialog = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
@@ -78,8 +94,9 @@ assert 'mode == "cape"' in cape_dialog and "Cape images must be standard 64×32"
 skin_server = (MAIN / "java/com/endiq/turtlelauncher/feature/skin/TurtleSkinServer.kt").read_text()
 assert "isStandardCapeTexture" in skin_server and "bounds.outWidth == 64 && bounds.outHeight == 32" in skin_server
 ani1_doc = (ROOT / "docs/ANI1_CAPE.md").read_text()
-assert "standard **64×32 PNG UV atlases**" in ani1_doc
-assert "does not actually track or follow a live player" in ani1_doc
+assert "14 animated cape designs" in ani1_doc
+assert "MIT-licensed" in ani1_doc and "open-capes" in ani1_doc
+assert "do not dynamically track a player's position" in ani1_doc
 assert not (MAIN / "assets/membership_capes").exists()
 
 for code, cape_ids in CODE_CAPES.items():
@@ -102,4 +119,4 @@ assert "YouTubeCapeEntitlement.owns(activity)" in member_picker
 assert "RedeemApi.collection(context.applicationContext, selectedAccount)" in registry
 assert 'it.type.equals("cape", ignoreCase = true) && it.cosmeticId == cape.unlockCosmeticId' in registry
 assert "BundledCosmeticAssets.open(context, cape.assetPath)" in registry
-print("All 20 code capes use the shared reward catalog and are available to Wardrobe.")
+print("All 20 campaign capes and 14 ANI1 internet capes are available in Wardrobe.")

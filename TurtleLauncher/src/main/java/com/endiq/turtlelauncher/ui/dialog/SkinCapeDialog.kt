@@ -388,7 +388,7 @@ class SkinCapeDialog(
                     val previewPath = if (cape.hdPreviewFrames) {
                         cape.hdPreviewFramePath(cape.frameCount - 1)
                     } else cape.assetPath
-                    val options = BitmapFactory.Options().apply { inSampleSize = if (cape.hdPreviewFrames) 4 else 1 }
+                    val options = BitmapFactory.Options().apply { inSampleSize = if (cape.hdPreviewFrames) 8 else 1 }
                     BundledCosmeticAssets.open(context, previewPath).use {
                         BitmapFactory.decodeStream(it, null, options)
                     }

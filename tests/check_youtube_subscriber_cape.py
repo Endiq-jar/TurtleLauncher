@@ -19,7 +19,7 @@ assert 'mine", "true"' in verifier
 assert 'youtubeCapePromoShownThisProcess' in fragment
 assert 'verifyYouTubeCape' in fragment
 assert 'frameCount = 60' in (main / "com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
-assert '0 until cape.frameCount' in bridge
+assert 'cape.frameCount.coerceIn(1, 64)' in bridge
 wardrobe = (main / "com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
 assert "YouTubeCapeEntitlement.owns(context)" in wardrobe
 assert "MembershipCapes.available(ownedCosmeticIds)" in wardrobe and "RedeemApi.collection(context, account)" in wardrobe

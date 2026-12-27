@@ -19,6 +19,8 @@ data class MembershipCape(
     val assetFileName: String = "$id.png",
     val frameCount: Int = if (animatedPreview) 3 else 1,
     val hdPreviewFrames: Boolean = false,
+    val animationFps: Int = 20,
+    val openCapesHighRes: Boolean = false,
 ) {
     val assetPath: String get() = "$assetDirectory/$assetFileName"
     val assetBasePath: String get() = "$assetDirectory/${assetFileName.removeSuffix(".png")}"
@@ -40,7 +42,21 @@ object MembershipCapes {
             unlockCosmeticId = YouTubeCapeEntitlement.COSMETIC_ID,
             frameCount = 60,
         ),
-        MembershipCape("ani1", "Skybound Turtle", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 60, hdPreviewFrames = true),
+        // ANI1 unlocks this licensed Open Capes animated collection, rather than the rejected turtle-head art.
+        MembershipCape("ani1", "Aurora Drift", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 40, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_crystal", "Crystal Radiance", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 32, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_ember_runes", "Ember Runes", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 40, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_emblem_pulse", "Emblem Pulse", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 32, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_fire", "Firelight", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 24, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_galaxy", "Galaxy Spiral", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 32, hdPreviewFrames = true, animationFps = 8, openCapesHighRes = true),
+        MembershipCape("open_gradient_flow", "Gradient Flow", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 40, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_matrix", "Matrix Pulse", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 32, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_neon_edge", "Neon Edge", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 40, hdPreviewFrames = true, animationFps = 20, openCapesHighRes = true),
+        MembershipCape("open_ocean", "Ocean Current", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 24, hdPreviewFrames = true, animationFps = 8, openCapesHighRes = true),
+        MembershipCape("open_portal", "Portal Rift", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 24, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_rainbow", "Rainbow Arc", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 24, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_sakura", "Sakura Fall", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 48, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
+        MembershipCape("open_storm", "Storm Current", animatedPreview = true, unlockCosmeticId = "ani1", frameCount = 32, hdPreviewFrames = true, animationFps = 12, openCapesHighRes = true),
         MembershipCape("circuit", "Neon Current"),
         MembershipCape("frost", "Glacier Prism"),
         MembershipCape("desert", "Dune Mirage"),

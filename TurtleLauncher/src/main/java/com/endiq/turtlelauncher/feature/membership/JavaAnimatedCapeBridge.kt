@@ -27,7 +27,6 @@ object JavaAnimatedCapeBridge {
     private const val FABRIC_API_ID = "fabric-api"
     private const val CAPE_WIDTH = 10
     private const val CAPE_HEIGHT = 16
-    private const val DEFAULT_FPS = 20
     private const val MAX_MOD_BYTES = 48L * 1024 * 1024
 
     fun isJavaFabricProfile(version: Version?): Boolean {
@@ -56,29 +55,63 @@ object JavaAnimatedCapeBridge {
         return "${cape.title} is set up for animated rendering in this Java/Fabric profile. Other players may not see a client-side cape. Restart the game to load the mod and cape."
     }
 
-    /** Writes Open Capes' documented frame-strip format: 10 by 16 pixels per vertically stacked frame. */
+    /** Writes Open Capes' frame-strip format, retaining 2x/4x resolution for imported GIF designs. */
     private fun writeOpenCapesDesign(context: Context, config: File, cape: MembershipCape) {
-        val frameIds = 0 until cape.frameCount.coerceAtLeast(1)
-        val frames = frameIds.map { frame ->
-            val name = when (frame) {
-                0 -> "${cape.id}.png"
-                else -> "${cape.id}_frame$frame.png"
+        val frameCount = cape.frameCount.coerceIn(1, 64)
+        require(cape.animationFps in setOf(1, 2, 4, 6, 8, 12, 16, 20)) {
+            "${cape.title} has an unsupported cape animation speed."
+        }
+        val frames = if (cape.openCapesHighRes) {
+            val path = "${cape.assetDirectory}/open_hq_${cape.id}.png"
+            val stacked = BundledCosmeticAssets.open(context, path).use { BitmapFactory.decodeStream(it) }
+                ?: error("Could not decode the high-resolution animation for ${cape.title}.")
+            try {
+                require(stacked.width == 20 || stacked.width == 40) {
+                    "${cape.title} must use a supported 2x or 4x Open Capes frame size."
+                }
+                val frameHeight = stacked.width * CAPE_HEIGHT / CAPE_WIDTH
+                require(stacked.height == frameHeight * frameCount) {
+                    "${cape.title} has an invalid high-resolution frame strip."
+                }
+                List(frameCount) { index ->
+                    Bitmap.createBitmap(stacked, 0, index * frameHeight, stacked.width, frameHeight)
+                }
+            } finally {
+                stacked.recycle()
             }
-            val bitmap = BundledCosmeticAssets.open(context, "${cape.assetDirectory}/$name").use { BitmapFactory.decodeStream(it) }
-                ?: error("Could not decode the cape frame ${cape.title}.")
-            bitmap
+        } else {
+            (0 until frameCount).map { frame ->
+                val name = if (frame == 0) "${cape.id}.png" else "${cape.id}_frame$frame.png"
+                BundledCosmeticAssets.open(context, "${cape.assetDirectory}/$name").use { BitmapFactory.decodeStream(it) }
+                    ?: error("Could not decode the cape frame ${cape.title}.")
+            }
         }
         try {
+            val frameWidth = frames.first().width
+            val frameHeight = frames.first().height
+            require(frames.all { it.width == frameWidth && it.height == frameHeight }) {
+                "${cape.title} animation frames have inconsistent dimensions."
+            }
             config.mkdirs()
-            val strip = Bitmap.createBitmap(CAPE_WIDTH, CAPE_HEIGHT * frames.size, Bitmap.Config.ARGB_8888)
+            val strip = Bitmap.createBitmap(frameWidth, frameHeight * frames.size, Bitmap.Config.ARGB_8888)
             try {
                 frames.forEachIndexed { index, bitmap ->
-                    require(bitmap.width == 64 && bitmap.height == 32) {
-                        "${cape.title} must use a standard 64×32 Minecraft cape atlas."
+                    val pixels = if (cape.openCapesHighRes) {
+                        require(bitmap.width in setOf(20, 40) && bitmap.height == bitmap.width * CAPE_HEIGHT / CAPE_WIDTH) {
+                            "${cape.title} must use a supported 2x or 4x Open Capes animation frame."
+                        }
+                        IntArray(frameWidth * frameHeight).also {
+                            bitmap.getPixels(it, 0, frameWidth, 0, 0, frameWidth, frameHeight)
+                        }
+                    } else {
+                        require(bitmap.width == 64 && bitmap.height == 32) {
+                            "${cape.title} must use a standard 64×32 Minecraft cape atlas."
+                        }
+                        IntArray(CAPE_WIDTH * CAPE_HEIGHT).also {
+                            bitmap.getPixels(it, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)
+                        }
                     }
-                    val pixels = IntArray(CAPE_WIDTH * CAPE_HEIGHT)
-                    bitmap.getPixels(pixels, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)
-                    strip.setPixels(pixels, 0, CAPE_WIDTH, 0, index * CAPE_HEIGHT, CAPE_WIDTH, CAPE_HEIGHT)
+                    strip.setPixels(pixels, 0, frameWidth, 0, index * frameHeight, frameWidth, frameHeight)
                 }
                 preserveExistingOpenCapesDesign(config, strip)
                 writePngAtomically(strip, File(config, "design.png"))
@@ -87,7 +120,7 @@ object JavaAnimatedCapeBridge {
                 val settings = Properties().apply {
                     settingsFile.takeIf { it.isFile }?.inputStream()?.bufferedReader()?.use { load(it) }
                     setProperty("enabled", "true")
-                    setProperty("fps", DEFAULT_FPS.toString())
+                    setProperty("fps", cape.animationFps.toString())
                     setProperty("inside", "auto")
                     setProperty("edges", "auto")
                     setProperty("current", "Turtle ${cape.title}")
@@ -140,7 +173,7 @@ object JavaAnimatedCapeBridge {
         val safeTitle = "Turtle ${cape.title}".replace(Regex("[^A-Za-z0-9 _-]"), "").take(48)
         writePngAtomically(strip, File(saved, "$safeTitle.png"))
         val properties = Properties().apply {
-            setProperty("fps", DEFAULT_FPS.toString())
+            setProperty("fps", cape.animationFps.toString())
             setProperty("inside", "auto")
             setProperty("edges", "auto")
         }

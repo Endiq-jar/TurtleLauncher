@@ -1,7 +1,7 @@
-# Cape texture format
+# Cape texture formats
 
-All bundled game cape textures—including static designs and every ANI1/Hollow Violet animation frame—use the vanilla Minecraft **64×32 PNG UV atlas**. Cape imports and gallery applications reject files that are not 64×32, and the local skin server omits invalid legacy cape files instead of advertising them to Minecraft. The Wardrobe apply path and Java/Fabric animation bridge also validate bundled cape dimensions.
+All bundled static/game cape textures use vanilla Minecraft's **64×32 PNG UV atlas**. Cape imports and gallery applications reject files that are not 64×32, and the local skin server omits invalid legacy cape files instead of advertising them to Minecraft. Wardrobe and the Java/Fabric bridge validate the bundled atlas dimensions.
 
-The Open Capes integration then copies the cape's 10×16 front-face UV island from `(1, 1)` into Open Capes' vertically stacked frame strip. That 10×16 strip is only the mod's animation input; it is not saved as the cape texture that Minecraft receives. Square 512×512 Hollow Violet promo artwork and 1024×1024 ANI1 previews are presentation assets, not game cape textures.
+Open Capes animation strips are a separate format and are never saved as Minecraft's cape texture. Existing 10×16 animations are extracted from the cape front face at `(1, 1)`. The licensed Open Capes GIF collection keeps its original 20×32 or 40×64 face frames in vertically stacked strips, which Open Capes supports for higher-resolution animation. The bridge validates and preserves that scale. Promo art and 1024×1024 previews are presentation-only.
 
-`tests/check_bundled_cape_gallery.py` checks every packaged game cape PNG for 64×32 dimensions. `tests/check_youtube_subscriber_cape.py` separately verifies all 60 subscriber-cape frames use the same format.
+`tests/check_bundled_cape_gallery.py` checks every packaged game cape PNG for 64×32 dimensions and verifies the imported-cape registration. `tests/check_youtube_subscriber_cape.py` checks the 60 subscriber-cape frames separately.

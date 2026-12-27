@@ -173,7 +173,7 @@ class MembershipCapeDialog(
                     "${cape.assetDirectory}/$name"
                 }
                 // HD art is sampled down for the compact list cell; the original asset stays 1024².
-                val options = BitmapFactory.Options().apply { inSampleSize = if (cape.hdPreviewFrames) 8 else 1 }
+                val options = BitmapFactory.Options().apply { inSampleSize = if (cape.hdPreviewFrames) 16 else 1 }
                 BundledCosmeticAssets.open(activity, path)
                     .use { BitmapFactory.decodeStream(it, null, options) }
             }.getOrNull()
@@ -181,7 +181,7 @@ class MembershipCapeDialog(
         if (frames.isEmpty()) return
         view.setImageBitmap(frames[0])
         val animator = ValueAnimator.ofInt(0, frames.lastIndex).apply {
-            duration = (frames.size * 1_000L / 20L).coerceAtLeast(1_000L)
+            duration = (frames.size * 1_000L / cape.animationFps.coerceAtLeast(1)).coerceAtLeast(1_000L)
             repeatCount = ValueAnimator.INFINITE
             addUpdateListener { view.setImageBitmap(frames[it.animatedValue as Int]) }
         }

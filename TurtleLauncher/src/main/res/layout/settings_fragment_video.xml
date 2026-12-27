@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="18dp"
         android:paddingVertical="@dimen/space_m">
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
@@ -88,7 +88,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/graphics_backend_title"
@@ -125,7 +125,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/renderer_title"
@@ -174,7 +174,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/renderer_local_import_title"
@@ -213,7 +213,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/driver_title"
@@ -252,7 +252,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/ignoreNotch_title"
@@ -289,7 +289,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/ignoreNotchLauncher_title"
@@ -437,7 +437,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/sustainedPerformance_title"
@@ -473,7 +473,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/alternate_surface_title"
@@ -522,7 +522,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/force_vsync_title"
@@ -558,7 +558,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/vsync_in_zink_title"
@@ -594,7 +594,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/adaptive_vsync_title"
@@ -630,7 +630,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/low_latency_front_buffer_title"
@@ -666,7 +666,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/zinkPreferSystemDriver_title"
@@ -724,7 +724,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/autoSettingsOptimizer_title"

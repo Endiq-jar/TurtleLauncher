@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="18dp"
         android:paddingVertical="@dimen/space_m">
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
@@ -129,7 +129,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/buttonAllCaps_title"
@@ -184,7 +184,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/enableGyro_title"
@@ -317,7 +317,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/gyroSmoothing_title"
@@ -353,7 +353,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/gyroInvertX_title"
@@ -388,7 +388,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/gyroInvertY_title"
@@ -442,7 +442,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/changeControllerBindings_title"
@@ -468,7 +468,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/resetControllerBindings_title"

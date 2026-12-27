@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="18dp"
         android:paddingVertical="@dimen/space_m">
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
@@ -64,12 +64,12 @@
                 android:background="@drawable/background_settings_hub_card"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:padding="@dimen/space_m">
+                android:padding="14dp">
 
                 <com.endiq.turtlelauncher.ui.view.AnimatedIconView
                     android:id="@+id/discord_avatar"
                     android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_height="44dp"
                     android:background="@drawable/background_icon_chip"
                     android:padding="10dp"
                     android:src="@drawable/ic_discord"
@@ -121,7 +121,7 @@
                 android:layout_marginTop="@dimen/space_m"
                 android:background="@drawable/background_settings_hub_card"
                 android:orientation="vertical"
-                android:padding="@dimen/space_m">
+                android:padding="14dp">
 
                 <androidx.appcompat.widget.LinearLayoutCompat
                     android:layout_width="match_parent"
@@ -160,7 +160,7 @@
                 android:layout_marginTop="@dimen/space_m"
                 android:background="@drawable/background_settings_hub_card"
                 android:orientation="vertical"
-                android:padding="@dimen/space_m">
+                android:padding="14dp">
 
                 <TextView
                     android:layout_width="match_parent"

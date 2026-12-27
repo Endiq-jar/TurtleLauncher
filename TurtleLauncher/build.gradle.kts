@@ -191,6 +191,27 @@ android {
                 "BUILD: CURSEFORGE_API_KEY provided (${curseForgeApiKey.length} chars) - built into the APK"
             }
         )
+
+        // YouTube Data API key used only for public channel lookup and read-only subscription checks.
+        val youtubeApiKey = (
+            (project.findProperty("YOUTUBE_API_KEY") as String?)
+                ?: System.getenv("YOUTUBE_API_KEY")
+                ?: rootProject.file("local.properties")
+                    .takeIf { it.isFile }
+                    ?.let { localProperties ->
+                        Properties().apply { localProperties.inputStream().use { load(it) } }
+                            .getProperty("YOUTUBE_API_KEY")
+                    }
+            ).orEmpty().trim()
+        buildConfigField(
+            "String",
+            "YOUTUBE_API_KEY",
+            "\"" + youtubeApiKey.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+        )
+        logger.lifecycle(
+            if (youtubeApiKey.isBlank()) "BUILD: no YOUTUBE_API_KEY - subscription verification requires setup"
+            else "BUILD: YOUTUBE_API_KEY configured for YouTube Data API v3"
+        )
     }
 
     buildTypes {
@@ -381,6 +402,7 @@ tasks.named("preBuild") {
 }
 
 dependencies {
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation("javax.annotation:javax.annotation-api:1.3.2")
     implementation("commons-codec:commons-codec:1.17.1")
     // implementation("com.wu-man:android-bsf-api:3.1.3")

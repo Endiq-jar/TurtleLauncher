@@ -33,6 +33,7 @@ import com.endiq.turtlelauncher.feature.skin.SkinCapeHistoryStore
 import com.endiq.turtlelauncher.feature.skin.TurtleSkinServer
 import com.endiq.turtlelauncher.feature.membership.MembershipCape
 import com.endiq.turtlelauncher.feature.membership.MembershipCapes
+import com.endiq.turtlelauncher.feature.membership.YouTubeCapeEntitlement
 import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets
 import com.endiq.turtlelauncher.setting.AllSettings
@@ -363,7 +364,13 @@ class SkinCapeDialog(
                 .onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load redeemed capes", e) }
                 .getOrDefault(emptyList())
                 .filter { it.type.equals("cape", ignoreCase = true) }
-            val ownedCosmeticIds = redeemedRewards.mapNotNull { it.cosmeticId?.takeIf(String::isNotBlank) }.toSet()
+            val ownedCosmeticIds = redeemedRewards.mapNotNull { it.cosmeticId?.takeIf(String::isNotBlank) }
+                .toMutableSet()
+            // Subscription grants are stored separately from redeem-code collections; merge the
+            // verified YouTube entitlement into the same wardrobe list so it is immediately usable.
+            if (YouTubeCapeEntitlement.owns(context)) {
+                ownedCosmeticIds += YouTubeCapeEntitlement.COSMETIC_ID
+            }
             MembershipCapes.available(ownedCosmeticIds).forEach { cape ->
                 val bitmap = runCatching {
                     BundledCosmeticAssets.open(context, cape.assetPath).use { BitmapFactory.decodeStream(it) }

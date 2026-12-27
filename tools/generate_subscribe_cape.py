@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSET_DIR = ROOT / "TurtleLauncher/src/main/assets"
 ARCHIVE = ASSET_DIR / "bundled_capes.zip"
 HERO = ASSET_DIR / "subscribe_cape_turtle_vortex.png"
-LOGO = ASSET_DIR / "turtle_launcher_voxel_3d_logo.png"
+LOGO = ASSET_DIR / "turtle_launcher_turtle_logo.png"
 FRAMES = 60
 
 
@@ -32,70 +32,77 @@ def radial_glow(size: int, color: tuple[int, int, int], radius: float) -> Image.
     return img
 
 
-def build_voxel_logo() -> Image.Image:
-    """Draw an isolated, transparent 3D voxel turtle mark (no app tile/background)."""
-    size=512
-    art=Image.new("RGBA",(size,size),(0,0,0,0))
-    front=ImageDraw.Draw(art,"RGBA")
-    cell=28
-    depth=8
-    left=58
-    base_y=346
-    shell_rows={5:range(5,7),4:range(4,8),3:range(3,9),2:range(2,10),1:range(2,10)}
-    voxels=[]
-    for z,xs in shell_rows.items():
-        for x in xs: voxels.append((x,z,"shell"))
-    for x in range(2,11): voxels.append((x,0,"body"))
-    for x in range(3,10): voxels.append((x,-1,"body"))
-    for x in range(10,13):
-        for z in (1,2): voxels.append((x,z,"head"))
-    voxels += [(1,1,"body"),(3,-2,"leg"),(4,-2,"leg"),(8,-2,"leg"),(9,-2,"leg")]
+def build_front_turtle_logo() -> Image.Image:
+    """Draw a clean, flat front-view pixel turtle on a fully transparent canvas."""
+    canvas = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas, "RGBA")
+    cell = 24
+    left = (512 - 16 * cell) // 2
+    top = (512 - 16 * cell) // 2
+    outline = (19, 38, 35, 255)
 
-    def palette(kind: str,x: int,z: int):
-        if kind=="shell":
-            if z==5: return (153,239,111,255)
-            if (x+z)%4==0: return (117,210,80,255)
-            return (85,175,63,255)
-        if kind=="head": return (132,220,117,255)
-        if kind=="leg": return (93,183,95,255)
-        return (75,151,77,255)
+    def paint_cells(cells, color):
+        for x, y in cells:
+            px, py = left + x * cell, top + y * cell
+            draw.rectangle((px, py, px + cell - 1, py + cell - 1), fill=color)
 
-    # Extruded rear layers first, then front blocks. Each cube has individually lit faces.
-    for layer in (2,1,0):
-        shift_x=layer*depth
-        shift_y=-layer*depth
-        for x,z,kind in sorted(voxels,key=lambda v:(v[1],v[0])):
-            px=left+x*cell+shift_x
-            py=base_y-z*cell+shift_y
-            r,g,b,a=palette(kind,x,z)
-            outline=(18,31,35,255)
-            top=(min(255,r+50),min(255,g+55),min(255,b+35),255)
-            side=(max(0,r-35),max(0,g-40),max(0,b-25),255)
-            # Right-hand side and top polygons give each pixel block real cube depth.
-            front.polygon([(px+cell,py+2),(px+cell+depth,py-depth+2),
-                           (px+cell+depth,py+cell-depth),(px+cell,py+cell)],fill=side,outline=outline)
-            front.polygon([(px+2,py+2),(px+depth+2,py-depth+2),
-                           (px+cell+depth-2,py-depth+2),(px+cell-2,py+2)],fill=top,outline=outline)
-            front.rectangle((px+2,py+2,px+cell-2,py+cell-2),fill=(r,g,b,a),outline=outline,width=2)
-            # Block-facet accents resemble bright Minecraft grass/specular pixels.
-            if kind=="shell" and (x+z)%3==0:
-                front.rectangle((px+6,py+6,px+cell//2,py+10),fill=(190,255,150,210))
+    def shape(rows):
+        return {(x, y) for y, row in enumerate(rows) for x, char in enumerate(row) if char == "#"}
 
-    # Shell plates are distinct green voxels; a black square eye defines the right-facing head.
-    eye_x=left+12*cell+6
-    eye_y=base_y-2*cell+7
-    front.rectangle((eye_x,eye_y,eye_x+8,eye_y+8),fill=(15,29,34,255))
-    front.rectangle((eye_x+1,eye_y+1,eye_x+3,eye_y+3),fill=(226,255,214,255))
+    # Shell: a centered, flat dome with simple square panel seams.
+    shell = shape([
+        "................",
+        "......####......",
+        "....########....",
+        "...##########...",
+        "..############..",
+        ".##############.",
+        ".##############.",
+        "..############..",
+    ])
+    paint_cells(shell, outline)
+    for x, y in shell:
+        px, py = left + x * cell, top + y * cell
+        color = (91, 181, 67, 255)
+        if y in (1, 2) or (x + y) % 5 == 0:
+            color = (137, 218, 91, 255)
+        if x in (1, 14) or y == 7:
+            color = (58, 139, 59, 255)
+        draw.rectangle((px + 2, py + 2, px + cell - 3, py + cell - 3), fill=color)
+    seam = (43, 111, 52, 255)
+    for y, x0, x1 in ((3, 7, 8), (5, 4, 5), (5, 10, 11), (6, 7, 8)):
+        for x in range(x0, x1 + 1):
+            px, py = left + x * cell, top + y * cell
+            draw.rectangle((px + 8, py + 8, px + cell - 9, py + cell - 9), fill=seam)
 
-    # Purple rim glow is alpha-only around the silhouette; no tile or backdrop is added.
-    alpha=art.getchannel("A")
-    glow_mask=alpha.filter(ImageFilter.GaussianBlur(5))
-    glow=Image.new("RGBA",art.size,(159,68,255,0))
-    glow.putalpha(glow_mask.point(lambda value:int(value*.14)))
-    result=Image.new("RGBA",art.size,(0,0,0,0))
-    result.alpha_composite(glow)
-    result.alpha_composite(art)
-    return result
+    # The face and feet use outlined pixel cells with a few stepped corners, not a slab.
+    head = shape([
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "......####......",
+        ".....######.....",
+        ".....######.....",
+        ".....######.....",
+        "......####......",
+    ])
+    legs = {(x, y) for y in (9, 10) for x in (2, 3, 12, 13)}
+    legs |= {(x, y) for y in (11, 12) for x in (2, 3, 12, 13)}
+    paint_cells(head | legs, outline)
+    for cells, color in ((head, (139, 218, 121, 255)), (legs, (99, 183, 98, 255))):
+        for x, y in cells:
+            px, py = left + x * cell, top + y * cell
+            draw.rectangle((px + 2, py + 2, px + cell - 3, py + cell - 3), fill=color)
+    for x in (6, 9):
+        px, py = left + x * cell, top + 10 * cell
+        draw.rectangle((px + 5, py + 5, px + cell - 6, py + cell - 6), fill=(17, 34, 31, 255))
+        draw.rectangle((px + 7, py + 7, px + 11, py + 11), fill=(235, 255, 217, 255))
+    return canvas
 
 
 def energy_sphere(diameter: int, phase: float) -> Image.Image:
@@ -164,12 +171,9 @@ def vortex_layer(frame: int, scale: float) -> Image.Image:
     return glow
 
 
-def turtle_logo_float(icon: Image.Image, frame: int) -> Image.Image:
-    """Float the transparent 3D voxel crest; never add a square tile behind it."""
-    size=282+int(14*math.sin((frame-46)*.48))
-    mark=icon.convert("RGBA").resize((size,size),Image.Resampling.LANCZOS)
-    angle=3.2*math.sin((frame-46)*.35)
-    return mark.rotate(angle,resample=Image.Resampling.BICUBIC,expand=True)
+def turtle_logo_overlay(icon: Image.Image, frame: int) -> Image.Image:
+    """Return the unchanged, flat, front-facing turtle mark on transparency."""
+    return icon.convert("RGBA")
 
 
 def promo_frame(base: Image.Image, icon: Image.Image, frame: int) -> Image.Image:
@@ -289,26 +293,18 @@ def promo_frame(base: Image.Image, icon: Image.Image, frame: int) -> Image.Image
             radius=1+(j%4)
             d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=(218,168,255,max(20,210-int(scatter*115))))
 
-    # The isolated voxel turtle logo arrives as a glowing 3D crest as the vortex implodes behind it.
+    # Reveal the unchanged, flat front-view turtle with alpha fade only. No perspective,
+    # extrusion, medallion, shadow silhouette, or circular backing is applied to the mark.
     if frame >= 46:
         progress=min(1,(frame-45)/3)
-        medallion=turtle_logo_float(icon,frame)
-        shadow=Image.new("RGBA",(medallion.width+90,medallion.height+90),(0,0,0,0))
-        sd=ImageDraw.Draw(shadow,"RGBA")
-        sd.ellipse((10,22,shadow.width-10,shadow.height-10),fill=(105,32,239,int(145*progress)))
-        shadow=shadow.filter(ImageFilter.GaussianBlur(28))
-        im.alpha_composite(shadow,(cx-shadow.width//2,cy-shadow.height//2+8))
-        medallion.putalpha(medallion.getchannel("A").point(lambda a:int(a*progress)))
-        im.alpha_composite(medallion,(cx-medallion.width//2,cy-medallion.height//2))
-        if frame >= 56:
-            d=ImageDraw.Draw(im,"RGBA")
-            pulse=1+.02*math.sin(frame*.9)
-            d.ellipse((cx-133*pulse,cy-133*pulse,cx+133*pulse,cy+133*pulse),outline=(203,146,255,170),width=3)
+        mark=turtle_logo_overlay(icon,frame)
+        mark.putalpha(mark.getchannel("A").point(lambda a:int(a*progress)))
+        im.alpha_composite(mark,(cx-mark.width//2,cy-mark.height//2))
     # A 2x nearest-neighbor pixel grid unifies the scene with Minecraft voxel art.
     return im.convert("RGB").resize((256,256),Image.Resampling.BILINEAR).resize((512,512),Image.Resampling.NEAREST)
 
 
-def cape_texture(frame: int, logo: Image.Image) -> Image.Image:
+def cape_texture(frame: int) -> Image.Image:
     # Render a crisp 10x16 Open Capes frame, then place it in a standard 64x64 cape template.
     tile = Image.new("RGBA", (10, 16), (14, 11, 38, 255))
     p = tile.load()
@@ -359,20 +355,50 @@ def cape_texture(frame: int, logo: Image.Image) -> Image.Image:
                 distance=math.hypot(x-cx,y-cy)
                 if abs(distance-radius)<.75:
                     p[x,y]=(198,128,255,255) if frame<55 else (132,72,224,255)
-        # Add the isolated 3D turtle mark with transparent pixels; the cape fabric is not
-        # wrapped in a background tile or medallion.
-        logo_alpha=logo.getchannel("A")
-        bbox=logo_alpha.getbbox()
-        mini=logo.crop(bbox).resize((8,8),Image.Resampling.NEAREST)
+        # Draw a dedicated 10x16 pixel sprite for the game's low-resolution cape texture.
+        # It stays a flat front-facing turtle rather than downsampling the HD logo into noise.
+        sprite = [
+            "....oo....",
+            "...oggo...",
+            "..ogllgo..",
+            ".ogglgglo.",
+            ".oggggggo.",
+            ".oggggggo.",
+            "..oggggo..",
+            "...oooo...",
+            "o..oooo..o",
+            "oo.hhhh.oo",
+            "oo.ehhe.oo",
+            "...hhhh...",
+            "...hhhh...",
+            "..o....o..",
+            "..ot..to..",
+            "..........",
+        ]
+        palette = {
+            "o": (25, 55, 43, 255),  # dark green pixel outline
+            "g": (77, 174, 69, 255),
+            "l": (145, 222, 111, 255),
+            "h": (137, 218, 121, 255),
+            "e": (20, 42, 37, 255),
+            "t": (91, 171, 87, 255),
+        }
+        mark = Image.new("RGBA", (10, 16), (0, 0, 0, 0))
+        mark_pixels = mark.load()
+        for y, row in enumerate(sprite):
+            for x, symbol in enumerate(row):
+                if symbol != ".":
+                    mark_pixels[x, y] = palette[symbol]
         if frame < 55:
-            fade=min(1,(frame-45)/5)
-            mini.putalpha(mini.getchannel("A").point(lambda value:int(value*fade)))
-        tile.alpha_composite(mini,(1,4))
+            fade = min(1, (frame - 45) / 5)
+            mark.putalpha(mark.getchannel("A").point(lambda value: int(value * fade)))
+        tile.alpha_composite(mark, (0, 0))
         if frame >= 55:
             # A few detached glow pixels finish the stable Minecraft cape design.
             for x,y,color in [(0,3,(190,124,255,255)),(9,4,(130,70,237,255)),
                               (0,12,(130,70,237,255)),(9,11,(190,124,255,255))]:
                 p[x,y]=color
+
     sheet = Image.new("RGBA",(64,64),(0,0,0,0))
     # Open Capes crop region (x=1,y=1,10x16), plus a larger, clear backside preview panel.
     sheet.alpha_composite(tile,(1,1))
@@ -383,7 +409,7 @@ def cape_texture(frame: int, logo: Image.Image) -> Image.Image:
 
 def main() -> None:
     base_image = Image.open(HERO).convert("RGB").resize((512,512),Image.Resampling.LANCZOS)
-    icon = build_voxel_logo()
+    icon = build_front_turtle_logo()
     icon.save(LOGO,optimize=True)
     badge_archive = ASSET_DIR / "badges.zip"
     badge_source = promo_frame(base_image, icon, 53).crop((148, 117, 368, 337)).resize((256,256),Image.Resampling.LANCZOS)
@@ -394,9 +420,9 @@ def main() -> None:
     badge_temp = badge_archive.with_suffix(".tmp.zip")
     with zipfile.ZipFile(badge_archive) as original, zipfile.ZipFile(badge_temp,"w",zipfile.ZIP_DEFLATED,compresslevel=9) as out:
         for name in original.namelist():
-            if name not in ("yt_hollow_violet.png","turtle_launcher_voxel_3d_logo.png"): out.writestr(name, original.read(name))
+            if name not in ("yt_hollow_violet.png","turtle_launcher_turtle_logo.png","turtle_launcher_voxel_3d_logo.png"): out.writestr(name, original.read(name))
         out.write(ASSET_DIR / ".yt_hollow_violet_badge.png", "yt_hollow_violet.png")
-        out.write(LOGO,"turtle_launcher_voxel_3d_logo.png")
+        out.write(LOGO,"turtle_launcher_turtle_logo.png")
     badge_temp.replace(badge_archive)
     (ASSET_DIR / ".yt_hollow_violet_badge.png").unlink()
     temp = ARCHIVE.with_suffix(".tmp.zip")
@@ -407,7 +433,7 @@ def main() -> None:
             out.writestr(name,original.read(name))
         for i in range(FRAMES):
             promo_frame(base_image,icon,i).save(ASSET_DIR/f".promo_{i:02d}.png",optimize=True)
-            cape_texture(i,icon).save(ASSET_DIR/f".cape_{i:02d}.png",optimize=True)
+            cape_texture(i).save(ASSET_DIR/f".cape_{i:02d}.png",optimize=True)
             promo_path=ASSET_DIR/f".promo_{i:02d}.png"
             cape_path=ASSET_DIR/f".cape_{i:02d}.png"
             out.write(promo_path,f"promo_yt_hollow_violet_{i:02d}.png")

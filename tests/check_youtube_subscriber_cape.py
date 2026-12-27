@@ -20,12 +20,16 @@ assert 'youtubeCapePromoShownThisProcess' in fragment
 assert 'verifyYouTubeCape' in fragment
 assert 'frameCount = 60' in (main / "com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
 assert '0 until cape.frameCount' in bridge
-assert "def build_voxel_logo()" in generator and "turtle_logo_float" in generator
+wardrobe = (main / "com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
+assert "YouTubeCapeEntitlement.owns(context)" in wardrobe
+assert "MembershipCapes.available(ownedCosmeticIds)" in wardrobe and "RedeemApi.collection(context, account)" in wardrobe
+assert "def build_front_turtle_logo()" in generator and "turtle_logo_overlay" in generator
+assert "3D crest" not in generator and "voxel turtle logo" not in generator
 art = root / "TurtleLauncher/src/main/assets/subscribe_cape_turtle_vortex.png"
 assert art.is_file() and not (art.parent / "subscribe_cape_sorcerer.png").exists()
 art_png = art.read_bytes()
 assert struct.unpack(">II", art_png[16:24]) == (1024, 1024), "character-free voxel source plate must remain HD"
-logo = root / "TurtleLauncher/src/main/assets/turtle_launcher_voxel_3d_logo.png"
+logo = root / "TurtleLauncher/src/main/assets/turtle_launcher_turtle_logo.png"
 logo_png = logo.read_bytes()
 assert struct.unpack(">II", logo_png[16:24]) == (512, 512) and logo_png[25] == 6, "logo must be a 512x512 RGBA transparent PNG"
 
@@ -44,6 +48,6 @@ with zipfile.ZipFile(archive) as z:
 badges = root / "TurtleLauncher/src/main/assets/badges.zip"
 with zipfile.ZipFile(badges) as z:
     assert "yt_hollow_violet.png" in z.namelist()
-    assert "turtle_launcher_voxel_3d_logo.png" in z.namelist()
+    assert "turtle_launcher_turtle_logo.png" in z.namelist()
 
 print("YouTube subscriber cape: OAuth scope, popup, entitlement, badge, and 60+60 animation frames passed")

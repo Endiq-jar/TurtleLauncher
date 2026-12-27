@@ -923,7 +923,7 @@
     "id": "theme_sea_guardian"
   },
   {
-    "code": "THEME_COUNTDOWN",
+    "code": "THEMECOUNTDOWN",
     "rewardId": "theme_final_countdown",
     "name": "Final Countdown Theme",
     "rarity": "MYTHIC",
@@ -939,7 +939,7 @@
     "id": "theme_final_countdown"
   },
   {
-    "code": "ANI1",
+    "code": "ANN1VERSARY",
     "rewardId": "cape_ani1",
     "name": "Open Skies Cape Collection",
     "rarity": "EPIC",

@@ -8,6 +8,8 @@ import com.endiq.anim.AnimPlayer
 import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLauncherBinding
+import com.endiq.turtlelauncher.event.single.PageOpacityChangeEvent
+import com.endiq.turtlelauncher.feature.network.DualChannelNetwork
 import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.feature.update.UpdateUtils
 import com.endiq.turtlelauncher.setting.AllSettings
@@ -218,6 +220,25 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             AllSettings.acceptPreReleaseUpdates,
             binding.acceptPreReleaseUpdatesLayout,
             binding.acceptPreReleaseUpdates
+        )
+
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoModUpdateCheck,
+            binding.autoModUpdateCheckLayout,
+            binding.autoModUpdateCheck
+        )
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoResourcePackUpdateCheck,
+            binding.autoResourcePackUpdateCheckLayout,
+            binding.autoResourcePackUpdateCheck
+        )
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.autoShaderPackUpdateCheck,
+            binding.autoShaderPackUpdateCheckLayout,
+            binding.autoShaderPackUpdateCheck
         )
 
         val notificationPermissionRequest = SwitchSettingsWrapper(

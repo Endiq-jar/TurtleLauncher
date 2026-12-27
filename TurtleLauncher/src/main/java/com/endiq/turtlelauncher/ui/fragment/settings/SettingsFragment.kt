@@ -23,6 +23,8 @@ import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.databinding.FragmentSettingsBinding
 import com.endiq.turtlelauncher.feature.rewards.RedeemApi
 import com.endiq.turtlelauncher.ui.dialog.MembershipCapeDialog
+import com.endiq.turtlelauncher.ui.dialog.TipDialog
+import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.setting.Settings
 import com.endiq.turtlelauncher.ui.fragment.AboutFragment
 import com.endiq.turtlelauncher.ui.fragment.AccountFragment
@@ -281,6 +283,29 @@ class SettingsFragment : FragmentWithAnim(R.layout.fragment_settings) {
                         requireActivity() as androidx.appcompat.app.AppCompatActivity,
                         setOf(cosmeticId),
                     ).show()
+                }
+                tile.addView(TextView(requireContext()).apply {
+                    text = "Tap to apply"
+                    textSize = 8f
+                    gravity = android.view.Gravity.CENTER
+                    setTextColor(palette.accent)
+                })
+            } else if (reward.type.equals("theme", ignoreCase = true) && cosmeticId != null) {
+                // Unlike capes, a redeemed theme had no way to be selected or used from this
+                // collection grid at all: the tile rendered as a plain static badge, and the
+                // only path to it was the separate Launcher Settings theme picker. Wire the
+                // same "tap to apply" behavior here, setting the theme directly and offering
+                // the same reboot prompt the picker shows (theme changes are applied on relaunch).
+                tile.isClickable = true
+                tile.isFocusable = true
+                tile.contentDescription = "${reward.name}, redeemed theme. Tap to select and use."
+                tile.setOnClickListener {
+                    Settings.Manager.put(AllSettings.launcherTheme.key, cosmeticId).save()
+                    TipDialog.Builder(requireContext())
+                        .setTitle(R.string.generic_tip)
+                        .setMessage(R.string.setting_reboot_tip)
+                        .setConfirmClickListener { ZHTools.killProcess() }
+                        .showDialog()
                 }
                 tile.addView(TextView(requireContext()).apply {
                     text = "Tap to apply"

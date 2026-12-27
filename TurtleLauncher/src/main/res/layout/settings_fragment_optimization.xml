@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="18dp"
         android:paddingVertical="@dimen/space_m">
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
@@ -84,7 +84,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/unlimitedFps_title"
@@ -120,7 +120,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/lowLatencyRendering_title"
@@ -156,7 +156,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/framePacing_title"
@@ -192,7 +192,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/frameSkipping_title"
@@ -228,7 +228,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
     
                     <TextView
                         android:id="@+id/adaptiveFrameTiming_title"
@@ -264,7 +264,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/autoMemoryCleanup_title"
@@ -299,7 +299,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/rendererShaderCache_title"
@@ -334,7 +334,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/rendererDebugLogging_title"
@@ -369,7 +369,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/space_m">
+                    android:padding="14dp">
 
                     <TextView
                         android:id="@+id/graphicsBenchmark_title"

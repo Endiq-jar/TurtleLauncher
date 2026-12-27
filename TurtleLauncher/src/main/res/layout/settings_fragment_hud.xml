@@ -54,7 +54,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_12sdp"
+            android:layout_marginHorizontal="@dimen/space_m"
             android:orientation="vertical"
             android:paddingVertical="@dimen/_12sdp">
 
@@ -70,7 +70,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_game_menu"
                     android:textColor="@color/accent_primary" />
     
@@ -79,7 +79,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/gameMenuShowMemory_title"
@@ -114,7 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/gameMenuShowNativeMemory_title"
@@ -149,7 +149,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/gameMenuShowFPS_title"
@@ -184,7 +184,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/gameMenuMemoryText_title"
@@ -219,7 +219,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/gameMenuLocation_title"
@@ -252,7 +252,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:layout_marginTop="@dimen/_12sdp"
                         android:text="@string/setting_game_menu_info_refresh_rate_title"
                         android:textColor="@color/turtle_primary_text" />
@@ -264,7 +264,7 @@
                         android:layout_below="@+id/gameMenuInfoRefreshRate_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_game_menu_info_refresh_rate_desc" />
     
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -284,7 +284,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/gameMenuInfoRefreshRate_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -301,7 +301,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:layout_marginTop="@dimen/_12sdp"
                         android:text="@string/setting_game_menu_alpha_title"
                         android:textColor="@color/turtle_primary_text" />
@@ -313,7 +313,7 @@
                         android:layout_below="@+id/gameMenuAlpha_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_game_menu_alpha_desc" />
     
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -333,7 +333,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/gameMenuAlpha_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -360,7 +360,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_hud_modules"
                     android:textColor="@color/accent_primary" />
     
@@ -369,7 +369,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showCpsHud_title"
                         android:layout_width="wrap_content"
@@ -400,7 +400,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showKeystrokesHud_title"
                         android:layout_width="wrap_content"
@@ -431,7 +431,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showMousestrokesHud_title"
                         android:layout_width="wrap_content"
@@ -462,7 +462,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showStopwatchHud_title"
                         android:layout_width="wrap_content"
@@ -493,7 +493,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showPlaytimeHud_title"
                         android:layout_width="wrap_content"
@@ -524,7 +524,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showSystemResourcesHud_title"
                         android:layout_width="wrap_content"
@@ -555,7 +555,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showTimeHud_title"
                         android:layout_width="wrap_content"
@@ -586,7 +586,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showRamGraphHud_title"
                         android:layout_width="wrap_content"
@@ -617,7 +617,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showPingHud_title"
                         android:layout_width="wrap_content"
@@ -650,7 +650,7 @@
                     android:background="?android:attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/openScreenshotsGallery_title"
@@ -688,7 +688,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/showScreenshotButtonHud_title"
                         android:layout_width="wrap_content"
@@ -718,7 +718,7 @@
                     android:id="@+id/hudModuleScale_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/hudModuleScale_title"
                         android:layout_width="wrap_content"
@@ -751,7 +751,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/pvpOverlayPreset_title"
                         android:layout_width="wrap_content"
@@ -790,7 +790,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:layout_marginTop="@dimen/_12sdp"
                         android:text="@string/setting_hud_alpha_title"
                         android:textColor="@color/turtle_primary_text" />
@@ -802,7 +802,7 @@
                         android:layout_below="@+id/hudAlpha_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_hud_alpha_desc" />
     
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -822,7 +822,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/hudAlpha_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>

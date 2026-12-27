@@ -217,7 +217,7 @@
             android:layout_marginTop="@dimen/space_xs"
             android:paddingHorizontal="@dimen/space_s"
             android:paddingVertical="4dp"
-            android:background="@drawable/background_item"
+            android:background="@drawable/background_card"
             android:text="@string/terracotta_use_easytier_node"
             android:textSize="12sp"
             android:textStyle="bold"

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="center_horizontal"
-    android:paddingHorizontal="@dimen/_12sdp"
+    android:paddingHorizontal="@dimen/space_m"
     android:minWidth="@dimen/dialog_min_width">
 
     <com.endiq.turtlelauncher.ui.miuix.MiuixProgressBar
@@ -23,7 +23,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="@dimen/_24sdp"
+        android:layout_marginTop="@dimen/space_l"
         android:text="@string/update_downloading"
         android:textSize="@dimen/_14ssp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -75,7 +75,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/_4sdp"
         android:layout_marginTop="@dimen/_4sdp"
-        android:layout_marginBottom="@dimen/_20sdp"
+        android:layout_marginBottom="@dimen/space_m"
         android:layout_weight="1"
         android:text="@android:string/cancel"
         app:layout_constraintBottom_toBottomOf="parent"

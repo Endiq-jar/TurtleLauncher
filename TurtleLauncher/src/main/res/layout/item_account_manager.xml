@@ -4,9 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="@dimen/_4sdp"
+    android:layout_marginVertical="@dimen/space_xs"
     android:background="@drawable/background_item"
-    android:paddingVertical="@dimen/_12sdp"
+    android:paddingVertical="@dimen/space_s"
     app:ripple_for_constraint="true"
     tools:ignore="ContentDescription">
 
@@ -14,7 +14,7 @@
         android:id="@+id/icon"
         android:layout_width="@dimen/_38sdp"
         android:layout_height="@dimen/_38sdp"
-        android:layout_marginStart="@dimen/_16sdp"
+        android:layout_marginStart="@dimen/space_m"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_help"
         app:layout_constraintBottom_toBottomOf="parent"

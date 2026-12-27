@@ -22,13 +22,13 @@
     <!-- ── LEFT SIDEBAR: persistent app-wide navigation ── -->
     <LinearLayout
         android:id="@+id/sidebar_panel"
-        android:layout_width="160dp"
+        android:layout_width="176dp"
         android:layout_height="0dp"
         android:orientation="vertical"
         android:background="@color/turtle_surface"
         android:paddingTop="@dimen/space_l"
         android:paddingBottom="@dimen/space_m"
-        android:paddingHorizontal="@dimen/space_s"
+        android:paddingHorizontal="@dimen/space_m"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -85,7 +85,7 @@
                 <LinearLayout
                     android:id="@+id/sidebar_home_button"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="46dp"
                     android:layout_marginBottom="2dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"

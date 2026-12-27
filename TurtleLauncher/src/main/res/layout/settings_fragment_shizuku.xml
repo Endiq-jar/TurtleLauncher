@@ -52,7 +52,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_12sdp"
+            android:layout_marginHorizontal="@dimen/space_m"
             android:orientation="vertical"
             android:paddingVertical="@dimen/_12sdp">
 
@@ -100,7 +100,7 @@
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
+                android:layout_marginTop="@dimen/space_s"
                 android:background="@drawable/background_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/_2sdp"
@@ -109,7 +109,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_shizuku_options"
                     android:textColor="@color/accent_primary"/>
 
@@ -118,7 +118,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/shizuku_enabled_title"
@@ -153,7 +153,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/shizuku_auto_perf_title"
@@ -188,7 +188,7 @@
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
+                android:layout_marginTop="@dimen/space_s"
                 android:background="@drawable/background_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/_2sdp"
@@ -197,7 +197,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_shizuku_actions"
                     android:textColor="@color/accent_primary"/>
 
@@ -206,7 +206,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/shizuku_grant_title"
@@ -242,7 +242,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/shizuku_perf_title"
@@ -278,7 +278,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/shizuku_logcat_title"
@@ -315,10 +315,10 @@
                 android:id="@+id/shizuku_result_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
+                android:layout_marginTop="@dimen/space_s"
                 android:background="@drawable/background_card"
                 android:orientation="vertical"
-                android:padding="@dimen/_12sdp"
+                android:padding="@dimen/space_m"
                 android:visibility="gone"
                 tools:visibility="visible">
 

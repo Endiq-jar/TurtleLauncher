@@ -52,7 +52,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_12sdp"
+            android:layout_marginHorizontal="@dimen/space_m"
             android:orientation="vertical"
             android:paddingVertical="@dimen/_12sdp">
 
@@ -72,7 +72,7 @@
                     android:background="?android:attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/openRecordingsGallery_title"
@@ -113,7 +113,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/recordingCaptureAudio_title"
@@ -157,8 +157,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/setting_recording_frame_rate_title"
                         android:textColor="@color/turtle_primary_text" />
 
@@ -169,7 +169,7 @@
                         android:layout_below="@+id/recordingFrameRate_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_recording_frame_rate_desc" />
 
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -189,7 +189,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/recordingFrameRate_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="30 fps" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -207,8 +207,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/setting_recording_bitrate_title"
                         android:textColor="@color/turtle_primary_text" />
 
@@ -219,7 +219,7 @@
                         android:layout_below="@+id/recordingBitrateMbps_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_recording_bitrate_desc" />
 
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -239,7 +239,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/recordingBitrateMbps_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="8 Mbps" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -257,8 +257,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/setting_recording_resolution_title"
                         android:textColor="@color/turtle_primary_text" />
 
@@ -269,7 +269,7 @@
                         android:layout_below="@+id/recordingResolutionScale_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_recording_resolution_desc" />
 
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -289,7 +289,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/recordingResolutionScale_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="100 %" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -307,8 +307,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/setting_recording_max_duration_title"
                         android:textColor="@color/turtle_primary_text" />
 
@@ -319,7 +319,7 @@
                         android:layout_below="@+id/recordingMaxDurationMin_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_recording_max_duration_desc" />
 
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -339,7 +339,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/recordingMaxDurationMin_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0 min" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>

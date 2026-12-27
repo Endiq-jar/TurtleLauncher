@@ -13,7 +13,7 @@
         android:background="@drawable/bg_topbar_aurora"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_l"
+        android:paddingHorizontal="@dimen/space_m"
         android:paddingVertical="@dimen/space_m"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

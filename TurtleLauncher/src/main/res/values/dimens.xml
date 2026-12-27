@@ -10,9 +10,9 @@
     <dimen name="padding_medium">@dimen/padding_small</dimen>
 
     <!-- Premium corner radii — generous and modern -->
-    <dimen name="radius_card">18dp</dimen>
-    <dimen name="radius_button">12dp</dimen>
-    <dimen name="radius_dialog">20dp</dimen>
+    <dimen name="radius_card">10dp</dimen>
+    <dimen name="radius_button">8dp</dimen>
+    <dimen name="radius_dialog">12dp</dimen>
     <dimen name="radius_pill">999dp</dimen>
     <dimen name="elevation_card">0dp</dimen>
     <dimen name="elevation_dialog">8dp</dimen>
@@ -20,13 +20,13 @@
 
     <!-- Corner radii for list items / chips / panels -->
     <dimen name="radius_chip">8dp</dimen>
-    <dimen name="radius_item">12dp</dimen>
-    <dimen name="radius_panel">18dp</dimen>
+    <dimen name="radius_item">8dp</dimen>
+    <dimen name="radius_panel">12dp</dimen>
 
     <!-- 4dp baseline spacing scale, generous for premium feel -->
     <dimen name="space_xs">4dp</dimen>
     <dimen name="space_s">8dp</dimen>
-    <dimen name="space_m">14dp</dimen>
-    <dimen name="space_l">18dp</dimen>
-    <dimen name="space_xl">28dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
 </resources>

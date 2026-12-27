@@ -54,7 +54,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_12sdp"
+            android:layout_marginHorizontal="@dimen/space_m"
             android:orientation="vertical"
             android:paddingVertical="@dimen/_12sdp">
     
@@ -70,7 +70,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_version"
                     android:textColor="@color/accent_primary" />
     
@@ -79,7 +79,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/version_isolation_title"
@@ -115,7 +115,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/versionCustomInfo_title"
@@ -150,7 +150,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/curseForgeApiKey_title"
@@ -196,7 +196,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_language"
                     android:textColor="@color/accent_primary" />
     
@@ -205,7 +205,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/autoSetGameLanguage_title"
@@ -241,7 +241,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/gameLanguageOverridden_title"
@@ -276,7 +276,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/setGameLanguage_title"
@@ -302,7 +302,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/apply_performance_preset_title"

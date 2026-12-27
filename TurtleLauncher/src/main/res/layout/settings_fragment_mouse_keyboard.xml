@@ -53,7 +53,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_12sdp"
+            android:layout_marginHorizontal="@dimen/space_m"
             android:orientation="vertical"
             android:paddingVertical="@dimen/_12sdp">
 
@@ -69,7 +69,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_mouse"
                     android:textColor="@color/accent_primary" />
 
@@ -78,7 +78,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/physical_mouse_mode_title"
@@ -120,8 +120,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/setting_mouse_capture_sensitivity_title"
                         android:textColor="@color/turtle_primary_text" />
 
@@ -132,7 +132,7 @@
                         android:layout_below="@+id/mouse_capture_sensitivity_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_mouse_capture_sensitivity_desc" />
 
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -152,7 +152,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/mouse_capture_sensitivity_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -162,7 +162,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/hide_mouse_title"
@@ -204,8 +204,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/mouse_settings_scale_name"
                         android:textColor="@color/turtle_primary_text" />
     
@@ -216,7 +216,7 @@
                         android:layout_below="@+id/mousescale_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_mouse_scale_desc" />
     
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -236,7 +236,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/mousescale_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -253,8 +253,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/mouse_settings_speed_name"
                         android:textColor="@color/turtle_primary_text" />
     
@@ -265,7 +265,7 @@
                         android:layout_below="@+id/mousespeed_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_mouse_speed_desc" />
     
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -285,7 +285,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/mousespeed_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -295,7 +295,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/mouse_start_title"
@@ -328,7 +328,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/custom_mouse_title"
@@ -355,7 +355,7 @@
                 android:id="@+id/gestures_category"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
+                android:layout_marginTop="@dimen/space_s"
                 android:background="@drawable/background_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/_2sdp"
@@ -364,7 +364,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_touch_gestures"
                     android:textColor="@color/accent_primary" />
 
@@ -373,7 +373,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/disableGestures_title"
@@ -408,7 +408,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/disableDoubleTap_title"
@@ -450,8 +450,8 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
+                        android:layout_marginTop="@dimen/space_s"
                         android:text="@string/setting_longpress_trigger_title"
                         android:textColor="@color/turtle_primary_text" />
     
@@ -462,7 +462,7 @@
                         android:layout_below="@+id/timeLongPressTrigger_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_longpress_trigger_desc" />
     
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -482,7 +482,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/timeLongPressTrigger_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -492,7 +492,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/gesture_tap_action_title"
@@ -531,7 +531,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/gesture_long_press_action_title"
@@ -571,7 +571,7 @@
                 android:id="@+id/keyboard_category"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
+                android:layout_marginTop="@dimen/space_s"
                 android:background="@drawable/background_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/_2sdp"
@@ -580,7 +580,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_keyboard"
                     android:textColor="@color/accent_primary" />
 
@@ -589,7 +589,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
 
                     <TextView
                         android:id="@+id/physical_key_ime_title"

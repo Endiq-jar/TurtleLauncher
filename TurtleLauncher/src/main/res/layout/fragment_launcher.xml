@@ -15,8 +15,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_topbar_aurora"
-        android:paddingHorizontal="@dimen/space_l"
-        android:paddingTop="@dimen/space_m"
+        android:paddingHorizontal="@dimen/space_m"
+        android:paddingTop="@dimen/space_s"
         android:paddingBottom="@dimen/space_s"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -35,8 +35,8 @@
 
             <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
                 android:id="@+id/top_bar_logo_button"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:background="@drawable/background_icon_chip"
                 android:src="@drawable/ic_filetype_image"
                 android:padding="10dp"
@@ -88,7 +88,7 @@
                             android:ellipsize="end"
                             android:maxLines="1"
                             android:text="Player"
-                            android:textSize="10sp"
+                            android:textSize="11sp"
                             android:textStyle="bold"
                             android:textColor="@color/turtle_text_primary" />
 
@@ -107,7 +107,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Minecraft account"
-                        android:textSize="7sp"
+                        android:textSize="9sp"
                         android:textColor="@color/turtle_text_secondary" />
                 </LinearLayout>
             </LinearLayout>

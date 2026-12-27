@@ -128,7 +128,7 @@
                     android:id="@+id/view_log_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/background_item"
+                    android:background="@drawable/background_card"
                     android:padding="@dimen/space_m">
                     <com.endiq.turtlelauncher.ui.view.AnimatedIconView android:id="@+id/view_log_icon" android:layout_width="22dp" android:layout_height="22dp"
                         android:layout_centerVertical="true" android:src="@drawable/ic_eye" android:tint="@color/accent_primary"/>
@@ -148,7 +148,7 @@
                     android:id="@+id/upload_mclogs_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/background_item"
+                    android:background="@drawable/background_card"
                     android:padding="@dimen/space_m">
                     <com.endiq.turtlelauncher.ui.view.AnimatedIconView android:id="@+id/upload_mclogs_icon" android:layout_width="22dp" android:layout_height="22dp"
                         android:layout_centerVertical="true" android:src="@drawable/ic_launch_link" android:tint="@color/accent_primary"/>
@@ -168,7 +168,7 @@
                     android:id="@+id/share_log_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/background_item"
+                    android:background="@drawable/background_card"
                     android:padding="@dimen/space_m">
                     <com.endiq.turtlelauncher.ui.view.AnimatedIconView android:id="@+id/share_log_icon" android:layout_width="22dp" android:layout_height="22dp"
                         android:layout_centerVertical="true" android:src="@drawable/ic_share" android:tint="@color/accent_primary"/>
@@ -188,7 +188,7 @@
                     android:id="@+id/copy_log_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/background_item"
+                    android:background="@drawable/background_card"
                     android:padding="@dimen/space_m">
                     <com.endiq.turtlelauncher.ui.view.AnimatedIconView android:id="@+id/copy_log_icon" android:layout_width="22dp" android:layout_height="22dp"
                         android:layout_centerVertical="true" android:src="@drawable/ic_copy" android:tint="@color/accent_primary"/>
@@ -208,7 +208,7 @@
                     android:id="@+id/clear_log_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/background_item"
+                    android:background="@drawable/background_card"
                     android:padding="@dimen/space_m">
                     <com.endiq.turtlelauncher.ui.view.AnimatedIconView android:id="@+id/clear_log_icon" android:layout_width="22dp" android:layout_height="22dp"
                         android:layout_centerVertical="true" android:src="@drawable/ic_menu_delete_forever" android:tint="@color/turtle_error"/>

@@ -54,7 +54,7 @@
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_12sdp"
+            android:layout_marginHorizontal="@dimen/space_m"
             android:orientation="vertical"
             android:paddingVertical="@dimen/_12sdp">
     
@@ -70,7 +70,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_experimental_patches"
                     android:textColor="@color/accent_primary" />
     
@@ -79,7 +79,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/dump_shaders_title"
@@ -114,7 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/bigCoreAffinity_title"
@@ -149,7 +149,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/fastBoot_title"
@@ -184,7 +184,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/modConflictDetection_title"
@@ -219,7 +219,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/lwjglCompatMode_title"
@@ -254,7 +254,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/backgroundServiceOptimization_title"
@@ -299,7 +299,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_support"
                     android:textColor="@color/accent_primary" />
     
@@ -315,7 +315,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:layout_marginTop="@dimen/_12sdp"
                         android:text="@string/setting_touch_controller_vibrate_duration_title"
                         android:textColor="@color/turtle_primary_text" />
@@ -327,7 +327,7 @@
                         android:layout_below="@+id/tcVibrateDuration_title"
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
+                        android:layout_marginHorizontal="@dimen/space_m"
                         android:text="@string/setting_touch_controller_vibrate_duration_desc" />
     
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
@@ -347,7 +347,7 @@
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/tcVibrateDuration_summary"
                         android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
+                        android:layout_marginVertical="@dimen/space_s"
                         android:layout_marginEnd="@dimen/_12sdp"
                         tools:text="0" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
@@ -368,7 +368,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_plugin_update"
                     android:textColor="@color/accent_primary" />
     
@@ -378,7 +378,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/autoCheckPluginUpdates_title"
                         android:layout_width="wrap_content"
@@ -411,7 +411,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/checkPluginUpdates_title"
                         android:layout_width="match_parent"
@@ -432,7 +432,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/crashDiagnostics_title"
                         android:layout_width="match_parent"
@@ -463,7 +463,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/_12sdp"
+                    android:layout_marginHorizontal="@dimen/space_m"
                     android:text="@string/setting_category_v10_tools"
                     android:textColor="@color/accent_primary" />
     
@@ -472,7 +472,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/exportSettings_title"
                         android:layout_width="match_parent"
@@ -491,7 +491,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -508,7 +508,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -525,7 +525,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -542,7 +542,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/aiCrashHelp_title"
@@ -578,7 +578,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -595,7 +595,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/aiSkinFilter_title"
@@ -631,7 +631,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/aiLanguage_title"
                         android:layout_width="match_parent"
@@ -650,7 +650,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/aiBrain_title"
@@ -686,7 +686,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/aiModel_title"
                         android:layout_width="match_parent"
@@ -705,7 +705,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/aiVoice_title"
                         android:layout_width="match_parent"
@@ -724,7 +724,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
     
                     <TextView
                         android:id="@+id/aiWebSearch_title"
@@ -760,7 +760,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/aiSearchProvider_title"
                         android:layout_width="match_parent"
@@ -779,7 +779,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/aiSearchUrl_title"
                         android:layout_width="match_parent"
@@ -798,7 +798,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/aiSearchKey_title"
                         android:layout_width="match_parent"
@@ -817,7 +817,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -834,7 +834,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -851,7 +851,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/offlineModeFallback_title"
                         android:layout_width="wrap_content"
@@ -879,7 +879,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
+                    android:padding="@dimen/space_m">
                     <TextView
                         android:id="@+id/anrDetectorEnabled_title"
                         android:layout_width="wrap_content"

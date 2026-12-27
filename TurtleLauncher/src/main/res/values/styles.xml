@@ -99,6 +99,11 @@
     </style>
 
     <!-- Settings Section Header -->
+        <style name="TurtleScreenTitle"><item name="android:textColor">@color/turtle_text_primary</item><item name="android:textSize">22sp</item><item name="android:textStyle">bold</item><item name="android:includeFontPadding">false</item></style>
+    <style name="TurtleScreenSubtitle"><item name="android:textColor">@color/turtle_text_secondary</item><item name="android:textSize">12sp</item><item name="android:includeFontPadding">false</item></style>
+    <style name="TurtleSectionTitle"><item name="android:textColor">@color/turtle_text_primary</item><item name="android:textSize">14sp</item><item name="android:textStyle">bold</item><item name="android:includeFontPadding">false</item></style>
+    <style name="TurtleRowTitle"><item name="android:textColor">@color/turtle_text_primary</item><item name="android:textSize">13sp</item><item name="android:textStyle">bold</item></style>
+    <style name="TurtleMeta"><item name="android:textColor">@color/turtle_text_secondary</item><item name="android:textSize">11sp</item></style>
     <style name="SettingsSectionHeader">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -108,7 +113,7 @@
         <item name="android:textColor">@color/miuix_on_background_variant</item>
         <item name="android:textSize">@dimen/_11ssp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0.01</item>
+        <item name="android:letterSpacing">0.04</item>
     </style>
 
     <!-- Primary Button — flat coral -->

@@ -13,8 +13,8 @@
         android:background="@drawable/bg_topbar_aurora"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_l"
-        android:paddingVertical="@dimen/space_m">
+        android:paddingHorizontal="@dimen/space_m"
+        android:paddingVertical="@dimen/space_s">
 
         <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
             android:id="@+id/media_gallery_back_button"
@@ -144,7 +144,7 @@
 
             <com.endiq.turtlelauncher.ui.view.AnimatedIconView
                 android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_height="42dp"
                 android:src="@drawable/ic_play_circle"
                 android:tint="@color/turtle_text_secondary"
                 tools:ignore="ContentDescription"/>

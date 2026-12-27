@@ -15,7 +15,7 @@
         android:orientation="vertical"
         android:background="@drawable/bg_topbar_aurora"
         android:paddingHorizontal="@dimen/space_l"
-        android:paddingTop="@dimen/space_m"
+        android:paddingTop="@dimen/space_s"
         android:paddingBottom="@dimen/space_s"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -95,7 +95,7 @@
             <com.endiq.turtlelauncher.ui.view.AnimEditText
                 android:id="@+id/search_input"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="40dp"
                 android:layout_toEndOf="@id/search_icon"
                 android:layout_toStartOf="@id/search_clear_button"
                 android:layout_marginStart="@dimen/space_s"
@@ -148,9 +148,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:minHeight="118dp"
+                    android:minHeight="96dp"
                     android:background="@drawable/background_settings_hub_card"
-                    android:padding="@dimen/space_m">
+                    android:padding="@dimen/space_s">
 
                     <FrameLayout
                         android:id="@+id/launcher_settings_row_chip"

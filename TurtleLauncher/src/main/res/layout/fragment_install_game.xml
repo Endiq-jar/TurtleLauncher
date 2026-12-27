@@ -16,7 +16,7 @@
         android:id="@+id/name_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_s"
+        android:layout_marginTop="10dp"
         android:background="@drawable/background_item"
         android:paddingHorizontal="@dimen/_8sdp"
         android:paddingVertical="@dimen/space_s"

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for the YouTube subscriber cape and 60-frame animation."""
 from pathlib import Path
+import struct
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
@@ -18,6 +19,10 @@ assert 'youtubeCapePromoShownThisProcess' in fragment
 assert 'verifyYouTubeCape' in fragment
 assert 'frameCount = 60' in (main / "com/endiq/turtlelauncher/feature/membership/MembershipCapes.kt").read_text()
 assert '0 until cape.frameCount' in bridge
+art = root / "TurtleLauncher/src/main/assets/subscribe_cape_turtle_vortex.png"
+assert art.is_file() and not (art.parent / "subscribe_cape_sorcerer.png").exists()
+art_png = art.read_bytes()
+assert struct.unpack(">II", art_png[16:24]) == (1024, 1024), "character-free anime source plate must remain HD"
 
 archive = root / "TurtleLauncher/src/main/assets/bundled_capes.zip"
 with zipfile.ZipFile(archive) as z:
@@ -26,6 +31,10 @@ with zipfile.ZipFile(archive) as z:
     promo = [f"promo_yt_hollow_violet_{i:02d}.png" for i in range(60)]
     assert all(name in names for name in cape), "cape animation must contain exactly-addressable 60 frames"
     assert all(name in names for name in promo), "popup animation must contain all 60 frames"
+    for name in (promo[0], promo[34], promo[59]):
+        frame = z.read(name)
+        assert struct.unpack(">II", frame[16:24]) == (512, 512), "promo frames must remain HD 512x512"
+    assert struct.unpack(">II", z.read(cape[-1])[16:24]) == (64, 64)
 
 badges = root / "TurtleLauncher/src/main/assets/badges.zip"
 with zipfile.ZipFile(badges) as z:

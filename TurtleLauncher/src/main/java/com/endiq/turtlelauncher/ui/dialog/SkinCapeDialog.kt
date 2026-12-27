@@ -132,6 +132,18 @@ class SkinCapeDialog(
         binding.switchSlimModel.visibility = if (isMicrosoftSkin) View.VISIBLE else View.GONE
     }
 
+    /** Validate cape UV dimensions before allowing the file into applied history. */
+    private fun recordAppliedTexture(destFile: File, label: String) {
+        if (mode == "cape") {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(destFile.absolutePath, bounds)
+            require(bounds.outWidth == 64 && bounds.outHeight == 32) {
+                "Cape images must be standard 64×32 Minecraft textures."
+            }
+        }
+        SkinCapeHistoryStore.recordApplied(mode, destFile, label)
+    }
+
     /** Runs INSIDE the background apply task: Microsoft accounts upload the just-written
      *  skin to their Mojang profile - saving the local file alone does nothing for them
      *  (the local skin server only feeds LOCAL accounts, see LaunchArgs.getJavaArgs).
@@ -217,7 +229,7 @@ class SkinCapeDialog(
         Task.runTask {
             destFile.parentFile?.mkdirs()
             DownloadUtils.downloadFile(url, destFile)
-            SkinCapeHistoryStore.recordApplied(mode, destFile, label)
+            recordAppliedTexture(destFile, label)
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)
@@ -309,7 +321,7 @@ class SkinCapeDialog(
                 destFile.parentFile?.mkdirs()
                 FileOutputStream(destFile).use { out -> input.copyTo(out) }
             } ?: throw RuntimeException("Cannot open image")
-            SkinCapeHistoryStore.recordApplied(mode, destFile, context.getString(R.string.skin_cape_gallery_source_gallery))
+            recordAppliedTexture(destFile, context.getString(R.string.skin_cape_gallery_source_gallery))
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)
@@ -423,7 +435,7 @@ class SkinCapeDialog(
                 else -> {
                     val entry = requireNotNull(item.entry)
                     SkinCapeHistoryStore.thumbFile(mode, entry).copyTo(destFile, overwrite = true)
-                    SkinCapeHistoryStore.recordApplied(mode, destFile, item.label)
+                    recordAppliedTexture(destFile, item.label)
                 }
             }
             uploadIfNeeded(destFile, slim)
@@ -525,7 +537,7 @@ class SkinCapeDialog(
                 ?: throw RuntimeException("Couldn't resolve a raw texture for this skin")
             destFile.parentFile?.mkdirs()
             destFile.writeBytes(textureBytes)
-            SkinCapeHistoryStore.recordApplied(mode, destFile, context.getString(R.string.skin_cape_laby_gallery_source, skin.label))
+            recordAppliedTexture(destFile, context.getString(R.string.skin_cape_laby_gallery_source, skin.label))
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)
@@ -616,7 +628,7 @@ class SkinCapeDialog(
                 ?: throw RuntimeException("Couldn't resolve a raw texture for this skin")
             destFile.parentFile?.mkdirs()
             destFile.writeBytes(textureBytes)
-            SkinCapeHistoryStore.recordApplied(mode, destFile, context.getString(R.string.skin_cape_littleskin_gallery_source, skin.label))
+            recordAppliedTexture(destFile, context.getString(R.string.skin_cape_littleskin_gallery_source, skin.label))
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)

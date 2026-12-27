@@ -72,6 +72,11 @@ assert "bitmap.width == 64 && bitmap.height == 32" in bridge
 assert "bitmap.getPixels(pixels, 0, CAPE_WIDTH, 1, 1, CAPE_WIDTH, CAPE_HEIGHT)" in bridge
 assert "config/capecreator" in bridge and "design.png" in bridge
 assert "bounds.outWidth == 64 && bounds.outHeight == 32" in registry
+cape_dialog = (MAIN / "java/com/endiq/turtlelauncher/ui/dialog/SkinCapeDialog.kt").read_text()
+assert "private fun recordAppliedTexture" in cape_dialog
+assert 'mode == "cape"' in cape_dialog and "Cape images must be standard 64×32" in cape_dialog
+skin_server = (MAIN / "java/com/endiq/turtlelauncher/feature/skin/TurtleSkinServer.kt").read_text()
+assert "isStandardCapeTexture" in skin_server and "bounds.outWidth == 64 && bounds.outHeight == 32" in skin_server
 ani1_doc = (ROOT / "docs/ANI1_CAPE.md").read_text()
 assert "standard **64×32 PNG UV atlases**" in ani1_doc
 assert "does not actually track or follow a live player" in ani1_doc

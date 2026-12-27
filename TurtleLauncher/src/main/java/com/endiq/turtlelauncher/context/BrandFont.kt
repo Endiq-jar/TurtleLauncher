@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 
 /**
- * App-wide brand font (the 04b_30 pixel TTF, replacing the former proxima_nova_extrabold).
+ * Launcher typography: readable system sans by default, with the bundled 04b_30 pixel face available as an optional brand choice.
  *
  * The font ships as an asset at [ASSET_PATH] rather than a `@font/` resource. A TTF placed in
  * `res/font/` is compiled by aapt2's font compiler at build time, which rejects this font's
@@ -21,8 +21,8 @@ import android.widget.TextView
  * programmatic TextViews, toasts and canvas Paints have dedicated helpers. This is scoped to
  * launcher UI only, never the Minecraft renderer.
  *
- * The bundled brand typeface is the default. A user-selected system sans, serif or monospace
- * face may be used instead for launcher UI; this object is only used by launcher
+ * The system sans-serif typeface is the default. The bundled pixel face remains available when
+ * explicitly selected by the user; this object is only used by launcher
  * activities/fragments/dialogs, never by Minecraft rendering code.
  */
 object BrandFont {
@@ -69,12 +69,22 @@ object BrandFont {
     fun selectedTypeface(context: Context, style: Int = Typeface.NORMAL): Typeface {
         val family = runCatching {
             com.endiq.turtlelauncher.setting.AllSettings.fontFamily.getValue()
-        }.getOrDefault("brand")
+        }.getOrDefault("default")
         val systemFamily = when (family) {
+            "default" -> "sans-serif"
             "sans-serif", "sans-serif-condensed", "serif", "monospace" -> family
-            else -> null
+            "brand" -> null
+            else -> "sans-serif"
         }
         return if (systemFamily == null) typeface(context, style) else Typeface.create(systemFamily, style)
+    }
+
+    /** True only when the user explicitly chooses the bundled pixel typeface. */
+    private fun usesBrandFont(): Boolean {
+        val family = runCatching {
+            com.endiq.turtlelauncher.setting.AllSettings.fontFamily.getValue()
+        }.getOrDefault("default")
+        return family == "brand"
     }
 
     /**
@@ -100,14 +110,14 @@ object BrandFont {
     fun stampTextView(context: Context, tv: TextView) {
         val style = tv.typeface?.style ?: Typeface.NORMAL
         tv.setTypeface(selectedTypeface(context, style), style)
-        tv.setLineSpacing(net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP), 1f)
+        tv.setLineSpacing(if (usesBrandFont()) net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP) else 0f, 1f)
     }
 
     /** Create a programmatic [TextView] that already carries the mandatory brand typeface. */
     @JvmStatic
     fun newTextView(context: Context): TextView = TextView(context).also {
         it.typeface = selectedTypeface(context)
-        it.setLineSpacing(net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP), 1f)
+        it.setLineSpacing(if (usesBrandFont()) net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP) else 0f, 1f)
     }
 
     /** Apply the brand typeface to a [Paint] used for canvas-drawn launcher text. */
@@ -120,7 +130,7 @@ object BrandFont {
         if (view is TextView) {
             val style = view.typeface?.style ?: Typeface.NORMAL
             view.setTypeface(selectedTypeface(context, style), style)
-            view.setLineSpacing(net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP), 1f)
+            view.setLineSpacing(if (usesBrandFont()) net.endiq.launcher.Tools.dpToPx(EXTRA_LINE_SPACING_DP) else 0f, 1f)
         }
         if (view is ViewGroup) {
             val count = view.childCount

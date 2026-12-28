@@ -131,9 +131,9 @@ object LauncherThemeManager {
                     ?: ThemeBackdropDrawable(preset)
                 backgroundView.setImageDrawable(wallpaper)
                 backgroundView.setTag(R.id.launcher_theme_wallpaper_drawable, wallpaper)
-                backgroundView.alpha = if (imageId != 0) {
-                    if (preset.key == "liquid_glass") .76f else .52f
-                } else 1f
+                // Theme art should read at full strength. The old partial alpha blended a
+                // dark/white backing layer over the wallpaper, washing out every preset.
+                backgroundView.alpha = 1f
             }
             backgroundView.imageAlpha = 255
             if (Build.VERSION.SDK_INT >= 31) {

@@ -520,9 +520,8 @@ public final class Tools {
     public enum LwjglMode { NEW_SDL, LEGACY }
 
     public static LwjglMode resolveLwjglMode(JMinecraftVersionList.Version info) {
-        String override = com.endiq.turtlelauncher.setting.AllSettings.getLwjglCompatMode().getValue();
-        if ("new".equals(override)) return LwjglMode.NEW_SDL;
-        if ("legacy".equals(override)) return LwjglMode.LEGACY;
+        // The compatibility override setting was removed; trust the version manifest's
+        // declared SDL dependency so old releases stay on the legacy path automatically.
         return versionUsesLwjglSdl(info) ? LwjglMode.NEW_SDL : LwjglMode.LEGACY;
     }
 

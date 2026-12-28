@@ -12,7 +12,6 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import com.endiq.anim.animations.Animations;
 import com.endiq.turtlelauncher.context.BrandFont;
 import com.endiq.turtlelauncher.databinding.ViewLoggerBinding;
-import com.endiq.turtlelauncher.setting.AllSettings;
 import com.endiq.turtlelauncher.utils.anim.ViewAnimUtils;
 
 import net.endiq.launcher.Logger;
@@ -22,6 +21,8 @@ import net.endiq.launcher.Logger;
  * It has support for the Logger class
  */
 public class LoggerView extends ConstraintLayout {
+    private static final long LOG_PANEL_ANIMATION_MS = 210L;
+
     private Logger.eventLogListener mLogListener;
     private ViewLoggerBinding binding;
     private boolean isShowing = false;
@@ -57,7 +58,7 @@ public class LoggerView extends ConstraintLayout {
 
         ViewAnimUtils.setViewAnim(this,
                 visibility ? Animations.BounceInUp : Animations.SlideOutDown,
-                (long) (AllSettings.getAnimationSpeed().getValue() * 0.7),
+                LOG_PANEL_ANIMATION_MS,
                 () -> setVisibility(VISIBLE),
                 () -> setVisibility(visibility ? VISIBLE : GONE));
     }

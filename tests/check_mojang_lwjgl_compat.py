@@ -7,11 +7,15 @@ compat = (ROOT / "TurtleLauncher/src/main/java/net/endiq/launcher/tasks/MojangLw
 tools = (ROOT / "TurtleLauncher/src/main/java/net/endiq/launcher/Tools.java").read_text()
 launch = (ROOT / "TurtleLauncher/src/main/java/com/endiq/turtlelauncher/launch/LaunchArgs.kt").read_text()
 downloader = (ROOT / "TurtleLauncher/src/main/java/net/endiq/launcher/tasks/MinecraftDownloader.java").read_text()
+logger_view = (ROOT / "TurtleLauncher/src/main/java/com/endiq/LoggerView.java").read_text()
 
 assert 'version != "3.4.3-mojang"' in compat
 assert 'version.startsWith("3.4.3-mojang-")' in compat
 assert 'parts.size != 3' in compat, "desktop classifiers must not be remapped as Java modules"
 assert "MojangLwjglCompat.apply(libItem)" in tools
+assert "getLwjglCompatMode" not in tools
+assert "return versionUsesLwjglSdl(info) ? LwjglMode.NEW_SDL : LwjglMode.LEGACY;" in tools
+assert "getAnimationSpeed" not in logger_view and "LOG_PANEL_ANIMATION_MS" in logger_view
 assert "fun apply(library: DependentLibrary)" in compat
 assert "artifact.sha1 = replacement.sha1" in compat
 assert "artifact.size = replacement.size" in compat

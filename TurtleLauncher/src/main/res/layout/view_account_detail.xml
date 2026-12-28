@@ -29,9 +29,23 @@
         android:textStyle="bold"
         android:textColor="@color/turtle_text_primary"
         app:layout_constraintStart_toEndOf="@id/detail_icon"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/detail_badge"
         app:layout_constraintTop_toTopOf="@id/detail_icon"
         tools:text="PikachuMCsilent" />
+
+    <ImageView
+        android:id="@+id/detail_badge"
+        android:layout_width="@dimen/_24sdp"
+        android:layout_height="@dimen/_24sdp"
+        android:layout_marginStart="@dimen/space_xs"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/detail_name"
+        app:layout_constraintBottom_toBottomOf="@id/detail_name"
+        tools:ignore="ContentDescription"
+        tools:src="@drawable/ic_redeem_badge"
+        tools:visibility="visible" />
 
     <TextView
         android:id="@+id/detail_type"
@@ -108,19 +122,22 @@
     <!-- Action buttons -->
     <LinearLayout
         android:id="@+id/action_row"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_l"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/detail_skin_preview">
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/detail_skin_preview"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <com.endiq.turtlelauncher.ui.view.AnimButton
             android:id="@+id/detail_play"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1.4"
-            android:layout_marginEnd="@dimen/space_xs"
+            android:layout_marginBottom="@dimen/space_xs"
             android:background="@drawable/bg_launch_button"
+            android:gravity="center"
+            android:minHeight="@dimen/_40sdp"
             android:text="@string/account_detail_play"
             android:textColor="@color/turtle_text_primary"
             android:textStyle="bold"
@@ -128,32 +145,35 @@
 
         <com.endiq.turtlelauncher.ui.view.AnimButton
             android:id="@+id/detail_refresh"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginVertical="@dimen/space_xs"
             android:background="@drawable/background_grid_card"
+            android:gravity="center"
+            android:minHeight="@dimen/_40sdp"
             android:text="@string/generic_refresh" />
 
         <com.endiq.turtlelauncher.ui.view.AnimButton
             android:id="@+id/detail_wardrobe"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_marginVertical="@dimen/space_xs"
             android:background="@drawable/background_grid_card"
             android:drawableStart="@drawable/ic_skin_changer"
             android:drawablePadding="@dimen/space_xs"
             android:drawableTint="@color/turtle_success"
+            android:gravity="center"
+            android:minHeight="@dimen/_40sdp"
             android:text="@string/account_wardrobe" />
 
         <com.endiq.turtlelauncher.ui.view.AnimButton
             android:id="@+id/detail_remove"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="@dimen/space_xs"
+            android:layout_marginTop="@dimen/space_xs"
             android:background="@drawable/background_grid_card"
+            android:gravity="center"
+            android:minHeight="@dimen/_40sdp"
             android:textColor="@color/turtle_error"
             android:text="@string/generic_delete" />
 

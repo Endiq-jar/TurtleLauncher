@@ -30,6 +30,9 @@ object MclogsUploader {
             val request = UrlManager.createRequestBuilder(UPLOAD_URL, body).build()
             UrlManager.createOkHttpClient().newCall(request).execute().use { response ->
                 val responseBody = response.body?.string()
+                if (!response.isSuccessful) {
+                    return@use Result.Failure("mclo.gs returned HTTP ${response.code}")
+                }
                 if (responseBody.isNullOrBlank()) {
                     return@use Result.Failure("Empty response (HTTP ${response.code})")
                 }
@@ -38,8 +41,16 @@ object MclogsUploader {
 
                 if (json.get("success")?.asBoolean == true) {
                     val url = json.get("url")?.asString
-                    if (url.isNullOrBlank()) Result.Failure("Response had no URL")
-                    else Result.Success(url)
+                    if (url.isNullOrBlank()) {
+                        Result.Failure("Response had no URL")
+                    } else {
+                        val parsed = runCatching { java.net.URI(url) }.getOrNull()
+                        val isPublicMclogsUrl = parsed != null && parsed.scheme == "https" &&
+                                parsed.host == "mclo.gs" && !parsed.path.isNullOrBlank()
+                        if (!isPublicMclogsUrl) {
+                            Result.Failure("Response did not include a valid public mclo.gs URL")
+                        } else Result.Success(url)
+                    }
                 } else {
                     Result.Failure(json.get("error")?.asString ?: "Upload rejected (HTTP ${response.code})")
                 }

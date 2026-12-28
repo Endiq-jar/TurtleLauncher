@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.net.Uri
@@ -89,7 +91,7 @@ class MusicFragment : FragmentWithAnim(R.layout.fragment_music) {
         binding.musicPlayPreview.setOnClickListener {
             val track = MusicManager.getSelectedTrack()
             if (track == null) {
-                Toast.makeText(requireContext(), R.string.music_no_track_selected, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireContext(), R.string.music_no_track_selected, Toast.LENGTH_SHORT).show()
             } else {
                 MusicManager.playPreview(track)
             }
@@ -128,7 +130,7 @@ class MusicFragment : FragmentWithAnim(R.layout.fragment_music) {
                 val url = editText.text.toString().trim()
                 if (url.isBlank()) return@setConfirmListener false
                 if (isKnownStreamingLink(url)) {
-                    Toast.makeText(requireContext(), R.string.music_add_url_not_direct, Toast.LENGTH_LONG).show()
+                    TurtleToast.make(requireContext(), R.string.music_add_url_not_direct, Toast.LENGTH_LONG).show()
                     return@setConfirmListener false
                 }
                 val title = url.substringAfterLast('/').substringBefore('?').ifBlank { "Remote Track" }

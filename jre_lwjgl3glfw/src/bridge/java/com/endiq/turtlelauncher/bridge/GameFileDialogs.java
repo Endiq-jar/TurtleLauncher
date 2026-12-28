@@ -1,40 +1,78 @@
 package com.endiq.turtlelauncher.bridge;
 
 import java.io.File;
+import java.lang.instrument.Instrumentation;
 import java.lang.reflect.InvocationTargetException;
 
 /**
- * Java-8-compatible guest entry point, independent of GLFW and LWJGL ABI versions.
+ * Java-8-compatible guest entry point and lightweight Java agent, independent of
+ * GLFW and LWJGL ABI versions.
  *
  * <p>This class is the guest JVM's main class for every launch (see LaunchArgs.kt);
  * it runs under the plain system classloader and then hands over to the real main
- * class named by {@code -Dturtlelauncher.realMainClass}.
+ * class named by {@code -Dturtlelauncher.realMainClass}. Its jar
+ * ({@code turtle-filedialogs.jar}) is also passed as a {@code -javaagent} so
+ * {@link LwjglDlopenTransformer} can rewrite {@code DynamicLinkLoader.dlopen} in
+ * every classloader (system, Fabric/Quilt Knot, Forge/NeoForge Modular, legacy
+ * Launchwrapper) without touching or loading LWJGL in the system classloader.
  *
  * <p><b>Classloader rule this class must obey:</b> never load a game native library
- * (libpojavexec, liblwjgl*, liblwjgl_tinyfd) or touch an LWJGL class from here unless
- * the game itself will also run under this same system classloader. The JVM binds
- * every {@code System.load}/{@code System.loadLibrary} to the <i>caller's</i>
- * classloader and refuses to load the same library into a second one
- * ("Native Library ... already loaded in another classloader"). Mod loaders
- * (Fabric/Quilt Knot, Forge/NeoForge BootstrapLauncher, legacy Launchwrapper) load
- * their own copy of LWJGL in a child classloader, so anything loaded here first is
- * poison for them: their GLFW static init fails on libpojavexec, and LWJGL's
- * {@code Library} then reports the misleading "Failed to locate library:
- * liblwjgl-legacy.so" (it discards the real UnsatisfiedLinkError) even though the
- * file sits right there on java.library.path. That was the deterministic
- * Fabric 1.21.11 startup crash this gating fixes.
+ * ({@code libpojavexec}, {@code liblwjgl*}, {@code liblwjgl_tinyfd}) or touch an
+ * LWJGL class from here unless the game itself will also run under this same system
+ * classloader. The JVM binds every {@code System.load}/{@code System.loadLibrary}
+ * to the <i>caller's</i> classloader and refuses to load the same library into a
+ * second one ("Native Library ... already loaded in another classloader"). Mod
+ * loaders (Fabric/Quilt Knot, Forge/NeoForge BootstrapLauncher, legacy Launchwrapper)
+ * load their own copy of LWJGL in a child classloader, so anything loaded here first
+ * is poison for them: their LWJGL/GLFW static init fails on {@code libpojavexec} or
+ * {@code liblwjgl}, and LWJGL's {@code Library} then reports the misleading
+ * "Failed to locate library: liblwjgl*.so" (it discards the real
+ * {@code UnsatisfiedLinkError}) even though the file sits right there on
+ * {@code java.library.path}.
  *
- * <p>No preload is needed for those launches: {@code System.loadLibrary} from a
- * child classloader still searches java.library.path (OpenJDK's
- * {@code ClassLoader.loadLibrary} falls back to the system/user library paths after
- * {@code findLibrary}), so the game classloader's own GLFW static initializer loads
- * libpojavexec itself - which is also the only way libpojavexec's JNI_OnLoad can
- * cache the <i>game's</i> GLFW copy (input buffers/callbacks) and install the
- * dlopen/forkAndExec hooks against the classes the game actually uses.
+ * <p>{@code libturtlefiledialogs.so} is our own launcher-side JNI helper (never
+ * loaded directly by LWJGL or any mod loader — LWJGL's NFD bindings instead load
+ * {@code liblwjgl_nfd.so} / {@code liblwjgl_nfd_portal.so}). Loading
+ * {@code turtlefiledialogs} lazily on this system classloader lets {@link #dlopenBridge}
+ * and {@link #prepareSdlMainReady} execute native {@code dlopen()} /
+ * {@code SDL_SetMainReady()} inside the Android app classloader linker namespace
+ * across both vanilla and mod-loader SDL launches without ever touching LWJGL or
+ * {@code libpojavexec} on the system classloader.
  */
 public final class GameFileDialogs {
+    private static volatile boolean turtleBridgeLoaded;
+
     private static native void nativeInstallFileDialogs();
+    private static native long nativeDlopen(long filenamePtr, int mode);
+    private static native boolean nativePrepareSdlMainReady();
+
     private GameFileDialogs() { }
+
+    public static void premain(String agentArgs, Instrumentation inst) {
+        installAgent(inst);
+    }
+
+    public static void agentmain(String agentArgs, Instrumentation inst) {
+        installAgent(inst);
+    }
+
+    private static void installAgent(Instrumentation inst) {
+        if (inst == null) return;
+        inst.addTransformer(new LwjglDlopenTransformer(), false);
+    }
+
+    /**
+     * Invoked by transformed {@code org.lwjgl.system.linux.DynamicLinkLoader.dlopen}
+     * in any classloader (system, Knot, Forge Modular, etc.). Executes {@code dlopen}
+     * from {@code libturtlefiledialogs.so} so bionic resolves libraries inside the
+     * Android app classloader linker namespace (preserving the single ART-initialized
+     * {@code libSDL3.so} instance and redirecting {@code libvulkan.so} to the launcher's
+     * custom Vulkan driver handle when configured).
+     */
+    public static long dlopenBridge(long filenamePtr, int mode) {
+        ensureTurtleBridgeLoaded();
+        return nativeDlopen(filenamePtr, mode);
+    }
 
     public static void main(String[] args) throws Throwable {
         // LWJGL's loader diagnostics print the exact paths tried and the exact
@@ -54,25 +92,61 @@ public final class GameFileDialogs {
         }
 
         String realMainClass = System.getProperty("turtlelauncher.realMainClass");
-        if (runsOnSystemClassLoader(realMainClass)) {
-            installSystemClassLoaderNatives();
+        boolean sameClassLoader = runsOnSystemClassLoader(realMainClass);
+        boolean sdlBootstrap = Boolean.getBoolean("turtlelauncher.sdlBootstrap");
+
+        if (sameClassLoader) {
+            installSystemClassLoaderNatives(sdlBootstrap);
         } else {
-            // Mod-loader launch: stay away from LWJGL entirely (see class doc). The
-            // loader's own GLFW copy loads libpojavexec/LWJGL natives when the game
-            // first touches it, bound to the correct classloader.
+            // Mod-loader launch: stay away from LWJGL and libpojavexec entirely
+            // (see class doc). For GLFW launches, the loader's own GLFW copy loads
+            // libpojavexec/LWJGL natives in the child classloader; for SDL launches
+            // (MC 26.3+), LwjglDlopenTransformer routes DynamicLinkLoader.dlopen
+            // through dlopenBridge() without touching any LWJGL class here.
             System.err.println("TurtleLauncher: " + realMainClass
                 + " loads the game in a child classloader; leaving LWJGL natives "
                 + "for that classloader to load.");
         }
 
-        String target = Boolean.getBoolean("turtlelauncher.sdlBootstrap")
-            ? "com.endiq.turtlelauncher.launch.SdlMainReadyBootstrap"
-            : realMainClass;
-        if (target == null || target.isEmpty()) throw new IllegalStateException("Missing game main class");
+        if (sdlBootstrap) {
+            prepareSdlMainReady();
+        }
+
+        if (realMainClass == null || realMainClass.isEmpty()) {
+            throw new IllegalStateException("Missing game main class");
+        }
         try {
-            Class.forName(target).getMethod("main", String[].class).invoke(null, (Object)args);
+            Class.forName(realMainClass).getMethod("main", String[].class).invoke(null, (Object) args);
         } catch (InvocationTargetException error) {
             throw error.getCause();
+        }
+    }
+
+    /**
+     * Marks SDL3's main-ready flag directly via JNI on the already-loaded ART
+     * {@code libSDL3.so} instance, without touching {@code org.lwjgl.sdl.SDLMain}
+     * (which would trigger {@code org.lwjgl.system.Library.<clinit>} and poison
+     * {@code liblwjgl.so} on the system classloader before Knot/Forge starts).
+     */
+    public static void prepareSdlMainReady() {
+        try {
+            ensureTurtleBridgeLoaded();
+            if (nativePrepareSdlMainReady()) {
+                System.out.println("TurtleSDL3: SDL_SetMainReady applied via native bridge (classloader-clean)");
+            } else {
+                System.err.println("TurtleSDL3: nativePrepareSdlMainReady could not resolve libSDL3.so/SDL_SetMainReady");
+            }
+        } catch (Throwable error) {
+            System.err.println("TurtleSDL3: failed to prepare SDL_SetMainReady: " + error);
+        }
+    }
+
+    private static void ensureTurtleBridgeLoaded() {
+        if (turtleBridgeLoaded) return;
+        synchronized (GameFileDialogs.class) {
+            if (turtleBridgeLoaded) return;
+            System.loadLibrary("turtlefiledialogs");
+            turtleBridgeLoaded = true;
         }
     }
 
@@ -92,17 +166,22 @@ public final class GameFileDialogs {
 
     /**
      * Vanilla-only early native setup, correct here solely because the game shares
-     * this classloader: loading libpojavexec runs its JNI_OnLoad, which caches this
-     * classloader's GLFW class for the input bridge and installs the LWJGL dlopen
-     * hook + forkAndExec hook; libturtlefiledialogs then registers the Android
-     * file-picker overrides on this classloader's TinyFileDialogs. Later game-side
-     * loads of the same libraries hit the same-classloader cache and succeed.
-     * (Under a mod loader none of this may run - see the class doc.)
+     * this classloader.
+     *
+     * <p>Note on {@code libpojavexec}: its guest {@code JNI_OnLoad} unconditionally
+     * looks up {@code org/lwjgl/glfw/GLFW} (without null checks). On GLFW launches
+     * ({@code !sdlBootstrap}) that caches this classloader's {@code GLFW} class for
+     * the input bridge; on vanilla SDL launches ({@code sdlBootstrap}) {@code GLFW}
+     * is unused and version-mismatched against {@code lwjgl-3.4.3+}, while
+     * {@link LwjglDlopenTransformer} already handles the {@code DynamicLinkLoader.dlopen}
+     * hook, so {@code libpojavexec} is intentionally skipped for SDL launches.
      */
-    private static void installSystemClassLoaderNatives() {
+    private static void installSystemClassLoaderNatives(boolean sdlBootstrap) {
         try {
-            System.loadLibrary("pojavexec");
-            System.loadLibrary("turtlefiledialogs");
+            if (!sdlBootstrap) {
+                System.loadLibrary("pojavexec");
+            }
+            ensureTurtleBridgeLoaded();
             nativeInstallFileDialogs();
         } catch (UnsatisfiedLinkError error) {
             System.err.println("TurtleFileDialogs: native bridge unavailable: " + error);

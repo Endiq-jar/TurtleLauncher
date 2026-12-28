@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.utils
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
@@ -27,7 +28,7 @@ object WarningTooltip {
     fun show(anchor: View, message: String) {
         val ctx = anchor.context
         val dp = ctx.resources.displayMetrics.density
-        val tv = TextView(ctx).apply {
+        val tv = BrandFont.newTextView(ctx).apply {
             text = message
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)

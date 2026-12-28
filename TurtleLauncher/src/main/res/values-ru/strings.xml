@@ -10,11 +10,11 @@
     <string name="custom_control_title">Управление раскладками</string>
     <string name="discord_link_account_desc">Войдите через Discord, чтобы лаунчер знал, кто вы на сервере.</string>
     <string name="discord_settings_title">Discord</string>
-    <string name="download_classify_mod">Скачать мод</string>
-    <string name="download_classify_modpack">Скачать сборку</string>
-    <string name="download_classify_resource_pack">Скачать набор ресурсов</string>
-    <string name="download_classify_shader_pack">Скачать шейдеры</string>
-    <string name="download_classify_world">Скачать мир</string>
+    <string name="download_classify_mod">Моды</string>
+    <string name="download_classify_modpack">Сборки</string>
+    <string name="download_classify_resource_pack">Ресурсы</string>
+    <string name="download_classify_shader_pack">Шейдеры</string>
+    <string name="download_classify_world">Миры</string>
     <string name="download_ui_category">Фильтр по категории</string>
     <string name="download_ui_install_local">Установить из файла</string>
     <string name="download_ui_mc_version">Версия MC</string>
@@ -90,6 +90,9 @@
     <string name="main_nav_files">Файлы</string>
     <string name="main_nav_logo">Логотип лаунчера</string>
     <string name="main_nav_settings">Настройки</string>
+    <string name="sidebar_share_logs">Логи</string>
+    <string name="sidebar_import_pack">Импорт пакета</string>
+    <string name="sidebar_run_jar">Запуск JAR</string>
     <string name="main_nav_tasks">Задачи</string>
     <string name="main_section_community">Сообщество</string>
     <string name="main_section_selected_version">Выбранная версия</string>

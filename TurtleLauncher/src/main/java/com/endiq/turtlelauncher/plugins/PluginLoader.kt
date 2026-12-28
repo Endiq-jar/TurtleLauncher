@@ -94,6 +94,13 @@ object PluginLoader {
                         override fun getRendererEGL(): String =
                             if (rendererPlugin.eglName == "libEGL.so") rendererPlugin.eglName
                             else resolveInPluginDir(rendererPlugin.eglName)
+
+                        // Plugin manifests sometimes use the user-facing renderer ID
+                        // opengles3, but pojavexec's native ABI recognizes opengles for
+                        // ordinary GLES renderers. Keep the plugin's own ID/environment
+                        // unchanged and only translate the native dispatch identifier.
+                        override fun getNativeRendererId(): String =
+                            if (rendererPlugin.id == "opengles3") "opengles" else rendererPlugin.id
                     }
                 )
                 if (!isSuccess) failedToLoadList.add(rendererPlugin)

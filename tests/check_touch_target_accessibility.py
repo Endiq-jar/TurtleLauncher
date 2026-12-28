@@ -30,7 +30,7 @@ assert all(by_id[node_id].get(A + "layout_height") == "48dp" for node_id in side
 for node_id in ("sidebar_run_jar_button", "sidebar_import_modpack_button", "sidebar_share_logs_button"):
     label = next(node for node in by_id[node_id].iter() if node.tag.endswith("TextView"))
     assert label.get(A + "maxLines") == "1" and label.get(A + "ellipsize") == "end"
-    assert label.get(A + "textSize") == "11sp"
+    assert label.get(A + "textSize") == "10sp"
 
 media = ET.parse(MAIN / "activity_media_gallery.xml").getroot()
 media_ids = {node.get(A + "id", "").removeprefix("@+id/"): node for node in media.iter()}

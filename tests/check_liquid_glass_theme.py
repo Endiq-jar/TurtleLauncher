@@ -19,7 +19,7 @@ assert 'getIdentifier(imageName, "drawable", view.context.packageName)' in manag
 assert "LiquidGlassSurfaceDrawable" in manager
 assert "Build.VERSION.SDK_INT >= 33 && !lowRam" in manager
 assert "RenderEffect.createBlurEffect(7f, 7f, Shader.TileMode.CLAMP)" in manager
-assert 'ColorDrawable(Color.TRANSPARENT)' in manager and 'if (preset.key == "liquid_glass") .76f else .52f' in manager
+assert 'ColorDrawable(Color.TRANSPARENT)' in manager and "backgroundView.alpha = 1f" in manager
 assert "oldPrimary = presets.map { it.textPrimary }.toSet()" in manager
 assert "bg.color?.defaultColor?.let(roleMap::get)" in manager
 assert '"category"' in manager

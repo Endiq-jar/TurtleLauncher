@@ -578,6 +578,9 @@
     <string name="main_nav_tasks">Tasks</string>
     <string name="main_nav_cursor">Cursor</string>
     <string name="main_nav_settings">Settings</string>
+    <string name="sidebar_share_logs">Share Logs</string>
+    <string name="sidebar_import_pack">Import Pack</string>
+    <string name="sidebar_run_jar">Run JAR</string>
     <string name="main_nav_assistant">Assistant</string>
     <string name="main_tasks_dialog_title">Running tasks</string>
     <string name="main_tasks_dialog_empty">No tasks running right now.</string>
@@ -1144,11 +1147,11 @@
     <string name="game_tip_version">Currently launched game version:</string>
     <string name="game_tip_mc_info">Minecraft Info:</string>
     <!-- Download -->
-    <string name="download_classify_mod">Download Mod</string>
-    <string name="download_classify_modpack">Download Modpack</string>
-    <string name="download_classify_resource_pack">Download Resource Pack</string>
-    <string name="download_classify_world">Download World</string>
-    <string name="download_classify_shader_pack">Download Shader Pack</string>
+    <string name="download_classify_mod">Mods</string>
+    <string name="download_classify_modpack">Modpacks</string>
+    <string name="download_classify_resource_pack">Resource Packs</string>
+    <string name="download_classify_world">Worlds</string>
+    <string name="download_classify_shader_pack">Shaders</string>
     <string name="download_shader_pack_renderer_warning">The current renderer (%1$s) doesn\'t support shader packs. Switch to VirGL, Zink, or MobileGlues in renderer settings for shaders to work.</string>
     <string name="download_ui_install_local">Install from local</string>
     <string name="download_ui_search">Search Name</string>

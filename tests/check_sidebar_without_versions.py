@@ -19,4 +19,19 @@ assert '"sidebar_versions_button"' not in (
 strings = (MAIN / "res/values/strings.xml").read_text()
 assert 'name="main_nav_versions"' not in strings
 
-print("Versions is removed from persistent left-sidebar navigation.")
+# Keep the three longest sidebar actions readable in the fixed-width navigation rail.
+resource_xml = MAIN / "res/values/strings.xml"
+string_root = ET.parse(resource_xml).getroot()
+string_values = {node.get("name"): (node.text or "").strip() for node in string_root.findall("string")}
+for row_id, key in (
+    ("sidebar_run_jar_button", "sidebar_run_jar"),
+    ("sidebar_import_modpack_button", "sidebar_import_pack"),
+    ("sidebar_share_logs_button", "sidebar_share_logs"),
+):
+    row = next(node for node in layout.iter() if node.attrib.get(ANDROID + "id") == f"@+id/{row_id}")
+    label = next(node for node in row.iter() if node.tag == "TextView")
+    assert label.attrib.get(ANDROID + "text") == f"@string/{key}"
+    assert label.attrib.get(ANDROID + "textSize") == "10sp"
+    assert 0 < len(string_values[key]) <= 16, f"sidebar action label too long: {key}"
+
+print("Versions is removed from the sidebar; long action names now fit the fixed-width navigation rail.")

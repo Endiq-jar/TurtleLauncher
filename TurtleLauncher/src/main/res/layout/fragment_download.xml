@@ -65,7 +65,8 @@
             <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:paddingHorizontal="@dimen/_4sdp"
+                android:paddingVertical="@dimen/_6sdp">
 
                 <com.endiq.turtlelauncher.ui.view.AnimatedIconView
                     android:id="@+id/mod_image"
@@ -85,13 +86,16 @@
                     android:layout_marginStart="@dimen/_6sdp"
                     android:layout_toEndOf="@+id/mod_image"
                     android:text="@string/download_classify_mod"
-                    android:textColor="@color/turtle_primary_text" />
+                    android:textColor="@color/turtle_primary_text"
+                    android:textSize="@dimen/_10ssp"
+                    android:includeFontPadding="false" />
             </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
             <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:paddingHorizontal="@dimen/_4sdp"
+                android:paddingVertical="@dimen/_6sdp">
 
                 <com.endiq.turtlelauncher.ui.view.AnimatedIconView
                     android:id="@+id/modpack_image"
@@ -111,13 +115,16 @@
                     android:layout_marginStart="@dimen/_6sdp"
                     android:layout_toEndOf="@+id/modpack_image"
                     android:text="@string/download_classify_modpack"
-                    android:textColor="@color/turtle_primary_text" />
+                    android:textColor="@color/turtle_primary_text"
+                    android:textSize="@dimen/_10ssp"
+                    android:includeFontPadding="false" />
             </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
             <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:paddingHorizontal="@dimen/_4sdp"
+                android:paddingVertical="@dimen/_6sdp">
 
                 <com.endiq.turtlelauncher.ui.view.AnimatedIconView
                     android:id="@+id/resource_pack_image"
@@ -137,13 +144,16 @@
                     android:layout_marginStart="@dimen/_6sdp"
                     android:layout_toEndOf="@+id/resource_pack_image"
                     android:text="@string/download_classify_resource_pack"
-                    android:textColor="@color/turtle_primary_text" />
+                    android:textColor="@color/turtle_primary_text"
+                    android:textSize="@dimen/_10ssp"
+                    android:includeFontPadding="false" />
             </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
             <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:paddingHorizontal="@dimen/_4sdp"
+                android:paddingVertical="@dimen/_6sdp">
 
                 <com.endiq.turtlelauncher.ui.view.AnimatedIconView
                     android:id="@+id/world_image"
@@ -163,13 +173,16 @@
                     android:layout_marginStart="@dimen/_6sdp"
                     android:layout_toEndOf="@+id/world_image"
                     android:text="@string/download_classify_world"
-                    android:textColor="@color/turtle_primary_text" />
+                    android:textColor="@color/turtle_primary_text"
+                    android:textSize="@dimen/_10ssp"
+                    android:includeFontPadding="false" />
             </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
             <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/_8sdp">
+                android:paddingHorizontal="@dimen/_4sdp"
+                android:paddingVertical="@dimen/_6sdp">
 
                 <com.endiq.turtlelauncher.ui.view.AnimatedIconView
                     android:id="@+id/shader_pack_image"
@@ -189,7 +202,9 @@
                     android:layout_marginStart="@dimen/_6sdp"
                     android:layout_toEndOf="@+id/shader_pack_image"
                     android:text="@string/download_classify_shader_pack"
-                    android:textColor="@color/turtle_primary_text" />
+                    android:textColor="@color/turtle_primary_text"
+                    android:textSize="@dimen/_10ssp"
+                    android:includeFontPadding="false" />
             </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
         </com.angcyo.tablayout.DslTabLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>

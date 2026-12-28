@@ -13,7 +13,7 @@ pattern = re.compile(
     r'color\("(#[0-9A-Fa-f]{6})"\),\s*Motif\.\w+(?:,\s*light\s*=\s*true)?\)'
 )
 presets = pattern.findall(manager)
-assert len(presets) == 13, f"Expected 13 themes, found {len(presets)}"
+assert len(presets) == 14, f"Expected 14 themes, found {len(presets)}"
 
 
 def rgb(hex_color):
@@ -71,4 +71,4 @@ assert "onSecondary = com.endiq.turtlelauncher.context.LauncherThemeManager.read
 assert "onSurfaceSecondary = muted" in miuix
 assert "onSurfaceVariantSummary = muted" in miuix
 assert "onSurfaceVariantActions = muted" in miuix
-print("All 13 theme palettes meet 4.5:1 contrast for text on accent, highlight, variant, and muted surfaces.")
+print("All 14 theme palettes meet 4.5:1 contrast for text on accent, highlight, variant, and muted surfaces.")

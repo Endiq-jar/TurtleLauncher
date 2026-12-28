@@ -59,6 +59,7 @@
         <item>@string/setting_launcher_theme_festival_of_lights</item>
         <item>@string/setting_launcher_theme_sea_guardian</item>
         <item>@string/setting_launcher_theme_final_countdown</item>
+        <item>@string/setting_launcher_theme_anniversary</item>
     </string-array>
 
     <string-array name="launcher_theme_values">

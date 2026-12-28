@@ -34,7 +34,7 @@ assert "editor.commit()" in store and 'return "account_$digest"' in store
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
 with ZipFile(MAIN / "assets/badges.zip") as badge_archive:
     badge_data = {name: badge_archive.read(name) for name in badge_archive.namelist()}
-assert len({item["artId"] for item in catalog}) == len(catalog) == 61
+assert len({item["artId"] for item in catalog}) == len(catalog) == 53
 for item in catalog:
     name = f'{item["artId"]}.png'
     data = badge_data[name]

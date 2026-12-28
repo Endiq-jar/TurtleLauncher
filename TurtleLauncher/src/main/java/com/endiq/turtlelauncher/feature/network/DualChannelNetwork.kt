@@ -30,9 +30,9 @@ import java.util.concurrent.atomic.AtomicLong
  *  - the joined file is size-checked, and *any* failure throws the partials away and returns
  *    false, so the caller silently falls back to the ordinary single-stream download.
  *
- * Acceleration is automatic when the required validated links are present; it falls back to a
- * single stream otherwise. Cellular is eligible only when Android reports it as validated and
- * active.
+ * Acceleration is opt-out-able in launcher settings and runs only when the required validated
+ * links are present; it falls back to a single stream otherwise. Cellular is eligible only when
+ * Android reports it as validated and active.
  */
 object DualChannelNetwork {
     private const val TAG = "DualChannel"
@@ -58,7 +58,8 @@ object DualChannelNetwork {
         fun update(done: Long, total: Long)
     }
 
-    fun isEnabled(): Boolean = true
+    fun isEnabled(): Boolean = runCatching { com.endiq.turtlelauncher.setting.AllSettings.dualChannelNetwork.getValue() }
+        .getOrDefault(true)
 
     private fun connectivity(context: Context): ConnectivityManager? =
         runCatching {

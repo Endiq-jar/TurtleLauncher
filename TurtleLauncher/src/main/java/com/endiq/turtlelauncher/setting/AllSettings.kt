@@ -490,8 +490,9 @@ class AllSettings {
         // calls), independent of the download-source (BMCLAPI) mirror above.
         @JvmStatic val dnsServer                = StringSettingUnit("dnsServer", "cloudflare")
 
-        // Dual-channel acceleration is automatic: the downloader uses it only when two
-        // validated links are available and safely falls back to one stream otherwise.
+        // Split large downloads across validated Wi-Fi/mobile links when enabled; callers
+        // still fall back to a single stream whenever the split cannot be verified safely.
+        @JvmStatic val dualChannelNetwork       = BooleanSettingUnit("dualChannelNetwork", true)
 
         // ── Terracotta (Friends/LAN) ──────────────────────────────────────────
         @JvmStatic val enableTerracottaNodes    = BooleanSettingUnit("enableTerracottaNodes", false)

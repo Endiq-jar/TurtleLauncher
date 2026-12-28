@@ -89,7 +89,9 @@ assert any("apply_performance_preset_layout" in value for value in (
 ))
 maintenance = (main / "java/com/endiq/turtlelauncher/feature/mod/ModAutoMaintenance.kt").read_text()
 assert '"resourcepacks"' in maintenance and '"shaderpacks"' in maintenance
-assert "autoResourcePackUpdateCheck" in maintenance and "autoShaderPackUpdateCheck" in maintenance
+assert "resourcePackUpdatesEnabled = networkAllowed" in maintenance
+assert "shaderPackUpdatesEnabled = networkAllowed" in maintenance
+assert "fastBoot" in maintenance and "recentlyChecked(version)" in maintenance
 font = (main / "java/com/endiq/turtlelauncher/context/BrandFont.kt").read_text()
 assert "selectedTypeface" in font and "AllSettings.fontFamily" in font
 crash = (main / "java/com/endiq/turtlelauncher/ui/activity/ErrorActivity.kt").read_text()

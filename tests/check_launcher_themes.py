@@ -18,8 +18,9 @@ expected = [
     "reward_blood_moon", "reward_halloween_king", "reward_christmas",
     "reward_solar_turtle", "reward_nine_powers", "reward_evil_slayer",
     "reward_festival_of_lights", "reward_sea_guardian", "reward_final_countdown",
+    "reward_anniversary",
 ]
-assert len(names) == len(theme_values) == 13
+assert len(names) == len(theme_values) == 14
 assert theme_values[4:] == expected
 assert theme_values[3] == "liquid_glass"
 assert len(set(theme_values)) == len(theme_values)
@@ -51,9 +52,9 @@ assert ".setRequiresReboot()" in (MAIN / "java/com/endiq/turtlelauncher/ui/fragm
 strings = ET.parse(MAIN / "res/values/strings.xml").getroot()
 string_names = {item.attrib.get("name") for item in strings.findall("string")}
 for key in ("liquid_glass", "blood_moon", "halloween_king", "christmas", "solar_turtle", "nine_powers",
-            "evil_slayer", "festival_of_lights", "sea_guardian", "final_countdown"):
+            "evil_slayer", "festival_of_lights", "sea_guardian", "final_countdown", "anniversary"):
     assert f"setting_launcher_theme_{key}" in string_names
 
 settings_layout = ET.parse(MAIN / "res/layout/settings_fragment_launcher.xml").getroot()
 assert settings_layout.find(".//*[@android:id='@+id/launcherTheme_summary']", NS) is not None
-print("All 13 launcher palettes are selectable, wired to illustrated backgrounds, and applied to UI colors.")
+print("All 14 launcher palettes are selectable, wired to illustrated backgrounds, and applied to UI colors.")

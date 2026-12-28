@@ -9,6 +9,7 @@ import com.endiq.anim.animations.Animations
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.databinding.SettingsFragmentLauncherBinding
 import com.endiq.turtlelauncher.context.LauncherThemeManager
+import com.endiq.turtlelauncher.feature.network.DualChannelNetwork
 import com.endiq.turtlelauncher.feature.update.UpdateUtils
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.fragment.CustomBackgroundFragment
@@ -43,6 +44,7 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             // Rebuild theme choices whenever this settings page becomes visible; rewards can
             // be redeemed in the parent Settings screen while this fragment is retained.
             setupLauncherThemePicker(requireContext())
+            updateDualChannelNetworkSummary()
         }
     }
 
@@ -132,6 +134,17 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.dnsServerValue,
             R.array.dns_server_names, R.array.dns_server_values
         )
+
+        SwitchSettingsWrapper(
+            context,
+            AllSettings.dualChannelNetwork,
+            binding.dualChannelNetworkLayout,
+            binding.dualChannelNetwork
+        ).setOnCheckedChangeListener { _, _, save ->
+            save.onSave()
+            updateDualChannelNetworkSummary()
+        }
+        updateDualChannelNetworkSummary()
 
         // Only the languages the launcher actually has translations for
         // (values-* folders), plus "Follow System Language" first - see
@@ -255,9 +268,18 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
         ).setRequiresReboot()
     }
 
+    private fun updateDualChannelNetworkSummary() {
+        if (::binding.isInitialized) {
+            binding.dualChannelNetworkValue.text = DualChannelNetwork.describe(requireContext())
+        }
+    }
+
     override fun onResume() {
         super.onResume()
-        if (::binding.isInitialized && view != null) setupLauncherThemePicker(requireContext())
+        if (::binding.isInitialized && view != null) {
+            setupLauncherThemePicker(requireContext())
+            updateDualChannelNetworkSummary()
+        }
     }
 
     override fun slideIn(animPlayer: AnimPlayer) {

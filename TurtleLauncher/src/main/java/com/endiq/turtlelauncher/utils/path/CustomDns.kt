@@ -68,6 +68,7 @@ object CustomDns : Dns {
      * critical path.
      */
     private fun resolve(hostname: String, serverKey: String, serverIp: String): List<InetAddress> {
+        if (!AllSettings.dualChannelNetwork.getValue()) return queryA(hostname, serverIp)
 
         val backup = SERVERS.entries.firstOrNull { it.key != serverKey }?.value ?: return queryA(hostname, serverIp)
         val winner = java.util.concurrent.atomic.AtomicReference<List<InetAddress>?>(null)

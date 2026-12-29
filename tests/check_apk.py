@@ -11,7 +11,7 @@ abis = {"armeabi-v7a": (1, 40), "arm64-v8a": (2, 183), "x86": (1, 3), "x86_64": 
 libraries = (
     "libdiscord_partner_sdk.so", "libturtlediscordrpc.so", "libc++_shared.so",
     "libturtlefiledialogs.so", "liblwjgl_tinyfd.so", "liblwjgl_nfd.so",
-    "liblwjgl_nfd_portal.so", "libSimpleFPEWrapper.so", "libmobileglues.so",
+    "liblwjgl_nfd_portal.so", "libSimpleFPEWrapper.so", "libmobileglues.so", "libSDL3.so",
 )
 paths = [Path(p) for p in sys.argv[1:]] or list(
     Path("TurtleLauncher/build/outputs/apk/release").glob("*.apk")

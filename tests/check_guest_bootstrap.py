@@ -94,3 +94,15 @@ assert "already loaded in another classloader" in analyzer
 
 print("Guest bootstrap classloader gate passed: natives only load for "
       "same-classloader (vanilla) launches")
+
+# SDL3 is now built from the pinned MojoSDL checkout, rather than shipped as four prebuilts.
+mojosdl = root / "TurtleLauncher/src/main/native/mojosdl"
+assert (mojosdl / "CMakeLists.txt").is_file(), "MojoSDL submodule is not initialized"
+assert (mojosdl / "src/video/android/SDL_androidwindow.c").is_file(), "Missing MojoSDL Android video driver"
+assert (mojosdl / "src/video/offscreen/SDL_offscreenvideo.c").is_file(), "Missing MojoSDL offscreen driver"
+mojosdl_cmake = (root / "TurtleLauncher/src/main/native/CMakeLists.txt").read_text()
+assert 'add_subdirectory("${MOJOSDL_SOURCE_DIR}"' in mojosdl_cmake, "MojoSDL must be built from source"
+assert "target_link_libraries(SDL3-shared PRIVATE mojoexec)" in mojosdl_cmake, "MojoSDL must link to MojoExec"
+for abi in ("armeabi-v7a", "arm64-v8a", "x86", "x86_64"):
+    stale_binary = root / f"TurtleLauncher/src/main/jniLibs/{abi}/libSDL3.so"
+    assert not stale_binary.exists(), f"Remove stale prebuilt SDL3 library: {stale_binary}"

@@ -115,7 +115,7 @@ android {
             cmake {
                 arguments += listOf("-DANDROID_STL=c++_shared",
                     "-DTURTLE_DISCORD_SDK_DIR=${discordSdkDir.get().asFile.absolutePath}")
-                targets += listOf("SimpleFPEWrapper", "turtlefiledialogs", "lwjgl_nfd", "lwjgl_nfd_portal", "turtlediscordrpc")
+                targets += listOf("SimpleFPEWrapper", "turtlefiledialogs", "lwjgl_nfd", "lwjgl_nfd_portal", "turtlediscordrpc", "SDL3-shared")
             }
         }
         minSdk = 26

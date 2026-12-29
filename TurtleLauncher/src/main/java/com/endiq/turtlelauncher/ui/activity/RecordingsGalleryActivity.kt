@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.activity
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -89,7 +90,7 @@ class RecordingsGalleryActivity : BaseActivity() {
             startActivity(intent)
         } catch (t: Throwable) {
             Logging.e(TAG, "Could not open recording ${item.file.name}", t)
-            Toast.makeText(this, R.string.recordings_gallery_play_failed, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.recordings_gallery_play_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -104,7 +105,7 @@ class RecordingsGalleryActivity : BaseActivity() {
             startActivity(Intent.createChooser(intent, getString(R.string.generic_share)))
         } catch (t: Throwable) {
             Logging.e(TAG, "Could not share recording ${item.file.name}", t)
-            Toast.makeText(this, R.string.recordings_gallery_share_failed, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(this, R.string.recordings_gallery_share_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -129,7 +130,7 @@ class RecordingsGalleryActivity : BaseActivity() {
                     R.plurals.recordings_gallery_count, adapter.itemCount, adapter.itemCount
                 )
             } else {
-                Toast.makeText(this, R.string.recordings_gallery_delete_failed, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(this, R.string.recordings_gallery_delete_failed, Toast.LENGTH_SHORT).show()
             }
         }.onThrowable {
             Logging.e(TAG, "Delete task threw")

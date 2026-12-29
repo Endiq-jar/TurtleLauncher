@@ -83,41 +83,6 @@
                     android:textColor="@color/accent_primary" />
     
                 <!-- Graphics Backend (simplified Vulkan/OpenGL switch) -->
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/graphics_backend_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
-    
-                    <TextView
-                        android:id="@+id/graphics_backend_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:layout_toStartOf="@+id/graphics_backend_switch"
-                        android:text="@string/setting_prefer_opengl_title"
-                        android:textColor="@color/turtle_primary_text" />
-    
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@id/graphics_backend_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
-                        android:layout_toStartOf="@+id/graphics_backend_switch"
-                        android:text="@string/setting_prefer_opengl_summary"
-                        android:textSize="@dimen/_11ssp"
-                        android:textColor="@color/turtle_text_secondary" />
-    
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
-                        android:id="@+id/graphics_backend_switch"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
                 <!-- Renderer -->
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout

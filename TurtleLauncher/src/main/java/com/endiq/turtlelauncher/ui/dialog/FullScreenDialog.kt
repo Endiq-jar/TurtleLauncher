@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import com.endiq.turtlelauncher.R
+import com.endiq.turtlelauncher.context.BrandFont
 import com.endiq.turtlelauncher.ui.miuix.MiuixSpring
 import com.endiq.turtlelauncher.ui.miuix.MiuixSquircle
 import com.endiq.turtlelauncher.ui.miuix.MiuixSquircleDrawable
@@ -80,6 +81,7 @@ abstract class FullScreenDialog(context: Context) : Dialog(context, R.style.Full
     }
 
     private fun applyMiuixDialogSurface(rootView: View) {
+        BrandFont.applyTo(context, rootView)
         val colors = MiuixTheme.colors(context)
         val radiusPx = MiuixTheme.dpToPx(context, 28f)
         val strokePx = MiuixTheme.dpToPx(context, 0.75f)
@@ -111,6 +113,7 @@ abstract class FullScreenDialog(context: Context) : Dialog(context, R.style.Full
 
     override fun onStart() {
         super.onStart()
+        window?.decorView?.let { BrandFont.applyTo(context, it) }
         // The window exists and the content is attached here, so this is the first point
         // where the dialog's own lists can be tagged for their staggered first pass.
         window?.decorView?.let { TurtleTransitions.installMotion(it) }

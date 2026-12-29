@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
 
+import com.endiq.turtlelauncher.context.BrandFont
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.Gravity
@@ -98,7 +99,7 @@ class DownloadModFragment : ModListFragment() {
                     }
                 })
             }
-            addMoreView(android.widget.TextView(requireContext()).apply {
+            addMoreView(BrandFont.newTextView(requireContext()).apply {
                 setText(R.string.content_versions)
             })
 

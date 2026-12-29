@@ -41,7 +41,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/title_view" />
+                app:layout_constraintTop_toBottomOf="@+id/cursor_library_subtitle" />
 
             <TextView
                 android:id="@+id/title_view"
@@ -50,9 +50,23 @@
                 android:layout_marginStart="@dimen/_8sdp"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:text="@string/custom_mouse_title"
-                android:textColor="@color/turtle_primary_text"
+                android:textColor="@color/turtle_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/cursor_library_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_marginTop="2dp"
+                android:text="@string/custom_cursor_subtitle"
+                android:textColor="@color/turtle_text_secondary"
+                android:textSize="11sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/title_view" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -115,9 +129,11 @@
                 android:layout_height="@dimen/_35sdp"
                 android:layout_marginTop="@dimen/_16sdp"
                 android:layout_marginHorizontal="@dimen/_16sdp"
-                android:background="@drawable/background_edit_box"
+                android:background="@drawable/bg_launch_button"
                 android:gravity="center"
                 android:text="@string/custom_mouse_draw"
+                android:textColor="@color/turtle_text_on_accent"
+                android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="@+id/operate_main_layout"
                 app:layout_constraintStart_toStartOf="@+id/operate_main_layout"
                 app:layout_constraintTop_toBottomOf="@+id/mouse_icon" />

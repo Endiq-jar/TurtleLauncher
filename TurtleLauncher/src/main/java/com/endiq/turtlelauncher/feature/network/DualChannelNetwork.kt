@@ -6,7 +6,6 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import com.endiq.turtlelauncher.context.ContextExecutor
 import com.endiq.turtlelauncher.feature.log.Logging
-import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.utils.path.UrlManager
 import okhttp3.Dns
 import okhttp3.OkHttpClient
@@ -31,8 +30,9 @@ import java.util.concurrent.atomic.AtomicLong
  *  - the joined file is size-checked, and *any* failure throws the partials away and returns
  *    false, so the caller silently falls back to the ordinary single-stream download.
  *
- * Everything is opt-out in Launcher settings ("Dual channel network acceleration"); mobile data
- * usage is the user's call, so the switch explains that half of each large download can use it.
+ * Acceleration is opt-out-able in launcher settings and runs only when the required validated
+ * links are present; it falls back to a single stream otherwise. Cellular is eligible only when
+ * Android reports it as validated and active.
  */
 object DualChannelNetwork {
     private const val TAG = "DualChannel"
@@ -58,7 +58,8 @@ object DualChannelNetwork {
         fun update(done: Long, total: Long)
     }
 
-    fun isEnabled(): Boolean = runCatching { AllSettings.dualChannelNetwork.getValue() }.getOrDefault(true)
+    fun isEnabled(): Boolean = runCatching { com.endiq.turtlelauncher.setting.AllSettings.dualChannelNetwork.getValue() }
+        .getOrDefault(true)
 
     private fun connectivity(context: Context): ConnectivityManager? =
         runCatching {

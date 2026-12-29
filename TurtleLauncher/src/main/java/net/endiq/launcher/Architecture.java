@@ -59,6 +59,24 @@ public class Architecture {
 	}
 
 	/**
+	 * ABI used by this Android process, which may differ from the device's highest
+	 * supported ABI (for example, a 32-bit app running on a 64-bit handset).
+	 */
+	public static int getProcessArchitecture() {
+		String[] processAbis = android.os.Process.is64Bit()
+				? Build.SUPPORTED_64_BIT_ABIS
+				: Build.SUPPORTED_32_BIT_ABIS;
+		if (processAbis != null) {
+			for (String abi : processAbis) {
+				int architecture = archAsInt(abi);
+				if (architecture != UNSUPPORTED_ARCH) return architecture;
+			}
+		}
+		int runtimeArchitecture = archAsInt(System.getProperty("os.arch", ""));
+		return runtimeArchitecture != UNSUPPORTED_ARCH ? runtimeArchitecture : getDeviceArchitecture();
+	}
+
+	/**
 	 * Tell is the device is based on an x86 processor.
 	 * It doesn't tell if the device is 64 or 32 bits.
 	 * @return Whether or not the device is x86 based.

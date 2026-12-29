@@ -59,6 +59,7 @@
             android:id="@+id/account_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:background="@drawable/background_pill_outline"
             android:clickable="true"
             android:focusable="true"
@@ -176,7 +177,7 @@
             <EditText
                 android:id="@+id/add_friend_input"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:background="@drawable/background_edit_box"
                 android:hint="@string/social_add_friend_hint"
@@ -191,7 +192,7 @@
             <Button
                 android:id="@+id/add_friend_button"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="@dimen/space_s"
                 android:text="@string/social_add_friend"
                 android:textSize="11sp" />
@@ -199,7 +200,7 @@
             <Button
                 android:id="@+id/refresh_button"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="@dimen/space_s"
                 android:text="@string/social_refresh"
                 android:textSize="11sp" />
@@ -216,7 +217,7 @@
             <EditText
                 android:id="@+id/party_code_input"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:background="@drawable/background_edit_box"
                 android:hint="@string/social_party_code_hint"
@@ -230,7 +231,7 @@
             <Button
                 android:id="@+id/create_party_button"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="@dimen/space_s"
                 android:text="@string/social_create_party"
                 android:textSize="11sp" />
@@ -238,7 +239,7 @@
             <Button
                 android:id="@+id/join_party_button"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="@dimen/space_s"
                 android:text="@string/social_join_party"
                 android:textSize="11sp" />
@@ -259,7 +260,7 @@
                 <Button
                     android:id="@+id/voice_join_button"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
                     android:text="@string/social_voice_join_party"
                     android:textSize="11sp" />
@@ -267,7 +268,7 @@
                 <Button
                     android:id="@+id/leave_voice_button"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="@dimen/space_s"
                     android:layout_weight="1"
                     android:text="@string/social_voice_leave"
@@ -283,7 +284,7 @@
                 <Button
                     android:id="@+id/mute_button"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
                     android:text="@string/social_voice_mute"
                     android:textSize="11sp" />
@@ -291,7 +292,7 @@
                 <Button
                     android:id="@+id/deafen_button"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="@dimen/space_xs"
                     android:layout_weight="1"
                     android:text="@string/social_voice_deafen"
@@ -300,7 +301,7 @@
                 <Button
                     android:id="@+id/ptt_button"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="@dimen/space_xs"
                     android:layout_weight="1"
                     android:text="@string/social_voice_push_to_talk"
@@ -309,7 +310,7 @@
                 <Button
                     android:id="@+id/noise_button"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="@dimen/space_xs"
                     android:layout_weight="1"
                     android:text="@string/social_voice_noise"
@@ -327,7 +328,7 @@
             <Button
                 android:id="@+id/link_channel_button"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:text="@string/social_link_channel"
                 android:textSize="11sp" />
@@ -335,7 +336,7 @@
             <Button
                 android:id="@+id/unlink_channel_button"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="@dimen/space_s"
                 android:layout_weight="1"
                 android:text="@string/social_unlink_channel"

@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.bridge
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -31,6 +32,18 @@ object NativeFileDialogs {
     @Volatile private var pending: Request? = null
     private val exports = mutableListOf<FileObserver>()
     @JvmStatic private external fun bind()
+
+    /** Changes process cwd for the NativeActivity engine and returns the previous directory. */
+    @Keep
+    @JvmStatic
+    fun changeWorkingDirectory(path: String): String? = runCatching {
+        System.loadLibrary("turtlefiledialogs")
+        changeWorkingDirectoryNative(path)
+    }.getOrNull()
+
+    @Keep
+    @JvmStatic
+    private external fun changeWorkingDirectoryNative(path: String): String?
 
     @JvmStatic
     fun install(activity: Activity) {
@@ -114,7 +127,7 @@ object NativeFileDialogs {
             } catch (e: Exception) {
                 root.deleteRecursively()
                 activity.runOnUiThread {
-                    Toast.makeText(activity, activity.getString(R.string.native_file_dialog_error, e.message), Toast.LENGTH_LONG).show()
+                    TurtleToast.make(activity, activity.getString(R.string.native_file_dialog_error, e.message), Toast.LENGTH_LONG).show()
                 }
             } finally {
                 state.done.countDown()
@@ -184,7 +197,7 @@ object NativeFileDialogs {
                         }
                     }.onFailure { error ->
                         activity.runOnUiThread {
-                            Toast.makeText(activity, activity.getString(R.string.native_file_dialog_error, error.message), Toast.LENGTH_LONG).show()
+                            TurtleToast.make(activity, activity.getString(R.string.native_file_dialog_error, error.message), Toast.LENGTH_LONG).show()
                         }
                     }
                 }

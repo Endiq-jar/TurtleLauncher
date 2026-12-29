@@ -1,0 +1,236 @@
+# name	return type	parameters (semicolon separated)
+glActiveTexture	void	GLenum texture
+glBeginQuery	void	GLenum target;GLuint id
+glBeginTransformFeedback	void	GLenum primitiveMode
+glBindAttribLocation	void	GLuint program;GLuint index;const GLchar * name
+glBindBuffer	void	GLenum target;GLuint buffer
+glBindBufferBase	void	GLenum target;GLuint index;GLuint buffer
+glBindBufferRange	void	GLenum target;GLuint index;GLuint buffer;GLintptr offset;GLsizeiptr size
+glBindFramebuffer	void	GLenum target;GLuint framebuffer
+glBindRenderbuffer	void	GLenum target;GLuint renderbuffer
+glBindSampler	void	GLuint unit;GLuint sampler
+glBindVertexArray	void	GLuint array
+glBlendColor	void	GLfloat red;GLfloat green;GLfloat blue;GLfloat alpha
+glBlendEquation	void	GLenum mode
+glBlendEquationSeparate	void	GLenum modeRGB;GLenum modeAlpha
+glBlendEquationSeparatei	void	GLuint buf;GLenum modeRGB;GLenum modeAlpha
+glBlendEquationi	void	GLuint buf;GLenum mode
+glBlendFunc	void	GLenum sfactor;GLenum dfactor
+glBlendFuncSeparate	void	GLenum sfactorRGB;GLenum dfactorRGB;GLenum sfactorAlpha;GLenum dfactorAlpha
+glBlendFuncSeparatei	void	GLuint buf;GLenum srcRGB;GLenum dstRGB;GLenum srcAlpha;GLenum dstAlpha
+glBlendFunci	void	GLuint buf;GLenum src;GLenum dst
+glBlitFramebuffer	void	GLint srcX0;GLint srcY0;GLint srcX1;GLint srcY1;GLint dstX0;GLint dstY0;GLint dstX1;GLint dstY1;GLbitfield mask;GLenum filter
+glCheckFramebufferStatus	GLenum	GLenum target
+glClear	void	GLbitfield mask
+glClearBufferfi	void	GLenum buffer;GLint drawbuffer;GLfloat depth;GLint stencil
+glClearBufferfv	void	GLenum buffer;GLint drawbuffer;const GLfloat * value
+glClearBufferiv	void	GLenum buffer;GLint drawbuffer;const GLint * value
+glClearBufferuiv	void	GLenum buffer;GLint drawbuffer;const GLuint * value
+glClearColor	void	GLfloat red;GLfloat green;GLfloat blue;GLfloat alpha
+glClearDepthf	void	GLfloat d
+glClearStencil	void	GLint s
+glClientWaitSync	GLenum	GLsync sync;GLbitfield flags;GLuint64 timeout
+glColorMask	void	GLboolean red;GLboolean green;GLboolean blue;GLboolean alpha
+glColorMaski	void	GLuint index;GLboolean r;GLboolean g;GLboolean b;GLboolean a
+glCompileShader	void	GLuint shader
+glCompressedTexImage2D	void	GLenum target;GLint level;GLenum internalformat;GLsizei width;GLsizei height;GLint border;GLsizei imageSize;const void * data
+glCompressedTexImage3D	void	GLenum target;GLint level;GLenum internalformat;GLsizei width;GLsizei height;GLsizei depth;GLint border;GLsizei imageSize;const void * data
+glCompressedTexSubImage2D	void	GLenum target;GLint level;GLint xoffset;GLint yoffset;GLsizei width;GLsizei height;GLenum format;GLsizei imageSize;const void * data
+glCompressedTexSubImage3D	void	GLenum target;GLint level;GLint xoffset;GLint yoffset;GLint zoffset;GLsizei width;GLsizei height;GLsizei depth;GLenum format;GLsizei imageSize;const void * data
+glCopyTexImage2D	void	GLenum target;GLint level;GLenum internalformat;GLint x;GLint y;GLsizei width;GLsizei height;GLint border
+glCopyTexSubImage2D	void	GLenum target;GLint level;GLint xoffset;GLint yoffset;GLint x;GLint y;GLsizei width;GLsizei height
+glCopyTexSubImage3D	void	GLenum target;GLint level;GLint xoffset;GLint yoffset;GLint zoffset;GLint x;GLint y;GLsizei width;GLsizei height
+glCullFace	void	GLenum mode
+glDeleteFramebuffers	void	GLsizei n;const GLuint * framebuffers
+glDeleteQueries	void	GLsizei n;const GLuint * ids
+glDeleteRenderbuffers	void	GLsizei n;const GLuint * renderbuffers
+glDeleteSamplers	void	GLsizei count;const GLuint * samplers
+glDeleteSync	void	GLsync sync
+glDeleteTextures	void	GLsizei n;const GLuint * textures
+glDeleteVertexArrays	void	GLsizei n;const GLuint * arrays
+glDepthFunc	void	GLenum func
+glDepthMask	void	GLboolean flag
+glDepthRangef	void	GLfloat n;GLfloat f
+glDisableVertexAttribArray	void	GLuint index
+glDisablei	void	GLenum target;GLuint index
+glDrawArrays	void	GLenum mode;GLint first;GLsizei count
+glDrawArraysIndirect	void	GLenum mode;const void * indirect
+glDrawArraysInstanced	void	GLenum mode;GLint first;GLsizei count;GLsizei instancecount
+glDrawBuffers	void	GLsizei n;const GLenum * bufs
+glDrawElements	void	GLenum mode;GLsizei count;GLenum type;const void * indices
+glDrawElementsIndirect	void	GLenum mode;GLenum type;const void * indirect
+glDrawElementsInstanced	void	GLenum mode;GLsizei count;GLenum type;const void * indices;GLsizei instancecount
+glDrawRangeElements	void	GLenum mode;GLuint start;GLuint end;GLsizei count;GLenum type;const void * indices
+glEnableVertexAttribArray	void	GLuint index
+glEnablei	void	GLenum target;GLuint index
+glEndQuery	void	GLenum target
+glEndTransformFeedback	void	-
+glFenceSync	GLsync	GLenum condition;GLbitfield flags
+glFinish	void	-
+glFlush	void	-
+glFlushMappedBufferRange	void	GLenum target;GLintptr offset;GLsizeiptr length
+glFramebufferRenderbuffer	void	GLenum target;GLenum attachment;GLenum renderbuffertarget;GLuint renderbuffer
+glFramebufferTexture2D	void	GLenum target;GLenum attachment;GLenum textarget;GLuint texture;GLint level
+glFramebufferTextureLayer	void	GLenum target;GLenum attachment;GLuint texture;GLint level;GLint layer
+glFrontFace	void	GLenum mode
+glGenBuffers	void	GLsizei n;GLuint * buffers
+glGenFramebuffers	void	GLsizei n;GLuint * framebuffers
+glGenQueries	void	GLsizei n;GLuint * ids
+glGenRenderbuffers	void	GLsizei n;GLuint * renderbuffers
+glGenSamplers	void	GLsizei count;GLuint * samplers
+glGenTextures	void	GLsizei n;GLuint * textures
+glGenVertexArrays	void	GLsizei n;GLuint * arrays
+glGenerateMipmap	void	GLenum target
+glGetActiveAttrib	void	GLuint program;GLuint index;GLsizei bufSize;GLsizei * length;GLint * size;GLenum * type;GLchar * name
+glGetActiveUniform	void	GLuint program;GLuint index;GLsizei bufSize;GLsizei * length;GLint * size;GLenum * type;GLchar * name
+glGetActiveUniformBlockName	void	GLuint program;GLuint uniformBlockIndex;GLsizei bufSize;GLsizei * length;GLchar * uniformBlockName
+glGetActiveUniformBlockiv	void	GLuint program;GLuint uniformBlockIndex;GLenum pname;GLint * params
+glGetActiveUniformsiv	void	GLuint program;GLsizei uniformCount;const GLuint * uniformIndices;GLenum pname;GLint * params
+glGetAttachedShaders	void	GLuint program;GLsizei maxCount;GLsizei * count;GLuint * shaders
+glGetAttribLocation	GLint	GLuint program;const GLchar * name
+glGetBooleani_v	void	GLenum target;GLuint index;GLboolean * data
+glGetBooleanv	void	GLenum pname;GLboolean * data
+glGetBufferParameteriv	void	GLenum target;GLenum pname;GLint * params
+glGetBufferPointerv	void	GLenum target;GLenum pname;void ** params
+glGetFloatv	void	GLenum pname;GLfloat * data
+glGetFramebufferAttachmentParameteriv	void	GLenum target;GLenum attachment;GLenum pname;GLint * params
+glGetInteger64i_v	void	GLenum target;GLuint index;GLint64 * data
+glGetInteger64v	void	GLenum pname;GLint64 * data
+glGetIntegeri_v	void	GLenum target;GLuint index;GLint * data
+glGetProgramBinary	void	GLuint program;GLsizei bufSize;GLsizei * length;GLenum * binaryFormat;void * binary
+glGetProgramInfoLog	void	GLuint program;GLsizei bufSize;GLsizei * length;GLchar * infoLog
+glGetProgramiv	void	GLuint program;GLenum pname;GLint * params
+glGetQueryObjectuiv	void	GLuint id;GLenum pname;GLuint * params
+glGetQueryiv	void	GLenum target;GLenum pname;GLint * params
+glGetRenderbufferParameteriv	void	GLenum target;GLenum pname;GLint * params
+glGetSamplerParameterIiv	void	GLuint sampler;GLenum pname;GLint * params
+glGetSamplerParameterIuiv	void	GLuint sampler;GLenum pname;GLuint * params
+glGetSamplerParameterfv	void	GLuint sampler;GLenum pname;GLfloat * params
+glGetSamplerParameteriv	void	GLuint sampler;GLenum pname;GLint * params
+glGetShaderInfoLog	void	GLuint shader;GLsizei bufSize;GLsizei * length;GLchar * infoLog
+glGetShaderPrecisionFormat	void	GLenum shadertype;GLenum precisiontype;GLint * range;GLint * precision
+glGetShaderiv	void	GLuint shader;GLenum pname;GLint * params
+glGetSynciv	void	GLsync sync;GLenum pname;GLsizei count;GLsizei * length;GLint * values
+glGetTexLevelParameterfv	void	GLenum target;GLint level;GLenum pname;GLfloat * params
+glGetTexLevelParameteriv	void	GLenum target;GLint level;GLenum pname;GLint * params
+glGetTexParameterIiv	void	GLenum target;GLenum pname;GLint * params
+glGetTexParameterIuiv	void	GLenum target;GLenum pname;GLuint * params
+glGetTexParameterfv	void	GLenum target;GLenum pname;GLfloat * params
+glGetTexParameteriv	void	GLenum target;GLenum pname;GLint * params
+glGetTransformFeedbackVarying	void	GLuint program;GLuint index;GLsizei bufSize;GLsizei * length;GLsizei * size;GLenum * type;GLchar * name
+glGetUniformBlockIndex	GLuint	GLuint program;const GLchar * uniformBlockName
+glGetUniformIndices	void	GLuint program;GLsizei uniformCount;const GLchar *const* uniformNames;GLuint * uniformIndices
+glGetUniformLocation	GLint	GLuint program;const GLchar * name
+glGetUniformfv	void	GLuint program;GLint location;GLfloat * params
+glGetUniformiv	void	GLuint program;GLint location;GLint * params
+glGetUniformuiv	void	GLuint program;GLint location;GLuint * params
+glGetVertexAttribIiv	void	GLuint index;GLenum pname;GLint * params
+glGetVertexAttribIuiv	void	GLuint index;GLenum pname;GLuint * params
+glGetVertexAttribPointerv	void	GLuint index;GLenum pname;void ** pointer
+glGetVertexAttribfv	void	GLuint index;GLenum pname;GLfloat * params
+glGetVertexAttribiv	void	GLuint index;GLenum pname;GLint * params
+glHint	void	GLenum target;GLenum mode
+glInvalidateFramebuffer	void	GLenum target;GLsizei numAttachments;const GLenum * attachments
+glInvalidateSubFramebuffer	void	GLenum target;GLsizei numAttachments;const GLenum * attachments;GLint x;GLint y;GLsizei width;GLsizei height
+glIsBuffer	GLboolean	GLuint buffer
+glIsEnabledi	GLboolean	GLenum target;GLuint index
+glIsFramebuffer	GLboolean	GLuint framebuffer
+glIsProgram	GLboolean	GLuint program
+glIsQuery	GLboolean	GLuint id
+glIsRenderbuffer	GLboolean	GLuint renderbuffer
+glIsSampler	GLboolean	GLuint sampler
+glIsShader	GLboolean	GLuint shader
+glIsSync	GLboolean	GLsync sync
+glIsTexture	GLboolean	GLuint texture
+glIsVertexArray	GLboolean	GLuint array
+glLineWidth	void	GLfloat width
+glMinSampleShading	void	GLfloat value
+glPixelStorei	void	GLenum pname;GLint param
+glPolygonOffset	void	GLfloat factor;GLfloat units
+glProgramBinary	void	GLuint program;GLenum binaryFormat;const void * binary;GLsizei length
+glProgramParameteri	void	GLuint program;GLenum pname;GLint value
+glReadBuffer	void	GLenum src
+glReadPixels	void	GLint x;GLint y;GLsizei width;GLsizei height;GLenum format;GLenum type;void * pixels
+glReleaseShaderCompiler	void	-
+glRenderbufferStorage	void	GLenum target;GLenum internalformat;GLsizei width;GLsizei height
+glRenderbufferStorageMultisample	void	GLenum target;GLsizei samples;GLenum internalformat;GLsizei width;GLsizei height
+glSampleCoverage	void	GLfloat value;GLboolean invert
+glSamplerParameterIiv	void	GLuint sampler;GLenum pname;const GLint * param
+glSamplerParameterIuiv	void	GLuint sampler;GLenum pname;const GLuint * param
+glSamplerParameterf	void	GLuint sampler;GLenum pname;GLfloat param
+glSamplerParameterfv	void	GLuint sampler;GLenum pname;const GLfloat * param
+glSamplerParameteri	void	GLuint sampler;GLenum pname;GLint param
+glSamplerParameteriv	void	GLuint sampler;GLenum pname;const GLint * param
+glScissor	void	GLint x;GLint y;GLsizei width;GLsizei height
+glShaderBinary	void	GLsizei count;const GLuint * shaders;GLenum binaryFormat;const void * binary;GLsizei length
+glStencilFunc	void	GLenum func;GLint ref;GLuint mask
+glStencilFuncSeparate	void	GLenum face;GLenum func;GLint ref;GLuint mask
+glStencilMask	void	GLuint mask
+glStencilMaskSeparate	void	GLenum face;GLuint mask
+glStencilOp	void	GLenum fail;GLenum zfail;GLenum zpass
+glStencilOpSeparate	void	GLenum face;GLenum sfail;GLenum dpfail;GLenum dppass
+glTexImage3D	void	GLenum target;GLint level;GLint internalformat;GLsizei width;GLsizei height;GLsizei depth;GLint border;GLenum format;GLenum type;const void * pixels
+glTexParameterIiv	void	GLenum target;GLenum pname;const GLint * params
+glTexParameterIuiv	void	GLenum target;GLenum pname;const GLuint * params
+glTexParameterf	void	GLenum target;GLenum pname;GLfloat param
+glTexParameterfv	void	GLenum target;GLenum pname;const GLfloat * params
+glTexParameteri	void	GLenum target;GLenum pname;GLint param
+glTexParameteriv	void	GLenum target;GLenum pname;const GLint * params
+glTexStorage2D	void	GLenum target;GLsizei levels;GLenum internalformat;GLsizei width;GLsizei height
+glTexStorage3D	void	GLenum target;GLsizei levels;GLenum internalformat;GLsizei width;GLsizei height;GLsizei depth
+glTexSubImage2D	void	GLenum target;GLint level;GLint xoffset;GLint yoffset;GLsizei width;GLsizei height;GLenum format;GLenum type;const void * pixels
+glTexSubImage3D	void	GLenum target;GLint level;GLint xoffset;GLint yoffset;GLint zoffset;GLsizei width;GLsizei height;GLsizei depth;GLenum format;GLenum type;const void * pixels
+glTransformFeedbackVaryings	void	GLuint program;GLsizei count;const GLchar *const* varyings;GLenum bufferMode
+glUniform1f	void	GLint location;GLfloat v0
+glUniform1fv	void	GLint location;GLsizei count;const GLfloat * value
+glUniform1i	void	GLint location;GLint v0
+glUniform1iv	void	GLint location;GLsizei count;const GLint * value
+glUniform1ui	void	GLint location;GLuint v0
+glUniform1uiv	void	GLint location;GLsizei count;const GLuint * value
+glUniform2f	void	GLint location;GLfloat v0;GLfloat v1
+glUniform2fv	void	GLint location;GLsizei count;const GLfloat * value
+glUniform2i	void	GLint location;GLint v0;GLint v1
+glUniform2iv	void	GLint location;GLsizei count;const GLint * value
+glUniform2ui	void	GLint location;GLuint v0;GLuint v1
+glUniform2uiv	void	GLint location;GLsizei count;const GLuint * value
+glUniform3f	void	GLint location;GLfloat v0;GLfloat v1;GLfloat v2
+glUniform3fv	void	GLint location;GLsizei count;const GLfloat * value
+glUniform3i	void	GLint location;GLint v0;GLint v1;GLint v2
+glUniform3iv	void	GLint location;GLsizei count;const GLint * value
+glUniform3ui	void	GLint location;GLuint v0;GLuint v1;GLuint v2
+glUniform3uiv	void	GLint location;GLsizei count;const GLuint * value
+glUniform4f	void	GLint location;GLfloat v0;GLfloat v1;GLfloat v2;GLfloat v3
+glUniform4fv	void	GLint location;GLsizei count;const GLfloat * value
+glUniform4i	void	GLint location;GLint v0;GLint v1;GLint v2;GLint v3
+glUniform4iv	void	GLint location;GLsizei count;const GLint * value
+glUniform4ui	void	GLint location;GLuint v0;GLuint v1;GLuint v2;GLuint v3
+glUniform4uiv	void	GLint location;GLsizei count;const GLuint * value
+glUniformBlockBinding	void	GLuint program;GLuint uniformBlockIndex;GLuint uniformBlockBinding
+glUniformMatrix2fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix2x3fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix2x4fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix3fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix3x2fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix3x4fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix4fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix4x2fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUniformMatrix4x3fv	void	GLint location;GLsizei count;GLboolean transpose;const GLfloat * value
+glUseProgram	void	GLuint program
+glValidateProgram	void	GLuint program
+glVertexAttrib1f	void	GLuint index;GLfloat x
+glVertexAttrib1fv	void	GLuint index;const GLfloat * v
+glVertexAttrib2f	void	GLuint index;GLfloat x;GLfloat y
+glVertexAttrib2fv	void	GLuint index;const GLfloat * v
+glVertexAttrib3f	void	GLuint index;GLfloat x;GLfloat y;GLfloat z
+glVertexAttrib3fv	void	GLuint index;const GLfloat * v
+glVertexAttrib4f	void	GLuint index;GLfloat x;GLfloat y;GLfloat z;GLfloat w
+glVertexAttrib4fv	void	GLuint index;const GLfloat * v
+glVertexAttribDivisor	void	GLuint index;GLuint divisor
+glVertexAttribI4i	void	GLuint index;GLint x;GLint y;GLint z;GLint w
+glVertexAttribI4iv	void	GLuint index;const GLint * v
+glVertexAttribI4ui	void	GLuint index;GLuint x;GLuint y;GLuint z;GLuint w
+glVertexAttribI4uiv	void	GLuint index;const GLuint * v
+glVertexAttribIPointer	void	GLuint index;GLint size;GLenum type;GLsizei stride;const void * pointer
+glVertexAttribPointer	void	GLuint index;GLint size;GLenum type;GLboolean normalized;GLsizei stride;const void * pointer
+glViewport	void	GLint x;GLint y;GLsizei width;GLsizei height
+glWaitSync	void	GLsync sync;GLbitfield flags;GLuint64 timeout

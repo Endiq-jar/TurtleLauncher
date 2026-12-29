@@ -33,7 +33,8 @@ for ((second = 0; second < 2400; second += 5)); do
   PROBE_LOG="$(adb logcat -d -s MinecraftLatestProbe:I MinecraftLatestProbe:E 2>/dev/null || true)"
   if grep -q 'PROBE_LATEST_FAILED' <<< "$PROBE_LOG"; then
     printf '%s\n' "$PROBE_LOG" | tail -n 120 >> "$RESULT"
-    fail_probe "latest release install/setup failed"
+    PROBE_DETAILS="$(printf '%s\n' "$PROBE_LOG" | tail -n 20 | tr '\r\n' '  ' | cut -c1-1600)"
+    fail_probe "latest release install/setup failed: $PROBE_DETAILS"
   fi
   if grep -q 'PROBE_LATEST_LAUNCH_REQUESTED=' <<< "$PROBE_LOG"; then
     launch_requested=true

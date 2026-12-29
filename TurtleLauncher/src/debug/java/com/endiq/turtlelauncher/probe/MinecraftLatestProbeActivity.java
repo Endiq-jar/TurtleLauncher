@@ -83,7 +83,15 @@ public final class MinecraftLatestProbeActivity extends AppCompatActivity {
                         Log.i(TAG, "PROBE_LATEST_INSTALL_COMPLETE=" + latestId);
                         update(status, "Launching Minecraft " + latestId + "…");
                         Log.i(TAG, "PROBE_LATEST_LAUNCH_REQUESTED=" + latestId);
-                        LaunchGame.preLaunch(MinecraftLatestProbeActivity.this, version);
+                        // The normal launcher enters preLaunch from its UI thread. Downloader
+                        // callbacks run on a worker, so preserve that contract in this probe.
+                        runOnUiThread(() -> {
+                            try {
+                                LaunchGame.preLaunch(MinecraftLatestProbeActivity.this, version);
+                            } catch (Throwable launchError) {
+                                fail(launchError);
+                            }
+                        });
                     } catch (Throwable error) {
                         fail(error);
                     }

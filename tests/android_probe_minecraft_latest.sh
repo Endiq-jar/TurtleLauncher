@@ -16,7 +16,9 @@ fail_probe() {
   timeout 20s adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true
   if adb shell test -f "$GAME_LOG" >/dev/null 2>&1; then
     adb shell tail -n 250 "$GAME_LOG" > "$OUTPUT_DIR/minecraft-latest-log-tail.txt" 2>&1 || true
+    tail -n 35 "$OUTPUT_DIR/minecraft-latest-log-tail.txt" >&2 || true
   fi
+  printf '::error title=Minecraft latest-version probe failed::%s; see minecraft-latest-result.txt and minecraft-latest-log-tail.txt for diagnostics\n' "$message" >&2
   exit 1
 }
 

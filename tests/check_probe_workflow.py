@@ -89,7 +89,7 @@ latest_manifest = (root / "TurtleLauncher/src/debug/AndroidManifest.xml").read_t
 assert "MinecraftLatestProbeActivity" in latest_manifest, "Latest-release probe activity is not registered in the debug manifest"
 for marker in (
     'list.latest.get("release")', "MinecraftDownloader", "LaunchGame.preLaunch",
-    "PROBE_LATEST_LAUNCH_REQUESTED", "SDL.*App version:",
+    "PROBE_LATEST_LAUNCH_REQUESTED", "runOnUiThread", "SDL.*App version:",
     "Backend library: LWJGL", "Reloading ResourceManager", "sleep 45",
 ):
     assert marker in latest_script + latest_activity, f"Latest Minecraft launch probe is missing: {marker}"

@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.feature.skin
 
+import android.graphics.BitmapFactory
 import android.util.Base64
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.utils.path.PathManager
@@ -142,8 +143,14 @@ object TurtleSkinServer {
         val account = findLocalAccountByUuid(rawUuid.replace("-", "").lowercase(Locale.ROOT)) ?: return null
         val suffix = if (cape) "_cape.png" else ".png"
         val file = File(PathManager.DIR_USER_SKIN, account.uniqueUUID + suffix)
-        return file.takeIf { it.isFile }
+        return file.takeIf { it.isFile && (!cape || isStandardCapeTexture(it)) }
     }
+
+    private fun isStandardCapeTexture(file: File): Boolean = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        bounds.outWidth == 64 && bounds.outHeight == 32
+    }.getOrDefault(false)
 
     private fun findLocalAccountByUuid(noDashUuid: String): MinecraftAccount? {
         return runCatching {
@@ -173,7 +180,7 @@ object TurtleSkinServer {
             }
             textures.put("SKIN", skin)
         }
-        if (capeFile.isFile) {
+        if (capeFile.isFile && isStandardCapeTexture(capeFile)) {
             textures.put("CAPE", JSONObject().put("url", "http://127.0.0.1:$port/textures/cape/$noDashUuid"))
         }
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_onboarding_brand">TURTLE LAUNCHER</string>
+    <string name="splash_onboarding_step_welcome">Welcome</string>
+    <string name="splash_onboarding_step_setup">Setup</string>
+    <string name="splash_onboarding_step_ready">Ready</string>
+    <string name="splash_onboarding_title">Preparing your launcher</string>
+    <string name="splash_onboarding_subtitle">Setting up the pieces for a smooth first launch.</string>
+    <string name="splash_onboarding_status_idle">Your one-time setup is ready.</string>
+    <string name="splash_onboarding_files_status">Checking core launcher files…</string>
+    <string name="splash_onboarding_status_working">Preparing %1$s</string>
+    <string name="splash_onboarding_status_finishing">Finishing setup…</string>
+    <string name="splash_onboarding_status_complete">Everything is ready. Opening Turtle Launcher…</string>
+    <string name="splash_onboarding_progress_count">%1$d of %2$d components</string>
+    <string name="splash_onboarding_progress_percent">%1$d%%</string>
+    <string name="splash_onboarding_start">Prepare my launcher</string>
+    <string name="splash_onboarding_starting">Preparing…</string>
+    <string name="splash_onboarding_keep_open">Keep Turtle Launcher open while setup finishes.</string>
+    <string name="splash_onboarding_core_files">Core files · runtimes · launcher helpers</string>
+</resources>

@@ -16,7 +16,7 @@ import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.context.ContextExecutor
 
 
-/** How a screen arrives. Values are stored in AllSettings.animationEnter. */
+/** How a screen arrives. The launcher uses a fixed slide-up transition. */
 enum class EnterTransition(val key: String, val animation: Animations) {
     SLIDE_UP("slide_up", Animations.SlideInUp),
     SLIDE_DOWN("slide_down", Animations.SlideInDown),
@@ -35,7 +35,7 @@ enum class EnterTransition(val key: String, val animation: Animations) {
     }
 }
 
-/** How a screen leaves. Values are stored in AllSettings.animationExit. */
+/** How a screen leaves. The launcher uses a fixed slide-up transition. */
 enum class ExitTransition(val key: String, val animation: Animations) {
     SLIDE_UP("slide_up", Animations.SlideOutUp),
     SLIDE_DOWN("slide_down", Animations.SlideOutDown),
@@ -67,7 +67,6 @@ object TurtleTransitions {
     @JvmStatic
     fun isEnabled(): Boolean =
         AllSettings.animation.getValue() &&
-        AllSettings.animationSpeed.getValue() > 0 &&
         !TaskExecutors.isGameSessionActive &&
         systemAllowsAnimations()
 
@@ -115,10 +114,10 @@ object TurtleTransitions {
     // ============================== Screens ==============================
 
     @JvmStatic
-    fun enter(): Animations = EnterTransition.fromKey(AllSettings.animationEnter.getValue()).animation
+    fun enter(): Animations = EnterTransition.SLIDE_UP.animation
 
     @JvmStatic
-    fun exit(): Animations = ExitTransition.fromKey(AllSettings.animationExit.getValue()).animation
+    fun exit(): Animations = ExitTransition.SLIDE_UP.animation
 
     @JvmStatic
     fun applyEnter(animPlayer: AnimPlayer, view: View) {

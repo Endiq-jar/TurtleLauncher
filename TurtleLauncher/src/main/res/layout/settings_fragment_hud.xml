@@ -647,6 +647,7 @@
                     android:id="@+id/openScreenshotsGallery_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:background="?android:attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"

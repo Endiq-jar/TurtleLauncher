@@ -1,0 +1,6 @@
+[submodule "TurtleLauncher/src/main/native/turtleexec"]
+	path = TurtleLauncher/src/main/native/turtleexec
+	url = https://github.com/MojoLauncher/mojoexec.git
+[submodule "TurtleLauncher/src/main/native/mojosdl"]
+	path = TurtleLauncher/src/main/native/mojosdl
+	url = https://github.com/MojoLauncher/MojoSDL.git

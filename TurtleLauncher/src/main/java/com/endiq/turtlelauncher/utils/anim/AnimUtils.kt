@@ -2,7 +2,6 @@ package com.endiq.turtlelauncher.utils.anim
 
 import android.view.View
 import com.endiq.anim.animations.Animations
-import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.task.Task
 import com.endiq.turtlelauncher.utils.anim.ViewAnimUtils.Companion.setViewAnim
 
@@ -40,7 +39,7 @@ class AnimUtils {
             if (view.visibility == targetVisibility) return
 
             setViewAnim(view, if (visible) TurtleTransitions.enter() else TurtleTransitions.exit(),
-                (AllSettings.animationSpeed.getValue() * 0.7).toLong(),
+                210L,
                 { view.visibility = View.VISIBLE },
                 { view.visibility = if (visible) View.VISIBLE else View.GONE })
         }

@@ -1,0 +1,348 @@
+# name	return type	parameters (semicolon separated)
+glAccum	void	GLenum op;GLfloat value
+glAlphaFunc	void	GLenum func;GLfloat ref
+glAreTexturesResident	GLboolean	GLsizei n;const GLuint * textures;GLboolean * residences
+glArrayElement	void	GLint i
+glBegin	void	GLenum mode
+glBitmap	void	GLsizei width;GLsizei height;GLfloat xorig;GLfloat yorig;GLfloat xmove;GLfloat ymove;const GLubyte * bitmap
+glCallList	void	GLuint list
+glCallLists	void	GLsizei n;GLenum type;const void * lists
+glClearAccum	void	GLfloat red;GLfloat green;GLfloat blue;GLfloat alpha
+glClearIndex	void	GLfloat c
+glClientActiveTexture	void	GLenum texture
+glClipPlane	void	GLenum plane;const GLdouble * equation
+glColor3b	void	GLbyte red;GLbyte green;GLbyte blue
+glColor3bv	void	const GLbyte * v
+glColor3d	void	GLdouble red;GLdouble green;GLdouble blue
+glColor3dv	void	const GLdouble * v
+glColor3f	void	GLfloat red;GLfloat green;GLfloat blue
+glColor3fv	void	const GLfloat * v
+glColor3i	void	GLint red;GLint green;GLint blue
+glColor3iv	void	const GLint * v
+glColor3s	void	GLshort red;GLshort green;GLshort blue
+glColor3sv	void	const GLshort * v
+glColor3ub	void	GLubyte red;GLubyte green;GLubyte blue
+glColor3ubv	void	const GLubyte * v
+glColor3ui	void	GLuint red;GLuint green;GLuint blue
+glColor3uiv	void	const GLuint * v
+glColor3us	void	GLushort red;GLushort green;GLushort blue
+glColor3usv	void	const GLushort * v
+glColor4b	void	GLbyte red;GLbyte green;GLbyte blue;GLbyte alpha
+glColor4bv	void	const GLbyte * v
+glColor4d	void	GLdouble red;GLdouble green;GLdouble blue;GLdouble alpha
+glColor4dv	void	const GLdouble * v
+glColor4f	void	GLfloat red;GLfloat green;GLfloat blue;GLfloat alpha
+glColor4fv	void	const GLfloat * v
+glColor4i	void	GLint red;GLint green;GLint blue;GLint alpha
+glColor4iv	void	const GLint * v
+glColor4s	void	GLshort red;GLshort green;GLshort blue;GLshort alpha
+glColor4sv	void	const GLshort * v
+glColor4ub	void	GLubyte red;GLubyte green;GLubyte blue;GLubyte alpha
+glColor4ubv	void	const GLubyte * v
+glColor4ui	void	GLuint red;GLuint green;GLuint blue;GLuint alpha
+glColor4uiv	void	const GLuint * v
+glColor4us	void	GLushort red;GLushort green;GLushort blue;GLushort alpha
+glColor4usv	void	const GLushort * v
+glColorMaterial	void	GLenum face;GLenum mode
+glColorPointer	void	GLint size;GLenum type;GLsizei stride;const void * pointer
+glCopyPixels	void	GLint x;GLint y;GLsizei width;GLsizei height;GLenum type
+glDeleteLists	void	GLuint list;GLsizei range
+glDrawPixels	void	GLsizei width;GLsizei height;GLenum format;GLenum type;const void * pixels
+glEdgeFlag	void	GLboolean flag
+glEdgeFlagPointer	void	GLsizei stride;const void * pointer
+glEdgeFlagv	void	const GLboolean * flag
+glEnd	void	-
+glEndList	void	-
+glEvalCoord1d	void	GLdouble u
+glEvalCoord1dv	void	const GLdouble * u
+glEvalCoord1f	void	GLfloat u
+glEvalCoord1fv	void	const GLfloat * u
+glEvalCoord2d	void	GLdouble u;GLdouble v
+glEvalCoord2dv	void	const GLdouble * u
+glEvalCoord2f	void	GLfloat u;GLfloat v
+glEvalCoord2fv	void	const GLfloat * u
+glEvalMesh1	void	GLenum mode;GLint i1;GLint i2
+glEvalMesh2	void	GLenum mode;GLint i1;GLint i2;GLint j1;GLint j2
+glEvalPoint1	void	GLint i
+glEvalPoint2	void	GLint i;GLint j
+glFeedbackBuffer	void	GLsizei size;GLenum type;GLfloat * buffer
+glFogCoordPointer	void	GLenum type;GLsizei stride;const void * pointer
+glFogCoordd	void	GLdouble coord
+glFogCoorddv	void	const GLdouble * coord
+glFogCoordf	void	GLfloat coord
+glFogCoordfv	void	const GLfloat * coord
+glFogf	void	GLenum pname;GLfloat param
+glFogfv	void	GLenum pname;const GLfloat * params
+glFogi	void	GLenum pname;GLint param
+glFogiv	void	GLenum pname;const GLint * params
+glFrustum	void	GLdouble left;GLdouble right;GLdouble bottom;GLdouble top;GLdouble zNear;GLdouble zFar
+glGenLists	GLuint	GLsizei range
+glGetClipPlane	void	GLenum plane;GLdouble * equation
+glGetLightfv	void	GLenum light;GLenum pname;GLfloat * params
+glGetLightiv	void	GLenum light;GLenum pname;GLint * params
+glGetMapdv	void	GLenum target;GLenum query;GLdouble * v
+glGetMapfv	void	GLenum target;GLenum query;GLfloat * v
+glGetMapiv	void	GLenum target;GLenum query;GLint * v
+glGetMaterialfv	void	GLenum face;GLenum pname;GLfloat * params
+glGetMaterialiv	void	GLenum face;GLenum pname;GLint * params
+glGetPixelMapfv	void	GLenum map;GLfloat * values
+glGetPixelMapuiv	void	GLenum map;GLuint * values
+glGetPixelMapusv	void	GLenum map;GLushort * values
+glGetPolygonStipple	void	GLubyte * mask
+glGetTexEnvfv	void	GLenum target;GLenum pname;GLfloat * params
+glGetTexEnviv	void	GLenum target;GLenum pname;GLint * params
+glGetTexGendv	void	GLenum coord;GLenum pname;GLdouble * params
+glGetTexGenfv	void	GLenum coord;GLenum pname;GLfloat * params
+glGetTexGeniv	void	GLenum coord;GLenum pname;GLint * params
+glIndexMask	void	GLuint mask
+glIndexPointer	void	GLenum type;GLsizei stride;const void * pointer
+glIndexd	void	GLdouble c
+glIndexdv	void	const GLdouble * c
+glIndexf	void	GLfloat c
+glIndexfv	void	const GLfloat * c
+glIndexi	void	GLint c
+glIndexiv	void	const GLint * c
+glIndexs	void	GLshort c
+glIndexsv	void	const GLshort * c
+glIndexub	void	GLubyte c
+glIndexubv	void	const GLubyte * c
+glInitNames	void	-
+glInterleavedArrays	void	GLenum format;GLsizei stride;const void * pointer
+glIsList	GLboolean	GLuint list
+glLightModelf	void	GLenum pname;GLfloat param
+glLightModelfv	void	GLenum pname;const GLfloat * params
+glLightModeli	void	GLenum pname;GLint param
+glLightModeliv	void	GLenum pname;const GLint * params
+glLightf	void	GLenum light;GLenum pname;GLfloat param
+glLightfv	void	GLenum light;GLenum pname;const GLfloat * params
+glLighti	void	GLenum light;GLenum pname;GLint param
+glLightiv	void	GLenum light;GLenum pname;const GLint * params
+glLineStipple	void	GLint factor;GLushort pattern
+glListBase	void	GLuint base
+glLoadIdentity	void	-
+glLoadMatrixd	void	const GLdouble * m
+glLoadMatrixf	void	const GLfloat * m
+glLoadName	void	GLuint name
+glLoadTransposeMatrixd	void	const GLdouble * m
+glLoadTransposeMatrixf	void	const GLfloat * m
+glMap1d	void	GLenum target;GLdouble u1;GLdouble u2;GLint stride;GLint order;const GLdouble * points
+glMap1f	void	GLenum target;GLfloat u1;GLfloat u2;GLint stride;GLint order;const GLfloat * points
+glMap2d	void	GLenum target;GLdouble u1;GLdouble u2;GLint ustride;GLint uorder;GLdouble v1;GLdouble v2;GLint vstride;GLint vorder;const GLdouble * points
+glMap2f	void	GLenum target;GLfloat u1;GLfloat u2;GLint ustride;GLint uorder;GLfloat v1;GLfloat v2;GLint vstride;GLint vorder;const GLfloat * points
+glMapGrid1d	void	GLint un;GLdouble u1;GLdouble u2
+glMapGrid1f	void	GLint un;GLfloat u1;GLfloat u2
+glMapGrid2d	void	GLint un;GLdouble u1;GLdouble u2;GLint vn;GLdouble v1;GLdouble v2
+glMapGrid2f	void	GLint un;GLfloat u1;GLfloat u2;GLint vn;GLfloat v1;GLfloat v2
+glMaterialf	void	GLenum face;GLenum pname;GLfloat param
+glMaterialfv	void	GLenum face;GLenum pname;const GLfloat * params
+glMateriali	void	GLenum face;GLenum pname;GLint param
+glMaterialiv	void	GLenum face;GLenum pname;const GLint * params
+glMatrixMode	void	GLenum mode
+glMultMatrixd	void	const GLdouble * m
+glMultMatrixf	void	const GLfloat * m
+glMultTransposeMatrixd	void	const GLdouble * m
+glMultTransposeMatrixf	void	const GLfloat * m
+glMultiTexCoord1d	void	GLenum target;GLdouble s
+glMultiTexCoord1dv	void	GLenum target;const GLdouble * v
+glMultiTexCoord1f	void	GLenum target;GLfloat s
+glMultiTexCoord1fv	void	GLenum target;const GLfloat * v
+glMultiTexCoord1i	void	GLenum target;GLint s
+glMultiTexCoord1iv	void	GLenum target;const GLint * v
+glMultiTexCoord1s	void	GLenum target;GLshort s
+glMultiTexCoord1sv	void	GLenum target;const GLshort * v
+glMultiTexCoord2d	void	GLenum target;GLdouble s;GLdouble t
+glMultiTexCoord2dv	void	GLenum target;const GLdouble * v
+glMultiTexCoord2f	void	GLenum target;GLfloat s;GLfloat t
+glMultiTexCoord2fv	void	GLenum target;const GLfloat * v
+glMultiTexCoord2i	void	GLenum target;GLint s;GLint t
+glMultiTexCoord2iv	void	GLenum target;const GLint * v
+glMultiTexCoord2s	void	GLenum target;GLshort s;GLshort t
+glMultiTexCoord2sv	void	GLenum target;const GLshort * v
+glMultiTexCoord3d	void	GLenum target;GLdouble s;GLdouble t;GLdouble r
+glMultiTexCoord3dv	void	GLenum target;const GLdouble * v
+glMultiTexCoord3f	void	GLenum target;GLfloat s;GLfloat t;GLfloat r
+glMultiTexCoord3fv	void	GLenum target;const GLfloat * v
+glMultiTexCoord3i	void	GLenum target;GLint s;GLint t;GLint r
+glMultiTexCoord3iv	void	GLenum target;const GLint * v
+glMultiTexCoord3s	void	GLenum target;GLshort s;GLshort t;GLshort r
+glMultiTexCoord3sv	void	GLenum target;const GLshort * v
+glMultiTexCoord4d	void	GLenum target;GLdouble s;GLdouble t;GLdouble r;GLdouble q
+glMultiTexCoord4dv	void	GLenum target;const GLdouble * v
+glMultiTexCoord4f	void	GLenum target;GLfloat s;GLfloat t;GLfloat r;GLfloat q
+glMultiTexCoord4fv	void	GLenum target;const GLfloat * v
+glMultiTexCoord4i	void	GLenum target;GLint s;GLint t;GLint r;GLint q
+glMultiTexCoord4iv	void	GLenum target;const GLint * v
+glMultiTexCoord4s	void	GLenum target;GLshort s;GLshort t;GLshort r;GLshort q
+glMultiTexCoord4sv	void	GLenum target;const GLshort * v
+glNewList	void	GLuint list;GLenum mode
+glNormal3b	void	GLbyte nx;GLbyte ny;GLbyte nz
+glNormal3bv	void	const GLbyte * v
+glNormal3d	void	GLdouble nx;GLdouble ny;GLdouble nz
+glNormal3dv	void	const GLdouble * v
+glNormal3f	void	GLfloat nx;GLfloat ny;GLfloat nz
+glNormal3fv	void	const GLfloat * v
+glNormal3i	void	GLint nx;GLint ny;GLint nz
+glNormal3iv	void	const GLint * v
+glNormal3s	void	GLshort nx;GLshort ny;GLshort nz
+glNormal3sv	void	const GLshort * v
+glNormalPointer	void	GLenum type;GLsizei stride;const void * pointer
+glOrtho	void	GLdouble left;GLdouble right;GLdouble bottom;GLdouble top;GLdouble zNear;GLdouble zFar
+glPassThrough	void	GLfloat token
+glPixelMapfv	void	GLenum map;GLsizei mapsize;const GLfloat * values
+glPixelMapuiv	void	GLenum map;GLsizei mapsize;const GLuint * values
+glPixelMapusv	void	GLenum map;GLsizei mapsize;const GLushort * values
+glPixelTransferf	void	GLenum pname;GLfloat param
+glPixelTransferi	void	GLenum pname;GLint param
+glPixelZoom	void	GLfloat xfactor;GLfloat yfactor
+glPolygonStipple	void	const GLubyte * mask
+glPopAttrib	void	-
+glPopClientAttrib	void	-
+glPopMatrix	void	-
+glPopName	void	-
+glPrioritizeTextures	void	GLsizei n;const GLuint * textures;const GLfloat * priorities
+glPushAttrib	void	GLbitfield mask
+glPushClientAttrib	void	GLbitfield mask
+glPushMatrix	void	-
+glPushName	void	GLuint name
+glRasterPos2d	void	GLdouble x;GLdouble y
+glRasterPos2dv	void	const GLdouble * v
+glRasterPos2f	void	GLfloat x;GLfloat y
+glRasterPos2fv	void	const GLfloat * v
+glRasterPos2i	void	GLint x;GLint y
+glRasterPos2iv	void	const GLint * v
+glRasterPos2s	void	GLshort x;GLshort y
+glRasterPos2sv	void	const GLshort * v
+glRasterPos3d	void	GLdouble x;GLdouble y;GLdouble z
+glRasterPos3dv	void	const GLdouble * v
+glRasterPos3f	void	GLfloat x;GLfloat y;GLfloat z
+glRasterPos3fv	void	const GLfloat * v
+glRasterPos3i	void	GLint x;GLint y;GLint z
+glRasterPos3iv	void	const GLint * v
+glRasterPos3s	void	GLshort x;GLshort y;GLshort z
+glRasterPos3sv	void	const GLshort * v
+glRasterPos4d	void	GLdouble x;GLdouble y;GLdouble z;GLdouble w
+glRasterPos4dv	void	const GLdouble * v
+glRasterPos4f	void	GLfloat x;GLfloat y;GLfloat z;GLfloat w
+glRasterPos4fv	void	const GLfloat * v
+glRasterPos4i	void	GLint x;GLint y;GLint z;GLint w
+glRasterPos4iv	void	const GLint * v
+glRasterPos4s	void	GLshort x;GLshort y;GLshort z;GLshort w
+glRasterPos4sv	void	const GLshort * v
+glRectd	void	GLdouble x1;GLdouble y1;GLdouble x2;GLdouble y2
+glRectdv	void	const GLdouble * v1;const GLdouble * v2
+glRectf	void	GLfloat x1;GLfloat y1;GLfloat x2;GLfloat y2
+glRectfv	void	const GLfloat * v1;const GLfloat * v2
+glRecti	void	GLint x1;GLint y1;GLint x2;GLint y2
+glRectiv	void	const GLint * v1;const GLint * v2
+glRects	void	GLshort x1;GLshort y1;GLshort x2;GLshort y2
+glRectsv	void	const GLshort * v1;const GLshort * v2
+glRenderMode	GLint	GLenum mode
+glRotated	void	GLdouble angle;GLdouble x;GLdouble y;GLdouble z
+glRotatef	void	GLfloat angle;GLfloat x;GLfloat y;GLfloat z
+glScaled	void	GLdouble x;GLdouble y;GLdouble z
+glScalef	void	GLfloat x;GLfloat y;GLfloat z
+glSecondaryColor3b	void	GLbyte red;GLbyte green;GLbyte blue
+glSecondaryColor3bv	void	const GLbyte * v
+glSecondaryColor3d	void	GLdouble red;GLdouble green;GLdouble blue
+glSecondaryColor3dv	void	const GLdouble * v
+glSecondaryColor3f	void	GLfloat red;GLfloat green;GLfloat blue
+glSecondaryColor3fv	void	const GLfloat * v
+glSecondaryColor3i	void	GLint red;GLint green;GLint blue
+glSecondaryColor3iv	void	const GLint * v
+glSecondaryColor3s	void	GLshort red;GLshort green;GLshort blue
+glSecondaryColor3sv	void	const GLshort * v
+glSecondaryColor3ub	void	GLubyte red;GLubyte green;GLubyte blue
+glSecondaryColor3ubv	void	const GLubyte * v
+glSecondaryColor3ui	void	GLuint red;GLuint green;GLuint blue
+glSecondaryColor3uiv	void	const GLuint * v
+glSecondaryColor3us	void	GLushort red;GLushort green;GLushort blue
+glSecondaryColor3usv	void	const GLushort * v
+glSecondaryColorPointer	void	GLint size;GLenum type;GLsizei stride;const void * pointer
+glSelectBuffer	void	GLsizei size;GLuint * buffer
+glShadeModel	void	GLenum mode
+glTexCoord1d	void	GLdouble s
+glTexCoord1dv	void	const GLdouble * v
+glTexCoord1f	void	GLfloat s
+glTexCoord1fv	void	const GLfloat * v
+glTexCoord1i	void	GLint s
+glTexCoord1iv	void	const GLint * v
+glTexCoord1s	void	GLshort s
+glTexCoord1sv	void	const GLshort * v
+glTexCoord2d	void	GLdouble s;GLdouble t
+glTexCoord2dv	void	const GLdouble * v
+glTexCoord2f	void	GLfloat s;GLfloat t
+glTexCoord2fv	void	const GLfloat * v
+glTexCoord2i	void	GLint s;GLint t
+glTexCoord2iv	void	const GLint * v
+glTexCoord2s	void	GLshort s;GLshort t
+glTexCoord2sv	void	const GLshort * v
+glTexCoord3d	void	GLdouble s;GLdouble t;GLdouble r
+glTexCoord3dv	void	const GLdouble * v
+glTexCoord3f	void	GLfloat s;GLfloat t;GLfloat r
+glTexCoord3fv	void	const GLfloat * v
+glTexCoord3i	void	GLint s;GLint t;GLint r
+glTexCoord3iv	void	const GLint * v
+glTexCoord3s	void	GLshort s;GLshort t;GLshort r
+glTexCoord3sv	void	const GLshort * v
+glTexCoord4d	void	GLdouble s;GLdouble t;GLdouble r;GLdouble q
+glTexCoord4dv	void	const GLdouble * v
+glTexCoord4f	void	GLfloat s;GLfloat t;GLfloat r;GLfloat q
+glTexCoord4fv	void	const GLfloat * v
+glTexCoord4i	void	GLint s;GLint t;GLint r;GLint q
+glTexCoord4iv	void	const GLint * v
+glTexCoord4s	void	GLshort s;GLshort t;GLshort r;GLshort q
+glTexCoord4sv	void	const GLshort * v
+glTexCoordPointer	void	GLint size;GLenum type;GLsizei stride;const void * pointer
+glTexEnvf	void	GLenum target;GLenum pname;GLfloat param
+glTexEnvfv	void	GLenum target;GLenum pname;const GLfloat * params
+glTexEnvi	void	GLenum target;GLenum pname;GLint param
+glTexEnviv	void	GLenum target;GLenum pname;const GLint * params
+glTexGend	void	GLenum coord;GLenum pname;GLdouble param
+glTexGendv	void	GLenum coord;GLenum pname;const GLdouble * params
+glTexGenf	void	GLenum coord;GLenum pname;GLfloat param
+glTexGenfv	void	GLenum coord;GLenum pname;const GLfloat * params
+glTexGeni	void	GLenum coord;GLenum pname;GLint param
+glTexGeniv	void	GLenum coord;GLenum pname;const GLint * params
+glTranslated	void	GLdouble x;GLdouble y;GLdouble z
+glTranslatef	void	GLfloat x;GLfloat y;GLfloat z
+glVertex2d	void	GLdouble x;GLdouble y
+glVertex2dv	void	const GLdouble * v
+glVertex2f	void	GLfloat x;GLfloat y
+glVertex2fv	void	const GLfloat * v
+glVertex2i	void	GLint x;GLint y
+glVertex2iv	void	const GLint * v
+glVertex2s	void	GLshort x;GLshort y
+glVertex2sv	void	const GLshort * v
+glVertex3d	void	GLdouble x;GLdouble y;GLdouble z
+glVertex3dv	void	const GLdouble * v
+glVertex3f	void	GLfloat x;GLfloat y;GLfloat z
+glVertex3fv	void	const GLfloat * v
+glVertex3i	void	GLint x;GLint y;GLint z
+glVertex3iv	void	const GLint * v
+glVertex3s	void	GLshort x;GLshort y;GLshort z
+glVertex3sv	void	const GLshort * v
+glVertex4d	void	GLdouble x;GLdouble y;GLdouble z;GLdouble w
+glVertex4dv	void	const GLdouble * v
+glVertex4f	void	GLfloat x;GLfloat y;GLfloat z;GLfloat w
+glVertex4fv	void	const GLfloat * v
+glVertex4i	void	GLint x;GLint y;GLint z;GLint w
+glVertex4iv	void	const GLint * v
+glVertex4s	void	GLshort x;GLshort y;GLshort z;GLshort w
+glVertex4sv	void	const GLshort * v
+glVertexPointer	void	GLint size;GLenum type;GLsizei stride;const void * pointer
+glWindowPos2d	void	GLdouble x;GLdouble y
+glWindowPos2dv	void	const GLdouble * v
+glWindowPos2f	void	GLfloat x;GLfloat y
+glWindowPos2fv	void	const GLfloat * v
+glWindowPos2i	void	GLint x;GLint y
+glWindowPos2iv	void	const GLint * v
+glWindowPos2s	void	GLshort x;GLshort y
+glWindowPos2sv	void	const GLshort * v
+glWindowPos3d	void	GLdouble x;GLdouble y;GLdouble z
+glWindowPos3dv	void	const GLdouble * v
+glWindowPos3f	void	GLfloat x;GLfloat y;GLfloat z
+glWindowPos3fv	void	const GLfloat * v
+glWindowPos3i	void	GLint x;GLint y;GLint z
+glWindowPos3iv	void	const GLint * v
+glWindowPos3s	void	GLshort x;GLshort y;GLshort z
+glWindowPos3sv	void	const GLshort * v

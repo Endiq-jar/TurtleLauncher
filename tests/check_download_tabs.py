@@ -53,6 +53,21 @@ assert tab_ids == EXPECTED_ICONS, (
     f"  layout:   {tab_ids}\n  expected: {EXPECTED_ICONS}"
 )
 
+# Keep the horizontal category bar compact enough that all five destinations are
+# visible without clipping on typical landscape launcher widths.
+strings_root = ET.parse(main / "res/values/strings.xml").getroot()
+strings = {node.get("name"): (node.text or "").strip() for node in strings_root.findall("string")}
+label_keys = [
+    "download_classify_mod", "download_classify_modpack",
+    "download_classify_resource_pack", "download_classify_world",
+    "download_classify_shader_pack",
+]
+for key in label_keys:
+    label = strings[key]
+    assert label and not label.lower().startswith("download ") and len(label) <= 15, (
+        f"{key} is too verbose for the horizontal category bar: {label!r}"
+    )
+
 # --- DownloadPages.entries order --------------------------------------------
 pages_source = pages_kt.read_text()
 enum_body = pages_source.split("enum class Page(", 1)[1].split(")", 1)[1]

@@ -59,6 +59,80 @@
             android:paddingVertical="@dimen/_12sdp">
     
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/account_switcher_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_m"
+                android:background="@drawable/background_card"
+                android:orientation="vertical"
+                android:padding="@dimen/space_m">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/account_switcher_title"
+                    android:textColor="@color/accent_primary"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/account_switcher_current_account"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="@string/account_switcher_empty"
+                    android:textColor="@color/turtle_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/account_switcher_description"
+                    android:textColor="@color/turtle_text_secondary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:gravity="end|center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/account_switcher_manage_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:background="@drawable/background_icon_chip"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/account_manage"
+                        android:textColor="@color/turtle_text_secondary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/account_switcher_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:background="@drawable/background_icon_chip"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/account_switcher_select"
+                        android:textColor="@color/accent_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+            <androidx.appcompat.widget.LinearLayoutCompat
                 android:id="@+id/download_category"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -287,7 +361,6 @@
                         android:text="@string/generic_default" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
-                <!-- Dual channel network acceleration (feature/network/DualChannelNetwork). -->
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/dualChannelNetwork_layout"
                     android:layout_width="match_parent"
@@ -300,8 +373,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
                         android:layout_toStartOf="@+id/dualChannelNetwork"
+                        android:layout_marginEnd="@dimen/_8sdp"
                         android:text="@string/setting_dual_channel_title"
                         android:textColor="@color/turtle_primary_text" />
 
@@ -309,79 +382,31 @@
                         android:id="@+id/dualChannelNetwork_summary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_below="@+id/dualChannelNetwork_title"
+                        android:layout_below="@id/dualChannelNetwork_title"
                         android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
                         android:layout_toStartOf="@+id/dualChannelNetwork"
+                        android:layout_marginEnd="@dimen/_8sdp"
                         android:text="@string/setting_dual_channel_desc" />
 
                     <TextView
                         android:id="@+id/dualChannelNetwork_value"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_below="@+id/dualChannelNetwork_summary"
+                        android:layout_below="@id/dualChannelNetwork_summary"
                         android:layout_alignParentStart="true"
-                        android:layout_marginEnd="@dimen/_8sdp"
                         android:layout_toStartOf="@+id/dualChannelNetwork"
-                        android:text="@string/generic_default" />
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:textColor="@color/accent_primary"
+                        tools:text="Wi-Fi + Mobile data" />
 
                     <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch
                         android:id="@+id/dualChannelNetwork"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:checked="true" />
+                        android:layout_centerVertical="true" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/maxDownloadThreads_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground">
-    
-                    <TextView
-                        android:id="@+id/maxDownloadThreads_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
-                        android:text="@string/setting_max_download_threads_title"
-                        android:textColor="@color/turtle_primary_text" />
-    
-                    <TextView
-                        android:id="@+id/maxDownloadThreads_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/maxDownloadThreads_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:text="@string/setting_max_download_threads_desc" />
-    
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/maxDownloadThreads"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignTop="@+id/maxDownloadThreads_value"
-                        android:layout_alignBottom="@+id/maxDownloadThreads_value"
-                        android:layout_alignParentStart="true"
-                        android:layout_toStartOf="@id/maxDownloadThreads_value"
-                        android:max="128"
-                        android:min="1" />
-    
-                    <TextView
-                        android:id="@+id/maxDownloadThreads_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/maxDownloadThreads_summary"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
-                        android:layout_marginEnd="@dimen/_12sdp"
-                        tools:text="0" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
             </androidx.appcompat.widget.LinearLayoutCompat>
     
@@ -463,8 +488,43 @@
                         android:layout_alignParentStart="true"
                         android:layout_alignParentEnd="true"
                         android:text="@string/generic_default" />
+
+                    <TextView
+                        android:id="@+id/launcherTheme_summary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/launcherTheme_value"
+                        android:layout_alignParentStart="true"
+                        android:layout_alignParentEnd="true"
+                        android:layout_marginTop="@dimen/_2sdp"
+                        android:text="@string/setting_launcher_theme_summary"
+                        android:textSize="@dimen/_10sdp" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-    
+
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/font_family_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
+                    <TextView
+                        android:id="@+id/font_family_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_alignParentEnd="true"
+                        android:text="@string/setting_font_family_title"
+                        android:textColor="@color/turtle_primary_text" />
+                    <TextView
+                        android:id="@+id/font_family_value"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@id/font_family_title"
+                        android:layout_alignParentStart="true"
+                        android:layout_alignParentEnd="true"
+                        android:text="@string/setting_font_family_summary" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
                 <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
                     android:id="@+id/custom_background_layout"
                     android:layout_width="match_parent"
@@ -527,175 +587,9 @@
                         android:checked="true" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/animationEnter_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
 
-                    <TextView
-                        android:id="@+id/animationEnter_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:text="@string/setting_animation_enter_title"
-                        android:textColor="@color/turtle_primary_text" />
 
-                    <TextView
-                        android:id="@+id/animationEnter_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/animationEnter_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:text="@string/setting_animation_enter_desc" />
-
-                    <TextView
-                        android:id="@+id/animationEnter_value"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/animationEnter_summary"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:text="@string/generic_default"
-                        android:textColor="@color/accent_primary" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/animationExit_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:padding="@dimen/_12sdp">
-
-                    <TextView
-                        android:id="@+id/animationExit_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:text="@string/setting_animation_exit_title"
-                        android:textColor="@color/turtle_primary_text" />
-
-                    <TextView
-                        android:id="@+id/animationExit_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/animationExit_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:text="@string/setting_animation_exit_desc" />
-
-                    <TextView
-                        android:id="@+id/animationExit_value"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/animationExit_summary"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:text="@string/generic_default"
-                        android:textColor="@color/accent_primary" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/animationSpeed_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground">
     
-                    <TextView
-                        android:id="@+id/animationSpeed_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
-                        android:text="@string/setting_animation_speed_title"
-                        android:textColor="@color/turtle_primary_text" />
-    
-                    <TextView
-                        android:id="@+id/animationSpeed_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/animationSpeed_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:text="@string/setting_animation_speed_desc" />
-    
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/animationSpeed"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignTop="@+id/animationSpeed_value"
-                        android:layout_alignBottom="@+id/animationSpeed_value"
-                        android:layout_alignParentStart="true"
-                        android:layout_toStartOf="@id/animationSpeed_value"
-                        android:max="1500"
-                        android:min="300" />
-    
-                    <TextView
-                        android:id="@+id/animationSpeed_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/animationSpeed_summary"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
-                        android:layout_marginEnd="@dimen/_12sdp"
-                        tools:text="0" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
-    
-                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
-                    android:id="@+id/pageOpacity_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackground">
-    
-                    <TextView
-                        android:id="@+id/pageOpacity_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
-                        android:text="@string/setting_page_opacity_title"
-                        android:textColor="@color/turtle_primary_text" />
-    
-                    <TextView
-                        android:id="@+id/pageOpacity_summary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/pageOpacity_title"
-                        android:layout_alignParentStart="true"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginHorizontal="@dimen/_12sdp"
-                        android:text="@string/setting_page_opacity_desc" />
-    
-                    <com.endiq.turtlelauncher.ui.miuix.MiuixSlider
-                        android:id="@+id/pageOpacity"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignTop="@+id/pageOpacity_value"
-                        android:layout_alignBottom="@+id/pageOpacity_value"
-                        android:layout_alignParentStart="true"
-                        android:layout_toStartOf="@id/pageOpacity_value"
-                        android:max="100"
-                        android:min="50" />
-    
-                    <TextView
-                        android:id="@+id/pageOpacity_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/pageOpacity_summary"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginVertical="@dimen/_8sdp"
-                        android:layout_marginEnd="@dimen/_12sdp"
-                        tools:text="0" />
-                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
     
             </androidx.appcompat.widget.LinearLayoutCompat>
     
@@ -980,6 +874,47 @@
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:checked="true" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/_12sdp"
+                    android:paddingTop="@dimen/_12sdp"
+                    android:text="@string/setting_automatic_content_updates_title"
+                    android:textColor="@color/accent_primary" />
+
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/auto_mod_update_check_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
+                    <TextView android:id="@+id/auto_mod_update_check_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentStart="true" android:layout_marginEnd="@dimen/_8sdp" android:layout_toStartOf="@+id/auto_mod_update_check" android:text="@string/setting_auto_mod_updates_title" android:textColor="@color/turtle_primary_text" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_below="@id/auto_mod_update_check_title" android:layout_alignParentStart="true" android:layout_marginEnd="@dimen/_8sdp" android:layout_toStartOf="@id/auto_mod_update_check" android:text="@string/setting_auto_mod_updates_desc" />
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch android:id="@+id/auto_mod_update_check" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentEnd="true" android:layout_centerVertical="true" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/auto_resource_pack_update_check_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
+                    <TextView android:id="@+id/auto_resource_pack_update_check_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentStart="true" android:layout_marginEnd="@dimen/_8sdp" android:layout_toStartOf="@+id/auto_resource_pack_update_check" android:text="@string/setting_auto_resource_updates_title" android:textColor="@color/turtle_primary_text" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_below="@id/auto_resource_pack_update_check_title" android:layout_alignParentStart="true" android:layout_marginEnd="@dimen/_8sdp" android:layout_toStartOf="@id/auto_resource_pack_update_check" android:text="@string/setting_auto_resource_updates_desc" />
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch android:id="@+id/auto_resource_pack_update_check" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentEnd="true" android:layout_centerVertical="true" />
+                </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/auto_shader_pack_update_check_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:padding="@dimen/_12sdp">
+                    <TextView android:id="@+id/auto_shader_pack_update_check_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentStart="true" android:layout_marginEnd="@dimen/_8sdp" android:layout_toStartOf="@+id/auto_shader_pack_update_check" android:text="@string/setting_auto_shader_updates_title" android:textColor="@color/turtle_primary_text" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_below="@id/auto_shader_pack_update_check_title" android:layout_alignParentStart="true" android:layout_marginEnd="@dimen/_8sdp" android:layout_toStartOf="@id/auto_shader_pack_update_check" android:text="@string/setting_auto_shader_updates_desc" />
+                    <com.endiq.turtlelauncher.ui.miuix.MiuixSwitch android:id="@+id/auto_shader_pack_update_check" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentEnd="true" android:layout_centerVertical="true" />
                 </com.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
 
             </androidx.appcompat.widget.LinearLayoutCompat>

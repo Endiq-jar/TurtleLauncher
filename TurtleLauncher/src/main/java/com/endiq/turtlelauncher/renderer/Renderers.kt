@@ -10,6 +10,7 @@ import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.PanfrostRenderer
 import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
+import com.endiq.turtlelauncher.renderer.renderers.SentrixRenderer
 import com.endiq.turtlelauncher.renderer.renderers.VirGLRenderer
 import com.endiq.turtlelauncher.utils.path.PathManager
 import net.endiq.launcher.Tools
@@ -45,6 +46,7 @@ object Renderers {
             VirGLRenderer,
             FreedrenoRenderer,
             PanfrostRenderer,
+            SentrixRenderer,
             NWRenderer(),
             SFPEWRenderer()
         )
@@ -89,7 +91,7 @@ object Renderers {
             if (libName.startsWith("/")) File(libName).exists()
             else File(PathManager.DIR_NATIVE_LIB, libName).exists()
         if (!exists(renderer.getRendererLibrary())) return false
-        if (renderer.getRendererId() == SFPEWRenderer.ID &&
+        if ((renderer.getRendererId() == SFPEWRenderer.ID || renderer.getRendererId() == MobileGluesRenderer.ID) &&
             (!exists("libSimpleFPEWrapper.so") || !exists("libmobileglues.so"))) return false
         renderer.getRendererEGL()?.let { eglName ->
             if (eglName != "libEGL.so" && !exists(eglName)) return false

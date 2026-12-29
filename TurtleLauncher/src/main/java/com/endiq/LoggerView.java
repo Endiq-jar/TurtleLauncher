@@ -1,7 +1,6 @@
 package com.endiq;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,8 +10,8 @@ import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.endiq.anim.animations.Animations;
+import com.endiq.turtlelauncher.context.BrandFont;
 import com.endiq.turtlelauncher.databinding.ViewLoggerBinding;
-import com.endiq.turtlelauncher.setting.AllSettings;
 import com.endiq.turtlelauncher.utils.anim.ViewAnimUtils;
 
 import net.endiq.launcher.Logger;
@@ -22,6 +21,8 @@ import net.endiq.launcher.Logger;
  * It has support for the Logger class
  */
 public class LoggerView extends ConstraintLayout {
+    private static final long LOG_PANEL_ANIMATION_MS = 210L;
+
     private Logger.eventLogListener mLogListener;
     private ViewLoggerBinding binding;
     private boolean isShowing = false;
@@ -57,7 +58,7 @@ public class LoggerView extends ConstraintLayout {
 
         ViewAnimUtils.setViewAnim(this,
                 visibility ? Animations.BounceInUp : Animations.SlideOutDown,
-                (long) (AllSettings.getAnimationSpeed().getValue() * 0.7),
+                LOG_PANEL_ANIMATION_MS,
                 () -> setVisibility(VISIBLE),
                 () -> setVisibility(visibility ? VISIBLE : GONE));
     }
@@ -76,7 +77,7 @@ public class LoggerView extends ConstraintLayout {
     private void init() {
         binding = ViewLoggerBinding.inflate(LayoutInflater.from(getContext()), this, true);
 
-        binding.logView.setTypeface(Typeface.MONOSPACE);
+        binding.logView.setTypeface(BrandFont.typeface(getContext()));
         //TODO clamp the max text so it doesn't go oob
         binding.logView.setMaxLines(Integer.MAX_VALUE);
         binding.logView.setEllipsize(null);

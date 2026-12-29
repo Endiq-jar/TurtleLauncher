@@ -32,6 +32,20 @@ import okhttp3.ResponseBody;
 @SuppressWarnings("IOStreamConstructor")
 public class DownloadUtils {
 
+    /** HTTP response failure retaining the endpoint and status for fail-fast dependency retries. */
+    public static final class HttpStatusException extends IOException {
+        private final int statusCode;
+
+        public HttpStatusException(int statusCode, String message, String url) {
+            super("Server returned HTTP " + statusCode + ": " + message + " for " + url);
+            this.statusCode = statusCode;
+        }
+
+        public int getStatusCode() {
+            return statusCode;
+        }
+    }
+
     private static final OkHttpClient DOWNLOAD_CLIENT = new OkHttpClient.Builder()
             .retryOnConnectionFailure(true)
             .connectTimeout(UrlManager.TIME_OUT.getFirst(), (TimeUnit) UrlManager.TIME_OUT.getSecond())
@@ -46,7 +60,7 @@ public class DownloadUtils {
         Request request = UrlManager.createRequestBuilder(url.toString()).build();
         try (Response response = DOWNLOAD_CLIENT.newCall(request).execute()) {
             if (!response.isSuccessful()) {
-                throw new IOException("Server returned HTTP " + response.code() + ": " + response.message());
+                throw new HttpStatusException(response.code(), response.message(), url.toString());
             }
             ResponseBody body = response.body();
             if (body == null) throw new IOException("Empty response body for " + url);
@@ -91,7 +105,7 @@ public class DownloadUtils {
 
         try (Response response = DOWNLOAD_CLIENT.newCall(request).execute()) {
             if (!response.isSuccessful()) {
-                throw new IOException("Server returned HTTP " + response.code() + ": " + response.message());
+                throw new HttpStatusException(response.code(), response.message(), urlInput);
             }
             ResponseBody body = response.body();
             if (body == null) throw new IOException("Empty response body for " + urlInput);
@@ -181,6 +195,9 @@ public class DownloadUtils {
                 downloadFile(downloadFunction);
                 lastError = null;
             } catch (IOException e) {
+                if (e instanceof HttpStatusException && ((HttpStatusException) e).getStatusCode() == 404) {
+                    throw e; // A definitive missing artifact is not made available by retrying it five times.
+                }
                 lastError = e;
                 Logging.i("DownloadUtils", "Download attempt " + attempts + "/5 failed for " + outputFile.getName(), e);
                 if (attempts < 5) {

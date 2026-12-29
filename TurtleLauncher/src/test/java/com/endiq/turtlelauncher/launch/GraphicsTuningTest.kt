@@ -171,6 +171,24 @@ class GraphicsTuningTest {
     }
 
     @Test
+    fun `unbenchmarked PowerVR phones do not get a high resolution just from abundant RAM`() {
+        // Oppo F19 Pro class hardware has ample RAM but a lower-tier PowerVR GPU.
+        // With a 2400x1080 display, the automatic fallback should use the low tier
+        // (70%) then account for the >1080p pixel penalty (5%).
+        val oppoF19Pro = profile(
+            gpu = "PowerVR Rogue GM9446",
+            ramMb = 8192,
+            pixels = 2_592_000,
+            version = "26.2",
+            score = null,
+        )
+        assertEquals(65, GraphicsTuning.resolutionPercent(oppoF19Pro))
+
+        // A measured score takes precedence over the fallback GPU-family estimate.
+        assertEquals(95, GraphicsTuning.resolutionPercent(oppoF19Pro.copy(benchmarkScore = 900)))
+    }
+
+    @Test
     fun `large or fast displays cost resolution`() {
         val base = GraphicsTuning.resolutionPercent(profile(score = 150, pixels = 1_000_000, refresh = 60))
         val big = GraphicsTuning.resolutionPercent(profile(score = 150, pixels = 4_000_000, refresh = 60))

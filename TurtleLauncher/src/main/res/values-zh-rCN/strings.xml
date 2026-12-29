@@ -11,11 +11,11 @@
     <string name="custom_control_title">管理按键布局</string>
     <string name="discord_link_account_desc">使用 Discord 登录，让启动器知道你在服务器中的身份。</string>
     <string name="discord_settings_title">Discord</string>
-    <string name="download_classify_mod">下载模组</string>
-    <string name="download_classify_modpack">下载整合包</string>
-    <string name="download_classify_resource_pack">下载资源包</string>
-    <string name="download_classify_shader_pack">下载光影包</string>
-    <string name="download_classify_world">下载世界</string>
+    <string name="download_classify_mod">模组</string>
+    <string name="download_classify_modpack">整合包</string>
+    <string name="download_classify_resource_pack">资源包</string>
+    <string name="download_classify_shader_pack">光影包</string>
+    <string name="download_classify_world">世界</string>
     <string name="download_ui_category">分类筛选</string>
     <string name="download_ui_install_local">从本地安装</string>
     <string name="download_ui_mc_version">游戏版本</string>
@@ -91,6 +91,9 @@
     <string name="main_nav_files">文件</string>
     <string name="main_nav_logo">启动器图标</string>
     <string name="main_nav_settings">设置</string>
+    <string name="sidebar_share_logs">分享日志</string>
+    <string name="sidebar_import_pack">导入整合包</string>
+    <string name="sidebar_run_jar">运行JAR</string>
     <string name="main_nav_tasks">任务</string>
     <string name="main_section_community">社区</string>
     <string name="main_section_selected_version">已选版本</string>

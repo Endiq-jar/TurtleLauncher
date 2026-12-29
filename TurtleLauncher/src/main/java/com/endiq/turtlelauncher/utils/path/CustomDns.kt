@@ -63,14 +63,12 @@ object CustomDns : Dns {
     }
 
     /**
-     * Resolves [hostname] with the configured server, or - when dual channel network acceleration
-     * is on - with that server and a second provider at the same time, taking whichever answers
-     * first. Two resolvers instead of one removes the "one resolver is slow right now" case from
-     * the critical path of every download, which matters far more on mobile than on a desktop.
+     * Resolves with the configured server and a fallback provider concurrently, returning the
+     * first successful answer. This is automatic and removes a slow resolver from the download
+     * critical path.
      */
     private fun resolve(hostname: String, serverKey: String, serverIp: String): List<InetAddress> {
-        val racing = runCatching { AllSettings.dualChannelNetwork.getValue() }.getOrDefault(false)
-        if (!racing) return queryA(hostname, serverIp)
+        if (!AllSettings.dualChannelNetwork.getValue()) return queryA(hostname, serverIp)
 
         val backup = SERVERS.entries.firstOrNull { it.key != serverKey }?.value ?: return queryA(hostname, serverIp)
         val winner = java.util.concurrent.atomic.AtomicReference<List<InetAddress>?>(null)

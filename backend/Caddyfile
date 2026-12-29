@@ -1,0 +1,14 @@
+{$REDEEM_DOMAIN} {
+	encode zstd gzip
+
+	@admin path /admin/*
+	handle @admin {
+		@blocked not remote_ip {$ADMIN_ALLOW_CIDR}
+		respond @blocked 403
+		reverse_proxy redeem-api:8787
+	}
+
+	handle {
+		reverse_proxy redeem-api:8787
+	}
+}

@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment.settings
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.os.Bundle
@@ -17,6 +19,8 @@ import com.endiq.turtlelauncher.feature.pluginupdate.PluginKind
 import com.endiq.turtlelauncher.feature.pluginupdate.PluginUpdateManager
 import com.endiq.turtlelauncher.renderer.RendererCatalog
 import com.endiq.turtlelauncher.renderer.Renderers
+import com.endiq.turtlelauncher.plugins.PluginLoader
+import com.endiq.turtlelauncher.plugins.renderer.RendererPluginManager
 import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim
@@ -59,6 +63,27 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
         binding.rendererManagerReturn.setOnClickListener { ZHTools.onBackPressed(requireActivity()) }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!::binding.isInitialized) return
+
+        // The Android package installer returns control to this screen after the user
+        // accepts/rejects an APK. Refresh discovery here; download completion itself is
+        // reported before the package installation prompt has finished.
+        PluginLoader.rescanIfPluginsChanged(requireContext())
+        val installedNames = Renderers.getCompatibleRenderers(requireContext()).second
+            .map { it.getRendererName().lowercase() }
+        downloadableCards = downloadableCards.filterNot { card ->
+            val assetToken = card.downloadAsset?.assetName
+                ?.substringBeforeLast('.')
+                ?.substringBefore('-')
+                ?.lowercase()
+                ?: return@filterNot false
+            installedNames.any { assetToken in it }
+        }
+        render()
+    }
+
     private fun fetchAlwaysOfferedRenderers() {
         val context = requireContext()
         PluginUpdateManager.checkForUpdates(context, force = true) { updates, _ ->
@@ -73,10 +98,9 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
             val mobileGlues = updates.firstOrNull {
                 it.kind == PluginKind.RENDERER && it.assetName.contains("mobileglues", ignoreCase = true)
             }
-
             downloadableCards = listOfNotNull(
-                ltw?.takeIf { "ltw" !in alreadyLoadedNames.joinToString() }?.let { toDownloadCard(it, "LTW") },
-                mobileGlues?.takeIf { "mobileglues" !in alreadyLoadedNames.joinToString().replace(" ", "") }
+                ltw?.takeIf { alreadyLoadedNames.none { name -> "ltw" in name } }?.let { toDownloadCard(it, "LTW") },
+                mobileGlues?.takeIf { alreadyLoadedNames.none { name -> "mobileglues" in name } }
                     ?.let { toDownloadCard(it, "MobileGlues") }
             )
             if (downloadableCards.isNotEmpty()) render()
@@ -87,19 +111,27 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
         uniqueIdentifier = "download:${asset.assetName}",
         name = displayName,
         badge = RendererCatalog.Badge.EXPERIMENTAL,
-        compatNote = getString(R.string.renderer_tap_to_download),
+        compatNote = if (asset.assetName.contains("sentrix", ignoreCase = true)) {
+            getString(R.string.renderer_sentrix_compatibility)
+        } else {
+            getString(R.string.renderer_tap_to_download)
+        },
         isSelected = false,
         downloadAsset = asset
     )
 
     private fun installRendererAsset(asset: PluginAssetInfo) {
         val context = requireContext()
-        Toast.makeText(context, getString(R.string.renderer_get_more_installing, asset.assetName), Toast.LENGTH_SHORT).show()
+        TurtleToast.make(context, getString(R.string.renderer_get_more_installing, asset.assetName), Toast.LENGTH_SHORT).show()
         PluginUpdateManager.downloadAndInstall(context, asset) { success, message ->
             if (!isAdded) return@downloadAndInstall
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, message, Toast.LENGTH_LONG).show()
             if (success) {
-                downloadableCards = downloadableCards.filterNot { it.downloadAsset == asset }
+                // APK completion precedes the user's package-installer decision. Keep its
+                // card until onResume confirms the companion app was actually installed.
+                if (!asset.isApk) {
+                    downloadableCards = downloadableCards.filterNot { it.downloadAsset == asset }
+                }
                 render()
             }
         }
@@ -152,12 +184,19 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
         else !File(com.endiq.turtlelauncher.utils.path.PathManager.DIR_NATIVE_LIB, library).exists()
         if (libMissing) return getString(R.string.renderer_compat_missing_library)
 
+        if (plugin?.uniqueIdentifier == RendererPluginManager.SENTRIX_PACKAGE_NAME) {
+            return getString(R.string.renderer_sentrix_compatibility)
+        }
+
         if (renderer.getRendererId() == com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer.getRendererId() && !hasVulkan) {
             return getString(R.string.renderer_compat_requires_vulkan)
         }
 
-        val maxVersion = catalogEntry?.maxMinecraftVersion ?: plugin?.maxMinecraftVersion
-        val minVersion = catalogEntry?.minMinecraftVersion ?: plugin?.minMinecraftVersion
+        // Plugin renderer IDs can intentionally match built-in IDs (Sentrix and the
+        // Krypton wrapper both use opengles3). Never apply the built-in's catalog bounds
+        // to a companion app; its own declared/documented bounds take precedence.
+        val maxVersion = if (plugin != null) plugin.maxMinecraftVersion else catalogEntry?.maxMinecraftVersion
+        val minVersion = if (plugin != null) plugin.minMinecraftVersion else catalogEntry?.minMinecraftVersion
         maxVersion?.let { return getString(R.string.renderer_compat_max_version, it) }
         minVersion?.let { return getString(R.string.renderer_compat_min_version, it) }
         return null

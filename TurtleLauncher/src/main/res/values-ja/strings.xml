@@ -10,11 +10,11 @@
     <string name="custom_control_title">コントロール配置の管理</string>
     <string name="discord_link_account_desc">Discord でサインインすると、ランチャーがサーバー上でのあなたを認識できます。</string>
     <string name="discord_settings_title">Discord</string>
-    <string name="download_classify_mod">MOD をダウンロード</string>
-    <string name="download_classify_modpack">Modpack をダウンロード</string>
-    <string name="download_classify_resource_pack">リソースパックをダウンロード</string>
-    <string name="download_classify_shader_pack">シェーダーパックをダウンロード</string>
-    <string name="download_classify_world">ワールドをダウンロード</string>
+    <string name="download_classify_mod">MOD</string>
+    <string name="download_classify_modpack">Modpack</string>
+    <string name="download_classify_resource_pack">リソース</string>
+    <string name="download_classify_shader_pack">シェーダー</string>
+    <string name="download_classify_world">ワールド</string>
     <string name="download_ui_category">カテゴリで絞り込む</string>
     <string name="download_ui_install_local">ローカルからインストール</string>
     <string name="download_ui_mc_version">MC バージョン</string>
@@ -90,6 +90,9 @@
     <string name="main_nav_files">ファイル</string>
     <string name="main_nav_logo">ランチャーのロゴ</string>
     <string name="main_nav_settings">設定</string>
+    <string name="sidebar_share_logs">ログ共有</string>
+    <string name="sidebar_import_pack">パック追加</string>
+    <string name="sidebar_run_jar">JAR実行</string>
     <string name="main_nav_tasks">タスク</string>
     <string name="main_section_community">コミュニティ</string>
     <string name="main_section_selected_version">選択中のバージョン</string>

@@ -8,6 +8,7 @@ import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.PanfrostRenderer
 import com.endiq.turtlelauncher.renderer.renderers.SFPEWRenderer
+import com.endiq.turtlelauncher.renderer.renderers.SentrixRenderer
 import com.endiq.turtlelauncher.renderer.renderers.VirGLRenderer
 
 /**
@@ -73,6 +74,11 @@ object RendererCatalog {
         ),
         SFPEWRenderer.ID to Entry(
             badge = Badge.EXPERIMENTAL,
+            usesAndroidOpenGlTranslationLayer = true
+        ),
+        SentrixRenderer.ID to Entry(
+            minMinecraftVersion = "1.17",
+            badge = Badge.STABLE,
             usesAndroidOpenGlTranslationLayer = true
         )
     )

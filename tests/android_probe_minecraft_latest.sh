@@ -18,7 +18,9 @@ fail_probe() {
     adb shell tail -n 250 "$GAME_LOG" > "$OUTPUT_DIR/minecraft-latest-log-tail.txt" 2>&1 || true
     tail -n 35 "$OUTPUT_DIR/minecraft-latest-log-tail.txt" >&2 || true
   fi
-  printf '::error title=Minecraft latest-version probe failed::%s; see minecraft-latest-result.txt and minecraft-latest-log-tail.txt for diagnostics\n' "$message" >&2
+  local result_details
+  result_details="$(tail -n 8 "$RESULT" 2>/dev/null | tr '\r\n' '  ' | cut -c1-1600)"
+  printf '::error title=Minecraft latest-version probe failed::%s; recent probe output: %s\n' "$message" "$result_details" >&2
   exit 1
 }
 
@@ -27,10 +29,10 @@ START="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.probe.Minecr
 printf '%s\n' "$START" | tee -a "$RESULT"
 grep -q 'Status: ok' <<< "$START" || fail_probe "could not start debug latest-version probe activity"
 
-# Wait up to 55 minutes for manifest lookup and the full game-file install. This is the
+# Wait up to 90 minutes for manifest lookup and the full game-file install. This is the
 # only complete download; MainActivity launches the already-installed version afterward.
 launch_requested=false
-for ((second = 0; second < 3300; second += 5)); do
+for ((second = 0; second < 5400; second += 5)); do
   PROBE_LOG="$(adb logcat -d -s MinecraftLatestProbe:I MinecraftLatestProbe:E 2>/dev/null || true)"
   if grep -q 'PROBE_LATEST_FAILED' <<< "$PROBE_LOG"; then
     printf '%s\n' "$PROBE_LOG" | tail -n 120 >> "$RESULT"
@@ -42,12 +44,17 @@ for ((second = 0; second < 3300; second += 5)); do
     printf '%s\n' "$PROBE_LOG" | grep 'PROBE_LATEST_' | tail -n 6 >> "$RESULT"
     break
   fi
-  if (( second % 30 == 0 )); then
-    printf 'Still waiting for latest-release download/setup (%ss).\n' "$second" >> "$RESULT"
+  if (( second % 120 == 0 )); then
+    latest_id="$(grep -o 'PROBE_LATEST_VERSION=[^[:space:]]*' <<< "$PROBE_LOG" | tail -n 1 | cut -d= -f2)"
+    install_state=""
+    if [[ -n "$latest_id" ]]; then
+      install_state="$(adb shell "du -sk '$GAME_HOME/versions/$latest_id' '$GAME_HOME/assets' 2>/dev/null" | tr '\r\n' '  ' || true)"
+    fi
+    printf 'Still waiting for latest-release download/setup (%ss); %s\n' "$second" "$install_state" | tee -a "$RESULT"
   fi
   sleep 5
 done
-$launch_requested || fail_probe "latest release did not reach the launch request within 55 minutes"
+$launch_requested || fail_probe "latest release did not reach the launch request within 90 minutes"
 
 # The game log marker is emitted only after Minecraft gets past SDL initialization, creates its
 # renderer, and begins loading vanilla resources. Poll longer for slower hosted runners.

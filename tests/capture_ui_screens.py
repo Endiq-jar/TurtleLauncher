@@ -281,10 +281,38 @@ def capture_sidebar_pages() -> None:
         capture(name)
 
 
+def search_settings_card(title: str) -> None:
+    """Filter the settings hub before opening a card near the bottom of its scroll area.
+
+    The emulator's ultra-wide landscape layout makes the last two cards easy to miss with
+    coordinate swipes (the cards themselves can consume the gesture). The pinned search field
+    exposes the exact card as a visible, tappable node instead.
+    """
+    tap_resource("search_input", scroll_x=.5)
+    adb("shell", "input", "text", title.replace(" ", "%s"))
+    time.sleep(.5)
+    # Dismiss the soft keyboard without leaving Settings; the query remains active.
+    adb("shell", "input", "keyevent", "4")
+    time.sleep(.5)
+
+
+def clear_settings_search() -> None:
+    if find_node("search_clear_button") is not None:
+        tap_resource("search_clear_button", scroll_x=.5)
+        time.sleep(.3)
+
+
 def capture_settings_pages() -> None:
     # Enter Settings from the persistent nav; keep the hub's scroll state when returning.
     tap_resource("sidebar_settings_button", scroll_x=.08)
+    search_titles = {
+        "settings-experimental": "Advanced Settings",
+        "settings-about": "About",
+    }
     for name, resource_id in SETTINGS_SCREENS:
+        search_title = search_titles.get(name)
+        if search_title:
+            search_settings_card(search_title)
         tap_resource(resource_id, scroll_x=.72)
         capture(name)
         adb("shell", "input", "keyevent", "4")
@@ -294,6 +322,8 @@ def capture_settings_pages() -> None:
         if find_bounds("launcher_settings_row") is None:
             adb("shell", "input", "keyevent", "4")
             time.sleep(1.2)
+        if search_title:
+            clear_settings_search()
 
 
 def main() -> None:

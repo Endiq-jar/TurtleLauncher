@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.probe;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.TextView;
@@ -11,9 +12,8 @@ import com.endiq.turtlelauncher.event.sticky.MinecraftVersionValueEvent;
 import com.endiq.turtlelauncher.feature.customprofilepath.ProfilePathHome;
 import com.endiq.turtlelauncher.feature.version.Version;
 import com.endiq.turtlelauncher.feature.version.VersionConfig;
-import com.endiq.turtlelauncher.launch.LaunchGame;
-
 import net.endiq.launcher.JMinecraftVersionList;
+import net.endiq.launcher.MainActivity;
 import net.endiq.launcher.tasks.AsyncMinecraftDownloader;
 import net.endiq.launcher.tasks.MinecraftDownloader;
 
@@ -79,11 +79,15 @@ public final class MinecraftLatestProbeActivity extends AppCompatActivity {
                         Log.i(TAG, "PROBE_LATEST_INSTALL_COMPLETE=" + latestId);
                         update(status, "Launching Minecraft " + latestId + "…");
                         Log.i(TAG, "PROBE_LATEST_LAUNCH_REQUESTED=" + latestId);
-                        // The normal launcher enters preLaunch from its UI thread. Downloader
-                        // callbacks run on a worker, so preserve that contract in this probe.
+                        // ContextAwareDoneListener starts MainActivity after installation;
+                        // do the same here, on the UI thread, to avoid downloading all game
+                        // files a second time through LaunchGame.preLaunch.
                         runOnUiThread(() -> {
                             try {
-                                LaunchGame.preLaunch(MinecraftLatestProbeActivity.this, version);
+                                Intent gameIntent = new Intent(MinecraftLatestProbeActivity.this, MainActivity.class);
+                                gameIntent.putExtra(MainActivity.INTENT_VERSION, version);
+                                gameIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                                startActivity(gameIntent);
                             } catch (Throwable launchError) {
                                 fail(launchError);
                             }

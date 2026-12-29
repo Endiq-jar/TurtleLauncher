@@ -27,9 +27,10 @@ START="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.probe.Minecr
 printf '%s\n' "$START" | tee -a "$RESULT"
 grep -q 'Status: ok' <<< "$START" || fail_probe "could not start debug latest-version probe activity"
 
-# Wait up to 40 minutes for manifest lookup, full game files, and the Java 25 runtime.
+# Wait up to 55 minutes for manifest lookup and the full game-file install. This is the
+# only complete download; MainActivity launches the already-installed version afterward.
 launch_requested=false
-for ((second = 0; second < 2400; second += 5)); do
+for ((second = 0; second < 3300; second += 5)); do
   PROBE_LOG="$(adb logcat -d -s MinecraftLatestProbe:I MinecraftLatestProbe:E 2>/dev/null || true)"
   if grep -q 'PROBE_LATEST_FAILED' <<< "$PROBE_LOG"; then
     printf '%s\n' "$PROBE_LOG" | tail -n 120 >> "$RESULT"
@@ -46,12 +47,12 @@ for ((second = 0; second < 2400; second += 5)); do
   fi
   sleep 5
 done
-$launch_requested || fail_probe "latest release did not reach the launch request within 40 minutes"
+$launch_requested || fail_probe "latest release did not reach the launch request within 55 minutes"
 
 # The game log marker is emitted only after Minecraft gets past SDL initialization, creates its
 # renderer, and begins loading vanilla resources. Poll longer for slower hosted runners.
 ready=false
-for ((second = 0; second < 1800; second += 5)); do
+for ((second = 0; second < 2100; second += 5)); do
   if adb shell test -f "$GAME_LOG" >/dev/null 2>&1; then
     adb shell tail -n 700 "$GAME_LOG" > "$OUTPUT_DIR/minecraft-latest-log-tail.txt" 2>/dev/null || true
     if grep -q 'SDL.*App version:' "$OUTPUT_DIR/minecraft-latest-log-tail.txt" \

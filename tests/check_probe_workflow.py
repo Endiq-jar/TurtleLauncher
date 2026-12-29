@@ -88,7 +88,7 @@ latest_activity = (root / "TurtleLauncher/src/debug/java/com/endiq/turtlelaunche
 latest_manifest = (root / "TurtleLauncher/src/debug/AndroidManifest.xml").read_text()
 assert "MinecraftLatestProbeActivity" in latest_manifest, "Latest-release probe activity is not registered in the debug manifest"
 for marker in (
-    'list.latest.get("release")', "MinecraftDownloader", "LaunchGame.preLaunch",
+    'list.latest.get("release")', "MinecraftDownloader", "MainActivity.INTENT_VERSION",
     "PROBE_LATEST_LAUNCH_REQUESTED", "runOnUiThread", "SDL.*App version:",
     "Backend library: LWJGL", "Reloading ResourceManager", "sleep 45",
 ):

@@ -349,9 +349,9 @@ def capture_settings_pages() -> None:
         search_title = search_titles.get(name)
         if search_title:
             search_settings_card(search_title)
-        # Swipe through the narrow gutter between the card columns; swiping over a card
-        # is consumed by its click target and never reaches the surrounding NestedScrollView.
-        tap_resource(resource_id, scroll_x=.59)
+        # Swipe in the outer right margin of the NestedScrollView; card surfaces consume
+        # vertical gestures and the narrow inter-column gutter is too easy to miss on AVD.
+        tap_resource(resource_id, scroll_x=.99)
         capture(name)
         adb("shell", "input", "keyevent", "4")
         time.sleep(1.2)

@@ -14,8 +14,20 @@ picker dropdown, including its install action and installed-version entries, but
 Minecraft or press Play.
 
 This is a screen-coverage smoke test, not an exhaustive traversal of every dialog or state.
-On a clean emulator, the probe creates only the app-scoped external-files root. If SplashActivity
-or MissingStorageActivity blocks navigation, it starts LauncherActivity directly and does not run
-the optional first-run runtime installer. It does not invoke Help (external link),
-Run JAR, Import Modpack, or Share Logs (external/action flows), and it does not submit credentials,
-redeem codes, or touch personal files.
+
+## Optional latest-Minecraft launch smoke test
+
+When manually dispatching the **Android App Probe** workflow, enable
+`test_minecraft_latest` to run a second, slower end-to-end check on the disposable x86_64 AVD.
+The debug-only probe reads Mojang's current `latest.release`, downloads its client/dependencies,
+uses the bundled Java 25 runtime when required, and launches it through the normal launcher path.
+It passes only after the game log reports SDL app startup, LWJGL renderer initialization, and
+vanilla resource reload, then remains alive for another 45 seconds. The result and recent game
+log are included in the `android-probe-screenshots` artifact. This option is off for normal pushes
+and pull requests because it downloads a full Minecraft installation and runtime.
+On the normal launcher-only path, a clean emulator gets only the app-scoped external-files root.
+If SplashActivity or MissingStorageActivity blocks navigation, it starts LauncherActivity directly
+and does not run the optional first-run runtime installer. The optional Minecraft check uses its
+own debug-only activity and offline account. Neither path invokes Help (external link), Run JAR,
+Import Modpack, or Share Logs (external/action flows), submits credentials or redemption codes, or
+touches personal files.

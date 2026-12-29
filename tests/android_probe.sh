@@ -78,4 +78,9 @@ if [[ "$SCREEN_CAPTURE_STATUS" -ne 0 ]]; then
   exit "$SCREEN_CAPTURE_STATUS"
 fi
 
-echo "Android emulator probe passed: launcher startup and UI screenshot navigation succeeded; no game was installed or launched."
+if [[ "${RUN_MINECRAFT_LATEST_PROBE:-false}" == "true" ]]; then
+  bash tests/android_probe_minecraft_latest.sh "$APP_ID" "$SCREENSHOT_DIR"
+  echo "Android emulator probe passed: launcher UI and latest Minecraft release startup succeeded."
+else
+  echo "Android emulator probe passed: launcher startup and UI screenshot navigation succeeded; latest Minecraft launch was not requested."
+fi

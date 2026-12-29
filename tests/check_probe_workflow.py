@@ -10,6 +10,8 @@ screenshot_docs = (root / "tests/ANDROID_PROBE_SCREENSHOTS.md").read_text()
 workflow_required = (
     "  push:\n    branches: ['**']",
     "  pull_request:",
+    "test_minecraft_latest:",
+    "github.event.inputs.test_minecraft_latest == 'true'",
     '--sdk_root="$SDK_ROOT" --install',
     "platforms;android-35",
     "Remove Termux-only AAPT2 override",
@@ -45,6 +47,8 @@ probe_required = (
     "/tmp/android-probe-logcat.txt",
     "capture_ui_screens.py",
     '"$SCREENSHOT_DIR"',
+    'RUN_MINECRAFT_LATEST_PROBE:-false',
+    'tests/android_probe_minecraft_latest.sh',
 )
 for marker in probe_required:
     assert marker in probe_script, f"Android startup probe is missing: {marker}"
@@ -79,5 +83,16 @@ for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_
     assert excluded_flow not in screenshot_script, f"Unsafe external/action flow was added to screenshot navigation: {excluded_flow}"
 assert "external/action flows" in screenshot_docs
 assert "run_latest_minecraft.py" not in probe_script
-assert "no game was installed or launched" in probe_script
-print("Probe workflow builds and captures primary sidebar and settings screens on Android without installing or launching a game.")
+latest_script = (root / "tests/android_probe_minecraft_latest.sh").read_text()
+latest_activity = (root / "TurtleLauncher/src/debug/java/com/endiq/turtlelauncher/probe/MinecraftLatestProbeActivity.java").read_text()
+latest_manifest = (root / "TurtleLauncher/src/debug/AndroidManifest.xml").read_text()
+assert "MinecraftLatestProbeActivity" in latest_manifest, "Latest-release probe activity is not registered in the debug manifest"
+for marker in (
+    'list.latest.get("release")', "MinecraftDownloader", "LaunchGame.preLaunch",
+    "PROBE_LATEST_LAUNCH_REQUESTED", "SDL.*App version:",
+    "Backend library: LWJGL", "Reloading ResourceManager", "sleep 45",
+):
+    assert marker in latest_script + latest_activity, f"Latest Minecraft launch probe is missing: {marker}"
+assert "latest Minecraft launch was not requested" in probe_script
+assert "latest.release" in screenshot_docs and "Optional latest-Minecraft launch smoke test" in screenshot_docs
+print("Probe workflow captures launcher UI and can optionally install/launch the latest Minecraft release on Android.")

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Opt-in end-to-end probe: install and launch the latest Mojang release on the disposable AVD.
+set -euo pipefail
+
+APP_ID="${1:-com.endiq.turtlelauncher.debug}"
+OUTPUT_DIR="${2:-${GITHUB_WORKSPACE:-$PWD}/probe-screenshots}"
+RESULT="$OUTPUT_DIR/minecraft-latest-result.txt"
+GAME_HOME="/sdcard/Android/data/$APP_ID/files/.minecraft"
+GAME_LOG="$GAME_HOME/latestlog.txt"
+mkdir -p "$OUTPUT_DIR"
+: > "$RESULT"
+
+fail_probe() {
+  local message="$1"
+  printf 'FAILED: %s\n' "$message" | tee -a "$RESULT" >&2
+  timeout 20s adb logcat -d -v threadtime > /tmp/android-probe-logcat.txt 2>&1 || true
+  if adb shell test -f "$GAME_LOG" >/dev/null 2>&1; then
+    adb shell tail -n 250 "$GAME_LOG" > "$OUTPUT_DIR/minecraft-latest-log-tail.txt" 2>&1 || true
+  fi
+  exit 1
+}
+
+adb logcat -c
+START="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.probe.MinecraftLatestProbeActivity" 2>&1)"
+printf '%s\n' "$START" | tee -a "$RESULT"
+grep -q 'Status: ok' <<< "$START" || fail_probe "could not start debug latest-version probe activity"
+
+# Wait up to 40 minutes for manifest lookup, full game files, and the Java 25 runtime.
+launch_requested=false
+for ((second = 0; second < 2400; second += 5)); do
+  PROBE_LOG="$(adb logcat -d -s MinecraftLatestProbe:I MinecraftLatestProbe:E 2>/dev/null || true)"
+  if grep -q 'PROBE_LATEST_FAILED' <<< "$PROBE_LOG"; then
+    printf '%s\n' "$PROBE_LOG" | tail -n 120 >> "$RESULT"
+    fail_probe "latest release install/setup failed"
+  fi
+  if grep -q 'PROBE_LATEST_LAUNCH_REQUESTED=' <<< "$PROBE_LOG"; then
+    launch_requested=true
+    printf '%s\n' "$PROBE_LOG" | grep 'PROBE_LATEST_' | tail -n 6 >> "$RESULT"
+    break
+  fi
+  if (( second % 30 == 0 )); then
+    printf 'Still waiting for latest-release download/setup (%ss).\n' "$second" >> "$RESULT"
+  fi
+  sleep 5
+done
+$launch_requested || fail_probe "latest release did not reach the launch request within 40 minutes"
+
+# The game log marker is emitted only after Minecraft gets past SDL initialization, creates its
+# renderer, and begins loading vanilla resources. Poll longer for slower hosted runners.
+ready=false
+for ((second = 0; second < 1800; second += 5)); do
+  if adb shell test -f "$GAME_LOG" >/dev/null 2>&1; then
+    adb shell tail -n 700 "$GAME_LOG" > "$OUTPUT_DIR/minecraft-latest-log-tail.txt" 2>/dev/null || true
+    if grep -q 'SDL.*App version:' "$OUTPUT_DIR/minecraft-latest-log-tail.txt" \
+      && grep -q 'Backend library: LWJGL' "$OUTPUT_DIR/minecraft-latest-log-tail.txt" \
+      && grep -q 'Reloading ResourceManager' "$OUTPUT_DIR/minecraft-latest-log-tail.txt"; then
+      ready=true
+      break
+    fi
+  fi
+  if ! adb shell pidof "$APP_ID:launcher" >/dev/null 2>&1; then
+    fail_probe "launcher/game process exited before Minecraft finished SDL and resource startup"
+  fi
+  if (( second % 60 == 0 )); then
+    printf 'Waiting for Minecraft SDL/resource startup (%ss).\n' "$second" >> "$RESULT"
+  fi
+  sleep 5
+done
+$ready || fail_probe "Minecraft never reached SDL + renderer + vanilla resource reload"
+
+# Keep the session alive beyond the startup marker to catch late native SDL/JVM aborts.
+sleep 45
+if ! adb shell pidof "$APP_ID:launcher" >/dev/null 2>&1; then
+  fail_probe "Minecraft process died shortly after resource reload"
+fi
+CRASHES="$(adb logcat -d -b crash -v brief | grep -E 'FATAL EXCEPTION|Fatal signal|SIGSEGV|SIGABRT' || true)"
+if [[ -n "$CRASHES" ]]; then
+  printf '%s\n' "$CRASHES" >> "$RESULT"
+  fail_probe "Android recorded a fatal Java/native crash during the Minecraft smoke test"
+fi
+printf 'PASSED: latest release reached SDL, LWJGL renderer startup, and vanilla resource reload; process survived 45 seconds.\n' | tee -a "$RESULT"

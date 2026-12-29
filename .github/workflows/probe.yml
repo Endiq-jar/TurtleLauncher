@@ -7,6 +7,12 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      test_minecraft_latest:
+        description: Install and launch Mojang's current latest release on the emulator (slow, large download)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -19,7 +25,7 @@ jobs:
   probe:
     name: Build, unit test, and probe Android emulator
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
         with:
@@ -101,8 +107,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Boot emulator, probe launcher UI, and capture screenshots
+      - name: Boot emulator, probe launcher UI, and optionally launch latest Minecraft
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          RUN_MINECRAFT_LATEST_PROBE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.test_minecraft_latest == 'true' }}
         with:
           api-level: 35
           target: google_apis

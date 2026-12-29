@@ -14,7 +14,6 @@ import com.endiq.turtlelauncher.feature.version.VersionConfig;
 import com.endiq.turtlelauncher.launch.LaunchGame;
 
 import net.endiq.launcher.JMinecraftVersionList;
-import net.endiq.launcher.Tools;
 import net.endiq.launcher.tasks.AsyncMinecraftDownloader;
 import net.endiq.launcher.tasks.MinecraftDownloader;
 
@@ -51,11 +50,8 @@ public final class MinecraftLatestProbeActivity extends AppCompatActivity {
             if (metadata == null) {
                 throw new IllegalStateException("Latest release " + latestId + " has no version metadata");
             }
-            if (Tools.resolveLwjglMode(metadata) != Tools.LwjglMode.NEW_SDL) {
-                throw new IllegalStateException(
-                        "Latest release " + latestId + " is not SDL-based; this probe specifically guards Minecraft 26.3+"
-                );
-            }
+            // The manifest entry is only the version-list summary (its libraries array is
+            // normally null). MinecraftDownloader fetches and parses the full metadata JSON.
             Log.i(TAG, "PROBE_LATEST_VERSION=" + latestId);
             update(status, "Downloading Minecraft " + latestId + "…");
 

@@ -335,6 +335,8 @@ def capture_settings_pages() -> None:
     # Enter Settings from the persistent nav; keep the hub's scroll state when returning.
     tap_resource("sidebar_settings_button", scroll_x=.08)
     search_titles = {
+        # These rows can be clipped below the viewport on the hosted ultra-wide AVD.
+        "settings-emotes": "Emotes",
         "settings-experimental": "Advanced Settings",
         "settings-about": "About",
     }

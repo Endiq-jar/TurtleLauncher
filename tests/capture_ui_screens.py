@@ -116,7 +116,9 @@ def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
 
 
 def recover_system_anr() -> bool:
-    """Dismiss the AVD's Pixel Launcher ANR without abandoning the launcher under test."""
+    """Dismiss a disposable-AVD system ANR without abandoning the launcher under test."""
+    title_node = find_node("alertTitle")
+    title = title_node[0].get("text", "").lower() if title_node else ""
     wait_node = find_node("aerr_wait")
     wait_bounds = wait_node[1] if wait_node else None
     if not wait_bounds:
@@ -126,8 +128,19 @@ def recover_system_anr() -> bool:
         left, top, right, bottom = bounds
         adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
+    # Google Setup can wedge during hosted AVD boot and keep re-presenting its ANR sheet,
+    # so tapping Wait/Close is not enough. It is a disposable system setup helper; stop only
+    # that package, then put the launcher-under-test back in the foreground.
+    if "com.google.android.googlesdksetup" in title:
+        adb("shell", "am", "force-stop", "com.google.android.googlesdksetup", check=False)
+        print("Force-stopped the wedged Google SDK setup helper on the disposable emulator")
+        time.sleep(1)
+        adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/net.endiq.launcher.LauncherActivity", check=False)
+        time.sleep(1.5)
+        return True
+
     tap(wait_bounds)
-    print("Tapped Wait on the emulator's Pixel Launcher ANR dialog")
+    print("Tapped Wait on the emulator system ANR dialog")
     time.sleep(2)
     if find_node("aerr_wait") is None:
         return True

@@ -116,15 +116,31 @@ def find_bounds(resource_id: str) -> tuple[int, int, int, int] | None:
 
 
 def recover_system_anr() -> bool:
-    """Dismiss the AVD's transient Pixel Launcher 'isn't responding' sheet by choosing Wait."""
-    node = find_node("aerr_wait")
-    bounds = node[1] if node else None
-    if not bounds:
+    """Dismiss the AVD's Pixel Launcher ANR without abandoning the launcher under test."""
+    wait_node = find_node("aerr_wait")
+    wait_bounds = wait_node[1] if wait_node else None
+    if not wait_bounds:
         return False
-    left, top, right, bottom = bounds
-    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+    def tap(bounds: tuple[int, int, int, int]) -> None:
+        left, top, right, bottom = bounds
+        adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+    tap(wait_bounds)
     print("Tapped Wait on the emulator's Pixel Launcher ANR dialog")
-    time.sleep(3)
+    time.sleep(2)
+    if find_node("aerr_wait") is None:
+        return True
+
+    # The AVD home process can stay wedged even after Wait. Close only that system app,
+    # then explicitly bring the launcher under test back to the foreground.
+    close_node = find_node("aerr_close")
+    close_bounds = close_node[1] if close_node else None
+    if close_bounds:
+        tap(close_bounds)
+        print("Closed the wedged Pixel Launcher system app")
+    adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/net.endiq.launcher.LauncherActivity", check=False)
+    time.sleep(1.5)
     return True
 
 

@@ -113,6 +113,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
             return;
         }
         mNativeSurface = nativeSurface;
+        git.mojo.sdl.TurtleSdlHostBridge.setNativeSurface(nativeSurface);
         SDLActivity.getSDLSurface().surfaceCreated(null);
     }
 
@@ -126,7 +127,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
     public void surfaceCreated(SurfaceHolder holder) {
         if (!SdlBridge.getSdlEnabled()) return;
         Log.v("SDL", "surfaceCreated()");
-        SDLActivity.onNativeSurfaceCreated();
+        git.mojo.sdl.TurtleSdlHostBridge.surfaceCreated();
     }
 
     // Called when we lose the surface
@@ -141,7 +142,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
             SDLActivity.handleNativeState();
 
             mIsSurfaceReady = false;
-            SDLActivity.onNativeSurfaceDestroyed();
+            git.mojo.sdl.TurtleSdlHostBridge.surfaceDestroyed();
         }
         // Clear stale reference after destroy.
         mNativeSurface = null;
@@ -225,7 +226,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
         }
 
         /* If the surface has been previously destroyed by onNativeSurfaceDestroyed, recreate it here */
-        SDLActivity.onNativeSurfaceChanged();
+        git.mojo.sdl.TurtleSdlHostBridge.surfaceChanged();
 
         /* Surface is ready */
         mIsSurfaceReady = true;
@@ -237,8 +238,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
     public void nativeResize(int w, int h){
         DisplayMetrics realMetrics = new DisplayMetrics();
         mDisplay.getRealMetrics( realMetrics );
-        SDLActivity.nativeSetScreenResolution(w, h, w, h, (float)realMetrics.densityDpi / 160.0f, mDisplay.getRefreshRate());
-        SDLActivity.onNativeResize();
+        git.mojo.sdl.TurtleSdlHostBridge.resize(w, h, realMetrics.densityDpi, mDisplay.getRefreshRate());
     }
 
     // Window inset
@@ -251,7 +251,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                                                WindowInsets.Type.tappableElement() |
                                                WindowInsets.Type.displayCutout());
 
-            SDLActivity.onNativeInsetsChanged(combined.left, combined.right, combined.top, combined.bottom);
+            git.mojo.sdl.TurtleSdlHostBridge.insetsChanged(combined.left, combined.right, combined.top, combined.bottom);
 
             SdlImeController.notifyVisibilityChanged(insets.isVisible(WindowInsets.Type.ime()));
         }
@@ -411,7 +411,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
 
             if (newRotation != SDLActivity.mCurrentRotation) {
                 SDLActivity.mCurrentRotation = newRotation;
-                SDLActivity.onNativeRotationChanged(newRotation);
+                git.mojo.sdl.TurtleSdlHostBridge.rotationChanged(newRotation);
             }
 
             SDLActivity.onNativeAccel(-x / SensorManager.GRAVITY_EARTH,
@@ -445,14 +445,14 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                 case MotionEvent.ACTION_SCROLL:
                     x = event.getAxisValue(MotionEvent.AXIS_HSCROLL, i);
                     y = event.getAxisValue(MotionEvent.AXIS_VSCROLL, i);
-                    SDLActivity.onNativeMouse(0, action, x, y, false);
+                    git.mojo.sdl.SDL.onNativeMouse(0, action, x, y, false);
                     return true;
 
                 case MotionEvent.ACTION_HOVER_MOVE:
                 case MotionEvent.ACTION_MOVE:
                     x = event.getX(i);
                     y = event.getY(i);
-                    SDLActivity.onNativeMouse(0, action, x, y, true);
+                    git.mojo.sdl.SDL.onNativeMouse(0, action, x, y, true);
                     return true;
 
                 case MotionEvent.ACTION_BUTTON_PRESS:
@@ -469,7 +469,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                     y = event.getY(i);
                     int button = event.getButtonState();
 
-                    SDLActivity.onNativeMouse(button, action, x, y, true);
+                    git.mojo.sdl.SDL.onNativeMouse(button, action, x, y, true);
                     return true;
             }
         }
@@ -480,19 +480,19 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
     @Override
     public boolean onScale(ScaleGestureDetector detector) {
         float scale = detector.getScaleFactor();
-        SDLActivity.onNativePinchUpdate(scale);
+        git.mojo.sdl.TurtleSdlHostBridge.pinchUpdate(scale);
         return true;
     }
 
     @Override
     public boolean onScaleBegin(ScaleGestureDetector detector) {
-        SDLActivity.onNativePinchStart();
+        git.mojo.sdl.TurtleSdlHostBridge.pinchStart();
         return true;
     }
 
     @Override
     public void onScaleEnd(ScaleGestureDetector detector) {
-        SDLActivity.onNativePinchEnd();
+        git.mojo.sdl.TurtleSdlHostBridge.pinchEnd();
     }
 
 }

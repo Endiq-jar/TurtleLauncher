@@ -65,6 +65,11 @@
 # R8 must not rename or strip them.
 -keep class org.libsdl.app.** { *; }
 
+# The app compiles MojoSDL's JNI binding sources directly (rather than importing its
+# Android library module), so its consumer keep rules are not merged automatically.
+# SDL registers/calls these exact git.mojo.sdl.* classes and method names from C.
+-keep class git.mojo.sdl.** { *; }
+
 # Turtle's SDL bridge: libsdlhook.so resolves its JNI entry points by exact name,
 # and SDLActivity/SdlImeController call the wrappers from Java.
 -keep class com.endiq.turtlelauncher.game.sdl.** { *; }

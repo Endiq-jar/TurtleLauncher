@@ -105,13 +105,12 @@ object SdlAndroidJniPrep {
             // the game's later dlopen). Without them MC 26.3+ dies at the
             // Mojang logo (second SDL_CreateWindow refused, desktop GL profile
             // rejected); see TurtleLauncher/src/main/jni/sdlhook/README.md.
-            if (!SdlHook.install()) {
-                Log.e(TAG, "TurtleSDL3: SDL hooks did not install - continuing anyway, " +
-                    "but the game will likely crash during SDL init")
+            check(SdlHook.install()) {
+                "TurtleSDL3: SDL hooks are required for Minecraft 26.3+ window and loader startup"
             }
             System.loadLibrary("SDL3")
             System.loadLibrary("SDL2")
-            SdlBridge.setupJNI()
+            SdlBridge.setupJNI(activity)
 
             // SDLSurface/externalInitialize touch Views: run on the UI thread,
             // and wait for it so sdlEnabled is only set once SDL can actually
@@ -145,13 +144,14 @@ object SdlAndroidJniPrep {
             Log.i(TAG, "TurtleSDL3: SDL host state prepared (sdlEnabled=${SdlBridge.sdlEnabled})")
         } catch (e: Throwable) {
             SdlBridge.clearSdlInitialized()
-            // Best effort. Failing here must not take down the launch - without SDL set up some
-            // 26.3+ features will be degraded, but the game can still start. NOTE: this is the
-            // ART side only. If this fails while the game still launches, LWJGL's own dlopen of
-            // SDL3 will get an instance whose JNI was never set up, and SDL's Android backend
-            // will crash during init - that is what CrashAnalyzer rule 22 decodes afterwards.
-            Log.e(TAG, "SDL prepare failed - the game-side SDL3 instance will be uninitialized, " +
-                "expect an SDL-init crash if the game reaches SDL_Init", e)
+            // Do not start Minecraft after JNI setup fails: LWJGL would enter SDL's Android
+            // backend with an unregistered JavaVM/activity callback table and crash in native
+            // code. Surface the integration error while it is still a diagnosable Java failure.
+            Log.e(TAG, "TurtleSDL3: refusing to launch with uninitialized MojoSDL Android JNI", e)
+            throw IllegalStateException(
+                "Minecraft 26.3+ requires MojoSDL Android JNI setup; launch was stopped before native SDL could crash",
+                e
+            )
         }
     }
 

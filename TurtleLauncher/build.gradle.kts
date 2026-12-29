@@ -81,8 +81,12 @@ android {
     namespace = namespaceId
     compileSdk = 37
 
-    sourceSets.getByName("main").java.srcDir(
-        "src/main/native/turtleexec/jni_bindings/src/main/java"
+    sourceSets.getByName("main").java.srcDirs(
+        "src/main/native/turtleexec/jni_bindings/src/main/java",
+        // MojoSDL's native Android backend registers JNI against git.mojo.sdl.*.
+        // These bindings must ship in the host APK; otherwise SDL_Init reaches
+        // native code with no initialized Android JavaVM/activity callbacks.
+        "src/main/native/mojosdl/jni_bindings/src/main/java"
     )
 
     signingConfigs {

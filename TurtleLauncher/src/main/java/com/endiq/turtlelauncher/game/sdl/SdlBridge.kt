@@ -42,11 +42,12 @@ object SdlBridge {
 
     @JvmStatic
     @Synchronized
-    fun setupJNI(): Boolean {
+    fun setupJNI(activity: Activity): Boolean {
         if (jniReady) {
             return true
         }
-        SDL.setupJNI()
+        val version = git.mojo.sdl.TurtleSdlHostBridge.initialize(activity)
+        Log.i(TAG, "MojoSDL Android JNI callbacks initialized (SDL $version)")
         jniReady = true
         return true
     }
@@ -135,6 +136,8 @@ object SdlBridge {
         sdlInitialized = false
         sdlEnabled = false
         SDLSurface.clearNativeSurface()
+        runCatching { git.mojo.sdl.TurtleSdlHostBridge.reset() }
+            .onFailure { Log.w(TAG, "MojoSDL host reset failed", it) }
         SDL.initialize()
     }
 

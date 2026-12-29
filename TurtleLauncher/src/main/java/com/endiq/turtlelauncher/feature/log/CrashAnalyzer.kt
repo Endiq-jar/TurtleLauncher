@@ -693,24 +693,18 @@ object CrashAnalyzer {
                 diagnosis = { _ ->
                     Diagnosis(
                         title = "MC 26.3+'s SDL3 backend crashed on Android during SDL_Init (libSDL3.so)",
-                        cause = "A null-pointer SIGSEGV inside libSDL3.so's own Android backend: the game thread " +
-                            "called into an SDL3 instance whose Android JNI glue was never initialized - SDL's " +
-                            "JavaVM pointer was still NULL, so SDL's GetEnv returned NULL and its touch-init code " +
-                            "dereferenced it. The launcher DOES initialize SDL's Android side before the game " +
-                            "starts (SdlAndroidJniPrep), which means the game loaded a second copy of the same " +
-                            "libSDL3.so under a different linker namespace (LWJGL's dlopen is a tail call, so " +
-                            "bionic files it under the anonymous namespace instead of the app's). Newer builds " +
-                            "install libpojavexec's dlopen hook in the game JVM before SDL loads, so the game " +
-                            "shares the initialized copy; this is decoded from real hs_err logs but not yet " +
-                            "confirmed fixed on a device. (The 'not accessible for the namespace' vendor-library " +
-                            "lines some devices print around game start are harmless OEM noise - ignore them.)",
+                        cause = "SDL3 reached Android video startup without a valid Android JNI callback table. " +
+                            "The launcher was initializing the older org.libsdl.app binding, but the bundled " +
+                            "MojoSDL native library registers its Android callbacks against git.mojo.sdl.*. " +
+                            "That left SDL's JavaVM/activity state unset and could end as a SIGSEGV in libSDL3.so; " +
+                            "a duplicate linker-namespace instance can produce the same symptom too.",
                         fixSteps = listOf(
-                            "Update to the latest build and relaunch - newer builds make the game JVM load SDL3 " +
-                                "through the same linker namespace as the launcher, which addresses the decoded " +
-                                "cause of this crash.",
-                            "If it still crashes, share the log: the 'TurtleSDL3:' and 'SdlAndroidJniPrep' lines " +
-                                "now record exactly which SDL3 file was pinned and what was removed - that's " +
-                                "what's needed to finish this fix on the affected device.",
+                            "Update TurtleLauncher so it bundles and initializes the matching MojoSDL Android " +
+                                "bindings before starting Minecraft 26.3+; the launch now stops with a Java-side " +
+                                "setup error rather than entering SDL with missing JNI state.",
+                            "If the updated build still crashes, share both the game log and the hs_err_pid file " +
+                                "listed at the end of it. The full native thread stack is needed to distinguish " +
+                                "a remaining SDL JNI issue from a renderer-specific native crash.",
                             "Try a different renderer in Settings → Video. Compatibility varies across GPUs and Minecraft versions; ANGLE is no longer supported.",
                             "Worst case, play an MC version at or below 26.2 (pre-SDL3, GLFW-based LWJGL), which " +
                                 "this crash cannot affect."

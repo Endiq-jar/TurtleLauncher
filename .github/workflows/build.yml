@@ -121,6 +121,7 @@ jobs:
           python3 tests/check_translations.py
           python3 tests/check_glfw_overlay.py
           python3 tests/check_guest_bootstrap.py
+          python3 tests/check_mojosdl_android_host.py
           python3 tests/check_ui_lifecycle_guards.py
           python3 tests/check_startup_intro.py
           python3 tests/check_membership.py

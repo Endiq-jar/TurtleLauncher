@@ -36,7 +36,7 @@ public class ModDownloader {
     }
 
     public ModDownloader(File destinationDirectory, boolean useFileCount) {
-        int maxThreads = AllSettings.getMaxDownloadThreads().getValue();
+        int maxThreads = AllSettings.MAX_DOWNLOAD_THREADS;
         this.mDownloadPool = new ThreadPoolExecutor(
                 Math.max(1, (int) (maxThreads / 2)),
                 maxThreads,

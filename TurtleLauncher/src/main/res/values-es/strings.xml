@@ -10,11 +10,11 @@
     <string name="custom_control_title">Gestionar diseños de controles</string>
     <string name="discord_link_account_desc">Inicia sesión con Discord para que el launcher sepa quién eres en el servidor.</string>
     <string name="discord_settings_title">Discord</string>
-    <string name="download_classify_mod">Descargar mod</string>
-    <string name="download_classify_modpack">Descargar modpack</string>
-    <string name="download_classify_resource_pack">Descargar paquete de recursos</string>
-    <string name="download_classify_shader_pack">Descargar shaders</string>
-    <string name="download_classify_world">Descargar mundo</string>
+    <string name="download_classify_mod">Mods</string>
+    <string name="download_classify_modpack">Modpacks</string>
+    <string name="download_classify_resource_pack">Recursos</string>
+    <string name="download_classify_shader_pack">Shaders</string>
+    <string name="download_classify_world">Mundos</string>
     <string name="download_ui_category">Filtrar por categoría</string>
     <string name="download_ui_install_local">Instalar desde el dispositivo</string>
     <string name="download_ui_mc_version">Versión de MC</string>
@@ -90,6 +90,9 @@
     <string name="main_nav_files">Archivos</string>
     <string name="main_nav_logo">Logotipo del launcher</string>
     <string name="main_nav_settings">Ajustes</string>
+    <string name="sidebar_share_logs">Compartir logs</string>
+    <string name="sidebar_import_pack">Importar paquete</string>
+    <string name="sidebar_run_jar">Ejecutar JAR</string>
     <string name="main_nav_tasks">Tareas</string>
     <string name="main_section_community">Comunidad</string>
     <string name="main_section_selected_version">Versión seleccionada</string>

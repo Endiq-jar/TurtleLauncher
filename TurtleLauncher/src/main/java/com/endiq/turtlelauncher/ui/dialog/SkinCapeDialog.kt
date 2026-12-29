@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.dialog
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -30,6 +31,10 @@ import com.endiq.turtlelauncher.feature.skin.SkinUploader
 import com.endiq.turtlelauncher.utils.ZHTools
 import com.endiq.turtlelauncher.feature.skin.SkinCapeHistoryStore
 import com.endiq.turtlelauncher.feature.skin.TurtleSkinServer
+import com.endiq.turtlelauncher.feature.membership.MembershipCape
+import com.endiq.turtlelauncher.feature.membership.MembershipCapes
+import com.endiq.turtlelauncher.feature.rewards.RedeemApi
+import com.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets
 import com.endiq.turtlelauncher.setting.AllSettings
 import com.endiq.turtlelauncher.task.Task
 import com.endiq.turtlelauncher.task.TaskExecutors
@@ -126,6 +131,18 @@ class SkinCapeDialog(
         binding.switchSlimModel.visibility = if (isMicrosoftSkin) View.VISIBLE else View.GONE
     }
 
+    /** Validate cape UV dimensions before allowing the file into applied history. */
+    private fun recordAppliedTexture(destFile: File, label: String) {
+        if (mode == "cape") {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(destFile.absolutePath, bounds)
+            require(bounds.outWidth == 64 && bounds.outHeight == 32) {
+                "Cape images must be standard 64×32 Minecraft textures."
+            }
+        }
+        SkinCapeHistoryStore.recordApplied(mode, destFile, label)
+    }
+
     /** Runs INSIDE the background apply task: Microsoft accounts upload the just-written
      *  skin to their Mojang profile - saving the local file alone does nothing for them
      *  (the local skin server only feeds LOCAL accounts, see LaunchArgs.getJavaArgs).
@@ -140,16 +157,16 @@ class SkinCapeDialog(
         when {
             uploadError == null -> {
                 if (mode == "skin" && AccountUtils.isMicrosoftAccount(account)) {
-                    Toast.makeText(context, R.string.skin_cape_ms_upload_ok, Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(context, R.string.skin_cape_ms_upload_ok, Toast.LENGTH_SHORT).show()
                 } else {
                     notifySuccess()
                 }
                 maybeShowOtherLoginHint()
             }
             uploadError == SkinUploader.EXPIRED ->
-                Toast.makeText(context, R.string.skin_cape_ms_upload_expired, Toast.LENGTH_LONG).show()
+                TurtleToast.make(context, R.string.skin_cape_ms_upload_expired, Toast.LENGTH_LONG).show()
             else ->
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_ms_upload_failed, uploadError),
                     Toast.LENGTH_LONG
@@ -190,7 +207,7 @@ class SkinCapeDialog(
             val instructions = TurtleSkinServer.lanInstructions()
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("TurtleLauncher skin server", instructions))
-            Toast.makeText(context, R.string.skin_cape_instructions_copied, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(context, R.string.skin_cape_instructions_copied, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -211,7 +228,7 @@ class SkinCapeDialog(
         Task.runTask {
             destFile.parentFile?.mkdirs()
             DownloadUtils.downloadFile(url, destFile)
-            SkinCapeHistoryStore.recordApplied(mode, destFile, label)
+            recordAppliedTexture(destFile, label)
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)
@@ -220,7 +237,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_apply_failed) + ": " + e.message,
                     Toast.LENGTH_LONG
@@ -261,7 +278,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(context, context.getString(R.string.skin_cape_browse_no_player), Toast.LENGTH_LONG).show()
+                TurtleToast.make(context, context.getString(R.string.skin_cape_browse_no_player), Toast.LENGTH_LONG).show()
                 Logging.e("SkinCapeDialog", "Browse search failed", e)
             }
         }.execute()
@@ -270,7 +287,7 @@ class SkinCapeDialog(
     private fun renderBrowseResult(username: String, result: BrowseSearchResult?) {
         val lookup = result?.lookup
         if (lookup == null) {
-            Toast.makeText(context, R.string.skin_cape_browse_no_player, Toast.LENGTH_LONG).show()
+            TurtleToast.make(context, R.string.skin_cape_browse_no_player, Toast.LENGTH_LONG).show()
             binding.browseResultRow.visibility = View.GONE
             return
         }
@@ -303,7 +320,7 @@ class SkinCapeDialog(
                 destFile.parentFile?.mkdirs()
                 FileOutputStream(destFile).use { out -> input.copyTo(out) }
             } ?: throw RuntimeException("Cannot open image")
-            SkinCapeHistoryStore.recordApplied(mode, destFile, context.getString(R.string.skin_cape_gallery_source_gallery))
+            recordAppliedTexture(destFile, context.getString(R.string.skin_cape_gallery_source_gallery))
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)
@@ -312,7 +329,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_apply_failed) + ": " + e.message,
                     Toast.LENGTH_LONG
@@ -326,7 +343,8 @@ class SkinCapeDialog(
         val entry: SkinCapeHistoryStore.HistoryEntry?,
         val isDefault: Boolean,
         val label: String,
-        val bitmap: Bitmap?
+        val bitmap: Bitmap?,
+        val redeemedCape: MembershipCape? = null,
     )
 
     private fun setupGallerySection() {
@@ -350,6 +368,28 @@ class SkinCapeDialog(
                 context.assets.open("steve.png").use { BitmapFactory.decodeStream(it) }
             }.onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load bundled default skin", e) }.getOrNull()
             items += GalleryDisplayItem(null, true, context.getString(R.string.skin_cape_gallery_default_label), defaultBitmap)
+        } else if (mode == "cape") {
+            // Redeemed designs are a first-class part of the Cape gallery, shown before
+            // personal apply-history entries so they are immediately discoverable.
+            val redeemedRewards = runCatching { RedeemApi.collection(context, account) }
+                .onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load redeemed capes", e) }
+                .getOrDefault(emptyList())
+                .filter { it.type.equals("cape", ignoreCase = true) }
+            val ownedCosmeticIds = redeemedRewards.mapNotNull { it.cosmeticId?.takeIf(String::isNotBlank) }
+                .toMutableSet()
+            MembershipCapes.available(ownedCosmeticIds).forEach { cape ->
+                val bitmap = runCatching {
+                    val previewPath = if (cape.hdPreviewFrames) {
+                        cape.hdPreviewFramePath(cape.frameCount - 1)
+                    } else cape.assetPath
+                    val options = BitmapFactory.Options().apply { inSampleSize = if (cape.hdPreviewFrames) 8 else 1 }
+                    BundledCosmeticAssets.open(context, previewPath).use {
+                        BitmapFactory.decodeStream(it, null, options)
+                    }
+                }.onFailure { e -> Logging.e("SkinCapeDialog", "Failed to load redeemed cape preview ${cape.id}", e) }
+                    .getOrNull()
+                items += GalleryDisplayItem(null, false, cape.title, bitmap, cape)
+            }
         }
         SkinCapeHistoryStore.loadHistory(mode).forEach { entry ->
             val bitmap = runCatching {
@@ -376,15 +416,21 @@ class SkinCapeDialog(
         showProgress(true)
         Task.runTask {
             destFile.parentFile?.mkdirs()
-            if (item.isDefault) {
-                context.assets.open("steve.png").use { input ->
-                    FileOutputStream(destFile).use { out -> input.copyTo(out) }
+            when {
+                item.redeemedCape != null -> {
+                    MembershipCapes.apply(context, item.redeemedCape, account).getOrThrow()
                 }
-                // No need to record the bundled default into history - it's already a permanent gallery tile.
-            } else {
-                val entry = requireNotNull(item.entry)
-                SkinCapeHistoryStore.thumbFile(mode, entry).copyTo(destFile, overwrite = true)
-                SkinCapeHistoryStore.recordApplied(mode, destFile, item.label)
+                item.isDefault -> {
+                    context.assets.open("steve.png").use { input ->
+                        FileOutputStream(destFile).use { out -> input.copyTo(out) }
+                    }
+                    // No need to record the bundled default into history - it's already a permanent gallery tile.
+                }
+                else -> {
+                    val entry = requireNotNull(item.entry)
+                    SkinCapeHistoryStore.thumbFile(mode, entry).copyTo(destFile, overwrite = true)
+                    recordAppliedTexture(destFile, item.label)
+                }
             }
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
@@ -394,7 +440,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_apply_failed) + ": " + e.message,
                     Toast.LENGTH_LONG
@@ -485,7 +531,7 @@ class SkinCapeDialog(
                 ?: throw RuntimeException("Couldn't resolve a raw texture for this skin")
             destFile.parentFile?.mkdirs()
             destFile.writeBytes(textureBytes)
-            SkinCapeHistoryStore.recordApplied(mode, destFile, context.getString(R.string.skin_cape_laby_gallery_source, skin.label))
+            recordAppliedTexture(destFile, context.getString(R.string.skin_cape_laby_gallery_source, skin.label))
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)
@@ -494,7 +540,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_laby_gallery_apply_failed),
                     Toast.LENGTH_LONG
@@ -576,7 +622,7 @@ class SkinCapeDialog(
                 ?: throw RuntimeException("Couldn't resolve a raw texture for this skin")
             destFile.parentFile?.mkdirs()
             destFile.writeBytes(textureBytes)
-            SkinCapeHistoryStore.recordApplied(mode, destFile, context.getString(R.string.skin_cape_littleskin_gallery_source, skin.label))
+            recordAppliedTexture(destFile, context.getString(R.string.skin_cape_littleskin_gallery_source, skin.label))
             uploadIfNeeded(destFile, slim)
         }.ended(TaskExecutors.getAndroidUI()) { uploadError ->
             showProgress(false)
@@ -585,7 +631,7 @@ class SkinCapeDialog(
         }.onThrowable { e ->
             TaskExecutors.runInUIThread {
                 showProgress(false)
-                Toast.makeText(
+                TurtleToast.make(
                     context,
                     context.getString(R.string.skin_cape_littleskin_gallery_apply_failed),
                     Toast.LENGTH_LONG
@@ -620,7 +666,7 @@ class SkinCapeDialog(
 
     private fun notifySuccess() {
         val msgRes = if (mode == "cape") R.string.skin_cape_cape_applied else R.string.skin_cape_skin_applied
-        Toast.makeText(context, msgRes, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(context, msgRes, Toast.LENGTH_SHORT).show()
     }
 
     override fun onInit(): Window? = window

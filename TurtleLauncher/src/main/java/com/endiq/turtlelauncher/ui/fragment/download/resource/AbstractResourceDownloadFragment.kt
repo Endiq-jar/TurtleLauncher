@@ -29,7 +29,10 @@ import com.endiq.turtlelauncher.feature.download.enums.Sort
 import com.endiq.turtlelauncher.feature.download.item.InfoItem
 import com.endiq.turtlelauncher.feature.download.item.SearchResult
 import com.endiq.turtlelauncher.feature.download.platform.PlatformNotSupportedException
+import com.endiq.turtlelauncher.feature.download.platform.horizon.HorizonWebsiteHelper
 import com.endiq.turtlelauncher.feature.log.Logging
+import com.endiq.turtlelauncher.feature.version.VersionsManager
+import com.endiq.turtlelauncher.launch.starling.StarlingUtils
 import com.endiq.turtlelauncher.task.TaskExecutors
 import com.endiq.turtlelauncher.ui.dialog.SelectVersionDialog
 import com.endiq.turtlelauncher.ui.fragment.FragmentWithAnim
@@ -171,8 +174,16 @@ abstract class AbstractResourceDownloadFragment(
             }
         }
 
+        // Horizon's catalog is for the Rust/Starling runtime, not ordinary Java Edition
+        // installs. Keep its web-catalog shortcut out of the source list unless the currently
+        // selected launcher version is using that runtime (including legacy Horizon profiles).
+        val isRustEdition = StarlingUtils.isStarlingVersion(VersionsManager.getCurrentVersion())
+        val availablePlatforms = Platform.entries.filter {
+            it != Platform.HORIZON || isRustEdition
+        }
+
         // Initialise the spinner.
-        mPlatformAdapter.setItems(Platform.entries)
+        mPlatformAdapter.setItems(availablePlatforms)
         mSortAdapter.setItems(Sort.entries)
         mCategoryAdapter.setItems(categoryList)
         mModLoaderAdapter.setItems(ModLoader.entries)
@@ -182,6 +193,15 @@ abstract class AbstractResourceDownloadFragment(
 
             setSpinner(platformSpinner, mPlatformAdapter)
             setSpinnerListener<Platform>(platformSpinner) {
+                if (it == Platform.HORIZON) {
+                    // Horizon handles its reviewed .hmod/.hpack and pack formats on its own
+                    // Rust-edition site. Do not pass those packages through Java loaders.
+                    availablePlatforms.indexOf(mCurrentPlatform)
+                        .takeIf { index -> index >= 0 }
+                        ?.let { index -> platformSpinner.selectItemByIndex(index) }
+                    ZHTools.openLink(requireContext(), HorizonWebsiteHelper.HORIZON_MODS_URL)
+                    return@setSpinnerListener
+                }
                 if (mCurrentPlatform == it) return@setSpinnerListener
                 mCurrentPlatform = it
                 search()

@@ -1,4 +1,6 @@
 package com.endiq.turtlelauncher.ui.fragment
+
+import com.endiq.turtlelauncher.context.TurtleToast
 import com.endiq.turtlelauncher.utils.anim.TurtleTransitions
 
 import android.content.ClipData
@@ -102,7 +104,7 @@ class LogViewerFragment : FragmentWithAnim(R.layout.fragment_log_viewer) {
         val content = runCatching { CrashAnalyzer.tailOf(file, 128 * 1024) }.getOrDefault("")
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(file.name, content))
-        Toast.makeText(requireContext(), R.string.share_logs_copied, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireContext(), R.string.share_logs_copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun shareLogFile() {
@@ -114,23 +116,23 @@ class LogViewerFragment : FragmentWithAnim(R.layout.fragment_log_viewer) {
         val file = currentFile ?: return
         val content = runCatching { CrashAnalyzer.tailOf(file, 512 * 1024) }.getOrDefault("")
         if (content.isBlank()) {
-            Toast.makeText(requireContext(), R.string.share_logs_none_found, Toast.LENGTH_SHORT).show()
+            TurtleToast.make(requireContext(), R.string.share_logs_none_found, Toast.LENGTH_SHORT).show()
             return
         }
 
-        Toast.makeText(requireContext(), R.string.mclogs_uploading, Toast.LENGTH_SHORT).show()
+        TurtleToast.make(requireContext(), R.string.mclogs_uploading, Toast.LENGTH_SHORT).show()
         Task.runTask {
             MclogsUploader.upload(content)
         }.ended(TaskExecutors.getAndroidUI()) { result ->
             if (!isAdded) return@ended
             when (result) {
                 is MclogsUploader.Result.Success -> showMclogsResultDialog(result.url)
-                is MclogsUploader.Result.Failure -> Toast.makeText(
+                is MclogsUploader.Result.Failure -> TurtleToast.make(
                     requireContext(),
                     getString(R.string.mclogs_upload_failed, result.message),
                     Toast.LENGTH_LONG
                 ).show()
-                null -> Toast.makeText(
+                null -> TurtleToast.make(
                     requireContext(),
                     getString(R.string.mclogs_upload_failed, ""),
                     Toast.LENGTH_LONG
@@ -156,7 +158,7 @@ class LogViewerFragment : FragmentWithAnim(R.layout.fragment_log_viewer) {
             .setCancelClickListener {
                 val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("mclo.gs", url))
-                Toast.makeText(requireContext(), R.string.mclogs_link_copied, Toast.LENGTH_SHORT).show()
+                TurtleToast.make(requireContext(), R.string.mclogs_link_copied, Toast.LENGTH_SHORT).show()
             }
             .buildDialog()
             .show()

@@ -38,5 +38,9 @@ assert '"-Dturtlelauncher.lwjglDebug=true"' in launch_args
 
 policy = (main / "com/endiq/turtlelauncher/launch/PerformancePolicy.kt").read_text()
 assert "if (adaptive) 50 else 100" in policy, "GC pause targets must stay phone-sane"
+graphics = (main / "com/endiq/turtlelauncher/launch/GraphicsTuning.kt").read_text()
+assert "GpuFamily.POWERVR -> BenchTier.LOW" in graphics, \
+    "unbenchmarked PowerVR GPUs must not inherit a high RAM-only render scale"
+assert "A real GPU benchmark outranks hardware-family heuristics." in graphics
 
 print("Performance defaults passed: LWJGL debug opt-in, no 4ms GC furnace in stock args")

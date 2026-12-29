@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:ignore="HardcodedText,NestedWeights,TooManyViews,ContentDescription,SmallSp">
+    tools:ignore="HardcodedText,NestedWeights,TooManyViews,ContentDescription">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_250sdp"
+                android:layout_height="320dp"
                 android:paddingHorizontal="@dimen/_12sdp"
                 android:paddingVertical="@dimen/_8sdp"
                 android:scrollbars="none">
@@ -47,6 +47,8 @@
                             android:orientation="horizontal">
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_esc"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -59,6 +61,8 @@
                                 android:layout_weight="1" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f1"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -66,6 +70,8 @@
                                 android:text="F1" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f2"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -73,6 +79,8 @@
                                 android:text="F2" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f3"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -80,6 +88,8 @@
                                 android:text="F3" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f4"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -92,6 +102,8 @@
                                 android:layout_weight="0.5" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f5"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -99,6 +111,8 @@
                                 android:text="F5" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f6"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -106,6 +120,8 @@
                                 android:text="F6" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f7"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -113,6 +129,8 @@
                                 android:text="F7" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f8"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -125,6 +143,8 @@
                                 android:layout_weight="0.5" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f9"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -132,6 +152,8 @@
                                 android:text="F9" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f10"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -139,6 +161,8 @@
                                 android:text="F10" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f11"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -146,6 +170,8 @@
                                 android:text="F11" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f12"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -160,115 +186,143 @@
                             android:orientation="horizontal">
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_grave"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="11sp"
+                                android:textSize="12sp"
                                 android:text="~\n`" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_1"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="!\n1" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_2"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="\@\n2" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_3"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="#\n3" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_4"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="$\n4" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_5"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="%\n5" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_6"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="^\n6" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_7"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="&amp;\n7" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_8"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="*\n8" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_9"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="(\n9" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_0"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text=")\n0" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_minus"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text="_\n-" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_equals"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text="+\n=" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_backspace"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1.9"
-                                android:textSize="11sp"
+                                android:textSize="12sp"
                                 android:text="backspace" />
                         </LinearLayout>
 
@@ -279,6 +333,8 @@
                             android:orientation="horizontal">
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_tab"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -286,6 +342,8 @@
                                 android:text="tab" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_q"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -293,6 +351,8 @@
                                 android:text="Q" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_w"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -300,6 +360,8 @@
                                 android:text="W" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_e"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -307,6 +369,8 @@
                                 android:text="E" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_r"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -314,6 +378,8 @@
                                 android:text="R" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_t"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -321,6 +387,8 @@
                                 android:text="T" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_y"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -328,6 +396,8 @@
                                 android:text="Y" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_u"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -335,6 +405,8 @@
                                 android:text="U" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_i"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -342,6 +414,8 @@
                                 android:text="I" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_o"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -349,6 +423,8 @@
                                 android:text="O" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_p"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -356,27 +432,33 @@
                                 android:text="P" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_left_bracket"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="{\n[" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_right_bracket"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="}\n]" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_backslash"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1.2"
-                                android:textSize="9.6sp"
+                                android:textSize="12sp"
                                 android:text="|\n\\" />
                         </LinearLayout>
 
@@ -387,14 +469,18 @@
                             android:orientation="horizontal">
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_capslock"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1.4"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text="Caps Lock" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_a"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -402,6 +488,8 @@
                                 android:text="A" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_s"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -409,6 +497,8 @@
                                 android:text="S" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_d"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -416,6 +506,8 @@
                                 android:text="D" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_f"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -423,6 +515,8 @@
                                 android:text="F" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_g"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -430,6 +524,8 @@
                                 android:text="G" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_h"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -437,6 +533,8 @@
                                 android:text="H" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_j"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -444,6 +542,8 @@
                                 android:text="J" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_k"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -451,6 +551,8 @@
                                 android:text="K" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_l"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -458,22 +560,28 @@
                                 android:text="L" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_semicolon"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text=":\n;" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_apostrophe"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text="&quot;\n'" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_enter"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -488,6 +596,8 @@
                             android:orientation="horizontal">
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_left_shift"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -495,6 +605,8 @@
                                 android:text="Shift" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_z"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -502,6 +614,8 @@
                                 android:text="Z" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_x"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -509,6 +623,8 @@
                                 android:text="X" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_c"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -516,6 +632,8 @@
                                 android:text="C" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_v"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -523,6 +641,8 @@
                                 android:text="V" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_b"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -530,6 +650,8 @@
                                 android:text="B" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_n"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -537,6 +659,8 @@
                                 android:text="N" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_m"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -544,30 +668,38 @@
                                 android:text="M" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_comma"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text="&lt;\n," />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_period"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text="&gt;\n." />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_slash"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
                                 android:layout_weight="1"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:text="\?\n/" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_right_shift"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -582,6 +714,8 @@
                             android:orientation="horizontal">
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_left_ctrl"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -589,6 +723,8 @@
                                 android:text="Ctrl" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_left_alt"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -596,6 +732,8 @@
                                 android:text="Alt" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_space"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -603,6 +741,8 @@
                                 android:text="Space" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_right_alt"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -610,6 +750,8 @@
                                 android:text="Alt" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_right_ctrl"
                                 android:layout_width="0dp"
                                 android:layout_height="match_parent"
@@ -644,27 +786,33 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_pause"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_pause"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
-                                    android:textSize="8.6sp"
+                                    android:textSize="12sp"
                                     android:text="Pause" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_insert"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_insert"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
-                                    android:textSize="8.6sp"
+                                    android:textSize="12sp"
                                     android:text="Insert" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_home"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_home"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
-                                    android:textSize="8.6sp"
+                                    android:textSize="12sp"
                                     android:text="Home" />
                             </LinearLayout>
 
@@ -675,27 +823,33 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_end"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_end"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
-                                    android:textSize="8.6sp"
+                                    android:textSize="12sp"
                                     android:text="End" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_page_up"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_page_up"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
-                                    android:textSize="8.6sp"
+                                    android:textSize="12sp"
                                     android:text="PGUp" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_page_down"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_page_down"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
-                                    android:textSize="8.6sp"
+                                    android:textSize="12sp"
                                     android:text="PGDn" />
                             </LinearLayout>
 
@@ -716,7 +870,9 @@
                                     android:layout_weight="1" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_up"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_up"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
@@ -735,21 +891,27 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_left"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_left"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="←" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_down"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_down"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="↓" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_right"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_right"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
@@ -776,22 +938,28 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_num_lock"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_num_lock"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
-                                    android:textSize="9sp"
+                                    android:textSize="12sp"
                                     android:text="Num Lock" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_divide"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_divide"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="/" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_multiply"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_multiply"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
@@ -805,21 +973,27 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_7"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_7"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="7" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_8"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_8"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="8" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_9"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_9"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
@@ -833,21 +1007,27 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_4"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_4"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="4" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_5"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_5"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="5" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_6"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_6"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
@@ -861,21 +1041,27 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_1"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_1"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="1" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_2"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_2"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
                                     android:text="2" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_3"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_3"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
@@ -889,14 +1075,18 @@
                                 android:orientation="horizontal">
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_0"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_0"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="2"
                                     android:text="0" />
 
                                 <com.endiq.turtlelauncher.ui.view.AnimButton
-                                    android:id="@+id/keyboard_kp_decimal"
+                                    android:minWidth="48dp"
+                                android:minHeight="48dp"
+                                android:id="@+id/keyboard_kp_decimal"
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="1"
@@ -918,6 +1108,8 @@
                                 android:layout_weight="1" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_kp_subract"
                                 android:layout_width="match_parent"
                                 android:layout_height="0dp"
@@ -925,6 +1117,8 @@
                                 android:text="-" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_kp_add"
                                 android:layout_width="match_parent"
                                 android:layout_height="0dp"
@@ -932,11 +1126,13 @@
                                 android:text="+" />
 
                             <com.endiq.turtlelauncher.ui.view.AnimButton
+                                android:minWidth="48dp"
+                                android:minHeight="48dp"
                                 android:id="@+id/keyboard_kp_enter"
                                 android:layout_width="match_parent"
                                 android:layout_height="0dp"
                                 android:layout_weight="2"
-                                android:textSize="9sp"
+                                android:textSize="12sp"
                                 android:text="Enter" />
 
                         </LinearLayout>

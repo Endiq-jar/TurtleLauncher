@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.dialog
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
@@ -57,7 +58,7 @@ class UpdateDialog(context: Context, private val launcherVersion: LauncherVersio
             updateButton.setOnClickListener {
                 dismiss()
                 runInUIThread {
-                    Toast.makeText(context, context.getString(R.string.update_downloading_tip, "Github Release"), Toast.LENGTH_SHORT).show()
+                    TurtleToast.make(context, context.getString(R.string.update_downloading_tip, "Github Release"), Toast.LENGTH_SHORT).show()
                 }
                 val updateLauncher = UpdateLauncher(context, launcherVersion)
                 updateLauncher.start()

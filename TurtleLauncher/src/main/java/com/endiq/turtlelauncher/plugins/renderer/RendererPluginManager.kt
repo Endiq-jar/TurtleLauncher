@@ -21,6 +21,8 @@ import java.util.zip.ZipFile
  * [FCL Renderer Plugin](https://github.com/FCL-Team/FCLRendererPlugin)
  */
 object RendererPluginManager {
+    const val SENTRIX_PACKAGE_NAME = "com.astraforge.sentrix"
+
     private val rendererPluginList: MutableList<RendererPlugin> = mutableListOf()
     private val apkRendererPluginList: MutableList<ApkRendererPlugin> = mutableListOf()
     private val localRendererPluginList: MutableList<LocalRendererPlugin> = mutableListOf()
@@ -130,7 +132,12 @@ object RendererPluginManager {
 
                 val packageName = info.packageName
 
+                // Sentrix's manifest currently leaves minMCVer blank, but its published
+                // support starts at Minecraft 1.17. Keep that documented boundary in the
+                // launch warning and renderer picker rather than inheriting the unrelated
+                // built-in renderer that shares its opengles3 identifier.
                 val minMCVer = metaData.getString("minMCVer")?.takeIf { it.isNotBlank() }
+                    ?: if (packageName == SENTRIX_PACKAGE_NAME) "1.17" else null
                 val maxMCVer = metaData.getString("maxMCVer")?.takeIf { it.isNotBlank() }
 
                 val plugin = ApkRendererPlugin(

@@ -253,6 +253,7 @@ public class ControlButton extends TextView implements ControlInterface {
     }
 
     private void sendSpecialKey(int keycode, boolean isDown){
+        if (getControlLayoutParent().handleHostSpecialAction(keycode, isDown)) return;
         switch (keycode) {
             case ControlData.SPECIALBTN_KEYBOARD:
                 if(isDown) MainActivity.switchKeyboardState();

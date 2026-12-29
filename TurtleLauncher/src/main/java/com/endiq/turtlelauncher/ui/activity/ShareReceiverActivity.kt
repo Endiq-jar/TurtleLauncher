@@ -1,5 +1,6 @@
 package com.endiq.turtlelauncher.ui.activity
 
+import com.endiq.turtlelauncher.context.TurtleToast
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -45,14 +46,14 @@ class ShareReceiverActivity : BaseActivity() {
 
         val sharedText = extractSharedLog(intent)
         if (sharedText.isNullOrBlank()) {
-            Toast.makeText(this, R.string.assistant_share_nothing, Toast.LENGTH_LONG).show()
+            TurtleToast.make(this, R.string.assistant_share_nothing, Toast.LENGTH_LONG).show()
             finish()
             return
         }
 
         val savedFile = saveSharedLog(sharedText)
         if (savedFile == null) {
-            Toast.makeText(this, R.string.assistant_share_failed, Toast.LENGTH_LONG).show()
+            TurtleToast.make(this, R.string.assistant_share_failed, Toast.LENGTH_LONG).show()
             finish()
             return
         }

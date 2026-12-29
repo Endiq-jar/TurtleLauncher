@@ -128,12 +128,17 @@ def recover_system_anr() -> bool:
         left, top, right, bottom = bounds
         adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
-    # Google Setup can wedge during hosted AVD boot and keep re-presenting its ANR sheet,
-    # so tapping Wait/Close is not enough. It is a disposable system setup helper; stop only
-    # that package, then put the launcher-under-test back in the foreground.
+    # Google Setup and Pixel Launcher can wedge during hosted AVD boot and keep re-presenting
+    # their ANR sheets, so tapping Wait/Close is not enough. Stop only the identified system
+    # helper on this disposable emulator, then put the launcher-under-test back in foreground.
+    system_package = None
     if "com.google.android.googlesdksetup" in title:
-        adb("shell", "am", "force-stop", "com.google.android.googlesdksetup", check=False)
-        print("Force-stopped the wedged Google SDK setup helper on the disposable emulator")
+        system_package = "com.google.android.googlesdksetup"
+    elif "pixel launcher" in title:
+        system_package = "com.google.android.apps.nexuslauncher"
+    if system_package:
+        adb("shell", "am", "force-stop", system_package, check=False)
+        print(f"Force-stopped wedged {system_package} on the disposable emulator")
         time.sleep(1)
         adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/net.endiq.launcher.LauncherActivity", check=False)
         time.sleep(1.5)

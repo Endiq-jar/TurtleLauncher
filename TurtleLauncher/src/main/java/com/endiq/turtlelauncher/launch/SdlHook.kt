@@ -18,6 +18,11 @@ object SdlHook {
     var installed: Boolean = false
         private set
 
+    @JvmStatic
+    @Volatile
+    var installFailure: String? = null
+        private set
+
     /**
      * Installs the SDL hooks. Idempotent; returns true when the hooks are
      * active afterwards.
@@ -26,20 +31,36 @@ object SdlHook {
     @Synchronized
     fun install(): Boolean {
         if (installed) return true
+        installFailure = null
+        // libsdlhook's native proxies call ByteHook's exported stack helpers. The
+        // launcher bundles libbytehook.so as a separate JNI library, so load it into
+        // the app class loader before the hook DSO is linked; dlopen from nativeInit
+        // alone happens too late to satisfy libsdlhook's unresolved references on
+        // Android's linker namespaces.
+        try {
+            System.loadLibrary("bytehook")
+        } catch (e: UnsatisfiedLinkError) {
+            installFailure = "Could not load libbytehook.so before libsdlhook: ${e.message}"
+            Log.e(TAG, installFailure!!, e)
+            return false
+        }
         try {
             System.loadLibrary("sdlhook")
         } catch (e: UnsatisfiedLinkError) {
-            Log.e(TAG, "Could not load libsdlhook.so - SDL launches will crash at the Mojang logo", e)
+            installFailure = "Could not load libsdlhook.so: ${e.message}"
+            Log.e(TAG, installFailure!!, e)
             return false
         }
         val status = try {
             nativeInit()
         } catch (e: UnsatisfiedLinkError) {
-            Log.e(TAG, "libsdlhook.so has no nativeInit - stale prebuilt?", e)
+            installFailure = "libsdlhook.so has no nativeInit (stale prebuilt?): ${e.message}"
+            Log.e(TAG, installFailure!!, e)
             return false
         }
         if (status != 0) {
-            Log.e(TAG, "libsdlhook nativeInit failed with status $status (is libbytehook.so present?)")
+            installFailure = "libsdlhook nativeInit failed with status $status after loading libbytehook.so"
+            Log.e(TAG, installFailure!!)
             return false
         }
         installed = true

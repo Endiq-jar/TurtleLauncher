@@ -10,12 +10,20 @@ assert '"src/main/native/mojosdl/jni_bindings/src/main/java"' in build
 assert '"src/main/native/turtleexec/jni_bindings/src/main/java"' in build
 
 prep = (APP / "java/com/endiq/turtlelauncher/launch/SdlAndroidJniPrep.kt").read_text()
+sdl_hook = (APP / "java/com/endiq/turtlelauncher/launch/SdlHook.kt").read_text()
 bridge = (APP / "java/com/endiq/turtlelauncher/game/sdl/SdlBridge.kt").read_text()
 host = (APP / "java/git/mojo/sdl/TurtleSdlHostBridge.java").read_text()
 surface = (APP / "java/org/libsdl/app/SDLSurface.java").read_text()
 proguard = (ROOT / "TurtleLauncher/proguard-rules.pro").read_text()
 
 assert "SdlBridge.setupJNI(activity)" in prep
+assert 'System.loadLibrary("bytehook")' in sdl_hook
+assert 'System.loadLibrary("sdlhook")' in sdl_hook
+assert sdl_hook.index('System.loadLibrary("bytehook")') < sdl_hook.index('System.loadLibrary("sdlhook")')
+assert "installFailure" in sdl_hook and "native hook installation failed without details" in prep
+for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64"):
+    assert (ROOT / f"TurtleLauncher/src/main/jniLibs/{abi}/libbytehook.so").is_file(), f"Missing ByteHook for {abi}"
+    assert (ROOT / f"TurtleLauncher/src/main/jniLibs/{abi}/libsdlhook.so").is_file(), f"Missing SDL hook for {abi}"
 assert "check(SdlHook.install())" in prep
 assert "refusing to launch with uninitialized MojoSDL Android JNI" in prep
 assert "throw IllegalStateException(" in prep

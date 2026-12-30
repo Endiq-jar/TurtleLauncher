@@ -106,7 +106,8 @@ object SdlAndroidJniPrep {
             // Mojang logo (second SDL_CreateWindow refused, desktop GL profile
             // rejected); see TurtleLauncher/src/main/jni/sdlhook/README.md.
             check(SdlHook.install()) {
-                "TurtleSDL3: SDL hooks are required for Minecraft 26.3+ window and loader startup"
+                "TurtleSDL3: SDL hooks are required for Minecraft 26.3+ window and loader startup; " +
+                    (SdlHook.installFailure ?: "native hook installation failed without details")
             }
             System.loadLibrary("SDL3")
             System.loadLibrary("SDL2")

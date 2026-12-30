@@ -4,10 +4,14 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.endiq.anim.animations.Animations;
 import com.endiq.turtlelauncher.context.BrandFont;
@@ -16,21 +20,24 @@ import com.endiq.turtlelauncher.utils.anim.ViewAnimUtils;
 
 import net.endiq.launcher.Logger;
 
-/**
- * A class able to display logs to the user.
- * It has support for the Logger class
- */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/** A RecyclerView-backed live log panel for the game's Logger callbacks. */
 public class LoggerView extends ConstraintLayout {
     private static final long LOG_PANEL_ANIMATION_MS = 210L;
+    private static final int MAX_RAW_LOG_CHARS = 2_000_000;
+    private static final int TRIMMED_RAW_LOG_CHARS = 1_500_000;
+    private static final int MAX_DISPLAY_LINES = 4_000;
 
     private Logger.eventLogListener mLogListener;
     private ViewLoggerBinding binding;
-    private boolean isShowing = false;
-
-    // TurtleLauncher v10: raw, unfiltered log lines kept separately so the regex/text
-    // filter can be applied and cleared without losing history that arrived before it.
     private final StringBuilder rawLogBuffer = new StringBuilder();
-    private java.util.regex.Pattern activeFilter = null;
+    private final LogLineAdapter logAdapter = new LogLineAdapter();
+    private Pattern activeFilter = null;
+    private boolean isShowing = false;
+    private boolean keepFocusing = true;
 
     public LoggerView(@NonNull Context context) {
         this(context, null);
@@ -44,8 +51,7 @@ public class LoggerView extends ConstraintLayout {
     @Override
     public void setVisibility(int visibility) {
         super.setVisibility(visibility);
-        // Triggers the log view shown state by default when viewing it
-        binding.toggleLog.setChecked(visibility == VISIBLE);
+        if (binding != null) binding.toggleLog.setChecked(visibility == VISIBLE);
     }
 
     public void toggleViewWithAnim() {
@@ -55,7 +61,6 @@ public class LoggerView extends ConstraintLayout {
     public void setVisibilityWithAnim(boolean visibility) {
         if (isShowing == visibility) return;
         isShowing = visibility;
-
         ViewAnimUtils.setViewAnim(this,
                 visibility ? Animations.BounceInUp : Animations.SlideOutDown,
                 LOG_PANEL_ANIMATION_MS,
@@ -63,45 +68,35 @@ public class LoggerView extends ConstraintLayout {
                 () -> setVisibility(visibility ? VISIBLE : GONE));
     }
 
-    /**
-     * Force-show the log; closing it through the button triggers the callback.
-     */
+    /** Force-show the log; closing it through the button triggers the callback. */
     public void forceShow(OnCloseClickListener listener) {
         setVisibilityWithAnim(true);
         binding.cancel.setOnClickListener(v -> listener.onClick());
     }
 
-    /**
-     * Inflate the layout, and add component behaviors
-     */
     private void init() {
         binding = ViewLoggerBinding.inflate(LayoutInflater.from(getContext()), this, true);
-
-        binding.logView.setTypeface(BrandFont.typeface(getContext()));
-        //TODO clamp the max text so it doesn't go oob
-        binding.logView.setMaxLines(Integer.MAX_VALUE);
-        binding.logView.setEllipsize(null);
+        binding.logView.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.logView.setAdapter(logAdapter);
+        binding.logView.setItemAnimator(null);
+        binding.logView.setHasFixedSize(false);
         binding.logView.setVisibility(GONE);
 
-        // Toggle log visibility
-        binding.toggleLog.setOnCheckedChangeListener(
-                (compoundButton, isChecked) -> {
-                    binding.logView.setVisibility(isChecked ? VISIBLE : GONE);
-                    if (isChecked) {
-                        Logger.setLogListener(mLogListener);
-                    } else {
-                        binding.logView.setText("");
-                        rawLogBuffer.setLength(0);
-                        Logger.setLogListener(null); // Makes the JNI code be able to skip expensive logger callbacks
-                        // NOTE: was tested by rapidly smashing the log on/off button, no sync issues found :)
-                    }
-                });
+        binding.toggleLog.setOnCheckedChangeListener((button, isChecked) -> {
+            binding.logView.setVisibility(isChecked ? VISIBLE : GONE);
+            if (isChecked) {
+                Logger.setLogListener(mLogListener);
+            } else {
+                logAdapter.clear();
+                rawLogBuffer.setLength(0);
+                Logger.setLogListener(null);
+            }
+        });
         binding.toggleLog.setChecked(false);
 
-        // TurtleLauncher v10: share the current log content via the Android share sheet.
         binding.shareLog.setOnClickListener(v -> {
             String text = rawLogBuffer.toString();
-            if (text.isEmpty()) text = binding.logView.getText().toString();
+            if (text.isEmpty()) text = logAdapter.joinedText();
             android.content.Intent shareIntent = new android.content.Intent(android.content.Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
             shareIntent.putExtra(android.content.Intent.EXTRA_TEXT, text);
@@ -110,8 +105,8 @@ public class LoggerView extends ConstraintLayout {
             getContext().startActivity(chooser);
         });
 
-        // TurtleLauncher v10: regex/plain-text log filter. Empty = show everything.
-        // Accepts a plain substring, or a /regex/ wrapped pattern for full regex filtering.
+        // Accept plain substrings or /regex/ filters. Only rebuild the visible adapter when
+        // the filter changes; ordinary game output updates append a single recycled row.
         binding.logFilter.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -121,64 +116,55 @@ public class LoggerView extends ConstraintLayout {
                     activeFilter = null;
                 } else if (query.length() > 2 && query.startsWith("/") && query.endsWith("/")) {
                     try {
-                        activeFilter = java.util.regex.Pattern.compile(
-                            query.substring(1, query.length() - 1), java.util.regex.Pattern.CASE_INSENSITIVE);
-                    } catch (Exception e) {
-                        activeFilter = null; // invalid regex mid-typing — just show everything until it's valid
+                        activeFilter = Pattern.compile(query.substring(1, query.length() - 1), Pattern.CASE_INSENSITIVE);
+                    } catch (Exception ignored) {
+                        activeFilter = null;
                     }
                 } else {
-                    activeFilter = java.util.regex.Pattern.compile(
-                        java.util.regex.Pattern.quote(query), java.util.regex.Pattern.CASE_INSENSITIVE);
+                    activeFilter = Pattern.compile(Pattern.quote(query), Pattern.CASE_INSENSITIVE);
                 }
                 rerenderFilteredLog();
             }
         });
 
         binding.cancel.setOnClickListener(view -> setVisibilityWithAnim(false));
-
-        // Set the scroll view
-        binding.scroll.setKeepFocusing(true);
-
-        //Set up the autoscroll switch
-        binding.toggleAutoscroll.setOnCheckedChangeListener(
-                (compoundButton, isChecked) -> {
-                    if (isChecked) binding.scroll.fullScroll(View.FOCUS_DOWN);
-                    binding.scroll.setKeepFocusing(isChecked);
-                }
-        );
+        binding.toggleAutoscroll.setOnCheckedChangeListener((button, checked) -> {
+            keepFocusing = checked;
+            if (checked) scrollToLatest();
+        });
         binding.toggleAutoscroll.setChecked(true);
 
-        // Listen to logs
         mLogListener = text -> {
             if (binding.logView.getVisibility() != VISIBLE) return;
             post(() -> {
                 rawLogBuffer.append(text).append('\n');
-                // Cap the raw buffer so a very long session doesn't grow unbounded.
-                if (rawLogBuffer.length() > 2_000_000) {
-                    rawLogBuffer.delete(0, rawLogBuffer.length() - 1_500_000);
+                if (rawLogBuffer.length() > MAX_RAW_LOG_CHARS) {
+                    rawLogBuffer.delete(0, rawLogBuffer.length() - TRIMMED_RAW_LOG_CHARS);
                 }
                 if (activeFilter == null || activeFilter.matcher(text).find()) {
-                    binding.logView.append(text + '\n');
-                    if (binding.scroll.isKeepFocusing())
-                        binding.scroll.fullScroll(View.FOCUS_DOWN);
+                    logAdapter.append(text);
+                    if (keepFocusing) scrollToLatest();
                 }
             });
         };
     }
 
-    /** Rebuilds the visible log text from the raw buffer against the current [activeFilter]. */
+    private void scrollToLatest() {
+        int lastPosition = logAdapter.getItemCount() - 1;
+        if (lastPosition >= 0) binding.logView.scrollToPosition(lastPosition);
+    }
+
+    /** Rebuild the filtered list only when the user changes the query. */
     private void rerenderFilteredLog() {
         String[] lines = rawLogBuffer.toString().split("\n", -1);
-        StringBuilder rebuilt = new StringBuilder();
+        List<String> matchingLines = new ArrayList<>();
         for (String line : lines) {
-            if (line.isEmpty()) continue;
-            if (activeFilter == null || activeFilter.matcher(line).find()) {
-                rebuilt.append(line).append('\n');
+            if (!line.isEmpty() && (activeFilter == null || activeFilter.matcher(line).find())) {
+                matchingLines.add(line);
             }
         }
-        binding.logView.setText(rebuilt.toString());
-        if (binding.scroll.isKeepFocusing())
-            binding.scroll.fullScroll(View.FOCUS_DOWN);
+        logAdapter.replace(matchingLines);
+        if (keepFocusing) scrollToLatest();
     }
 
     public ViewLoggerBinding getBinding() {
@@ -187,5 +173,70 @@ public class LoggerView extends ConstraintLayout {
 
     public interface OnCloseClickListener {
         void onClick();
+    }
+
+    private final class LogLineAdapter extends RecyclerView.Adapter<LogLineAdapter.LineHolder> {
+        private final List<String> lines = new ArrayList<>();
+
+        @NonNull
+        @Override
+        public LineHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            TextView line = new TextView(parent.getContext());
+            line.setLayoutParams(new RecyclerView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            line.setTextColor(0xFFFFFFFF);
+            line.setTextSize(12);
+            line.setTextIsSelectable(true);
+            line.setPadding(0, 1, 0, 1);
+            line.setTypeface(BrandFont.typeface(parent.getContext()));
+            return new LineHolder(line);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull LineHolder holder, int position) {
+            holder.text.setText(lines.get(position));
+        }
+
+        @Override
+        public int getItemCount() {
+            return lines.size();
+        }
+
+        void append(String line) {
+            lines.add(line);
+            int position = lines.size() - 1;
+            notifyItemInserted(position);
+            int excess = lines.size() - MAX_DISPLAY_LINES;
+            if (excess > 0) {
+                lines.subList(0, excess).clear();
+                notifyItemRangeRemoved(0, excess);
+            }
+        }
+
+        void replace(List<String> replacement) {
+            lines.clear();
+            int start = Math.max(0, replacement.size() - MAX_DISPLAY_LINES);
+            lines.addAll(replacement.subList(start, replacement.size()));
+            notifyDataSetChanged();
+        }
+
+        void clear() {
+            int count = lines.size();
+            lines.clear();
+            if (count > 0) notifyItemRangeRemoved(0, count);
+        }
+
+        String joinedText() {
+            return android.text.TextUtils.join("\n", lines);
+        }
+
+        final class LineHolder extends RecyclerView.ViewHolder {
+            final TextView text;
+
+            LineHolder(TextView text) {
+                super(text);
+                this.text = text;
+            }
+        }
     }
 }

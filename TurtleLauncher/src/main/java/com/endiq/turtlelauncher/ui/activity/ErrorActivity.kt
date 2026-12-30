@@ -22,6 +22,7 @@ import com.endiq.turtlelauncher.databinding.ActivityErrorBinding
 import com.endiq.turtlelauncher.feature.log.AiCrashAdvisor
 import com.endiq.turtlelauncher.feature.log.CrashAnalyzer
 import com.endiq.turtlelauncher.feature.log.GameLogcat
+import com.endiq.turtlelauncher.feature.log.LatestLogResolver
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.log.MclogsUploader
 import com.endiq.turtlelauncher.feature.log.CrashLogPrivacy
@@ -38,7 +39,8 @@ import java.io.File
 class ErrorActivity : BaseActivity() {
     private lateinit var binding: ActivityErrorBinding
     private var advancedLogContent: String = ""
-    private var aiAnalysisRequested = false
+    private var aiAnalysisInFlight = false
+    private var aiAnalysisCompleted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -226,24 +228,37 @@ class ErrorActivity : BaseActivity() {
 
     /**
      * Calls the (separate, opt-in) AI crash advisor on the current log tail and shows the
-     * result in place of the local rule-based diagnosis, once it comes back. A no-op if AI
-     * crash help isn't configured or a request is already in flight — [AiCrashAdvisor] itself
-     * returns null in those cases, so the local diagnosis text is simply left as-is.
+     * result in place of the local rule-based diagnosis, once it comes back. If AI is
+     * unconfigured or the request fails, show the explicit unavailable message and allow retry.
      */
     private fun requestAiAnalysis() {
-        if (aiAnalysisRequested) return
-        aiAnalysisRequested = true
+        if (aiAnalysisInFlight || aiAnalysisCompleted) return
+        aiAnalysisInFlight = true
+        binding.aiInspectButton.isEnabled = false
         binding.aiAnalysisPlaceholder.visibility = View.GONE
         binding.fixText.visibility = View.VISIBLE
-        val previousText = binding.fixText.text.toString()
         binding.fixText.text = getString(R.string.crash_ai_analysis_loading)
+        val currentlyLoadedLog = advancedLogContent
 
         TaskExecutors.getDefault().execute {
-            val suggestion = runCatching { AiCrashAdvisor.getSuggestion(advancedLogContent) }.getOrNull()
+            // The crash screen can be opened before its asynchronous logcat fallback has
+            // completed. Resolve the session log again here rather than sending an empty
+            // string (which made Inspect with AI appear to do nothing on early taps).
+            val logText = runCatching {
+                currentlyLoadedLog.takeIf { it.isNotBlank() }
+                    ?: LatestLogResolver.resolveLastGameLogFile()?.let {
+                        CrashAnalyzer.tailOf(it, 64 * 1024)
+                    }?.takeIf { it.isNotBlank() }
+                    ?: GameLogcat.readSessionTail().ifBlank { GameLogcat.dumpNow() }
+            }.getOrDefault("")
+            val suggestion = if (logText.isBlank()) null else
+                runCatching { AiCrashAdvisor.getSuggestion(logText) }.getOrNull()
             TaskExecutors.runInUIThread {
-                binding.fixText.text = suggestion ?: previousText.ifBlank {
-                    getString(R.string.crash_ai_analysis_unavailable)
-                }
+                if (isFinishing || isDestroyed) return@runInUIThread
+                aiAnalysisInFlight = false
+                aiAnalysisCompleted = suggestion != null
+                binding.aiInspectButton.isEnabled = suggestion == null
+                binding.fixText.text = suggestion ?: getString(R.string.crash_ai_analysis_unavailable)
             }
         }
     }

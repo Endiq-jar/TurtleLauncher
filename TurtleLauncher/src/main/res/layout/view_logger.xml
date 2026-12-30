@@ -90,22 +90,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/top_log_view" />
 
-    <com.endiq.DefocusableScrollView
-        android:id="@+id/scroll"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/log_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:alpha="0.8"
         android:background="@color/bg_deep"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/_8sdp"
+        android:paddingVertical="@dimen/_4sdp"
+        android:scrollbars="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/log_filter">
-
-        <TextView
-            android:id="@+id/log_view"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@android:color/white"
-            android:textIsSelectable="true" />
-
-    </com.endiq.DefocusableScrollView>
+        app:layout_constraintTop_toBottomOf="@+id/log_filter" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

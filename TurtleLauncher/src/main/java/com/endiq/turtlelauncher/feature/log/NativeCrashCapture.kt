@@ -91,6 +91,11 @@ object NativeCrashCapture {
                 appendLine(" - Process importance at death: ${newest.importance}")
                 appendLine(" - Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
                 appendLine()
+                if (!diagnosisText.isNullOrBlank()) {
+                    appendLine("── Crash analysis ──")
+                    appendLine(diagnosisText)
+                    appendLine()
+                }
                 if (!mcCrashText.isNullOrBlank()) {
                     appendLine("── Minecraft's own crash report (${mcCrashFile?.name}) ──")
                     append(mcCrashText)
@@ -113,6 +118,11 @@ object NativeCrashCapture {
                     else "$reportText\n\n════════ earlier report(s) below ════════\n\n$previous"
                 crashFile.writeText(combined.take(MAX_CRASH_FILE_CHARS))
             }.onFailure { Logging.e(TAG, "Failed to write native crash report", it) }
+
+            // The standalone launcher crash report is useful for support, but the game session's
+            // latestlog.txt must also carry the exit trace and Minecraft crash context so the
+            // in-game log viewer and Inspect with AI see the actual failure.
+            GameSessionLog.appendSection("Recovered native crash report", reportText)
 
             prefs.edit().putLong(KEY_LAST_REPORTED_TIMESTAMP, newest.timestamp).apply()
 

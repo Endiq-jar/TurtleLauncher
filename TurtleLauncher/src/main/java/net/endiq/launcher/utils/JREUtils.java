@@ -594,7 +594,10 @@ public final class JREUtils {
                 Logger.appendToLog("Fast Boot auto-disabled after a crash, so the next launch re-verifies files.");
             }
             String diagnosis = com.endiq.turtlelauncher.feature.log.CrashAnalyzer.analyzeGameExit(gameVersion, exitCode);
+            com.endiq.turtlelauncher.feature.log.GameSessionLog.appendExitSummary(exitCode, diagnosis);
             ErrorActivity.showExitMessage(activity, exitCode, false, diagnosis);
+        } else {
+            com.endiq.turtlelauncher.feature.log.GameSessionLog.appendExitSummary(exitCode, null);
         }
         EventBus.getDefault().post(new JvmExitEvent(exitCode));
     }

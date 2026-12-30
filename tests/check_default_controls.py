@@ -28,7 +28,8 @@ assert not layout["mJoystickDataList"], "keep the launcher's bundled default.jso
 # Rust should consume the launcher's selected default layout, with bundled
 # default.json remaining the fallback when the configured file is unavailable.
 assert "AllSettings.defaultCtrl.getValue()" in starling_utils
-assert "EXTRA_CONTROL_LAYOUT_PATH" in starling_utils
+assert "?: PathManager.FILE_CTRLDEF_FILE" in starling_utils
+assert "putExtra(HorizonActivity.EXTRA_CONTROL_LAYOUT_PATH, File(defaultControlPath).absolutePath)" in starling_utils
 assert "controls.loadLayout(layoutPath)" in horizon_activity
 
 # Reattaching the Activity must not flip a user's control visibility off.

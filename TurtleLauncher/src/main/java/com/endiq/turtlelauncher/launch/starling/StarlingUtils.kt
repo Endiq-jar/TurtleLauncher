@@ -238,9 +238,9 @@ object StarlingUtils {
                 // Use TurtleLauncher's global default layout (never a per-version override).
                 // ControlLayout falls back to its bundled assets/default.json if this file is absent or invalid.
                 val defaultControlPath = AllSettings.defaultCtrl.getValue()
-                if (defaultControlPath.isNotBlank()) {
-                    putExtra(HorizonActivity.EXTRA_CONTROL_LAYOUT_PATH, File(defaultControlPath).absolutePath)
-                }
+                    .takeIf { it.isNotBlank() }
+                    ?: PathManager.FILE_CTRLDEF_FILE
+                putExtra(HorizonActivity.EXTRA_CONTROL_LAYOUT_PATH, File(defaultControlPath).absolutePath)
                 val account = try {
                     AccountsManager.currentAccount
                 } catch (e: Throwable) {

@@ -47,7 +47,9 @@ for ((second = 0; second < 9000; second += 5)); do
     break
   fi
   if (( second % 120 == 0 )); then
-    latest_id="$(grep -o 'PROBE_LATEST_VERSION=[^[:space:]]*' <<< "$PROBE_LOG" | tail -n 1 | cut -d= -f2)"
+    # No latest ID is normal while the activity waits for its manifest; grep's no-match
+    # status must not trip this script's `set -e -o pipefail` before the download begins.
+    latest_id="$( (grep -o 'PROBE_LATEST_VERSION=[^[:space:]]*' <<< "$PROBE_LOG" || true) | tail -n 1 | cut -d= -f2)"
     install_state=""
     if [[ -n "$latest_id" ]]; then
       install_state="$(adb shell "du -sk '$GAME_HOME/versions/$latest_id' '$GAME_HOME/assets' 2>/dev/null" | tr '\r\n' '  ' || true)"

@@ -95,7 +95,7 @@ assert "MinecraftLatestProbeActivity" in latest_manifest, "Latest-release probe 
 for marker in (
     'list.latest.get("release")', "MinecraftDownloader", "MainActivity.INTENT_VERSION",
     "PROBE_LATEST_LAUNCH_REQUESTED", "runOnUiThread", "SDL.*App version:",
-    "Backend library: LWJGL", "Reloading ResourceManager", 'GAME_LOG="$APP_FILES/latestlog.txt"', "sleep 45",
+    "Backend library: LWJGL", "Reloading ResourceManager", 'GAME_LOG="$APP_FILES/latestlog.txt"', "|| true) | tail -n 1", "sleep 45",
 ):
     assert marker in latest_script + latest_activity, f"Latest Minecraft launch probe is missing: {marker}"
 assert "latest Minecraft launch was not requested" in probe_script

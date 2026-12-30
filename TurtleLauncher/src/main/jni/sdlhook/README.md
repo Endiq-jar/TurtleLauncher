@@ -1,7 +1,9 @@
 # libsdlhook.so — SDL3 compatibility hooks for Minecraft 26.3+
 
-Self-contained native module (links only against `-llog` and `-ldl`) that makes
-MC 26.3+ (RenderPearl/SDL backend) work on Android.
+Native module linked against the matching ABI's `libbytehook.so`, Android `-llog`,
+and `-ldl` that makes MC 26.3+ (RenderPearl/SDL backend) work on Android.
+ByteHook is an explicit ELF dependency: Android's linker must resolve its
+`bytehook_get_prev_func` helpers before `libsdlhook.so` can load.
 
 ## Why it exists
 

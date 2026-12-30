@@ -6,6 +6,9 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "TurtleLauncher/src/main"
 
 build = (ROOT / "TurtleLauncher/build.gradle.kts").read_text()
+sdlhook_build = (ROOT / ".github/workflows/build-sdlhook.yml").read_text()
+sdlhook_native = (APP / "jni/sdlhook/sdl_dlsym_hook.c").read_text()
+sdlhook_readme = (APP / "jni/sdlhook/README.md").read_text()
 assert '"src/main/native/mojosdl/jni_bindings/src/main/java"' in build
 assert '"src/main/native/turtleexec/jni_bindings/src/main/java"' in build
 
@@ -20,6 +23,11 @@ assert "SdlBridge.setupJNI(activity)" in prep
 assert 'System.loadLibrary("bytehook")' in sdl_hook
 assert 'System.loadLibrary("sdlhook")' in sdl_hook
 assert sdl_hook.index('System.loadLibrary("bytehook")') < sdl_hook.index('System.loadLibrary("sdlhook")')
+assert '"$OUT/$abi/libbytehook.so" -llog -ldl' in sdlhook_build
+assert "-Wl,--no-undefined" in sdlhook_build
+assert 'Shared library: [libbytehook.so]' in sdlhook_build
+assert "ByteHook is an explicit ELF dependency" in sdlhook_readme
+assert "already present as an ELF dependency" in sdlhook_native
 assert "installFailure" in sdl_hook and "native hook installation failed without details" in prep
 for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64"):
     assert (ROOT / f"TurtleLauncher/src/main/jniLibs/{abi}/libbytehook.so").is_file(), f"Missing ByteHook for {abi}"

@@ -79,9 +79,9 @@ static void create_sdl_dlopen_hooks(bytehook_hook_all_fn hookAll) {
     hookAll(NULL, "dlsym", (void *) customDlsym, NULL, NULL);
 }
 
-// Installs everything: bytehook (from libbytehook.so, resolved at runtime so
-// this module links against nothing but the platform), the dlsym hook, and all
-// SDL hooks. Idempotent; returns 0 on success, nonzero on failure.
+// Installs everything: ByteHook (already present as an ELF dependency and
+// explicitly loaded by SdlHook before this module), the dlsym hook, and all SDL
+// hooks. Idempotent; returns 0 on success, nonzero on failure.
 int sdlhookInstall(void) {
     static atomic_bool installed = false;
     static atomic_int installStatus = 0;

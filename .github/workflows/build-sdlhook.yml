@@ -13,6 +13,7 @@ on:
   push:
     paths:
       - 'TurtleLauncher/src/main/jni/sdlhook/**'
+      - 'TurtleLauncher/src/main/jniLibs/*/libbytehook.so'
       - '.github/workflows/build-sdlhook.yml'
   workflow_dispatch:
 
@@ -55,10 +56,15 @@ jobs:
             "$cc" $CFLAGS -c "$SRC/sdl_hook.c" -o /tmp/sdl_hook.o
             "$cc" $CFLAGS -c "$SRC/sdl_dlsym_hook.c" -o /tmp/sdl_dlsym_hook.o
             "$cc" $CFLAGS -c "$SRC/sdlhook_jni.c" -o /tmp/sdlhook_jni.o
-            "$cc" -shared -o "$OUT/$abi/libsdlhook.so" \
+            # Keep ByteHook as a real ELF dependency, not an unresolved symbol the
+            # runtime linker must hunt through app-global namespaces. The prebuilts
+            # in jniLibs are the same ABI/version Java loads before libsdlhook.so.
+            "$cc" -shared -Wl,--no-undefined -Wl,--no-as-needed \
+              -o "$OUT/$abi/libsdlhook.so" \
               /tmp/sdl_hook.o /tmp/sdl_dlsym_hook.o /tmp/sdlhook_jni.o \
-              -llog -ldl
-            "$LLVM/llvm-readelf" --dynamic "$OUT/$abi/libsdlhook.so" | grep -E "NEEDED|SONAME"
+              "$OUT/$abi/libbytehook.so" -llog -ldl
+            "$LLVM/llvm-readelf" --dynamic "$OUT/$abi/libsdlhook.so" | tee /tmp/sdlhook-dynamic.txt
+            grep -F "Shared library: [libbytehook.so]" /tmp/sdlhook-dynamic.txt
           done
 
       - name: Commit prebuilt libsdlhook.so files

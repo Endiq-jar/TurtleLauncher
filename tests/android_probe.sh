@@ -6,6 +6,9 @@ set -euo pipefail
 APP_ID=com.endiq.turtlelauncher.debug
 SCREENSHOT_DIR="${GITHUB_WORKSPACE:-$PWD}/probe-screenshots"
 mkdir -p "$SCREENSHOT_DIR"
+# Preserve script output in the uploaded artifact so emulator-runner failures stay diagnosable.
+exec > >(tee -a "$SCREENSHOT_DIR/android-probe-console.log") 2>&1
+set -x
 APK="$(find TurtleLauncher/build/outputs/apk/debug -maxdepth 2 -type f -name '*.apk' -print -quit)"
 if [[ -z "$APK" ]]; then
   echo "No debug APK was produced for the x86_64 emulator." >&2
@@ -24,11 +27,6 @@ adb shell mkdir -p "/sdcard/Android/data/$APP_ID/files"
 adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS || true
 # Mark the one-time Android immersive-mode education as acknowledged so it cannot cover Home.
 adb shell settings put secure immersive_mode_confirmations confirmed || true
-# The hosted Pixel 7 Pro profile boots at 3120x1440. SwiftShader plus Pixel Launcher at
-# that size regularly produces system ANRs during long UI traversal. This disposable AVD can
-# use a smaller landscape display without changing the app or its navigation coverage.
-adb shell wm size 1600x900 || true
-adb shell wm density 200 || true
 adb logcat -c
 adb shell am force-stop "$APP_ID" || true
 START_RESULT="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.ui.activity.SplashActivity" 2>&1)"

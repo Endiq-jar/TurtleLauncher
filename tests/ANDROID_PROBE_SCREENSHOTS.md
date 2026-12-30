@@ -24,8 +24,9 @@ uses the bundled Java 25 runtime when required, and launches it through the norm
 It passes only after the game log reports SDL app startup, LWJGL renderer initialization, and
 vanilla resource reload, then remains alive for another 45 seconds. The workflow allows a longer
 first install/startup window (up to 150 minutes to install and 60 minutes to reach resource load).
-The probe AVD uses a reduced virtual display to keep SwiftShader and system UI responsive. The
-result and recent game log are included in the `android-probe-screenshots` artifact. This option
+The probe uses the lower-resolution Pixel 2 AVD profile to keep SwiftShader and system UI
+responsive. The result, probe console log, and recent game log are included in the
+`android-probe-screenshots` artifact. This option
 is off for normal pushes and pull requests because it downloads a full Minecraft installation
 and runtime.
 On the normal launcher-only path, a clean emulator gets only the app-scoped external-files root.

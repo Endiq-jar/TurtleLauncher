@@ -5,8 +5,10 @@ set -euo pipefail
 APP_ID="${1:-com.endiq.turtlelauncher.debug}"
 OUTPUT_DIR="${2:-${GITHUB_WORKSPACE:-$PWD}/probe-screenshots}"
 RESULT="$OUTPUT_DIR/minecraft-latest-result.txt"
-GAME_HOME="/sdcard/Android/data/$APP_ID/files/.minecraft"
-GAME_LOG="$GAME_HOME/latestlog.txt"
+APP_FILES="/sdcard/Android/data/$APP_ID/files"
+GAME_HOME="$APP_FILES/.minecraft"
+# MainActivity/Logger writes the rolling game-session log beside .minecraft, under app files.
+GAME_LOG="$APP_FILES/latestlog.txt"
 mkdir -p "$OUTPUT_DIR"
 : > "$RESULT"
 
@@ -29,10 +31,10 @@ START="$(adb shell am start -W -n "$APP_ID/com.endiq.turtlelauncher.probe.Minecr
 printf '%s\n' "$START" | tee -a "$RESULT"
 grep -q 'Status: ok' <<< "$START" || fail_probe "could not start debug latest-version probe activity"
 
-# Wait up to 90 minutes for manifest lookup and the full game-file install. This is the
-# only complete download; MainActivity launches the already-installed version afterward.
+# A clean x86_64 emulator may need a long first-run asset/library download. Allow up to
+# 150 minutes for manifest lookup and install; MainActivity then launches these files as-is.
 launch_requested=false
-for ((second = 0; second < 5400; second += 5)); do
+for ((second = 0; second < 9000; second += 5)); do
   PROBE_LOG="$(adb logcat -d -s MinecraftLatestProbe:I MinecraftLatestProbe:E 2>/dev/null || true)"
   if grep -q 'PROBE_LATEST_FAILED' <<< "$PROBE_LOG"; then
     printf '%s\n' "$PROBE_LOG" | tail -n 120 >> "$RESULT"
@@ -54,12 +56,12 @@ for ((second = 0; second < 5400; second += 5)); do
   fi
   sleep 5
 done
-$launch_requested || fail_probe "latest release did not reach the launch request within 90 minutes"
+$launch_requested || fail_probe "latest release did not reach the launch request within 150 minutes"
 
 # The game log marker is emitted only after Minecraft gets past SDL initialization, creates its
-# renderer, and begins loading vanilla resources. Poll longer for slower hosted runners.
+# renderer, and begins loading vanilla resources. Allow up to one hour for Java/runtime provisioning.
 ready=false
-for ((second = 0; second < 2100; second += 5)); do
+for ((second = 0; second < 3600; second += 5)); do
   if adb shell test -f "$GAME_LOG" >/dev/null 2>&1; then
     adb shell tail -n 700 "$GAME_LOG" > "$OUTPUT_DIR/minecraft-latest-log-tail.txt" 2>/dev/null || true
     if grep -q 'SDL.*App version:' "$OUTPUT_DIR/minecraft-latest-log-tail.txt" \

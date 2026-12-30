@@ -22,6 +22,7 @@ workflow_required = (
     "Enable KVM for Android emulator",
     'OPTIONS+="static_node=kvm"',
     "reactivecircus/android-emulator-runner@v2",
+    "timeout-minutes: 270",
     "profile: pixel_7_pro",
     "script: bash tests/android_probe.sh",
     "Upload launcher screenshots",
@@ -38,6 +39,8 @@ probe_required = (
     "adb install -r",
     'android.permission.POST_NOTIFICATIONS',
     'settings put secure immersive_mode_confirmations confirmed',
+    'wm size 1600x900',
+    'wm density 200',
     'mkdir -p "/sdcard/Android/data/$APP_ID/files"',
     'navigation-result.txt',
     '::error title=Screenshot navigation details::',
@@ -90,7 +93,7 @@ assert "MinecraftLatestProbeActivity" in latest_manifest, "Latest-release probe 
 for marker in (
     'list.latest.get("release")', "MinecraftDownloader", "MainActivity.INTENT_VERSION",
     "PROBE_LATEST_LAUNCH_REQUESTED", "runOnUiThread", "SDL.*App version:",
-    "Backend library: LWJGL", "Reloading ResourceManager", "sleep 45",
+    "Backend library: LWJGL", "Reloading ResourceManager", 'GAME_LOG="$APP_FILES/latestlog.txt"', "sleep 45",
 ):
     assert marker in latest_script + latest_activity, f"Latest Minecraft launch probe is missing: {marker}"
 assert "latest Minecraft launch was not requested" in probe_script

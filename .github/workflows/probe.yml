@@ -25,7 +25,7 @@ jobs:
   probe:
     name: Build, unit test, and probe Android emulator
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 270
     steps:
       - uses: actions/checkout@v5
         with:

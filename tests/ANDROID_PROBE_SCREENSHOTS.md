@@ -22,9 +22,12 @@ When manually dispatching the **Android App Probe** workflow, enable
 The debug-only probe reads Mojang's current `latest.release`, downloads its client/dependencies,
 uses the bundled Java 25 runtime when required, and launches it through the normal launcher path.
 It passes only after the game log reports SDL app startup, LWJGL renderer initialization, and
-vanilla resource reload, then remains alive for another 45 seconds. The result and recent game
-log are included in the `android-probe-screenshots` artifact. This option is off for normal pushes
-and pull requests because it downloads a full Minecraft installation and runtime.
+vanilla resource reload, then remains alive for another 45 seconds. The workflow allows a longer
+first install/startup window (up to 150 minutes to install and 60 minutes to reach resource load).
+The probe AVD uses a reduced virtual display to keep SwiftShader and system UI responsive. The
+result and recent game log are included in the `android-probe-screenshots` artifact. This option
+is off for normal pushes and pull requests because it downloads a full Minecraft installation
+and runtime.
 On the normal launcher-only path, a clean emulator gets only the app-scoped external-files root.
 If SplashActivity or MissingStorageActivity blocks navigation, it starts LauncherActivity directly
 and does not run the optional first-run runtime installer. The optional Minecraft check uses its

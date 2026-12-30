@@ -121,6 +121,17 @@ jobs:
           # The action splits inline scripts by line; delegate control flow to Bash explicitly.
           script: bash tests/android_probe.sh
 
+      - name: Report emulator probe trace on failure
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -s probe-screenshots/android-probe-console.log ]]; then
+            TRACE="$(tail -n 30 probe-screenshots/android-probe-console.log | awk '{ printf "%s ", $0 }' | cut -c1-3500)"
+            echo "::error title=Android emulator probe trace::$TRACE"
+          else
+            echo "::error title=Android emulator probe trace::Probe console log was not created."
+          fi
+
       - name: Capture emulator logcat on failure
         if: failure()
         run: |

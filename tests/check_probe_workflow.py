@@ -24,6 +24,8 @@ workflow_required = (
     "reactivecircus/android-emulator-runner@v2",
     "timeout-minutes: 270",
     "profile: pixel_2",
+    "Report emulator probe trace on failure",
+    "android-probe-console.log",
     "script: bash tests/android_probe.sh",
     "Upload launcher screenshots",
     "name: android-probe-screenshots",

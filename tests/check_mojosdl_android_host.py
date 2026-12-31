@@ -53,5 +53,11 @@ assert "TurtleSdlHostBridge.surfaceChanged()" in surface
 assert "TurtleSdlHostBridge.surfaceDestroyed()" in surface
 assert "TurtleSdlHostBridge.resize(" in surface
 assert "SDLActivity.onNativeSurfaceCreated()" not in surface
+assert "SDLActivity.onNativeAccel(" not in surface, (
+    "MojoSDL does not register the legacy org.libsdl.app SDL2 accelerometer JNI callback"
+)
+assert "TurtleSdlHostBridge.rotationChanged(newRotation)" in surface, (
+    "Keep display rotation forwarding while avoiding the unsupported accelerometer JNI callback"
+)
 
 print("MojoSDL Android host/JNI bindings are bundled, initialized, and used by the SDL surface callbacks.")

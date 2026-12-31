@@ -379,33 +379,25 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
     @Override
     public void onSensorChanged(SensorEvent event) {
         if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
-
-            // Since we may have an orientation set, we won't receive onConfigurationChanged events.
-            // We thus should check here.
+            // This embedded surface uses MojoSDL's git.mojo.sdl.* JNI bindings,
+            // which intentionally do not register SDL2's legacy onNativeAccel
+            // callback on org.libsdl.app.SDLActivity. Keep the sensor only to
+            // detect display rotation; calling that stale native method throws
+            // UnsatisfiedLinkError on every accelerometer update.
             int newRotation;
-
-            float x, y;
             switch (mDisplay.getRotation()) {
-                case Surface.ROTATION_0:
-                default:
-                    x = event.values[0];
-                    y = event.values[1];
-                    newRotation = 0;
-                    break;
                 case Surface.ROTATION_90:
-                    x = -event.values[1];
-                    y = event.values[0];
                     newRotation = 90;
                     break;
                 case Surface.ROTATION_180:
-                    x = -event.values[0];
-                    y = -event.values[1];
                     newRotation = 180;
                     break;
                 case Surface.ROTATION_270:
-                    x = event.values[1];
-                    y = -event.values[0];
                     newRotation = 270;
+                    break;
+                case Surface.ROTATION_0:
+                default:
+                    newRotation = 0;
                     break;
             }
 
@@ -413,12 +405,6 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                 SDLActivity.mCurrentRotation = newRotation;
                 git.mojo.sdl.TurtleSdlHostBridge.rotationChanged(newRotation);
             }
-
-            SDLActivity.onNativeAccel(-x / SensorManager.GRAVITY_EARTH,
-                                      y / SensorManager.GRAVITY_EARTH,
-                                      event.values[2] / SensorManager.GRAVITY_EARTH);
-
-
         }
     }
 

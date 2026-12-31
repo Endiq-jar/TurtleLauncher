@@ -23,13 +23,10 @@ assert "YOUTUBE_API_KEY" not in (ROOT / "TurtleLauncher/build.gradle.kts").read_
 with ZipFile(MAIN / "assets/bundled_capes.zip") as archive:
     assert not any(name.startswith("yt_hollow_violet") or name.startswith("promo_yt_hollow_violet_")
                    for name in archive.namelist())
-with ZipFile(MAIN / "assets/badges.zip") as archive:
-    assert "yt_hollow_violet.png" not in archive.namelist()
-    assert "turtle_launcher_turtle_logo.png" not in archive.namelist()
-    assert "theme_anniversary.png" in archive.namelist()
-    art = archive.read("theme_anniversary.png")
-    assert art.startswith(b"\x89PNG\r\n\x1a\n")
-    assert int.from_bytes(art[16:20], "big") == 512 and int.from_bytes(art[20:24], "big") == 512
+assert not (MAIN / "assets/badges.zip").exists(), "retired badge archive must be removed"
+art = (MAIN / "assets/badges/theme_anniversary.png").read_bytes()
+assert art.startswith(bytes.fromhex("89504e470d0a1a0a"))
+assert int.from_bytes(art[16:20], "big") == 256 and int.from_bytes(art[20:24], "big") == 256
 
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
 anniversary = next(entry for entry in catalog if entry["code"] == "ANN1VERSARY")

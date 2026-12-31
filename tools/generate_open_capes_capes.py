@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "TurtleLauncher/src/main/assets"
 SOURCE_DIR = ROOT / "tools/open_capes_sources/capes"
 CAPE_ARCHIVE = ASSETS / "bundled_capes.zip"
-BADGE_ARCHIVE = ASSETS / "badges.zip"
+BADGES_DIR = ASSETS / "badges"
 MASTER = ASSETS / "ani1_cape_hd.png"
 FRAME_FPS = (1, 2, 4, 6, 8, 12, 16, 20)
 
@@ -149,16 +149,8 @@ def main() -> None:
     temp_archive.replace(CAPE_ARCHIVE)
 
     if badge_source is not None:
-        temp_badges = BADGE_ARCHIVE.with_suffix(".open-capes.tmp.zip")
-        with zipfile.ZipFile(BADGE_ARCHIVE) as original, zipfile.ZipFile(
-            temp_badges, "w", zipfile.ZIP_DEFLATED, compresslevel=9
-        ) as out:
-            for name in original.namelist():
-                if name == "ani1.png":
-                    continue
-                out.writestr(name, original.read(name))
-            out.writestr("ani1.png", png_bytes(badge_source))
-        temp_badges.replace(BADGE_ARCHIVE)
+        BADGES_DIR.mkdir(parents=True, exist_ok=True)
+        badge_source.save(BADGES_DIR / "ani1.png", format="PNG", optimize=True)
         badge_source.close()
 
     print(f"Wrote {len(SOURCES)} licensed animated capes; game textures use 64x32 atlases.")

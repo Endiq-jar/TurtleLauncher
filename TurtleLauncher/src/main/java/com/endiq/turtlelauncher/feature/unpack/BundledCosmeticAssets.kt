@@ -7,12 +7,12 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
-/** Extracts the compressed badge and cape art packs once during onboarding. */
+/** Loads individual badge PNGs directly and extracts the compressed cape art pack once. */
 object BundledCosmeticAssets {
     private const val TAG = "BundledCosmeticAssets"
     private const val STAMP = "cosmetic_assets_version"
-    private const val VERSION = "4"
-    private val packs = listOf("badges", "bundled_capes")
+    private const val VERSION = "5"
+    private val packs = listOf("bundled_capes")
 
     @JvmStatic
     fun unpackIfNeeded(context: Context) {
@@ -24,6 +24,9 @@ object BundledCosmeticAssets {
 
         try {
             root.mkdirs()
+            // Version 4 and earlier expanded the obsolete badges.zip into filesDir. New badge PNGs
+            // are individual APK assets, so remove only that generated cache and keep cape data.
+            File(root, "badges").deleteRecursively()
             packs.forEach { category -> extractPack(context, category, File(root, category)) }
             val temp = File(context.filesDir, "$STAMP.tmp")
             temp.writeText(VERSION)
@@ -45,7 +48,11 @@ object BundledCosmeticAssets {
             "Invalid bundled cosmetic asset path."
         }
         val category = normalized.substringBefore('/')
-        require(category in packs && normalized.contains('/')) { "Unknown bundled cosmetic asset." }
+        require((category == "badges" || category in packs) && normalized.contains('/')) {
+            "Unknown bundled cosmetic asset."
+        }
+        if (category == "badges") return context.applicationContext.assets.open(normalized)
+
         var file = File(File(context.filesDir, "cosmetic_assets"), normalized)
         if (!file.isFile) {
             extractPack(context, category, File(context.filesDir, "cosmetic_assets/$category"))

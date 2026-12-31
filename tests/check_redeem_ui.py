@@ -2,7 +2,7 @@
 """Static checks for the offline Settings redemption path and bundled catalog."""
 from pathlib import Path
 import json
-from zipfile import ZipFile
+import struct
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +34,10 @@ assert "binding.redeemCodeButton.setOnClickListener" in fragment
 assert "RedeemApi.redeem(appContext, code)" in fragment
 assert "RedeemApi.collection(appContext)" in fragment
 assert "badges/${reward.artId}.png" in fragment
+cosmetic_assets = (MAIN / "java/com/endiq/turtlelauncher/feature/unpack/BundledCosmeticAssets.kt").read_text()
+assert 'context.applicationContext.assets.open(normalized)' in cosmetic_assets
+assert 'File(root, "badges").deleteRecursively()' in cosmetic_assets
+assert 'private const val VERSION = "5"' in cosmetic_assets
 assert "redeem_campaigns.json" in api and "TrustedRedeemTime.now()" in api
 assert "isTemporaryDateOverrideActive" in (MAIN / "java/com/endiq/turtlelauncher/feature/rewards/TrustedRedeemTime.kt").read_text()
 assert "2027, 1, 5" in (MAIN / "java/com/endiq/turtlelauncher/feature/rewards/TrustedRedeemTime.kt").read_text()
@@ -63,10 +67,14 @@ bonus_rewards = [entry["bonusReward"] for entry in catalog if entry.get("bonusRe
 assert len(bonus_rewards) == 10 and all(item["type"] == "theme" for item in bonus_rewards)
 assert len({item["rewardId"] for item in bonus_rewards}) == 10
 assert len({item["artId"] for item in bonus_rewards}) == 10
-with ZipFile(MAIN / "assets/badges.zip") as badge_archive:
-    badge_names = set(badge_archive.namelist())
-assert all(f"{entry['artId']}.png" in badge_names for entry in catalog)
-assert all(f"{entry['artId']}.png" in badge_names for entry in bonus_rewards)
+badge_dir = MAIN / "assets/badges"
+assert not (MAIN / "assets/badges.zip").exists(), "badge artwork must not use the retired archive"
+art_ids = {entry["artId"] for entry in catalog} | {entry["artId"] for entry in bonus_rewards}
+assert {path.stem for path in badge_dir.glob("*.png")} == art_ids
+for art_id in art_ids:
+    data = (badge_dir / f"{art_id}.png").read_bytes()
+    assert data.startswith(bytes.fromhex("89504e470d0a1a0a"))
+    assert struct.unpack(">II", data[16:24]) == (256, 256)
 arrays_root = ET.parse(MAIN / "res/values/headings_array.xml").getroot()
 theme_keys = next(node for node in arrays_root.findall("string-array")
                   if node.attrib.get("name") == "launcher_theme_values")

@@ -3,7 +3,6 @@
 from pathlib import Path
 import json
 import struct
-from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,14 +31,17 @@ assert "editor.commit()" in store and 'return "account_$digest"' in store
 # Every bundled campaign has an artwork file, and the account list binds the
 # equipped reward for that specific account (not only the currently selected one).
 catalog = json.loads((MAIN / "assets/redeem_campaigns.json").read_text())
-with ZipFile(MAIN / "assets/badges.zip") as badge_archive:
-    badge_data = {name: badge_archive.read(name) for name in badge_archive.namelist()}
+badge_dir = MAIN / "assets/badges"
+assert not (MAIN / "assets/badges.zip").exists(), "badge artwork must be individual APK assets"
 assert len({item["artId"] for item in catalog}) == len(catalog) == 53
-for item in catalog:
-    name = f'{item["artId"]}.png'
-    data = badge_data[name]
-    assert data[:8] == bytes.fromhex("89504e470d0a1a0a"), f"Invalid badge PNG: {art.name}"
-    assert struct.unpack(">II", data[16:24]) == (256, 256), f"Unexpected badge dimensions: {art.name}"
+art_ids = {item["artId"] for item in catalog}
+art_ids.update(item["bonusReward"]["artId"] for item in catalog if item.get("bonusReward"))
+assert {path.stem for path in badge_dir.glob("*.png")} == art_ids
+for art_id in art_ids:
+    name = f"{art_id}.png"
+    data = (badge_dir / name).read_bytes()
+    assert data[:8] == bytes.fromhex("89504e470d0a1a0a"), f"Invalid badge PNG: {name}"
+    assert struct.unpack(">II", data[16:24]) == (256, 256), f"Unexpected badge dimensions: {name}"
 
 adapter = (MAIN / "java/com/endiq/turtlelauncher/ui/subassembly/account/AccountAdapter.java").read_text()
 account_row = ET.parse(MAIN / "res/layout/item_account_manager.xml").getroot()

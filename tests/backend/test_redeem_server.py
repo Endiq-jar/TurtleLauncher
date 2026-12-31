@@ -4,7 +4,6 @@ import os
 from email.message import Message
 import tempfile
 import unittest
-import zipfile
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -83,15 +82,15 @@ class RedeemServiceTests(unittest.TestCase):
             self.service.redeem("ANI1", "old-code-account", "127.0.0.1")
         self.assertEqual("INVALID_CODE", caught.exception.code)
 
-    def test_every_catalog_reward_has_a_distinct_finished_png_badge(self):
+    def test_every_catalog_reward_has_a_distinct_minecraft_style_png_badge(self):
         entries = json.loads(redeem.CATALOG_PATH.read_text())
-        badge_pack = ROOT / "TurtleLauncher" / "src" / "main" / "assets" / "badges.zip"
+        badge_dir = ROOT / "TurtleLauncher" / "src" / "main" / "assets" / "badges"
         artwork_entries = [item for item in entries]
         artwork_entries.extend(item["bonusReward"] for item in entries if item.get("bonusReward"))
-        with zipfile.ZipFile(badge_pack) as archive:
-            artwork = [archive.read(f"{item['artId']}.png") for item in artwork_entries]
-        self.assertTrue(all(data.startswith(b"\x89PNG\r\n\x1a\n") for data in artwork))
+        artwork = [(badge_dir / f"{item['artId']}.png").read_bytes() for item in artwork_entries]
+        self.assertTrue(all(data.startswith(bytes.fromhex("89504e470d0a1a0a")) for data in artwork))
         self.assertEqual(63, len(set(artwork)))
+        self.assertFalse((badge_dir.parent / "badges.zip").exists())
 
     def test_inclusive_date_end_boundary_uses_campaign_timezone(self):
         end = redeem.date_boundary("2027-01-01", True, "Pacific/Auckland")

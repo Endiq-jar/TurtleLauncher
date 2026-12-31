@@ -179,17 +179,20 @@ jobs:
           # Maven Central occasionally responds with HTTP 429 when the runner resolves
           # AGP/KAPT transitive dependencies. Retry only that transient condition; never
           # hide a compiler, test, or packaging failure behind blind retries.
-          for attempt in 1 2 3; do
+          # Transient Maven Central rate limits can persist across several short retry windows.
+          # Keep retrying only the explicit HTTP 429 condition with capped exponential backoff.
+          for attempt in 1 2 3 4 5; do
             : > /tmp/gradle-build.log
             if $GRADLE_CMD :TurtleLauncher:testDebugUnitTest :TurtleLauncher:assembleRelease --no-daemon --stacktrace 2>&1 \
               | tee /tmp/gradle-build.log; then
               exit 0
             fi
-            if [ "$attempt" -eq 3 ] || ! grep -q "Received status code 429" /tmp/gradle-build.log; then
+            if [ "$attempt" -eq 5 ] || ! grep -q "Received status code 429" /tmp/gradle-build.log; then
               exit 1
             fi
-            delay=$((attempt * 30))
-            echo "::warning::Maven Central returned HTTP 429 (attempt $attempt/3); retrying in ${delay}s."
+            delay=$((30 * (2 ** (attempt - 1))))
+            if [ "$delay" -gt 120 ]; then delay=120; fi
+            echo "::warning::Maven Central returned HTTP 429 (attempt $attempt/5); retrying in ${delay}s."
             sleep "$delay"
           done
 

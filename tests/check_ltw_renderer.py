@@ -9,11 +9,19 @@ registry = (source_root / "java/com/endiq/turtlelauncher/renderer/Renderers.kt")
 catalog = (source_root / "java/com/endiq/turtlelauncher/renderer/RendererCatalog.kt").read_text()
 launch = (source_root / "java/com/endiq/turtlelauncher/launch/LaunchGame.kt").read_text()
 manager = (source_root / "java/com/endiq/turtlelauncher/ui/fragment/settings/RendererManagerFragment.kt").read_text()
+jre_utils = (source_root / "java/net/endiq/launcher/utils/JREUtils.java").read_text()
 
 assert 'const val ID = "ltw"' in renderer
 assert 'override fun getRendererLibrary(): String = "libltw.so"' in renderer
-assert 'override fun getRendererEGL(): String = "libltw.so"' in renderer
+assert 'override fun getRendererEGL(): String = "libEGL.so"' in renderer, (
+    "SDL needs Android's full EGL implementation; LTW only wraps selected EGL calls"
+)
 assert 'override fun getNativeRendererId(): String = "opengles"' in renderer
+assert 'envMap.put("SDL_EGL_LIBRARY", resolveSdlEglLibrary(eglLibraryName))' in jre_utils
+assert '"libEGL.so".equals(eglLibraryName)' in jre_utils, (
+    "System EGL must stay a soname instead of being prefixed with the app native directory"
+)
+assert 'envMap.put("SDL_OPENGL_LIBRARY", sdlGraphicsLib)' in jre_utils
 assert "LTWRenderer," in registry
 assert "LTWRenderer.ID to Entry(" in catalog
 assert "supportsShaderPacks = true" in catalog.split("LTWRenderer.ID to Entry(", 1)[1].split("),", 1)[0]

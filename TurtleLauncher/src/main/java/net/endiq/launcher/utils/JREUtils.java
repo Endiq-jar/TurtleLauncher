@@ -340,6 +340,13 @@ public final class JREUtils {
         }
     }
 
+    private static String resolveSdlEglLibrary(String eglLibraryName) {
+        if (eglLibraryName.startsWith("/") || "libEGL.so".equals(eglLibraryName)) {
+            return eglLibraryName;
+        }
+        return DIR_NATIVE_LIB + "/" + eglLibraryName;
+    }
+
     private static void setCustomEnv(Map<String, String> envMap) throws Throwable {
         File customEnvFile = new File(PathManager.DIR_GAME_HOME, "custom_env.txt");
         if (customEnvFile.exists() && customEnvFile.isFile()) {
@@ -423,11 +430,10 @@ public final class JREUtils {
 
             String eglLibraryName = envMap.get("POJAVEXEC_EGL");
             if (eglLibraryName != null) {
-                // Plugin renderers (e.g. the MobileGlues app's renderer) expose their EGL
-                // library as an absolute path inside the plugin - only bare names live in
-                // the launcher's own native folder and need prefixing.
-                envMap.put("SDL_EGL_LIBRARY",
-                    eglLibraryName.startsWith("/") ? eglLibraryName : DIR_NATIVE_LIB + "/" + eglLibraryName);
+                // Plugins may supply an absolute EGL path. Bundled EGL shims live beside
+                // the launcher libraries, but libEGL.so is Android's system EGL and must
+                // stay a soname so SDL can resolve it through the platform linker.
+                envMap.put("SDL_EGL_LIBRARY", resolveSdlEglLibrary(eglLibraryName));
             }
             String sdlGraphicsLib = loadGraphicsLibrary();
             if (sdlGraphicsLib != null) {

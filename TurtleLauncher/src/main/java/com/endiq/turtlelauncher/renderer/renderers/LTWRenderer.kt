@@ -24,11 +24,12 @@ object LTWRenderer : RendererInterface {
 
     override fun getRendererLibrary(): String = "libltw.so"
 
-    // LTW is both the GL wrapper and the EGL entry point; it loads the platform EGL
-    // implementation internally unless LIBGL_EGL explicitly selects another provider.
-    override fun getRendererEGL(): String = "libltw.so"
+    // SDL needs the complete EGL API (eglGetDisplay/eglInitialize as well as context
+    // functions). LTW only wraps selected EGL calls, so keep SDL on Android's EGL and
+    // load LTW separately through SDL_OPENGL_LIBRARY / org.lwjgl.opengl.libname.
+    override fun getRendererEGL(): String = "libEGL.so"
 
-    // The launcher still creates a GLES context; LTW intercepts EGL proc lookup and
-    // provides the desktop OpenGL API on top of it.
+    // The launcher still creates a GLES context; LTW translates desktop OpenGL calls
+    // on top of the system EGL provider.
     override fun getNativeRendererId(): String = "opengles"
 }

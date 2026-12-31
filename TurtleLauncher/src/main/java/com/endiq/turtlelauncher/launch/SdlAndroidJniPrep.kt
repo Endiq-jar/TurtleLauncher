@@ -10,12 +10,20 @@ import org.lwjgl.glfw.CallbackBridge
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 object SdlAndroidJniPrep {
     private const val TAG = "SdlAndroidJniPrep"
 
     /** How long to wait for the UI thread to run the SDL enable step (see setup). */
     private const val SETUP_WAIT_MS = 3000L
+
+    /** Fail setup instead of starting SDL without its Activity/surface host state. */
+    internal fun validateUiSetup(completed: Boolean, failure: Throwable?) {
+        check(completed) { "UI thread did not run the SDL enable step in ${SETUP_WAIT_MS}ms" }
+        failure?.let { throw IllegalStateException("SDL enable step failed on the UI thread", it) }
+    }
 
     /**
      * MC 26.3+ needs MobileGlues to ignore shader/program compile errors while starting the
@@ -145,10 +153,14 @@ object SdlAndroidJniPrep {
             // and wait for it so sdlEnabled is only set once SDL can actually
             // find everything (mirrors Zalith's notifyLauncher tail).
             val latch = CountDownLatch(1)
+            val uiFailure = AtomicReference<Throwable?>()
+            val setupAbandoned = AtomicBoolean(false)
             activity.runOnUiThread {
                 try {
+                    if (setupAbandoned.get()) return@runOnUiThread
                     val content = activity.findViewById<ViewGroup>(android.R.id.content)
                     SdlBridge.prepareSurface(activity, null, content, null)
+                    if (setupAbandoned.get()) return@runOnUiThread
                     SdlBridge.sdlEnabled = true
                     SDLActivity.getSDLSurface()?.let { surface ->
                         surface.surfaceChanged()
@@ -157,14 +169,16 @@ object SdlAndroidJniPrep {
                         if (w > 0 && h > 0) surface.nativeResize(w, h)
                     }
                 } catch (e: Throwable) {
+                    uiFailure.set(e)
                     Log.e(TAG, "SDL enable step failed", e)
                 } finally {
                     latch.countDown()
                 }
             }
-            if (!latch.await(SETUP_WAIT_MS, TimeUnit.MILLISECONDS)) {
-                Log.e(TAG, "UI thread did not run the SDL enable step in ${SETUP_WAIT_MS}ms")
-            }
+            val uiSetupCompleted = latch.await(SETUP_WAIT_MS, TimeUnit.MILLISECONDS)
+            if (!uiSetupCompleted) setupAbandoned.set(true)
+            validateUiSetup(uiSetupCompleted, uiFailure.get())
+            check(SdlBridge.sdlEnabled) { "SDL UI setup completed without enabling the SDL surface bridge" }
 
             // From here on MinecraftGLSurface forwards its own Surface callbacks
             // to SDL (see publishSurfaceToSdl/notifySdlOfSurfaceSize), which is

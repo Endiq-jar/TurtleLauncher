@@ -33,6 +33,11 @@ for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64"):
     assert (ROOT / f"TurtleLauncher/src/main/jniLibs/{abi}/libbytehook.so").is_file(), f"Missing ByteHook for {abi}"
     assert (ROOT / f"TurtleLauncher/src/main/jniLibs/{abi}/libsdlhook.so").is_file(), f"Missing SDL hook for {abi}"
 assert "check(SdlHook.install())" in prep
+assert "validateUiSetup(uiSetupCompleted, uiFailure.get())" in prep
+assert "setupAbandoned.set(true)" in prep
+assert "if (setupAbandoned.get()) return@runOnUiThread" in prep
+assert "check(SdlBridge.sdlEnabled)" in prep
+assert "fun validateUiSetup(completed: Boolean, failure: Throwable?)" in prep
 assert "refusing to launch with uninitialized MojoSDL Android JNI" in prep
 assert "throw IllegalStateException(" in prep
 assert "TurtleSdlHostBridge.initialize(activity)" in bridge

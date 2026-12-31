@@ -120,7 +120,7 @@ class LaunchGame {
 
             runCatching {
                 val rendererUniqueId = version.getRenderer()
-                val isLtw = rendererUniqueId == com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer.getUniqueIdentifier()
+                val isLtw = rendererUniqueId == com.endiq.turtlelauncher.renderer.renderers.LTWRenderer.UNIQUE_ID
                 val isPowerVr = File("/vendor/lib64/libsrv_um.so").exists() || File("/vendor/lib/libsrv_um.so").exists()
                 if (isLtw && isPowerVr) {
                     TurtleToast.make(context, "LTW may fail on PowerVR GPUs. Try MobileGlues or KopperZink if no GL context is created.", Toast.LENGTH_LONG).show()

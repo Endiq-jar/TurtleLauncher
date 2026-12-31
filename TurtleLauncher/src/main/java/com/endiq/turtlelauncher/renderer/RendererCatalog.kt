@@ -3,6 +3,7 @@ package com.endiq.turtlelauncher.renderer
 import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.FreedrenoRenderer
 import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
+import com.endiq.turtlelauncher.renderer.renderers.LTWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
@@ -47,6 +48,11 @@ object RendererCatalog {
         NGGL4ESRenderer.getRendererId() to Entry(
             maxMinecraftVersion = "26.4",
             badge = Badge.STABLE,
+            usesAndroidOpenGlTranslationLayer = true
+        ),
+        LTWRenderer.ID to Entry(
+            badge = Badge.STABLE,
+            supportsShaderPacks = true,
             usesAndroidOpenGlTranslationLayer = true
         ),
         MobileGluesRenderer.ID to Entry(

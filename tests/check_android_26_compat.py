@@ -21,10 +21,13 @@ assert "val useOfficialLwjgl = Tools.resolveLwjglMode(versionInfo) == Tools.Lwjg
 assert 'libName.contains(":natives-")' in tools
 assert 'if (isLwjglNativesCoordinate(libName)) return false;' in tools
 
-# Native search is deterministic: official Android .so files are the LWJGL
-# library path; extracted resources are isolated by MC version, LWJGL version,
-# and process ABI, rather than inheriting an arbitrary metadata path.
-assert '"-Dorg.lwjgl.librarypath=${PathManager.DIR_NATIVE_LIB}"' in launch
+# Minecraft 26.4.1's NativeLibrariesBootstrap calls LWJGL's system loader
+# before SDL initialization. Match MojoLauncher's explicit Android native search
+# path so liblwjgl.so is found in the APK instead of probing desktop JAR natives.
+# Extracted resources remain isolated by MC version, LWJGL version and process ABI.
+assert '"-Dorg.lwjgl.librarypath=${PathManager.DIR_NATIVE_LIB}"' in launch, (
+    "26.4.1 must search the Android APK native directory for liblwjgl.so"
+)
 assert 'argsList.add("-Dos.arch=$guestArchitecture")' in launch
 assert '"natives/$versionFolder/lwjgl/$lwjglModuleVersion/$androidAbi"' in launch
 assert 'it.startsWith("-Dorg.lwjgl.system.SharedLibraryExtractPath=")' in launch

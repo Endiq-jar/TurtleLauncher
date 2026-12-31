@@ -5,6 +5,7 @@ import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.renderer.renderers.FreedrenoRenderer
 import com.endiq.turtlelauncher.renderer.renderers.GL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer
+import com.endiq.turtlelauncher.renderer.renderers.LTWRenderer
 import com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NGGL4ESRenderer
 import com.endiq.turtlelauncher.renderer.renderers.NWRenderer
@@ -41,6 +42,7 @@ object Renderers {
         addRenderers(
             NGGL4ESRenderer,
             GL4ESRenderer,
+            LTWRenderer,
             KopperZinkRenderer,
             MobileGluesRenderer(),
             VirGLRenderer,

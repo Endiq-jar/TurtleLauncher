@@ -12,6 +12,8 @@ workflow_required = (
     "  pull_request:",
     "test_minecraft_2641:",
     "github.event.inputs.test_minecraft_2641 == 'true'",
+    "github.event_name == 'push' || (github.event_name == 'workflow_dispatch'",
+    "default: true",
     "Minecraft Java Edition 26.4.1",
     '--sdk_root="$SDK_ROOT" --install',
     "platforms;android-35",
@@ -103,5 +105,5 @@ for marker in (
     assert marker in minecraft_script + minecraft_activity, f"Minecraft 26.4.1 launch probe is missing: {marker}"
 assert "Minecraft 26.4.1 launch was not requested" in probe_script
 assert "minecraft-26.4.1-result.txt" in minecraft_script
-assert "26.4.1" in screenshot_docs and "Optional Minecraft 26.4.1 launch smoke test" in screenshot_docs
-print("Probe workflow captures launcher UI and can optionally install/launch exact Minecraft 26.4.1 on Android.")
+assert "26.4.1" in screenshot_docs and "Every push runs a slower end-to-end Minecraft launch check" in screenshot_docs
+print("Probe workflow captures launcher UI and runs Minecraft 26.4.1 on pushes.")

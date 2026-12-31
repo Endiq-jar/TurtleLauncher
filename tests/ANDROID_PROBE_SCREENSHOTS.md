@@ -15,10 +15,11 @@ Minecraft or press Play.
 
 This is a screen-coverage smoke test, not an exhaustive traversal of every dialog or state.
 
-## Optional Minecraft 26.4.1 launch smoke test
+## Minecraft 26.4.1 launch smoke test
 
-When manually dispatching the **Android App Probe** workflow, enable
-`test_minecraft_2641` to run a second, slower end-to-end check on the disposable x86_64 AVD.
+Every push runs a slower end-to-end Minecraft launch check on the disposable x86_64 AVD.
+When manually dispatching the **Android App Probe** workflow, `test_minecraft_2641` defaults to
+on; uncheck it only when you specifically want the faster UI-only smoke test.
 The debug-only probe selects the exact `26.4.1` release from Mojang's version manifest, then
  downloads its client/dependencies, uses the bundled Java 25 runtime when required, and launches it
 through the normal launcher path.
@@ -27,12 +28,11 @@ vanilla resource reload, then remains alive for another 45 seconds. The workflow
 first install/startup window (up to 150 minutes to install and 60 minutes to reach resource load).
 The probe uses the lower-resolution Pixel 2 AVD profile to keep SwiftShader and system UI
 responsive. The result, probe console log, and recent game log are included in the
-`android-probe-screenshots` artifact. This option
-is off for normal pushes and pull requests because it downloads a full Minecraft installation
-and runtime.
+`android-probe-screenshots` artifact. Pull-request runs remain UI-only by default because the
+Minecraft check downloads a full installation and runtime.
 On the normal launcher-only path, a clean emulator gets only the app-scoped external-files root.
 If SplashActivity or MissingStorageActivity blocks navigation, it starts LauncherActivity directly
-and does not run the optional first-run runtime installer. The optional Minecraft check uses its
-own debug-only activity and offline account. Neither path invokes Help (external link), Run JAR,
+and does not run the first-run runtime installer. The Minecraft check uses its own debug-only
+activity and offline account. Neither path invokes Help (external link), Run JAR,
 Import Modpack, or Share Logs (external/action flows), submits credentials or redemption codes, or
 touches personal files.

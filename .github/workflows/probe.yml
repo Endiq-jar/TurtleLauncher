@@ -11,7 +11,7 @@ on:
       test_minecraft_2641:
         description: Install and launch Minecraft Java Edition 26.4.1 on the emulator (slow, large download)
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -107,10 +107,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Boot emulator, probe launcher UI, and optionally launch Minecraft 26.4.1
+      - name: Boot emulator, probe launcher UI, and launch Minecraft 26.4.1 on pushes
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          RUN_MINECRAFT_2641_PROBE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.test_minecraft_2641 == 'true' }}
+          # Every push must exercise the real game launch. Manual runs default to this too,
+          # but can opt out with test_minecraft_2641=false for the faster UI-only smoke test.
+          RUN_MINECRAFT_2641_PROBE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.test_minecraft_2641 == 'true') }}
         with:
           api-level: 35
           target: google_apis

@@ -81,6 +81,32 @@ target_link_libraries(lwjgl_nfd turtlefiledialogs)
 add_library(lwjgl_nfd_portal SHARED nfd_loader.c)
 target_link_libraries(lwjgl_nfd_portal turtlefiledialogs)
 
+# LWJGL 3.4.3's SPV binding requires 15 SPIRV-Tools C API exports missing from
+# the legacy Android libshaderc binary. For arm64, ship a small export shim named
+# libshaderc.so and delegate the complete core API to the existing libshaderc_shared.so.
+# Other ABIs retain their existing library; the reported crash is from the arm64 build.
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(SHADERC_SHARED_LIBRARY "${CMAKE_CURRENT_SOURCE_DIR}/../jniLibs/arm64-v8a/libshaderc_shared.so")
+    if(NOT EXISTS "${SHADERC_SHARED_LIBRARY}")
+        message(FATAL_ERROR "Missing legacy Android SPIRV-Tools library: ${SHADERC_SHARED_LIBRARY}")
+    endif()
+    add_library(turtle_shaderc_legacy SHARED IMPORTED GLOBAL)
+    set_target_properties(turtle_shaderc_legacy PROPERTIES
+        IMPORTED_LOCATION "${SHADERC_SHARED_LIBRARY}"
+        IMPORTED_SONAME "libshaderc_shared.so")
+    add_library(turtle_shaderc_compat SHARED shaderc_symbol_compat.c)
+    set_target_properties(turtle_shaderc_compat PROPERTIES
+        OUTPUT_NAME shaderc
+        C_VISIBILITY_PRESET default)
+    target_link_options(turtle_shaderc_compat PRIVATE
+        "LINKER:--no-as-needed"
+        "LINKER:-u,spvContextCreate")
+    target_link_libraries(turtle_shaderc_compat PRIVATE turtle_shaderc_legacy)
+else()
+    # Gradle requests a uniform target list for every ABI.
+    add_custom_target(turtle_shaderc_compat)
+endif()
+
 # Sentrix is built into the launcher from the pinned, GPL-3.0 upstream source so
 # selecting it never depends on a separately installed renderer APK.
 set(SENTRIX_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/sentrix")

@@ -128,6 +128,7 @@ jobs:
           python3 tests/check_redeem_ui.py
           python3 -m unittest discover -s tests/backend -v
           python3 tests/check_default_controls.py
+          python3 tests/check_shaderc_compat.py
           python3 tests/check_brand_font.py
           python3 tests/check_game_menu_ui.py
           python3 tests/check_performance_defaults.py

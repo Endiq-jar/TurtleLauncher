@@ -125,7 +125,7 @@ android {
                     "-DTURTLE_DISCORD_SDK_DIR=${discordSdkDir.get().asFile.absolutePath}")
                 targets += listOf(
                     "SimpleFPEWrapper", "turtlefiledialogs", "lwjgl_nfd", "lwjgl_nfd_portal",
-                    "turtlediscordrpc", "mojoexec", "linkerhook", "fopenhook", "SDL3-shared", "sentrix", "sentrix_legacy"
+                    "turtle_shaderc_compat", "turtlediscordrpc", "mojoexec", "linkerhook", "fopenhook", "SDL3-shared", "sentrix", "sentrix_legacy"
                 )
             }
         }

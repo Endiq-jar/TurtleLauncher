@@ -11,7 +11,7 @@ abis = {"armeabi-v7a": (1, 40), "arm64-v8a": (2, 183), "x86": (1, 3), "x86_64": 
 libraries = (
     "libdiscord_partner_sdk.so", "libturtlediscordrpc.so", "libc++_shared.so",
     "libturtlefiledialogs.so", "liblwjgl_tinyfd.so", "liblwjgl_nfd.so",
-    "liblwjgl_nfd_portal.so", "libSimpleFPEWrapper.so", "libmobileglues.so",
+    "liblwjgl_nfd_portal.so", "libshaderc.so", "libSimpleFPEWrapper.so", "libmobileglues.so",
     "libSDL3.so", "libsdlhook.so",
 )
 paths = [Path(p) for p in sys.argv[1:]] or list(
@@ -45,6 +45,25 @@ for path in paths:
         bundled_native_payloads = [name for name in retired_native_payloads if name in names]
         if bundled_native_payloads:
             sys.exit(f"{path}: retired native engine payload must not ship: {', '.join(bundled_native_payloads)}")
+        shaderc_wrapper_path = "lib/arm64-v8a/libshaderc.so"
+        shaderc_core_path = "lib/arm64-v8a/libshaderc_shared.so"
+        assert names.count(shaderc_core_path) == 1, f"{path}: missing/duplicate legacy SPIRV-Tools dependency"
+        shaderc_wrapper = apk.read(shaderc_wrapper_path)
+        shaderc_core = apk.read(shaderc_core_path)
+        assert b"libshaderc_shared.so\0" in shaderc_wrapper, "arm64 libshaderc shim must retain the legacy core dependency"
+        for symbol in (
+            "spvSoftwareVersionString", "spvSoftwareVersionDetailsString",
+            "spvReducerOptionsCreate", "spvReducerOptionsDestroy",
+            "spvReducerOptionsSetStepLimit", "spvReducerOptionsSetFailOnValidationError",
+            "spvReducerOptionsSetTargetFunction", "spvFuzzerOptionsCreate",
+            "spvFuzzerOptionsDestroy", "spvFuzzerOptionsEnableReplayValidation",
+            "spvFuzzerOptionsSetRandomSeed", "spvFuzzerOptionsSetReplayRange",
+            "spvFuzzerOptionsSetShrinkerStepLimit", "spvFuzzerOptionsEnableFuzzerPassValidation",
+            "spvFuzzerOptionsEnableAllPasses",
+        ):
+            assert symbol.encode() + b"\0" in shaderc_wrapper, f"arm64 libshaderc shim missing {symbol}"
+        for symbol in ("spvContextCreate", "spvContextDestroy", "spvValidate", "spvTextToBinary"):
+            assert symbol.encode() + b"\0" in shaderc_core, f"legacy SPIRV-Tools dependency missing {symbol}"
         engine_path = "lib/arm64-v8a/libhorizon_android.so"
         if engine_path not in names:
             sys.exit(f"{path}: missing bundled Rust engine {engine_path}")

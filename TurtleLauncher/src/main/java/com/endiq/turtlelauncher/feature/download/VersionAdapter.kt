@@ -35,14 +35,12 @@ import java.util.TimeZone
 class VersionAdapter(
     private val infoItem: InfoItem,
     private val platformHelper: AbstractPlatformHelper,
-    private val mData: List<VersionItem>?
+    mData: List<VersionItem>?
 ) : RecyclerView.Adapter<VersionAdapter.InnerHolder>() {
 
-    init {
-        mData?.sortedWith { o1, o2 ->  // sort by date first
-            o1.uploadDate.compareTo(o2.uploadDate)
-        }
-    }
+    // Keep the sorted result: sortedWith/sortedBy return a new list and do not mutate the input.
+    // Newest builds should be visible first instead of being buried at the bottom of the list.
+    private val mData = mData?.sortedByDescending { it.uploadDate }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): InnerHolder {
         return InnerHolder(ItemModVersionBinding.inflate(LayoutInflater.from(parent.context), parent, false))

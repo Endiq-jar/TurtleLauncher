@@ -29,7 +29,7 @@ internal object GitHubApiClient {
         return get(url)
     }
 
-    fun releases(repository: String): JsonElement {
+    fun releases(repository: String, page: Int): JsonElement {
         val parts = repository.split('/')
         require(parts.size == 2 && parts.all { it.isNotBlank() && it != "." && it != ".." }) {
             "Invalid GitHub repository name."
@@ -42,6 +42,7 @@ internal object GitHubApiClient {
             .addPathSegment(parts[1])
             .addPathSegment("releases")
             .addQueryParameter("per_page", "100")
+            .addQueryParameter("page", page.toString())
             .build()
         return get(url)
     }
@@ -60,7 +61,7 @@ internal object GitHubApiClient {
                 val message = if ((response.code == 403 || response.code == 429) && remaining == "0") {
                     "GitHub's public API rate limit was reached. Wait a little and search again."
                 } else {
-                    "GitHub returned HTTP ${response.code} while loading Minecraft projects."
+                    "GitHub returned HTTP ${response.code} while loading downloads."
                 }
                 Logging.w("GitHubApiClient", "GET ${url.encodedPath} -> HTTP ${response.code}")
                 throw ApiException(response.code, message)

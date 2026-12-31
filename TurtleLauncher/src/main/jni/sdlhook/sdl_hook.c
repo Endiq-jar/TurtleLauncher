@@ -102,6 +102,9 @@ typedef int EGLBoolean;
 typedef EGLBoolean (*eglChooseConfig_t)(EGLDisplay dpy, const EGLint *attrib_list, EGLConfig *configs,
                                         EGLint config_size, EGLint *num_config);
 typedef void *(*eglCreateContext_t)(EGLDisplay dpy, EGLConfig config, void *share, const EGLint *attrib_list);
+typedef EGLBoolean (*eglDestroyContext_t)(EGLDisplay dpy, void *context);
+typedef EGLBoolean (*eglMakeCurrent_t)(EGLDisplay dpy, void *draw, void *read, void *context);
+typedef void *(*eglGetProcAddress_t)(const char *name);
 typedef EGLBoolean (*eglSwapBuffers_t)(EGLDisplay dpy, void *surface);
 
 // EGL constants (from EGL/egl.h), to avoid pulling in the full EGL headers.
@@ -251,7 +254,51 @@ static bool shouldReusePrimaryWindow(void) {
 // repeated resolutions against different handles can never mix loaders.
 static eglChooseConfig_t sOrigEglChooseConfig = NULL;
 static eglCreateContext_t sOrigEglCreateContext = NULL;
+static eglDestroyContext_t sOrigEglDestroyContext = NULL;
+static eglMakeCurrent_t sOrigEglMakeCurrent = NULL;
+static eglGetProcAddress_t sOrigEglGetProcAddress = NULL;
 static eglSwapBuffers_t sOrigEglSwapBuffers = NULL;
+static void *sLtwHandle = NULL;
+static eglCreateContext_t sLtwEglCreateContext = NULL;
+static eglDestroyContext_t sLtwEglDestroyContext = NULL;
+static eglMakeCurrent_t sLtwEglMakeCurrent = NULL;
+static eglGetProcAddress_t sLtwEglGetProcAddress = NULL;
+static bool sLtwEglLookupAttempted = false;
+static bool sLtwEglWrappersReady = false;
+
+static bool isLtwOpenGlRenderer(void) {
+    const char *library = getenv("SDL_OPENGL_LIBRARY");
+    if (library == NULL) return false;
+    const char *base = strrchr(library, '/');
+    return strcmp(base != NULL ? base + 1 : library, "libltw.so") == 0;
+}
+
+// SDL loads the full EGL API from Android's libEGL.so, while LTW's GL dispatch
+// layer still needs its own wrappers for context creation/currentness and GL proc
+// lookup. Keep those two responsibilities separate and route only LTW's exported
+// EGL wrappers through the SDL hooks.
+static void resolveLtwEglWrappers(void) {
+    if (sLtwEglLookupAttempted || !isLtwOpenGlRenderer()) return;
+    sLtwEglLookupAttempted = true;
+
+    sLtwHandle = dlopen("libltw.so", RTLD_NOW | RTLD_LOCAL);
+    if (sLtwHandle == NULL) {
+        LOG_TO_W("SDL_Hook: could not open LTW for EGL wrapper routing: %s", dlerror());
+        return;
+    }
+
+    sLtwEglCreateContext = (eglCreateContext_t) dlsym(sLtwHandle, "eglCreateContext");
+    sLtwEglDestroyContext = (eglDestroyContext_t) dlsym(sLtwHandle, "eglDestroyContext");
+    sLtwEglMakeCurrent = (eglMakeCurrent_t) dlsym(sLtwHandle, "eglMakeCurrent");
+    sLtwEglGetProcAddress = (eglGetProcAddress_t) dlsym(sLtwHandle, "eglGetProcAddress");
+    if (sLtwEglCreateContext == NULL || sLtwEglDestroyContext == NULL ||
+        sLtwEglMakeCurrent == NULL || sLtwEglGetProcAddress == NULL) {
+        LOG_TO_W("SDL_Hook: LTW EGL wrappers are incomplete; SDL will use system EGL directly");
+    } else {
+        sLtwEglWrappersReady = true;
+        LOG_TO_I("SDL_Hook: LTW context/proc wrappers resolved; system EGL remains SDL's loader");
+    }
+}
 
 // libpojavexec's FPS counter, resolved lazily. NULL-safe: when it cannot be
 // resolved (unexpected libpojavexec build), frames simply are not counted.
@@ -296,6 +343,22 @@ static void *proxyEglCreateContext(EGLDisplay dpy, EGLConfig config, void *share
     return sOrigEglCreateContext(dpy, config, share, es2);
 }
 
+static EGLBoolean proxyEglDestroyContext(EGLDisplay dpy, void *context) {
+    if (sOrigEglDestroyContext == NULL) {
+        LOG_TO_E("SDL_Hook: eglDestroyContext was not resolved");
+        return 0;
+    }
+    return sOrigEglDestroyContext(dpy, context);
+}
+
+static EGLBoolean proxyEglMakeCurrent(EGLDisplay dpy, void *draw, void *read, void *context) {
+    if (sOrigEglMakeCurrent == NULL) {
+        LOG_TO_E("SDL_Hook: eglMakeCurrent was not resolved");
+        return 0;
+    }
+    return sOrigEglMakeCurrent(dpy, draw, read, context);
+}
+
 static EGLBoolean proxyEglChooseConfig(EGLDisplay dpy, const EGLint *attrib_list, EGLConfig *configs,
                                        EGLint config_size, EGLint *num_config) {
     if (sOrigEglChooseConfig == NULL) {
@@ -327,19 +390,43 @@ static EGLBoolean proxyEglSwapBuffers(EGLDisplay dpy, void *surface) {
 
 // Single injection point for the EGL proxies, shared by the bytehook layer and
 // the dlsym-proxy layer.
+static void *proxyEglGetProcAddress(const char *name);
 static void *injectEglProxy(const char *name, void *resolved) {
     if (name == NULL) return resolved;
+    resolveLtwEglWrappers();
+
     if (strcmp(name, "eglChooseConfig") == 0) {
-        if (resolved != NULL && sOrigEglChooseConfig == NULL) sOrigEglChooseConfig = (eglChooseConfig_t) resolved; // Pin after first resolution.
+        if (resolved != NULL && sOrigEglChooseConfig == NULL) sOrigEglChooseConfig = (eglChooseConfig_t) resolved; // Keep system EGL.
         if (sOrigEglChooseConfig != NULL && resolved != (void *) proxyEglChooseConfig) resolved = (void *) proxyEglChooseConfig;
     } else if (strcmp(name, "eglCreateContext") == 0) {
-        if (resolved != NULL && sOrigEglCreateContext == NULL) sOrigEglCreateContext = (eglCreateContext_t) resolved;
+        if (sLtwEglWrappersReady) sOrigEglCreateContext = sLtwEglCreateContext;
+        else if (resolved != NULL && sOrigEglCreateContext == NULL) sOrigEglCreateContext = (eglCreateContext_t) resolved;
         if (sOrigEglCreateContext != NULL && resolved != (void *) proxyEglCreateContext) resolved = (void *) proxyEglCreateContext;
+    } else if (strcmp(name, "eglDestroyContext") == 0) {
+        if (sLtwEglWrappersReady) sOrigEglDestroyContext = sLtwEglDestroyContext;
+        else if (resolved != NULL && sOrigEglDestroyContext == NULL) sOrigEglDestroyContext = (eglDestroyContext_t) resolved;
+        if (sOrigEglDestroyContext != NULL && resolved != (void *) proxyEglDestroyContext) resolved = (void *) proxyEglDestroyContext;
+    } else if (strcmp(name, "eglMakeCurrent") == 0) {
+        if (sLtwEglWrappersReady) sOrigEglMakeCurrent = sLtwEglMakeCurrent;
+        else if (resolved != NULL && sOrigEglMakeCurrent == NULL) sOrigEglMakeCurrent = (eglMakeCurrent_t) resolved;
+        if (sOrigEglMakeCurrent != NULL && resolved != (void *) proxyEglMakeCurrent) resolved = (void *) proxyEglMakeCurrent;
+    } else if (strcmp(name, "eglGetProcAddress") == 0) {
+        if (sLtwEglWrappersReady) sOrigEglGetProcAddress = sLtwEglGetProcAddress;
+        else if (resolved != NULL && sOrigEglGetProcAddress == NULL) sOrigEglGetProcAddress = (eglGetProcAddress_t) resolved;
+        if (sOrigEglGetProcAddress != NULL && resolved != (void *) proxyEglGetProcAddress) resolved = (void *) proxyEglGetProcAddress;
     } else if (strcmp(name, "eglSwapBuffers") == 0) {
         if (resolved != NULL && sOrigEglSwapBuffers == NULL) sOrigEglSwapBuffers = (eglSwapBuffers_t) resolved;
         if (sOrigEglSwapBuffers != NULL && resolved != (void *) proxyEglSwapBuffers) resolved = (void *) proxyEglSwapBuffers;
     }
     return resolved;
+}
+
+static void *proxyEglGetProcAddress(const char *name) {
+    if (sOrigEglGetProcAddress == NULL) {
+        LOG_TO_E("SDL_Hook: eglGetProcAddress was not resolved");
+        return NULL;
+    }
+    return injectEglProxy(name, sOrigEglGetProcAddress(name));
 }
 
 // SDL resolves EGL functions through SDL_LoadFunction and then calls them
@@ -355,18 +442,7 @@ static void *custom_SDL_LoadFunction_Func(void *handle, const char *name) {
 static void *custom_SDL_EGLGetProcAddress_Func(const char *proc) {
     void *r = BYTEHOOK_CALL_PREV(custom_SDL_EGLGetProcAddress_Func, SDL_EGL_GetProcAddress_t, proc);
     BYTEHOOK_POP_STACK();
-    if (proc == NULL || r == NULL) return r;
-    if (strcmp(proc, "eglChooseConfig") == 0) {
-        if (sOrigEglChooseConfig == NULL) sOrigEglChooseConfig = (eglChooseConfig_t) r;
-        if (r != (void *) proxyEglChooseConfig) r = (void *) proxyEglChooseConfig;
-    } else if (strcmp(proc, "eglCreateContext") == 0) {
-        if (sOrigEglCreateContext == NULL) sOrigEglCreateContext = (eglCreateContext_t) r;
-        if (r != (void *) proxyEglCreateContext) r = (void *) proxyEglCreateContext;
-    } else if (strcmp(proc, "eglSwapBuffers") == 0) {
-        if (sOrigEglSwapBuffers == NULL) sOrigEglSwapBuffers = (eglSwapBuffers_t) r;
-        if (r != (void *) proxyEglSwapBuffers) r = (void *) proxyEglSwapBuffers;
-    }
-    return r;
+    return injectEglProxy(proc, r);
 }
 
 // --- Vulkan loader consistency ---

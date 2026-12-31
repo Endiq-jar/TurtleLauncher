@@ -5,8 +5,12 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.CheckedTextView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.view.ContextThemeWrapper
 import com.endiq.turtlelauncher.R
 import com.endiq.turtlelauncher.context.LauncherThemeManager
 import com.endiq.turtlelauncher.setting.Settings
@@ -95,9 +99,28 @@ class ListSettingsWrapper(
 
     private fun showMiuixPickerDialog() {
         val currentIdx = currentIndex()
-        val dialog = AlertDialog.Builder(context, R.style.CustomAlertDialogTheme)
+        val colors = MiuixTheme.colors(context)
+        val dialogContext = ContextThemeWrapper(context, R.style.CustomAlertDialogTheme)
+        // AlertController's stock row inherits OEM list colors (often white text on a
+        // white dialog surface). Own the CheckedTextView colors at row inflation time so
+        // recycled/off-screen rows stay legible too, not just the first visible children.
+        val choicesAdapter = object : ArrayAdapter<String>(
+            dialogContext,
+            android.R.layout.select_dialog_singlechoice,
+            items.toList()
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val row = super.getView(position, convertView, parent)
+                (row as? CheckedTextView)?.apply {
+                    setTextColor(colors.onSurface)
+                    checkMarkTintList = android.content.res.ColorStateList.valueOf(colors.primary)
+                }
+                return row
+            }
+        }
+        val dialog = AlertDialog.Builder(dialogContext, R.style.CustomAlertDialogTheme)
             .setTitle(titleView.text)
-            .setSingleChoiceItems(items, currentIdx) { dlg, which ->
+            .setSingleChoiceItems(choicesAdapter, currentIdx) { dlg, which ->
                 if (which in itemValues.indices) {
                     val chosen = itemValues[which]
                     Settings.Manager.put(unit.key, chosen).save()
@@ -111,7 +134,6 @@ class ListSettingsWrapper(
             .create()
 
         dialog.setOnShowListener {
-            val colors = MiuixTheme.colors(context)
             val radiusPx = MiuixTheme.dpToPx(context, 28f)
             val strokePx = MiuixTheme.dpToPx(context, 0.75f)
             dialog.window?.let { win ->
@@ -140,15 +162,23 @@ class ListSettingsWrapper(
                         .setInterpolator(MiuixSpring.folmeInterpolator(0.9f, 0.3f, 260L))
                         .start()
                 }
-                dialog.listView?.post {
-                    val choices = dialog.listView ?: return@post
-                    for (index in 0 until choices.childCount) {
-                        (choices.getChildAt(index) as? android.widget.CheckedTextView)?.apply {
-                            setTextColor(colors.onSurface)
-                            checkMarkTintList = android.content.res.ColorStateList.valueOf(colors.primary)
+                dialog.listView?.apply {
+                    setBackgroundColor(colors.background)
+                    divider = ColorDrawable(colors.outline)
+                    dividerHeight = MiuixTheme.dpToPx(context, 0.5f).roundToInt().coerceAtLeast(1)
+                    // Re-apply to visible rows as a safeguard for AppCompat implementations
+                    // which wrap the supplied adapter or reset the row tint on show.
+                    post {
+                        for (index in 0 until childCount) {
+                            (getChildAt(index) as? CheckedTextView)?.apply {
+                                setTextColor(colors.onSurface)
+                                checkMarkTintList = android.content.res.ColorStateList.valueOf(colors.primary)
+                            }
                         }
                     }
                 }
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+                    ?.setTextColor(colors.primary)
             }
         }
         dialog.show()

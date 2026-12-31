@@ -77,9 +77,14 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
             val assetToken = card.downloadAsset?.assetName
                 ?.substringBeforeLast('.')
                 ?.substringBefore('-')
+                ?.filter(Char::isLetterOrDigit)
                 ?.lowercase()
                 ?: return@filterNot false
-            installedNames.any { assetToken in it }
+            installedNames.any { name ->
+                val normalizedName = name.filter(Char::isLetterOrDigit)
+                assetToken.isNotEmpty() &&
+                    (assetToken in normalizedName || normalizedName in assetToken)
+            }
         }
         render()
     }
@@ -98,10 +103,15 @@ class RendererManagerFragment : FragmentWithAnim(R.layout.fragment_renderer_mana
             val mobileGlues = updates.firstOrNull {
                 it.kind == PluginKind.RENDERER && it.assetName.contains("mobileglues", ignoreCase = true)
             }
+            val emesis = updates.firstOrNull {
+                it.kind == PluginKind.RENDERER && it.assetName.contains("emesis", ignoreCase = true)
+            }
             downloadableCards = listOfNotNull(
                 ltw?.takeIf { alreadyLoadedNames.none { name -> "ltw" in name } }?.let { toDownloadCard(it, "LTW") },
                 mobileGlues?.takeIf { alreadyLoadedNames.none { name -> "mobileglues" in name } }
-                    ?.let { toDownloadCard(it, "MobileGlues") }
+                    ?.let { toDownloadCard(it, "MobileGlues") },
+                emesis?.takeIf { alreadyLoadedNames.none { name -> "emesis" in name } }
+                    ?.let { toDownloadCard(it, "Emesis Renderer") }
             )
             if (downloadableCards.isNotEmpty()) render()
         }

@@ -29,6 +29,8 @@ object PluginUpdateManager {
         "https://api.github.com/repos/MobileGL-Dev/MobileGlues-release/releases/latest"
     private const val GITHUB_API_KRYPTON_WRAPPER =
         "https://api.github.com/repos/BZLZHH/NGG-FCLRendererPlugin/releases/latest"
+    private const val GITHUB_API_EMESIS_RENDERER =
+        "https://api.github.com/repos/entitybrian69-bit/Emesis-renderer-/releases/latest"
     private const val GITHUB_API_DRIVER =
         "https://api.github.com/repos/FCL-Team/FCLDriverPlugin/releases/tags/Turnip"
 
@@ -82,6 +84,13 @@ object PluginUpdateManager {
             }.onFailure { e ->
                 Logging.e(TAG, "Krypton Wrapper update check failed", e)
                 error = error ?: (e.message ?: "Krypton Wrapper source unreachable")
+            }
+
+            runCatching {
+                results += fetchReleaseAssets(GITHUB_API_EMESIS_RENDERER, PluginKind.RENDERER)
+            }.onFailure { e ->
+                Logging.e(TAG, "Emesis Renderer update check failed", e)
+                error = error ?: (e.message ?: "Emesis Renderer source unreachable")
             }
 
             runCatching {

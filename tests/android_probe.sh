@@ -81,9 +81,9 @@ if [[ "$SCREEN_CAPTURE_STATUS" -ne 0 ]]; then
   exit "$SCREEN_CAPTURE_STATUS"
 fi
 
-if [[ "${RUN_MINECRAFT_LATEST_PROBE:-false}" == "true" ]]; then
-  bash tests/android_probe_minecraft_latest.sh "$APP_ID" "$SCREENSHOT_DIR"
-  echo "Android emulator probe passed: launcher UI and latest Minecraft release startup succeeded."
+if [[ "${RUN_MINECRAFT_2641_PROBE:-false}" == "true" ]]; then
+  bash tests/android_probe_minecraft_2641.sh "$APP_ID" "$SCREENSHOT_DIR"
+  echo "Android emulator probe passed: launcher UI and Minecraft 26.4.1 startup succeeded."
 else
-  echo "Android emulator probe passed: launcher startup and UI screenshot navigation succeeded; latest Minecraft launch was not requested."
+  echo "Android emulator probe passed: launcher startup and UI screenshot navigation succeeded; Minecraft 26.4.1 launch was not requested."
 fi

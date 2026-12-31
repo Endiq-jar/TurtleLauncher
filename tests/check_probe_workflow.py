@@ -10,8 +10,9 @@ screenshot_docs = (root / "tests/ANDROID_PROBE_SCREENSHOTS.md").read_text()
 workflow_required = (
     "  push:\n    branches: ['**']",
     "  pull_request:",
-    "test_minecraft_latest:",
-    "github.event.inputs.test_minecraft_latest == 'true'",
+    "test_minecraft_2641:",
+    "github.event.inputs.test_minecraft_2641 == 'true'",
+    "Minecraft Java Edition 26.4.1",
     '--sdk_root="$SDK_ROOT" --install',
     "platforms;android-35",
     "Remove Termux-only AAPT2 override",
@@ -52,8 +53,8 @@ probe_required = (
     "/tmp/android-probe-logcat.txt",
     "capture_ui_screens.py",
     '"$SCREENSHOT_DIR"',
-    'RUN_MINECRAFT_LATEST_PROBE:-false',
-    'tests/android_probe_minecraft_latest.sh',
+    'RUN_MINECRAFT_2641_PROBE:-false',
+    'tests/android_probe_minecraft_2641.sh',
 )
 for marker in probe_required:
     assert marker in probe_script, f"Android startup probe is missing: {marker}"
@@ -88,16 +89,19 @@ for excluded_flow in ("sidebar_help_button", "sidebar_run_jar_button", "sidebar_
     assert excluded_flow not in screenshot_script, f"Unsafe external/action flow was added to screenshot navigation: {excluded_flow}"
 assert "external/action flows" in screenshot_docs
 assert "run_latest_minecraft.py" not in probe_script
-latest_script = (root / "tests/android_probe_minecraft_latest.sh").read_text()
-latest_activity = (root / "TurtleLauncher/src/debug/java/com/endiq/turtlelauncher/probe/MinecraftLatestProbeActivity.java").read_text()
-latest_manifest = (root / "TurtleLauncher/src/debug/AndroidManifest.xml").read_text()
-assert "MinecraftLatestProbeActivity" in latest_manifest, "Latest-release probe activity is not registered in the debug manifest"
+minecraft_script = (root / "tests/android_probe_minecraft_2641.sh").read_text()
+minecraft_activity = (root / "TurtleLauncher/src/debug/java/com/endiq/turtlelauncher/probe/MinecraftLatestProbeActivity.java").read_text()
+minecraft_manifest = (root / "TurtleLauncher/src/debug/AndroidManifest.xml").read_text()
+assert "MinecraftLatestProbeActivity" in minecraft_manifest, "Minecraft 26.4.1 probe activity is not registered in the debug manifest"
 for marker in (
-    'list.latest.get("release")', "MinecraftDownloader", "MainActivity.INTENT_VERSION",
-    "PROBE_LATEST_LAUNCH_REQUESTED", "runOnUiThread", "SDL.*App version:",
-    "Backend library: LWJGL", "Reloading ResourceManager", 'GAME_LOG="$APP_FILES/latestlog.txt"', "|| true) | tail -n 1", "sleep 45",
+    'AsyncMinecraftDownloader.getListedVersion(TARGET_VERSION)', 'TARGET_VERSION = "26.4.1"',
+    "MinecraftDownloader", "MainActivity.INTENT_VERSION", "PROBE_MC_LAUNCH_REQUESTED=",
+    'PROBE_MC_VERSION=', 'PROBE_MC_FAILED=', '"PROBE_MC_LAUNCH_REQUESTED=$TARGET_VERSION"',
+    "runOnUiThread", "SDL.*App version:", "Backend library: LWJGL", "Reloading ResourceManager",
+    'GAME_LOG="$APP_FILES/latestlog.txt"', "|| true) | tail -n 1", "sleep 45",
 ):
-    assert marker in latest_script + latest_activity, f"Latest Minecraft launch probe is missing: {marker}"
-assert "latest Minecraft launch was not requested" in probe_script
-assert "latest.release" in screenshot_docs and "Optional latest-Minecraft launch smoke test" in screenshot_docs
-print("Probe workflow captures launcher UI and can optionally install/launch the latest Minecraft release on Android.")
+    assert marker in minecraft_script + minecraft_activity, f"Minecraft 26.4.1 launch probe is missing: {marker}"
+assert "Minecraft 26.4.1 launch was not requested" in probe_script
+assert "minecraft-26.4.1-result.txt" in minecraft_script
+assert "26.4.1" in screenshot_docs and "Optional Minecraft 26.4.1 launch smoke test" in screenshot_docs
+print("Probe workflow captures launcher UI and can optionally install/launch exact Minecraft 26.4.1 on Android.")

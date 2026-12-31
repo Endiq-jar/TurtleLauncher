@@ -1,11 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
-        <!-- Test-only entry point: only the debug APK can install and launch the live Minecraft release. -->
+        <!-- Test-only entry point: only the debug APK can install and launch Minecraft 26.4.1. -->
         <activity
             android:name="com.endiq.turtlelauncher.probe.MinecraftLatestProbeActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:label="Minecraft latest-version probe"
+            android:label="Minecraft 26.4.1 probe"
             android:theme="@style/AppTheme" />
     </application>
 </manifest>

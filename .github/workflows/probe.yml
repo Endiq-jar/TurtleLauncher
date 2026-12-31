@@ -8,8 +8,8 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      test_minecraft_latest:
-        description: Install and launch Mojang's current latest release on the emulator (slow, large download)
+      test_minecraft_2641:
+        description: Install and launch Minecraft Java Edition 26.4.1 on the emulator (slow, large download)
         required: false
         default: false
         type: boolean
@@ -107,10 +107,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Boot emulator, probe launcher UI, and optionally launch latest Minecraft
+      - name: Boot emulator, probe launcher UI, and optionally launch Minecraft 26.4.1
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          RUN_MINECRAFT_LATEST_PROBE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.test_minecraft_latest == 'true' }}
+          RUN_MINECRAFT_2641_PROBE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.test_minecraft_2641 == 'true' }}
         with:
           api-level: 35
           target: google_apis

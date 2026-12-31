@@ -22,16 +22,17 @@ import org.greenrobot.eventbus.EventBus;
 import java.io.File;
 import java.util.concurrent.TimeUnit;
 
-/** Debug-only end-to-end install and launch of the current Mojang latest release. */
+/** Debug-only end-to-end install and launch of the exact Minecraft 26.4.1 release. */
 public final class MinecraftLatestProbeActivity extends AppCompatActivity {
     private static final String TAG = "MinecraftLatestProbe";
+    private static final String TARGET_VERSION = "26.4.1";
     private volatile boolean started;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         TextView status = new TextView(this);
-        status.setText("Preparing the latest Minecraft release probe…");
+        status.setText("Preparing Minecraft " + TARGET_VERSION + " probe…");
         status.setTextSize(20f);
         status.setPadding(32, 32, 32, 32);
         setContentView(status);
@@ -41,26 +42,22 @@ public final class MinecraftLatestProbeActivity extends AppCompatActivity {
 
     private void runProbe(TextView status) {
         try {
-            JMinecraftVersionList list = waitForVersionList();
-            String latestId = list.latest == null ? null : list.latest.get("release");
-            if (latestId == null || latestId.trim().isEmpty()) {
-                throw new IllegalStateException("Mojang's version list has no latest release ID");
-            }
-            JMinecraftVersionList.Version metadata = AsyncMinecraftDownloader.getListedVersion(latestId);
+            waitForVersionList();
+            JMinecraftVersionList.Version metadata = AsyncMinecraftDownloader.getListedVersion(TARGET_VERSION);
             if (metadata == null) {
-                throw new IllegalStateException("Latest release " + latestId + " has no version metadata");
+                throw new IllegalStateException("Minecraft " + TARGET_VERSION + " is absent from Mojang's version manifest");
             }
             // The manifest entry is only the version-list summary (its libraries array is
             // normally null). MinecraftDownloader fetches and parses the full metadata JSON.
-            Log.i(TAG, "PROBE_LATEST_VERSION=" + latestId);
-            update(status, "Downloading Minecraft " + latestId + "…");
+            Log.i(TAG, "PROBE_MC_VERSION=" + TARGET_VERSION);
+            update(status, "Downloading Minecraft " + TARGET_VERSION + "…");
 
-            new MinecraftDownloader().start(metadata, latestId, new AsyncMinecraftDownloader.DoneListener() {
+            new MinecraftDownloader().start(metadata, TARGET_VERSION, new AsyncMinecraftDownloader.DoneListener() {
                 @Override
                 public void onDownloadDone() {
                     try {
-                        File versionDir = new File(ProfilePathHome.getVersionsHome(), latestId);
-                        File versionJson = new File(versionDir, latestId + ".json");
+                        File versionDir = new File(ProfilePathHome.getVersionsHome(), TARGET_VERSION);
+                        File versionJson = new File(versionDir, TARGET_VERSION + ".json");
                         if (!versionJson.isFile() || versionJson.length() == 0L) {
                             throw new IllegalStateException("Minecraft download finished without " + versionJson);
                         }
@@ -76,9 +73,9 @@ public final class MinecraftLatestProbeActivity extends AppCompatActivity {
                                 true
                         );
                         version.setOfflineAccountLogin(true);
-                        Log.i(TAG, "PROBE_LATEST_INSTALL_COMPLETE=" + latestId);
-                        update(status, "Launching Minecraft " + latestId + "…");
-                        Log.i(TAG, "PROBE_LATEST_LAUNCH_REQUESTED=" + latestId);
+                        Log.i(TAG, "PROBE_MC_INSTALL_COMPLETE=" + TARGET_VERSION);
+                        update(status, "Launching Minecraft " + TARGET_VERSION + "…");
+                        Log.i(TAG, "PROBE_MC_LAUNCH_REQUESTED=" + TARGET_VERSION);
                         // ContextAwareDoneListener starts MainActivity after installation;
                         // do the same here, on the UI thread, to avoid downloading all game
                         // files a second time through LaunchGame.preLaunch.
@@ -112,7 +109,7 @@ public final class MinecraftLatestProbeActivity extends AppCompatActivity {
         while (System.nanoTime() < deadline) {
             MinecraftVersionValueEvent event = EventBus.getDefault()
                     .getStickyEvent(MinecraftVersionValueEvent.class);
-            if (event != null && event.getList() != null && event.getList().latest != null) {
+            if (event != null && event.getList() != null && event.getList().versions != null) {
                 return event.getList();
             }
             Thread.sleep(500L);
@@ -127,10 +124,10 @@ public final class MinecraftLatestProbeActivity extends AppCompatActivity {
     private void fail(Throwable error) {
         if (started) return;
         started = true;
-        Log.e(TAG, "PROBE_LATEST_FAILED", error);
+        Log.e(TAG, "PROBE_MC_FAILED=" + TARGET_VERSION, error);
         runOnUiThread(() -> {
             TextView failure = new TextView(this);
-            failure.setText("Minecraft latest-version probe failed: " + error);
+            failure.setText("Minecraft " + TARGET_VERSION + " probe failed: " + error);
             failure.setPadding(32, 32, 32, 32);
             setContentView(failure);
         });

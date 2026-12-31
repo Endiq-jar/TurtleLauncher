@@ -15,12 +15,13 @@ Minecraft or press Play.
 
 This is a screen-coverage smoke test, not an exhaustive traversal of every dialog or state.
 
-## Optional latest-Minecraft launch smoke test
+## Optional Minecraft 26.4.1 launch smoke test
 
 When manually dispatching the **Android App Probe** workflow, enable
-`test_minecraft_latest` to run a second, slower end-to-end check on the disposable x86_64 AVD.
-The debug-only probe reads Mojang's current `latest.release`, downloads its client/dependencies,
-uses the bundled Java 25 runtime when required, and launches it through the normal launcher path.
+`test_minecraft_2641` to run a second, slower end-to-end check on the disposable x86_64 AVD.
+The debug-only probe selects the exact `26.4.1` release from Mojang's version manifest, then
+ downloads its client/dependencies, uses the bundled Java 25 runtime when required, and launches it
+through the normal launcher path.
 It passes only after the game log reports SDL app startup, LWJGL renderer initialization, and
 vanilla resource reload, then remains alive for another 45 seconds. The workflow allows a longer
 first install/startup window (up to 150 minutes to install and 60 minutes to reach resource load).

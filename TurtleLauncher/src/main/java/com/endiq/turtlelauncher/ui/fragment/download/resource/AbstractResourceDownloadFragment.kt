@@ -30,6 +30,7 @@ import com.endiq.turtlelauncher.feature.download.item.InfoItem
 import com.endiq.turtlelauncher.feature.download.item.SearchResult
 import com.endiq.turtlelauncher.feature.download.platform.PlatformNotSupportedException
 import com.endiq.turtlelauncher.feature.download.platform.horizon.HorizonWebsiteHelper
+import com.endiq.turtlelauncher.feature.download.platform.nineminecraft.NineMinecraftWebsiteHelper
 import com.endiq.turtlelauncher.feature.log.Logging
 import com.endiq.turtlelauncher.feature.version.VersionsManager
 import com.endiq.turtlelauncher.launch.starling.StarlingUtils
@@ -200,6 +201,14 @@ abstract class AbstractResourceDownloadFragment(
                         .takeIf { index -> index >= 0 }
                         ?.let { index -> platformSpinner.selectItemByIndex(index) }
                     ZHTools.openLink(requireContext(), HorizonWebsiteHelper.HORIZON_MODS_URL)
+                    return@setSpinnerListener
+                }
+                if (it == Platform.NINE_MINECRAFT) {
+                    // Website-only source: don't pass third-party download links to installers.
+                    availablePlatforms.indexOf(mCurrentPlatform)
+                        .takeIf { index -> index >= 0 }
+                        ?.let { index -> platformSpinner.selectItemByIndex(index) }
+                    ZHTools.openLink(requireContext(), NineMinecraftWebsiteHelper.NINE_MINECRAFT_URL)
                     return@setSpinnerListener
                 }
                 if (mCurrentPlatform == it) return@setSpinnerListener

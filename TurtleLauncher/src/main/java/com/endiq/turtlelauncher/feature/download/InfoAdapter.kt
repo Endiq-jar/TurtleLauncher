@@ -177,6 +177,7 @@ class InfoAdapter(
                 Platform.GITHUB -> ContextCompat.getDrawable(mContext, R.drawable.ic_github)
                 // Horizon is a website-only handoff, so it never produces adapter results.
                 Platform.HORIZON -> null
+                Platform.NINE_MINECRAFT -> ContextCompat.getDrawable(mContext, R.drawable.ic_minecraft)
             }
         }
 

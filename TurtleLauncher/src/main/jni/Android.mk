@@ -30,6 +30,7 @@ LOCAL_SRC_FILES := \
     environ/environ.c \
     input_bridge_v3.c \
     jre_launcher.c \
+    native_library_hook.c \
     utils.c \
     stdio_is.c \
     java_exec_hooks.c \

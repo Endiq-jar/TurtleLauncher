@@ -1,5 +1,6 @@
 #pragma once
 
+#include <jni.h>
 #include <stdbool.h>
 
 #define CLIPBOARD_COPY 2000
@@ -12,6 +13,7 @@ void free_char_array(JNIEnv *env, jobjectArray jstringArray, const char **charAr
 jstring convertStringJVM(JNIEnv* srcEnv, JNIEnv* dstEnv, jstring srcStr);
 
 void hookExec();
-void installLwjglDlopenHook();
-void installEMUIIteratorMititgation();
+void installLwjglDlopenHook(JNIEnv *env);
+void installEMUIIteratorMititgation(JNIEnv *env);
+bool installNativeLibraryLoadHook(JNIEnv *env);
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNIEnv* env, jclass clazz, jint action, jbyteArray copySrc);

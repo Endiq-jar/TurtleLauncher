@@ -17,17 +17,45 @@ object SdlAndroidJniPrep {
     /** How long to wait for the UI thread to run the SDL enable step (see setup). */
     private const val SETUP_WAIT_MS = 3000L
 
+    /**
+     * MC 26.3+ needs MobileGlues to ignore shader/program compile errors while starting the
+     * modern SDL client. This must run before initGraphicAndSoundEngine dlopens MobileGlues;
+     * changing config after JNI_OnLoad is too late. Preserve explicit non-Auto user choices.
+     */
     @JvmStatic
-    fun ensureMobileGluesShaderErrorIgnore() {
+    fun ensureMobileGluesShaderErrorIgnore(mcVersionId: String?) {
+        if (mcVersionId.isNullOrBlank() || !LaunchArgs.isMinecraftVersionAtLeast(mcVersionId, 26, 3, 0)) return
         runCatching {
-            val dir = File(PathManager.DIR_FILE, "mobileglues").apply { mkdirs() }
-            val config = File(dir, "config.json")
-            if (!config.exists()) {
-                config.writeText("{\"enableNoError\":2}\n")
-                Log.i(TAG, "TurtleSDL3: wrote ${config.absolutePath} (enableNoError=2 = ignore shader/program " +
-                    "errors, which MobileGlues' release notes require for MC 26.3-snapshot-3+)")
+            val dir = File(PathManager.DIR_FILE, "mobileglues").apply {
+                check(isDirectory || mkdirs()) { "Could not create $absolutePath" }
             }
-        }.onFailure { Log.w(TAG, "TurtleSDL3: could not write MobileGlues config.json", it) }
+            val config = File(dir, "config.json")
+            val json = if (config.isFile) org.json.JSONObject(config.readText()) else org.json.JSONObject()
+            val configuredMode = json.optInt("enableNoError", 0)
+            if (configuredMode == 2) return
+            // Keep an intentional user selection (1 or 3); Auto/missing is not sufficient for
+            // 26.3+'s required startup shader handling, so use the documented compatible mode.
+            if (configuredMode in 1..3) {
+                Log.i(TAG, "Keeping explicit MobileGlues enableNoError=$configuredMode for $mcVersionId")
+                return
+            }
+            json.put("enableNoError", 2)
+            val temp = File(dir, "config.json.tmp")
+            temp.writeText(json.toString())
+            runCatching {
+                java.nio.file.Files.move(
+                    temp.toPath(), config.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE
+                )
+            }.getOrElse {
+                java.nio.file.Files.move(
+                    temp.toPath(), config.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                )
+            }
+            Log.i(TAG, "TurtleSDL3: set MobileGlues enableNoError=2 for $mcVersionId before renderer preload")
+        }.onFailure { Log.e(TAG, "TurtleSDL3: could not prepare MobileGlues startup config", it) }
     }
 
     @JvmStatic

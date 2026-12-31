@@ -131,6 +131,7 @@ jobs:
           python3 tests/check_shaderc_compat.py
           python3 tests/check_renderer_picker_contrast.py
           python3 tests/check_emesis_renderer.py
+          python3 tests/check_mc264_mobileglues_workaround.py
           python3 tests/check_brand_font.py
           python3 tests/check_game_menu_ui.py
           python3 tests/check_performance_defaults.py

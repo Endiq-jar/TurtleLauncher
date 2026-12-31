@@ -413,6 +413,12 @@ public final class JREUtils {
                     );
                 }
                 setRendererEnv(envMap, resolvedMcId);
+                if (renderer instanceof com.endiq.turtlelauncher.renderer.renderers.MobileGluesRenderer) {
+                    // Apply after renderer config merging, but before initGraphicAndSoundEngine
+                    // dlopens MobileGlues. The old call ran after that dlopen and skipped an
+                    // already-created config.json, so the MC 26.3+ workaround never took effect.
+                    com.endiq.turtlelauncher.launch.SdlAndroidJniPrep.ensureMobileGluesShaderErrorIgnore(resolvedMcId);
+                }
             }
 
             String eglLibraryName = envMap.get("POJAVEXEC_EGL");
@@ -570,7 +576,6 @@ public final class JREUtils {
         userArgs.add(0,"java");
         if (gameVersion != null && Tools.resolveLwjglMode(Tools.getVersionInfo(gameVersion)) == Tools.LwjglMode.NEW_SDL) {
             com.endiq.turtlelauncher.launch.SdlAndroidJniPrep.ensureSingleSdl3Source(gameVersion.getVersionName());
-            com.endiq.turtlelauncher.launch.SdlAndroidJniPrep.ensureMobileGluesShaderErrorIgnore();
             com.endiq.turtlelauncher.launch.SdlAndroidJniPrep.setup(activity);
         }
 

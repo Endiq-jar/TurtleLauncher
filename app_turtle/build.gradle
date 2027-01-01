@@ -229,6 +229,45 @@ android {
     }
 }
 
+// Source-branch parity: generate the InfoDistributor constants class at
+// build time (mirrors generateInfoDistributor in the source branch's
+// build.gradle.kts). Constants: LAUNCHER_NAME / APP_NAME from
+// gradle.properties, BUILD_TYPE from ZL_BUILD_TYPE env (default DEBUG),
+// GITHUB_CHAT_SYNC_TOKEN from env or openssl-decrypted token file.
+def infoDistributorDir = layout.buildDirectory.dir('generated/source/turtle/java').get().asFile
+def generateInfoDistributor = tasks.register('generateInfoDistributor') {
+    def chatToken = System.getenv('GITHUB_CHAT_SYNC_TOKEN') ?: ''
+    if (!chatToken) {
+        def encFile = file('github_chat_token.txt.enc')
+        def tokenPwd = System.getenv('GITHUB_CHAT_TOKEN_PASSWORD')
+        if (tokenPwd && encFile.exists()) {
+            try {
+                def proc = ['openssl', 'enc', '-aes-256-cbc', '-d', '-pbkdf2', '-pass', 'pass:' + tokenPwd, '-in', encFile.absolutePath].execute()
+                def out = new StringBuilder()
+                proc.inputStream.eachLine { out.append(it) }
+                if (proc.waitFor() == 0) chatToken = out.toString().trim()
+            } catch (Exception ignored) {
+            }
+        }
+    }
+    def buildType = System.getenv('ZL_BUILD_TYPE') ?: 'DEBUG'
+    def esc = { String v -> v.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('\r', '\\r') }
+    def constants = [
+            'GITHUB_CHAT_SYNC_TOKEN': chatToken,
+            'LAUNCHER_NAME'         : (project.findProperty('launcher_name') ?: 'TurtleLauncher').toString(),
+            'APP_NAME'              : (project.findProperty('launcher_app_name') ?: 'Turtle Launcher').toString(),
+            'BUILD_TYPE'            : buildType
+    ]
+    doLast {
+        def pkgDir = new File(infoDistributorDir, 'app/endiq/turtlelauncher')
+        pkgDir.mkdirs()
+        def body = constants.entrySet().collect { e -> "\tpublic static final String ${e.key} = \"${esc(e.value)}\";" }.join('\n')
+        new File(pkgDir, 'InfoDistributor.java').text = "/**\n * Automatically generated file. DO NOT MODIFY\n */\npackage app.endiq.turtlelauncher;\n\npublic class InfoDistributor {\n${body}\n}\n"
+    }
+}
+android.sourceSets.main.java.srcDirs += infoDistributorDir.absolutePath
+tasks.named('preBuild') { dependsOn generateInfoDistributor }
+
 // Extracts the Discord partner SDK AAR (which already ships the prefab/
 // layout CMake expects) into a stable directory for the native build.
 tasks.register('prepareDiscordSdk') {

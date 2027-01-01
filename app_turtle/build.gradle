@@ -86,6 +86,11 @@ android {
         multiDexEnabled false //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         resValue 'string', 'group_id', 'app.endiq'
+        externalNativeBuild {
+            cmake {
+                arguments.add("-DTURTLE_DISCORD_SDK_DIR=${projectDir}/build/intermediates/discord_sdk")
+            }
+        }
     }
 
     flavorDimensions  = ["runtime"]
@@ -149,7 +154,6 @@ android {
     externalNativeBuild {
         cmake {
             path file('src/main/jni/CMakeLists.txt')
-            arguments.add("-DTURTLE_DISCORD_SDK_DIR=${projectDir}/build/intermediates/discord_sdk")
         }
     }
 

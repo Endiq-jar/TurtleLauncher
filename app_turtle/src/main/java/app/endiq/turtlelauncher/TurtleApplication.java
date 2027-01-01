@@ -13,6 +13,7 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 
+import app.endiq.turtlelauncher.feature.discord.DiscordPresenceLifecycle;
 import app.endiq.turtlelauncher.utils.lifecycle.ContextExecutor;
 import app.endiq.turtlelauncher.prefs.LauncherPreferences;
 import app.endiq.turtlelauncher.tasks.AsyncAssetManager;

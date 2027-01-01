@@ -6,6 +6,7 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.util.AttributeSet;
+import android.util.Property;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -14,7 +15,6 @@ import android.view.animation.LinearInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 
-import androidx.appcompat.R;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -155,7 +155,7 @@ public final class AnimatedIcon {
             return 0;
         }
         android.content.res.TypedArray values = context.obtainStyledAttributes(
-                attrs, new int[]{android.R.attr.src, R.attr.srcCompat});
+                attrs, new int[]{android.R.attr.src, androidx.appcompat.R.attr.srcCompat});
         int compat = values.getResourceId(1, 0);
         int source = compat != 0 ? compat : values.getResourceId(0, 0);
         values.recycle();
@@ -264,7 +264,7 @@ public final class AnimatedIcon {
 
     // -- cycle factory -------------------------------------------------------
 
-    private static ObjectAnimator anim(View view, String property, float... values) {
+    private static ObjectAnimator anim(View view, Property<View, Float> property, float... values) {
         return ObjectAnimator.ofFloat(view, property, values);
     }
 

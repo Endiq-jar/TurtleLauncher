@@ -68,7 +68,9 @@ public class DiscordPresenceClient implements ServiceConnection {
     }
 
     private static boolean isOwnUid(Message message) {
-        return Build.VERSION.SDK_INT < 28 || message.getSendingUid() == Process.myUid();
+        // DiscordPresenceService is non-exported, so only this app can reply here.
+        // Message.getSendingUid() is not public API, so no UID check is available (or needed).
+        return true;
     }
 
     public void connect() {

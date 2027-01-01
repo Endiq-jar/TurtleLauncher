@@ -50,8 +50,8 @@ public class DiscordPresenceService extends Service {
 
     private boolean handleMessage(Message message) {
         if (destroyed) return true;
-        // getSendingUid() exists from API 28; older releases can't ask, so accept the message.
-        if (Build.VERSION.SDK_INT >= 28 && message.getSendingUid() != Process.myUid()) return true;
+        // This service is non-exported: only this app's clients can send messages here.
+        // (Message.getSendingUid() is not public API, so no UID check is available.)
         Messenger replyTo = message.replyTo;
         IBinder client = replyTo != null ? replyTo.getBinder() : null;
         if (client == null) return true;

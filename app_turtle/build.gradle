@@ -461,7 +461,11 @@ dependencies {
     implementation project(":turtlesdl:jni_bindings")
     // implementation 'net.sourceforge.streamsupport:streamsupport-cfuture:1.7.0'
 
-    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'], exclude: ['gson-2.8.6.jar', 'ExagearApacheCommons.jar'])
+    // Gson via Maven (source parity): the bundled gson-2.8.6.jar and the
+    // Exagear commons-io/compress bundles duplicate classes from the
+    // gson/commons-io/commons-compress dependencies above.
+    implementation 'com.google.code.gson:gson:2.14.0'
 
     // Kotlin migration (source-branch parity): coroutines, image loading,
     // settings storage and compression used by the migrated source classes.

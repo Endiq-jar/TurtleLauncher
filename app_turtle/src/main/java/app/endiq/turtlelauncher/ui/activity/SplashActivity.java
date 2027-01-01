@@ -46,7 +46,7 @@ public class SplashActivity extends BaseActivity {
     private ExtractionOrbitView extractionOrbit;
 
     @Override
-    protected boolean setFullscreen() {
+    public boolean setFullscreen() {
         return false;
     }
 

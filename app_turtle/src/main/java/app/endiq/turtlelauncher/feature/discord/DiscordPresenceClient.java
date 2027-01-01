@@ -36,23 +36,7 @@ public class DiscordPresenceClient implements ServiceConnection {
      */
     private volatile boolean activated = false;
 
-    private final Messenger reply = new Messenger(new Handler(Looper.getMainLooper(), message -> {
-        if (isOwnUid(message)) {
-            switch (message.what) {
-                case DiscordPresenceService.ACTIVATE:
-                    if (!closing) {
-                        activated = true;
-                        DiscordRpcManager.start(context, message.getData().getString("version"), this);
-                    }
-                    break;
-                case DiscordPresenceService.DEACTIVATE:
-                    activated = false;
-                    DiscordRpcManager.stop(this, () -> send(DiscordPresenceService.STOPPED));
-                    break;
-            }
-        }
-        return true;
-    }));
+    private final Messenger reply;
 
     public DiscordPresenceClient(@NonNull Context context) {
         this(context, null);
@@ -61,6 +45,25 @@ public class DiscordPresenceClient implements ServiceConnection {
     public DiscordPresenceClient(@NonNull Context context, @Nullable String version) {
         this.context = context.getApplicationContext();
         this.version = version;
+        // Created here (not as a field initializer) so the handler lambda may
+        // safely read the blank-final context field assigned above.
+        this.reply = new Messenger(new Handler(Looper.getMainLooper(), message -> {
+            if (isOwnUid(message)) {
+                switch (message.what) {
+                    case DiscordPresenceService.ACTIVATE:
+                        if (!closing) {
+                            activated = true;
+                            DiscordRpcManager.start(this.context, message.getData().getString("version"), this);
+                        }
+                        break;
+                    case DiscordPresenceService.DEACTIVATE:
+                        activated = false;
+                        DiscordRpcManager.stop(this, () -> send(DiscordPresenceService.STOPPED));
+                        break;
+                }
+            }
+            return true;
+        }));
     }
 
     public boolean isActivated() {

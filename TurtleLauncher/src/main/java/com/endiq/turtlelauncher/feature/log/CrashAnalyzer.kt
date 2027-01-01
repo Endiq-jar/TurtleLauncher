@@ -419,15 +419,15 @@ object CrashAnalyzer {
                     "Minecraft 26.4+ tries its Vulkan renderer (RenderPearl) by default. This device's Vulkan " +
                         "driver doesn't support features RenderPearl requires (synchronization2, timelineSemaphore, " +
                         "hostQueryReset, shaderDrawParameters, samplerAnisotropy, or similar), so Vulkan device " +
-                        "creation fails - but the engine's own fallback to OpenGL never actually creates or makes " +
-                        "current a GL context for the fallback window, so the very next OpenGL call aborts the " +
-                        "whole JVM with 'No context is current' instead of showing a normal crash screen. Switching " +
-                        "renderer in Settings doesn't help here, since this probe happens against the raw system " +
-                        "Vulkan driver before any launcher renderer choice comes into play.",
+                        "creation fails - and the engine's fallback to OpenGL then crashed too on some renderers, " +
+                        "aborting the whole JVM with 'No context is current' instead of falling back cleanly. " +
+                        "Forcing --graphicsBackend opengl only skips the Vulkan attempt - it does not by itself " +
+                        "fix a renderer whose own GL-context creation is broken, which is what was actually going " +
+                        "on here (traced to this launcher's bundled LTW build on PowerVR).",
                     listOf(
-                        "Update to the latest TurtleLauncher build - the launcher now passes --graphicsBackend opengl for MC 26.4+ launches, which skips the broken Vulkan auto-try/fallback entirely.",
-                        "If you're still on an older build, you can work around this yourself for now: add the argument --graphicsBackend opengl to this version's custom JVM/game arguments in its settings.",
-                        "This is not fixable by changing the launcher's renderer (GL4ES/LTW/MobileGlues/Gallium) - Minecraft's Vulkan probe runs independently of that choice."
+                        "Update to the latest TurtleLauncher build - MC 26.4+ launches now pass --graphicsBackend opengl to skip the broken Vulkan auto-try/fallback, and the bundled LTW renderer has been replaced with a build confirmed to create a GL context correctly on PowerVR.",
+                        "If you're still on an older build, use Kopper Zink (Vulkan-backed) instead if your device supports it, or update the launcher.",
+                        "If it's still crashing on the current build, it's the specific renderer/driver combination rather than this general Vulkan-fallback bug - check Settings for a different renderer."
                     )
                 )
             ),

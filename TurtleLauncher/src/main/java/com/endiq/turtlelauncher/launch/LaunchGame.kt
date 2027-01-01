@@ -208,7 +208,45 @@ class LaunchGame {
             // MainActivity resolved these before auto-tuning ran. Resolve them again from
             // the instance (which falls back to global settings), otherwise recommendations
             // only change the Settings UI and this launch still uses the previous backend.
-            Renderers.setCurrentRenderer(activity, minecraftVersion.getRenderer())
+            //
+            // MC 26.3+'s SDL3/RenderPearl engine can fail to ever bind a current GL context
+            // on PowerVR GPUs through any of this launcher's GLES-translation renderers
+            // (MobileGlues, LTW, GL4ES, NGGL4ES, SFPEW - nativeRendererId "opengles") -
+            // aborting the whole JVM with "[LWJGL] ... No context is current" regardless of
+            // which graphics backend Minecraft itself ends up on (confirmed: forcing
+            // --graphicsBackend opengl does not avoid this - the crash is identical whether
+            // Minecraft gets there via the Vulkan auto-fallback or goes straight to OpenGL).
+            // Kopper Zink sidesteps the broken EGL/GLES context path entirely by rendering
+            // through Vulkan instead, so prefer it for this one combination rather than
+            // launching into a guaranteed crash. This only changes which renderer is used
+            // for THIS launch - it never touches the version's saved renderer choice, so
+            // other Minecraft versions (and other devices) are unaffected.
+            val effectiveRendererUniqueId = runCatching {
+                val selectedUniqueId = minecraftVersion.getRenderer()
+                val compatibleRenderers = Renderers.getCompatibleRenderers(activity).second
+                val selectedRenderer = compatibleRenderers.firstOrNull { it.getUniqueIdentifier() == selectedUniqueId }
+                val isPowerVr = File("/vendor/lib64/libsrv_um.so").exists() || File("/vendor/lib/libsrv_um.so").exists()
+                val isGlesTranslation = selectedRenderer?.getNativeRendererId() == "opengles"
+                val mcVersionId = minecraftVersion.getVersionName()
+                if (isPowerVr && isGlesTranslation && LaunchArgs.isMinecraftVersionAtLeast(mcVersionId, 26, 3, 0)) {
+                    val kopper = compatibleRenderers.firstOrNull {
+                        it.getUniqueIdentifier() == com.endiq.turtlelauncher.renderer.renderers.KopperZinkRenderer.getUniqueIdentifier()
+                    }
+                    if (kopper != null) {
+                        Logging.w("LaunchGame", "Switching this launch to Kopper Zink: " +
+                                "${selectedRenderer?.getRendererName() ?: selectedUniqueId} is known to fail to create a GL " +
+                                "context on PowerVR for MC $mcVersionId")
+                        TurtleToast.make(activity,
+                            "This PowerVR device can't create a GL context on MC 26.3+ with the current renderer - " +
+                                    "using Kopper Zink (Vulkan) for this launch instead.", Toast.LENGTH_LONG).show()
+                        kopper.getUniqueIdentifier()
+                    } else selectedUniqueId
+                } else selectedUniqueId
+            }.getOrElse { e ->
+                Logging.e("LaunchGame", "PowerVR GL-context renderer fallback check failed", e)
+                minecraftVersion.getRenderer()
+            }
+            Renderers.setCurrentRenderer(activity, effectiveRendererUniqueId)
             com.endiq.turtlelauncher.plugins.driver.DriverPluginManager.setDriverByName(minecraftVersion.getDriver())
 
                 var account = AccountsManager.currentAccount

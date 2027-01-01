@@ -64,16 +64,55 @@ android {
             keyPassword "android"
         }
         googlePlayBuild {
-            storeFile file("turtle_upload.jks")
-            storePassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
-            keyAlias "key0"
-            keyPassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            // Release signing mirrors the TurtleLauncher source branch: the
+            // launcher's own endiq-key.jks when ENDIQ_KEYSTORE_PASSWORD is set,
+            // else turtle_upload.jks when UPLOAD_KEYSTORE_PASSWORD is set, else
+            // the debug keystore - so signing never fails the build. (Debug-
+            // fallback artifacts cannot update installs signed with the real
+            // key, and Play upload requires the real upload key.)
+            def endiqPwd = System.getenv("ENDIQ_KEYSTORE_PASSWORD")
+            def uploadPwd = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            if (endiqPwd) {
+                storeFile file("endiq-key.jks")
+                storePassword endiqPwd
+                keyAlias "mtp"
+                keyPassword endiqPwd
+            } else if (uploadPwd) {
+                storeFile file("turtle_upload.jks")
+                storePassword uploadPwd
+                keyAlias "key0"
+                keyPassword uploadPwd
+            } else {
+                project.logger.warn("BUILD: ENDIQ_KEYSTORE_PASSWORD/UPLOAD_KEYSTORE_PASSWORD not set - signing gplay build with the debug keystore.")
+                storeFile file("debug.keystore")
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
         }
         publicBuild {
-            storeFile file("turtle_release.jks")
-            storePassword System.getenv("TURTLEPUB_KEYSTORE_PASSWORD")
-            keyAlias "key0"
-            keyPassword System.getenv("TURTLEPUB_KEYSTORE_PASSWORD")
+            // Same scheme as googlePlayBuild above (see source-branch pattern):
+            // endiq-key.jks via ENDIQ_KEYSTORE_PASSWORD, else turtle_release.jks
+            // via TURTLEPUB_KEYSTORE_PASSWORD, else debug-keystore fallback.
+            def endiqPwd = System.getenv("ENDIQ_KEYSTORE_PASSWORD")
+            def releasePwd = System.getenv("TURTLEPUB_KEYSTORE_PASSWORD")
+            if (endiqPwd) {
+                storeFile file("endiq-key.jks")
+                storePassword endiqPwd
+                keyAlias "mtp"
+                keyPassword endiqPwd
+            } else if (releasePwd) {
+                storeFile file("turtle_release.jks")
+                storePassword releasePwd
+                keyAlias "key0"
+                keyPassword releasePwd
+            } else {
+                project.logger.warn("BUILD: ENDIQ_KEYSTORE_PASSWORD/TURTLEPUB_KEYSTORE_PASSWORD not set - signing pubRelease build with the debug keystore.")
+                storeFile file("debug.keystore")
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
         }
     }
 

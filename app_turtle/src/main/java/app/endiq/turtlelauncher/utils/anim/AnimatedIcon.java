@@ -522,22 +522,25 @@ public final class AnimatedIcon {
         private AnimatorSet animator;
         private boolean closed = false;
 
-        private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener = (oldFocus, newFocus) -> {
-            boolean now = newFocus != null && (newFocus == view || InteractionWiring.isWithin(newFocus, target));
-            if (now != focused) {
-                focused = now;
-                if (now) {
-                    update();
-                } else {
-                    finishSoon();
-                }
-            }
-        };
+        private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener;
 
         Request(ImageView view, Style style, int seed) {
             this.view = view;
             this.style = style;
             this.seed = seed;
+            // Created here (not as a field initializer) so the lambda may safely
+            // read the blank-final view field assigned above.
+            this.focusListener = (oldFocus, newFocus) -> {
+                boolean now = newFocus != null && (newFocus == this.view || InteractionWiring.isWithin(newFocus, target));
+                if (now != focused) {
+                    focused = now;
+                    if (now) {
+                        update();
+                    } else {
+                        finishSoon();
+                    }
+                }
+            };
             view.addOnAttachStateChangeListener(this);
             if (view.isAttachedToWindow()) {
                 onViewAttachedToWindow(view);

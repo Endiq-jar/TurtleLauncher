@@ -3836,4 +3836,6 @@ It stands on the shoulders of PojavLauncher and MojoLauncher (LGPL-3.0), and bun
     <string name="ui_background_builtin">Theme artwork</string>
     <string name="preference_force_legacy_zink_title">Use Legacy Zink</string>
     <string name="preference_force_legacy_zink_description">Force using Legacy Zink instead of choosing based on the current device. This can fix some graphical issues. If the game becomes slow, turn this off.</string>
+<string name="storageProviderAuthorities">app.endiq.turtlelauncher.storageprovider</string>
+    
 </resources>

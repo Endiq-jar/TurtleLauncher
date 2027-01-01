@@ -1,5 +1,7 @@
 plugins {
     id 'com.android.application' version '8.11.1'
+    id 'org.jetbrains.kotlin.android' version '2.1.21'
+    id 'org.jetbrains.kotlin.kapt' version '2.1.21'
     id 'de.undercouch.download' version '5.6.0'
     id 'org.ajoberstar.grgit' version '5.3.2'
 }
@@ -124,6 +126,9 @@ android {
         versionName getVersionName()
         multiDexEnabled false //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
+        // Source-branch parity: Kotlin code reads these from BuildConfig.
+        buildConfigField 'String', 'GEMINI_API_KEY', '"' + (System.getenv("GEMINI_API_KEY") ?: "").replace('\\', '\\\\').replace('"', '\\"') + '"'
+        buildConfigField 'String', 'CURSEFORGE_API_KEY', '"' + (System.getenv("CURSEFORGE_API_KEY") ?: "").replace('\\', '\\\\').replace('"', '\\"') + '"'
         resValue 'string', 'group_id', 'app.endiq'
         externalNativeBuild {
             cmake {
@@ -199,6 +204,10 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
     }
 
     bundle {
@@ -412,4 +421,25 @@ dependencies {
     // implementation 'net.sourceforge.streamsupport:streamsupport-cfuture:1.7.0'
 
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+
+    // Kotlin migration (source-branch parity): coroutines, image loading,
+    // settings storage and compression used by the migrated source classes.
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.1.21'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+    implementation 'androidx.core:core-ktx:1.13.0'
+    implementation 'commons-io:commons-io:2.20.0'
+    implementation 'org.apache.commons:commons-compress:1.28.0'
+    implementation 'org.apache.maven:maven-artifact:3.9.16'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.github.luben:zstd-jni:1.5.7-6@aar'
+    implementation 'com.tencent:mmkv:2.4.1'
+    implementation 'androidx.datastore:datastore-preferences:1.2.1'
+    implementation 'androidx.room:room-runtime:2.8.4'
+    implementation 'androidx.room:room-ktx:2.8.4'
+    kapt 'androidx.room:room-compiler:2.8.4'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    kapt 'com.github.bumptech.glide:compiler:4.16.0'
+    implementation 'io.coil-kt.coil3:coil:3.3.0'
+    implementation 'io.coil-kt.coil3:coil-network-okhttp:3.3.0'
+    implementation 'com.squareup.okio:okio:3.17.0'
 }

@@ -10,6 +10,11 @@
         android:name="android.hardware.usb.host"
         android:required="false" />
 
+    <!-- MMKV 2.4.1 declares minSdk 23; our app targets 21 (MJ core). Force the
+         merger: MMKV is only exercised through the migrated source settings
+         system (AllSettings), whose own app targeted minSdk 26. -->
+    <uses-sdk tools:overrideLibrary="com.tencent.mmkv" />
+
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

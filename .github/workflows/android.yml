@@ -71,14 +71,26 @@ jobs:
       - name: Build Publishing .aab
         if: github.repository_owner == 'Endiq-jar'
         run: |
-          gradle :app_turtle:bundleFullGplay
-          mv app_turtle/build/outputs/bundle/fullGplay/app_turtle-full-gplay.aab out/app-gplay.aab
+          set +e
+          gradle :app_turtle:bundleFullGplay 2>&1 | tee /tmp/build.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ $rc -eq 0 ]; then mv app_turtle/build/outputs/bundle/fullGplay/app_turtle-full-gplay.aab out/app-gplay.aab; fi
+          echo "===== BUILD ERROR SUMMARY ====="
+          grep -E "Error:|error:|FAILED|What went wrong|Could not|cannot be smaller" -A4 /tmp/build.log | head -120 || true
+          exit $rc
 
       - name: Build Debug .apk
         run: |
           # Build the launcher
-          gradle :app_turtle:assembleFullDebug
-          mv app_turtle/build/outputs/apk/full/debug/app_turtle-full-debug.apk out/app-debug-full.apk
+          set +e
+          gradle :app_turtle:assembleFullDebug 2>&1 | tee /tmp/build.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ $rc -eq 0 ]; then mv app_turtle/build/outputs/apk/full/debug/app_turtle-full-debug.apk out/app-debug-full.apk; fi
+          echo "===== BUILD ERROR SUMMARY ====="
+          grep -E "Error:|error:|FAILED|What went wrong|Could not|cannot be smaller" -A4 /tmp/build.log | head -120 || true
+          exit $rc
 
       - name: Build Debug .apk (No runtime)
         run: |

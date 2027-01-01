@@ -13,6 +13,15 @@ endif()
 
 add_subdirectory(turtleexec)
 
+# turtlesdl (MojoSDL) unconditionally exports a target named "mojoexec" (the
+# upstream MojoLauncher name for the exec library) in its SDL3sharedTargets.cmake.
+# Our exec target is "turtleexec" (which SDL3-shared links below), so provide a
+# name-only INTERFACE target with the upstream name to satisfy that export().
+# An ALIAS cannot be used here: ALIAS targets are not exportable before CMake 4.5.
+if(NOT TARGET mojoexec)
+    add_library(mojoexec INTERFACE)
+endif()
+
 # ------   GLFW   ------
 
 set(GLFW_BUILD_WAYLAND  OFF CACHE BOOL "" FORCE)

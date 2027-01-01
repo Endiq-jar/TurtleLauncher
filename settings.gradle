@@ -1,0 +1,24 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url "https://jitpack.io" }
+    }
+}
+
+rootProject.name='TurtleLauncher'
+include ':app_turtle'
+
+include ':forge_installer'
+include ':NoBlocklist'
+include ':glfw:jni_bindings'
+include ':turtleexec:jni_bindings'
+include ':turtlesdl:jni_bindings'

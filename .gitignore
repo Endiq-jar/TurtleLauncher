@@ -1,25 +1,15 @@
-# Build outputs and local state (produced by Gradle / AGP, never committed)
-build/
-*/build/
-.gradle/
+/.gradle
+/build
+/*/build
+app_turtle/src/main/assets/components/jre
+/app_turtle/src/main/assets/components/jre-new/
+/app_turtle/src/main/assets/components/jre-21/
 local.properties
-.externalNativeBuild/
-.cxx/
-release/
-*.apk
-*.ap_
-*.aab
-*.apk.idsig
-*.idsig
-output-metadata.json
-gen-external-apklibs/
-lint-results*.html
-lint-results*.xml
-
-# IDE
 .idea/
-.DS_Store
-*.hprof
+app_turtle/.cxx/
+.vs/
+/curseforge_key.txt
+/app_turtle/libs/ltw-release.aar
 
-# Local Python verification caches
-__pycache__/
+**/build/
+.cxx/

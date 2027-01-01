@@ -1,0 +1,7 @@
+{
+    global:
+        turtleexec_*;
+        Java_*;
+    local:
+        *;
+};

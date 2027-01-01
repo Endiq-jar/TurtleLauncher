@@ -34,7 +34,14 @@ assert "LTWRenderer," in registry
 assert "LTWRenderer.ID to Entry(" in catalog
 assert "supportsShaderPacks = true" in catalog.split("LTWRenderer.ID to Entry(", 1)[1].split("),", 1)[0]
 assert "usesAndroidOpenGlTranslationLayer = true" in catalog.split("LTWRenderer.ID to Entry(", 1)[1].split("),", 1)[0]
-assert "LTWRenderer.UNIQUE_ID" in launch, "PowerVR warning must use LTW's actual picker identity"
+fallback_policy = (source_root / "java/com/endiq/turtlelauncher/launch/PowerVrRendererFallbackPolicy.kt").read_text()
+assert "PowerVrRendererFallbackPolicy.select(" in launch
+assert "LTWRenderer.UNIQUE_ID in compatibleRendererIds" in fallback_policy, (
+    "PowerVR GLES renderer failures should prefer the verified LTW build"
+)
+assert "KopperZinkRenderer.getUniqueIdentifier() in compatibleRendererIds" in fallback_policy, (
+    "Kopper Zink is only a secondary fallback when LTW isn't available"
+)
 assert "NGGL4ESRenderer.getUniqueIdentifier()" not in launch
 assert '"ltw" in name' in manager, "bundled LTW should suppress the obsolete plugin download card"
 

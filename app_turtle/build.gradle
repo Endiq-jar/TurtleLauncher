@@ -149,7 +149,7 @@ android {
     externalNativeBuild {
         cmake {
             path file('src/main/jni/CMakeLists.txt')
-            arguments "-DTURTLE_DISCORD_SDK_DIR=${projectDir}/build/intermediates/discord_sdk"
+            arguments.add("-DTURTLE_DISCORD_SDK_DIR=${projectDir}/build/intermediates/discord_sdk")
         }
     }
 

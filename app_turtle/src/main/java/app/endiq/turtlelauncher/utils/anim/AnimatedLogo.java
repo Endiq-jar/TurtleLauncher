@@ -237,18 +237,21 @@ public final class AnimatedLogo {
             }
         }
 
-        private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener = (oldFocus, newFocus) -> {
-            boolean nowFocused = newFocus != null && (newFocus == view || InteractionWiring.isWithin(newFocus, target));
-            if (nowFocused != focused) {
-                focused = nowFocused;
-                update();
-            }
-        };
+        private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener;
 
         Request(ImageView view, Drawable staticDrawable, ShowCallback show) {
             this.view = view;
             this.staticDrawable = staticDrawable;
             this.show = show;
+            // Created here (not as a field initializer) so the lambda may safely
+            // read the blank-final view field assigned above.
+            this.focusListener = (oldFocus, newFocus) -> {
+                boolean nowFocused = newFocus != null && (newFocus == this.view || InteractionWiring.isWithin(newFocus, target));
+                if (nowFocused != focused) {
+                    focused = nowFocused;
+                    update();
+                }
+            };
             view.addOnAttachStateChangeListener(this);
             if (view.isAttachedToWindow()) {
                 onViewAttachedToWindow(view);

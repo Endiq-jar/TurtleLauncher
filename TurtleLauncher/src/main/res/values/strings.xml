@@ -204,6 +204,9 @@
     <string name="mod_neoforge_searching">Searching for NeoForge version number</string>
     <string name="mod_forge_custom_version">Modifying version name</string>
     <string name="mod_failed_to_load_list">Failed to load version list!</string>
+    <string name="download_mod_versions_empty">This project has no downloadable versions on this source yet. Tap Refresh to try again.</string>
+    <string name="download_mod_versions_filtered_empty">No official Minecraft versions match this project. Turn off “Show only official Minecraft versions” to see other builds.</string>
+    <string name="download_mod_versions_no_game_versions">The source returned builds without recognized Minecraft version tags, so they cannot be grouped here.</string>
     <string name="mod_optifine_progress">Downloading %s</string>
     <string name="mod_check_dialog_title">Mod Check Report</string>
     <string name="mod_check_progress_message">Checking mods (%d / %d)</string>

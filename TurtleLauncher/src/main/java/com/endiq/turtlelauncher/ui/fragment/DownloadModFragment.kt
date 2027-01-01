@@ -134,13 +134,16 @@ class DownloadModFragment : ModListFragment() {
             runCatching {
                 TaskExecutors.runInUIThread {
                     cancelFailedToLoad()
+                    setEmptyState(null)
                     componentProcessing(true)
                 }
                 val versions = platformHelper.getVersions(mInfoItem, force)
+                    ?: throw IllegalStateException("The source returned no version data. Check your connection and tap Refresh.")
                 processDetails(versions)
             }.getOrElse { e ->
                 TaskExecutors.runInUIThread {
                     componentProcessing(false)
+                    setEmptyState(null)
                     setFailedToLoad(e.toString())
                 }
                 Logging.e("DownloadModFragment", Tools.printToString(e))
@@ -148,7 +151,7 @@ class DownloadModFragment : ModListFragment() {
         }
     }
 
-    private fun processDetails(versions: List<VersionItem>?) {
+    private fun processDetails(versions: List<VersionItem>) {
         val pattern = RELEASE_REGEX
 
         val releaseCheckBoxChecked = releaseCheckBox.isChecked
@@ -266,6 +269,14 @@ class DownloadModFragment : ModListFragment() {
             }
 
             componentProcessing(false)
+            setEmptyState(
+                when {
+                    mData.isNotEmpty() -> null
+                    versions.isEmpty() -> getString(R.string.download_mod_versions_empty)
+                    releaseCheckBoxChecked -> getString(R.string.download_mod_versions_filtered_empty)
+                    else -> getString(R.string.download_mod_versions_no_game_versions)
+                }
+            )
             recyclerView.scheduleLayoutAnimation()
 
             firstAdaptIndex?.let {

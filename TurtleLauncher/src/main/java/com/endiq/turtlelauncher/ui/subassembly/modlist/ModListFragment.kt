@@ -169,8 +169,24 @@ abstract class ModListFragment : FragmentWithAnim(R.layout.fragment_mod_download
         binding.apply {
             playVisibilityAnim(loadingLayout, state)
             recyclerView.visibility = if (state) View.GONE else View.VISIBLE
+            if (state) emptyState.visibility = View.GONE
             refreshButton.isEnabled = !state
             releaseVersion.isEnabled = !state
+        }
+    }
+
+    /** Show a readable message instead of leaving the version pane blank after an empty response. */
+    protected fun setEmptyState(message: CharSequence?) {
+        binding.apply {
+            if (message.isNullOrBlank()) {
+                emptyState.text = null
+                emptyState.visibility = View.GONE
+                recyclerView.visibility = View.VISIBLE
+            } else {
+                emptyState.text = message
+                emptyState.visibility = View.VISIBLE
+                recyclerView.visibility = View.GONE
+            }
         }
     }
 

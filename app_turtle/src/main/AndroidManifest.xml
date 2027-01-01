@@ -6,7 +6,7 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
     
-    <uses-sdk tools:overrideLibrary="com.tencent.mmkv,androidx.room,androidx.room.ktx,rikka.shizuku,rikka.shizuku.provider,io.coil-kt.coil3,io.coil-kt.coil3.network.okhttp,top.fifthlight.touchcontroller,com.angcyo.tablayout,com.skydoves.powerspinner,dev.storeforminecraft.skinviewandroid,com.getkeepsafe.taptargetview,io.github.petterpx.floatingx,com.google.android.flexbox,com.github.luben" />
+    <uses-sdk tools:overrideLibrary="com.tencent.mmkv,androidx.room,androidx.room.ktx,rikka.shizuku,rikka.shizuku.api,rikka.shizuku.provider,io.coil-kt.coil3,io.coil-kt.coil3.network.okhttp,top.fifthlight.touchcontroller,com.angcyo.tablayout,com.skydoves.powerspinner,dev.storeforminecraft.skinviewandroid,com.getkeepsafe.taptargetview,io.github.petterpx.floatingx,com.google.android.flexbox,com.github.luben" />
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />

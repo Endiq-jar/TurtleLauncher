@@ -143,4 +143,13 @@
         <item name="android:taskToBackEnterAnimation">@anim/fade_in</item>
         <item name="android:taskToBackExitAnimation">@anim/fade_out</item>
     </style>
+    <style name="TurtleDialogAnimation" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
+    </style>
+    <style name="AlertDialogButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/miuix_primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

@@ -77,7 +77,11 @@ jobs:
           set -e
           if [ $rc -eq 0 ]; then mv app_turtle/build/outputs/bundle/fullGplay/app_turtle-full-gplay.aab out/app-gplay.aab; fi
           echo "===== BUILD ERROR SUMMARY ====="
-          grep -E "Error:|error:|FAILED|What went wrong|Could not|cannot be smaller" -A4 /tmp/build.log | head -120 || true
+          grep -E "Error:|FAILED|What went wrong|Could not" -A4 /tmp/build.log | head -60 || true
+          echo "----- TOP UNRESOLVED REFERENCES -----"
+          grep -oE "Unresolved reference '[^']+'" /tmp/build.log | sort | uniq -c | sort -rn | head -40 || true
+          echo "----- ERROR COUNT BY FILE -----"
+          grep -oE "^e: file://[^:]+" /tmp/build.log | sort | uniq -c | sort -rn | head -30 || true
           exit $rc
 
       - name: Build Debug .apk
@@ -89,7 +93,11 @@ jobs:
           set -e
           if [ $rc -eq 0 ]; then mv app_turtle/build/outputs/apk/full/debug/app_turtle-full-debug.apk out/app-debug-full.apk; fi
           echo "===== BUILD ERROR SUMMARY ====="
-          grep -E "Error:|error:|FAILED|What went wrong|Could not|cannot be smaller" -A4 /tmp/build.log | head -120 || true
+          grep -E "Error:|FAILED|What went wrong|Could not" -A4 /tmp/build.log | head -60 || true
+          echo "----- TOP UNRESOLVED REFERENCES -----"
+          grep -oE "Unresolved reference '[^']+'" /tmp/build.log | sort | uniq -c | sort -rn | head -40 || true
+          echo "----- ERROR COUNT BY FILE -----"
+          grep -oE "^e: file://[^:]+" /tmp/build.log | sort | uniq -c | sort -rn | head -30 || true
           exit $rc
 
       - name: Build Debug .apk (No runtime)

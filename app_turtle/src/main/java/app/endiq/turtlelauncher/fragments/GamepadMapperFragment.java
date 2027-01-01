@@ -72,6 +72,13 @@ public class GamepadMapperFragment extends Fragment implements
         grabStateSpinner.setAdapter(mGrabStateAdapter);
         grabStateSpinner.setSelection(0);
         grabStateSpinner.setOnItemSelectedListener(this);
+        // Source remapper chrome: themed surface + working back button.
+        app.endiq.turtlelauncher.context.LauncherThemeManager.applyToView(view, true);
+        View backButton = view.findViewById(R.id.back_button);
+        if (backButton != null) {
+            backButton.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
+        }
+        app.endiq.turtlelauncher.utils.anim.TurtleTransitions.installMotion(view);
     }
 
     private void createGamepad(InputDevice inputDevice) {

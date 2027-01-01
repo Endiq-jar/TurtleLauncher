@@ -85,6 +85,8 @@ public class TurtleApplication extends Application {
 			// Discord Rich Presence leases follow Activity lifecycle in whichever
 			// process (launcher/game) ends up owning the connection.
 			DiscordPresenceLifecycle.register(this);
+			// Migrated source UI motion system (icons, transitions, list motion).
+			app.endiq.turtlelauncher.utils.anim.TurtleTransitions.init(this);
 			Tools.DEVICE_ARCHITECTURE = Architecture.getDeviceArchitecture();
 			//Force x86 lib directory for Asus x86 based zenfones
 			if(Architecture.isx86Device() && Architecture.is32BitsDevice()) {

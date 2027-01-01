@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View-tag ids used by the migrated Miuix/animated-icon system (formerly defined by the source layouts). -->
+    <item name="animated_icon_request" type="id" />
+    <item name="animated_logo_request" type="id" />
+    <item name="animated_logo_target" type="id" />
+    <item name="turtle_list_entered" type="id" />
+    <item name="launcher_theme_wallpaper_drawable" type="id" />
+    <item name="background_view" type="id" />
+    <item name="confirm_button" type="id" />
+    <item name="update_button" type="id" />
+    <item name="install_button" type="id" />
+    <item name="notice_got_button" type="id" />
+    <item name="crash_repair_button" type="id" />
+</resources>

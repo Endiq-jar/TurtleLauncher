@@ -92,7 +92,8 @@ public class LauncherActivity extends BaseActivity {
         if(manager.isStateSaved()) return;
         Fragment fragment = manager.findFragmentById(mFragmentView.getId());
         if(fragment instanceof MainMenuFragment){
-            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
+            Tools.swapFragment(this, app.endiq.turtlelauncher.ui.fragment.SettingsHubFragment.class,
+                    app.endiq.turtlelauncher.ui.fragment.SettingsHubFragment.TAG, null);
         } else{
             // The setting button doubles as a home button now
             Tools.backToMainMenu(this);
@@ -207,6 +208,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        app.endiq.turtlelauncher.utils.anim.TurtleTransitions.onResume();
         ContextExecutor.setActivity(this);
         InstanceInstaller.postInstallCheck(this);
     }

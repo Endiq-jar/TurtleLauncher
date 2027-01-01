@@ -5,15 +5,16 @@
     <View
         android:id="@+id/top_log_view"
         android:layout_width="match_parent"
-        android:layout_height="70dp"
-        android:background="#555555"
+        android:layout_height="@dimen/_40sdp"
+        android:background="@color/turtle_bg_terminal"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/log_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="25dp"
+        android:paddingHorizontal="@dimen/_25sdp"
+        android:textColor="@color/turtle_primary_text"
         android:text="@string/log_view_label_log_output"
         android:textAppearance="?android:attr/textAppearanceMedium"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
@@ -24,7 +25,7 @@
         android:id="@+id/content_log_toggle_autoscroll"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="10dp"
+        android:layout_marginHorizontal="@dimen/_10sdp"
         android:textOff="@string/log_view_button_scroll_off"
         android:textOn="@string/log_view_button_scroll_on"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
@@ -35,7 +36,7 @@
         android:id="@+id/content_log_toggle_log"
         android:layout_width="wrap_content"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="10dp"
+        android:layout_marginHorizontal="@dimen/_10sdp"
         android:textOff="@string/log_view_button_output_off"
         android:textOn="@string/log_view_button_output_on"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
@@ -45,7 +46,7 @@
     <ImageButton
         android:id="@+id/log_view_cancel"
         android:layout_width="70dp"
-        android:layout_height="70dp"
+        android:layout_height="@dimen/_40sdp"
         android:scaleType="centerCrop"
         android:src="@android:drawable/ic_delete"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
@@ -57,7 +58,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:alpha="0.8"
-        android:background="#000000"
+        android:background="@color/bg_deep"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/top_log_view">
 
@@ -65,6 +66,7 @@
             android:id="@+id/content_log_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textColor="@color/turtle_text_terminal"
             android:textIsSelectable="true"/>
 
     </com.kdt.DefocusableScrollView>

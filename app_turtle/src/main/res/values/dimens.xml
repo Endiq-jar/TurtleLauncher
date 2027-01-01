@@ -31,4 +31,20 @@
     <dimen name="fragment_padding_medium">@dimen/_10sdp</dimen>
     <!-- Misc paddings -->
     <dimen name="profile_editor_image_padding">@dimen/padding_small</dimen>
+    <dimen name="dialog_min_width">@dimen/_300sdp</dimen>
+    <dimen name="radius_card">18dp</dimen>
+    <dimen name="radius_button">12dp</dimen>
+    <dimen name="radius_dialog">20dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+    <dimen name="elevation_card">0dp</dimen>
+    <dimen name="elevation_dialog">8dp</dimen>
+    <dimen name="stroke_subtle">1dp</dimen>
+    <dimen name="radius_chip">8dp</dimen>
+    <dimen name="radius_item">12dp</dimen>
+    <dimen name="radius_panel">18dp</dimen>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">14dp</dimen>
+    <dimen name="space_l">18dp</dimen>
+    <dimen name="space_xl">28dp</dimen>
 </resources>

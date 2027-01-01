@@ -4,150 +4,580 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fragment_menu_main"
-    android:gravity="top"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/background_app">
+    android:background="@android:color/transparent"
+    tools:ignore="ContentDescription">
 
-    <ScrollView
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/_background_display_view"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/center_guideline"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.5"/>
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/news_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="0dp"
-                android:drawableStart="@drawable/ic_px_book"
-                android:text="@string/mcl_tab_wiki"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/social_divider"/>
-            <View
-                android:id="@+id/social_divider"
-                style="@style/LauncherFragment_Divider"
-                android:layout_marginVertical="@dimen/padding_heavy"
-                app:layout_constraintTop_toTopOf="@id/news_button"
-                app:layout_constraintStart_toStartOf="@id/center_guideline"
-                app:layout_constraintEnd_toEndOf="@id/center_guideline"
-                app:layout_constraintBottom_toBottomOf="@id/news_button"/>
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/social_media_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="0dp"
-                android:drawableStart="@drawable/ic_social_media"
-                android:text="@string/mcl_button_social_media"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/social_divider"/>
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/custom_control_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_gamepad"
-                android:text="@string/mcl_option_customcontrol"
-                app:layout_constraintTop_toBottomOf="@id/news_button"/>
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/install_jar_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_java_run"
-                android:text="@string/main_install_jar_file"
-                app:layout_constraintTop_toBottomOf="@id/custom_control_button"
-                tools:layout_editor_absoluteX="0dp" />
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/share_logs_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_sharelog"
-                android:text="@string/main_share_logs"
-                app:layout_constraintTop_toBottomOf="@id/install_jar_button" />
-
-            <com.kdt.mcgui.LauncherMenuButton
-                android:id="@+id/open_files_button"
-                style="@style/LauncherMenuButton.Universal"
-                android:layout_width="match_parent"
-                android:drawableStart="@drawable/ic_px_folder"
-                android:text="@string/mcl_button_open_directory"
-
-                app:layout_constraintTop_toBottomOf="@id/share_logs_button" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </ScrollView>
-
-
-
-
-    <com.kdt.mcgui.mcVersionSpinner
-        android:id="@+id/mc_version_spinner"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/_32sdp"
-        android:layout_marginStart="8dp"
-        android:layout_marginBottom="8dp"
-
-        android:background="@android:color/transparent"
-        android:drawableEnd="@drawable/spinner_arrow"
-        app:drawableEndPadding="@dimen/_1sdp"
-        app:drawableEndSize="@dimen/_12sdp"
-
-        app:drawableStartIntegerScaling="true"
-        app:drawableStartSize="@dimen/_36sdp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/edit_profile_button"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <ImageButton
-        android:id="@+id/edit_profile_button"
-        android:layout_width="@dimen/_32sdp"
-        android:layout_height="0dp"
-        android:layout_marginEnd="@dimen/_8sdp"
-
-        android:background="?android:attr/selectableItemBackground"
-        android:src="@drawable/ic_px_edit"
-        app:layout_constraintBottom_toBottomOf="@+id/mc_version_spinner"
-        app:layout_constraintEnd_toStartOf="@+id/play_button"
-        app:layout_constraintTop_toTopOf="@+id/mc_version_spinner" />
-
-
-    <!-- This view is for cosmetic purpose only -->
-    <View
-        android:id="@+id/_background_display_view"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="-8dp"
-        android:background="@color/background_bottom_bar"
-
-        android:translationZ="-1dp"
-        app:layout_constraintTop_toTopOf="@id/mc_version_spinner" />
-
-    <com.kdt.mcgui.MineButton
-        android:id="@+id/play_button"
+    <!-- TOP APP BAR: aurora-tinted glass bar spanning full width -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/home_top_bar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_topbar_aurora"
+        android:paddingHorizontal="@dimen/space_l"
+        android:paddingTop="@dimen/space_m"
+        android:paddingBottom="@dimen/space_s"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
+        <LinearLayout
+            android:id="@+id/home_top_bar_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
-        android:layout_marginEnd="@dimen/_8sdp"
-        android:text="@string/main_play"
-        android:textAllCaps="true"
-        app:layout_constraintBottom_toBottomOf="@+id/mc_version_spinner"
+            <app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                android:id="@+id/top_bar_account_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:paddingStart="3dp"
+                android:paddingEnd="8dp"
+                android:background="@drawable/background_icon_chip"
+                android:clickable="true"
+                android:focusable="true"
+                app:ripple_for_relative="true">
+
+                <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                    android:id="@+id/top_bar_account_button"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_centerVertical="true"
+                    android:background="@android:color/transparent"
+                    android:src="@drawable/ic_help"
+                    android:padding="6dp"
+                    android:tint="@color/turtle_text_secondary"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:contentDescription="@string/main_nav_account" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="3dp"
+                    android:layout_toEndOf="@id/top_bar_account_button"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical">
+
+                    <app.endiq.turtlelauncher.ui.view.AnimTextView
+                        android:id="@+id/top_bar_minecraft_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxWidth="120dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Player"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/turtle_text_primary" />
+                </LinearLayout>
+            </app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+            <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                android:id="@+id/top_bar_storage_button"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/background_icon_chip"
+                android:src="@drawable/ic_folder"
+                android:padding="10dp"
+                android:tint="@color/turtle_text_secondary"
+                android:contentDescription="@string/main_nav_files" />
+
+            <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                android:id="@+id/top_bar_download_button"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/background_icon_chip"
+                android:src="@drawable/ic_download"
+                android:padding="10dp"
+                android:tint="@color/turtle_text_secondary"
+                android:contentDescription="@string/main_nav_download" />
+
+            <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                android:id="@+id/top_bar_settings_button"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/background_icon_chip"
+                android:src="@drawable/ic_menu_settings"
+                android:padding="10dp"
+                android:tint="@color/turtle_text_secondary"
+                android:contentDescription="@string/main_nav_settings" />
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- MAIN PANEL: quick-action cards over the host wallpaper -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/launcher_main_panel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@android:color/transparent"
+        app:layout_constraintBottom_toTopOf="@id/launcher_footer"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/mc_version_spinner" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/home_top_bar">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/launcher_menu"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_m"
+                android:paddingTop="@dimen/space_m"
+                android:paddingBottom="@dimen/space_l">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/main_section_quick_actions"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/accent_primary"
+                    android:letterSpacing="0.12"
+                    android:layout_marginBottom="@dimen/space_s"
+                    android:paddingHorizontal="4dp" />
+
+                <app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/news_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_s"
+                    android:background="@drawable/background_settings_hub_card"
+                    android:padding="@dimen/space_m"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:ripple_for_relative="true">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/background_icon_chip">
+                        <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_px_book"
+                            android:tint="@color/accent_primary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/space_m"
+                        android:layout_toEndOf="@+id/news_button_icon_anchor"
+                        android:text="@string/mcl_tab_wiki"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/turtle_text_primary" />
+
+                    <View
+                        android:id="@+id/news_button_icon_anchor"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp" />
+
+                    <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_chevron_down"
+                        android:rotation="-90"
+                        android:alpha="0.6"
+                        android:tint="@color/turtle_text_secondary" />
+                </app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/social_media_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_s"
+                    android:background="@drawable/background_settings_hub_card"
+                    android:padding="@dimen/space_m"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:ripple_for_relative="true">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/background_icon_chip">
+                        <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_discord"
+                            android:tint="@color/accent_primary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/space_m"
+                        android:layout_toEndOf="@+id/social_media_button_anchor"
+                        android:text="@string/mcl_button_social_media"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/turtle_text_primary" />
+
+                    <View
+                        android:id="@+id/social_media_button_anchor"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp" />
+
+                    <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_chevron_down"
+                        android:rotation="-90"
+                        android:alpha="0.6"
+                        android:tint="@color/turtle_text_secondary" />
+                </app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/custom_control_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_s"
+                    android:background="@drawable/background_settings_hub_card"
+                    android:padding="@dimen/space_m"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:ripple_for_relative="true">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/background_icon_chip">
+                        <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_gamepad"
+                            android:tint="@color/accent_primary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/space_m"
+                        android:layout_toEndOf="@+id/custom_control_button_anchor"
+                        android:text="@string/mcl_option_customcontrol"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/turtle_text_primary" />
+
+                    <View
+                        android:id="@+id/custom_control_button_anchor"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp" />
+
+                    <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_chevron_down"
+                        android:rotation="-90"
+                        android:alpha="0.6"
+                        android:tint="@color/turtle_text_secondary" />
+                </app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/install_jar_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_s"
+                    android:background="@drawable/background_settings_hub_card"
+                    android:padding="@dimen/space_m"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:ripple_for_relative="true">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/background_icon_chip">
+                        <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_java"
+                            android:tint="@color/accent_primary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/space_m"
+                        android:layout_toEndOf="@+id/install_jar_button_anchor"
+                        android:text="@string/main_install_jar_file"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/turtle_text_primary" />
+
+                    <View
+                        android:id="@+id/install_jar_button_anchor"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp" />
+
+                    <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_chevron_down"
+                        android:rotation="-90"
+                        android:alpha="0.6"
+                        android:tint="@color/turtle_text_secondary" />
+                </app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/share_logs_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_s"
+                    android:background="@drawable/background_settings_hub_card"
+                    android:padding="@dimen/space_m"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:ripple_for_relative="true">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/background_icon_chip">
+                        <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_share"
+                            android:tint="@color/accent_primary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/space_m"
+                        android:layout_toEndOf="@+id/share_logs_button_anchor"
+                        android:text="@string/main_share_logs"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/turtle_text_primary" />
+
+                    <View
+                        android:id="@+id/share_logs_button_anchor"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp" />
+
+                    <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_chevron_down"
+                        android:rotation="-90"
+                        android:alpha="0.6"
+                        android:tint="@color/turtle_text_secondary" />
+                </app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+                <app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout
+                    android:id="@+id/open_files_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/background_settings_hub_card"
+                    android:padding="@dimen/space_m"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:ripple_for_relative="true">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/background_icon_chip">
+                        <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_folder"
+                            android:tint="@color/accent_primary" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/space_m"
+                        android:layout_toEndOf="@+id/open_files_button_anchor"
+                        android:text="@string/mcl_button_open_directory"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/turtle_text_primary" />
+
+                    <View
+                        android:id="@+id/open_files_button_anchor"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp" />
+
+                    <app.endiq.turtlelauncher.ui.view.AnimatedIconView
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_chevron_down"
+                        android:rotation="-90"
+                        android:alpha="0.6"
+                        android:tint="@color/turtle_text_secondary" />
+                </app.endiq.turtlelauncher.ui.layout.AnimRelativeLayout>
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- FOOTER: brand + community links -->
+    <LinearLayout
+        android:id="@+id/launcher_footer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/space_l"
+        android:paddingVertical="@dimen/space_s"
+        app:layout_constraintBottom_toTopOf="@id/play_layout"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/footer_app_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/turtle_text_secondary" />
+
+        <TextView
+            android:id="@+id/footer_version_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textSize="10sp"
+            android:textColor="@color/turtle_text_secondary" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/link_discord_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_discord"
+            android:padding="8dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="@string/mcl_button_social_media" />
+
+        <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/link_website_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_px_book"
+            android:padding="9dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="@string/ui_home_edit_profile" />
+
+        <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+            android:id="@+id/footer_github_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/background_icon_chip"
+            android:src="@drawable/ic_github"
+            android:padding="8dp"
+            android:tint="@color/turtle_text_secondary"
+            android:contentDescription="GitHub" />
+
+    </LinearLayout>
+
+    <!-- PLAY AREA: version selector + big play button -->
+    <LinearLayout
+        android:id="@+id/play_layout"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_m"
+        android:paddingTop="@dimen/space_s"
+        android:paddingBottom="@dimen/space_m"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <com.kdt.mcgui.mcVersionSpinner
+                android:id="@+id/mc_version_spinner"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="@dimen/_52sdp"
+                android:background="@android:color/transparent"
+                android:drawableEnd="@drawable/spinner_arrow"
+
+                app:drawableEndSize="@dimen/padding_heavy"
+                app:drawableStartIntegerScaling="true"
+                app:drawableStartSize="@dimen/_36sdp"
+                app:drawableEndPadding="@dimen/_1sdp" />
+
+            <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
+                android:id="@+id/edit_profile_button"
+                android:layout_width="@dimen/_52sdp"
+                android:layout_height="@dimen/_52sdp"
+                android:background="@drawable/background_icon_chip"
+                android:src="@drawable/ic_px_edit"
+                android:padding="@dimen/_8sdp"
+                android:tint="@color/turtle_text_secondary"
+                android:contentDescription="@string/ui_home_edit_profile" />
+
+        </LinearLayout>
+
+        <app.endiq.turtlelauncher.ui.view.AnimButton
+            android:id="@+id/play_button"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_62sdp"
+            android:layout_marginTop="@dimen/space_s"
+
+            android:textAllCaps="true"
+            android:text="@string/main_play" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="@color/launch_button_pressed"
+                android:endColor="@color/new_cyan_accent_pressed" />
+            <corners android:radius="@dimen/radius_button" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="@color/launch_button_color"
+                android:endColor="@color/palette_secondary" />
+            <corners android:radius="@dimen/radius_button" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,13 @@
+<!-- Source: original TurtleLauncher vector; see docs/ICONS.md -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFD36A"
+        android:pathData="M 12 2 C 7.58 2 4 5.58 4 10 c 0 3.31 2.02 6.15 4.9 7.36 L 8 22 l 4 -2 l 4 2 l -0.9 -4.64 C 18 16.15 20 13.31 20 10 C 20 5.58 16.42 2 12 2 z M 12 4 C 15.31 4 18 6.69 18 10 s -2.69 6 -6 6 s -6 -2.69 -6 -6 s 2.69 -6 6 -6 z" />
+    <path
+        android:fillColor="#5A3A14"
+        android:pathData="M 12 6 l 1.2 2.43 l 2.68 0.39 l -1.94 1.89 l 0.46 2.67 L 12 12.12 l -2.4 1.26 l 0.46 -2.67 l -1.94 -1.89 l 2.68 -0.39 z" />
+</vector>

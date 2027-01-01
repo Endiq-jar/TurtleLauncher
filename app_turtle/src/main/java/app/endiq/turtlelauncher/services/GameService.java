@@ -18,6 +18,7 @@ import app.endiq.turtlelauncher.game.GameActivity;
 import app.endiq.turtlelauncher.R;
 import app.endiq.turtlelauncher.Tools;
 import app.endiq.turtlelauncher.utils.NotificationUtils;
+import app.endiq.turtlelauncher.utils.anim.TurtleTransitions;
 
 import java.lang.ref.WeakReference;
 
@@ -37,6 +38,8 @@ public class GameService extends Service {
             Process.killProcess(Process.myPid());
             return START_NOT_STICKY;
         }
+        // Launcher motion/animations stand down while a game session is live.
+        TurtleTransitions.setGameSessionActive(true);
         Intent killIntent = new Intent(getApplicationContext(), GameService.class);
         killIntent.putExtra("kill", true);
         PendingIntent pendingKillIntent = PendingIntent.getService(this, NotificationUtils.PENDINGINTENT_CODE_KILL_GAME_SERVICE
@@ -65,6 +68,7 @@ public class GameService extends Service {
     @Override
     public void onDestroy() {
         isActive = false;
+        TurtleTransitions.setGameSessionActive(false);
         endDiscordPresence();
         super.onDestroy();
     }

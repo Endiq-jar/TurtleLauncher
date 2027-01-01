@@ -1,6 +1,175 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string-array name="menu_customcontrol">
+<string-array name="lwjgl_compat_mode_names">
+        <item>@string/setting_lwjgl_compat_mode_auto</item>
+        <item>@string/setting_lwjgl_compat_mode_new</item>
+        <item>@string/setting_lwjgl_compat_mode_legacy</item>
+    </string-array>
+    
+<string-array name="lwjgl_compat_mode_values">
+        <item>auto</item>
+        <item>new</item>
+        <item>legacy</item>
+    </string-array>
+
+    
+<string-array name="dns_server_names">
+        <item>@string/generic_default</item>
+        <item>Quad9 (9.9.9.9)</item>
+        <item>Cloudflare (1.1.1.1)</item>
+        <item>Google Public DNS (8.8.8.8)</item>
+    </string-array>
+    
+<string-array name="dns_server_values">
+        <item>default</item>
+        <item>quad9</item>
+        <item>cloudflare</item>
+        <item>google</item>
+    </string-array>
+
+    
+<string-array name="select_java_runtime_names">
+        <item>@string/setting_java_select_runtime_ask_me</item>
+        <item>@string/setting_java_select_runtime_default</item>
+        <item>@string/install_auto_select</item>
+    </string-array>
+
+    
+<string-array name="select_java_runtime_values">
+        <item>ask_me</item>
+        <item>default</item>
+        <item>auto</item>
+    </string-array>
+
+    
+<string-array name="launcher_theme_names">
+        <item>@string/setting_launcher_theme_system</item>
+        <item>@string/setting_launcher_theme_light</item>
+        <item>@string/setting_launcher_theme_dark</item>
+        <item>@string/setting_launcher_theme_liquid_glass</item>
+        <item>@string/setting_launcher_theme_blood_moon</item>
+        <item>@string/setting_launcher_theme_halloween_king</item>
+        <item>@string/setting_launcher_theme_christmas</item>
+        <item>@string/setting_launcher_theme_solar_turtle</item>
+        <item>@string/setting_launcher_theme_nine_powers</item>
+        <item>@string/setting_launcher_theme_evil_slayer</item>
+        <item>@string/setting_launcher_theme_festival_of_lights</item>
+        <item>@string/setting_launcher_theme_sea_guardian</item>
+        <item>@string/setting_launcher_theme_final_countdown</item>
+        <item>@string/setting_launcher_theme_anniversary</item>
+    </string-array>
+
+    
+<string-array name="launcher_theme_values">
+        <item>system</item>
+        <item>light</item>
+        <item>dark</item>
+        <item>liquid_glass</item>
+        <item>reward_blood_moon</item>
+        <item>reward_halloween_king</item>
+        <item>reward_christmas</item>
+        <item>reward_solar_turtle</item>
+        <item>reward_nine_powers</item>
+        <item>reward_evil_slayer</item>
+        <item>reward_festival_of_lights</item>
+        <item>reward_sea_guardian</item>
+        <item>reward_final_countdown</item>
+        <item>reward_anniversary</item>
+    </string-array>
+
+    
+<string-array name="launcher_font_family_names">
+        <item>@string/setting_font_family_default</item>
+        <item>@string/setting_font_family_sans</item>
+        <item>@string/setting_font_family_condensed</item>
+        <item>@string/setting_font_family_serif</item>
+        <item>@string/setting_font_family_monospace</item>
+    </string-array>
+    
+<string-array name="launcher_font_family_values">
+        <item>default</item>
+        <item>sans-serif</item>
+        <item>sans-serif-condensed</item>
+        <item>serif</item>
+        <item>monospace</item>
+    </string-array>
+
+    
+<string-array name="animation_enter_names">
+        <item>@string/anim_slide_up</item>
+        <item>@string/anim_slide_down</item>
+        <item>@string/anim_slide_left</item>
+        <item>@string/anim_slide_right</item>
+        <item>@string/anim_bounce</item>
+        <item>@string/anim_fade_in</item>
+        <item>@string/anim_zoom_in</item>
+        <item>@string/anim_zoom</item>
+        <item>@string/anim_sheet</item>
+    </string-array>
+
+    
+<string-array name="animation_enter_values">
+        <item>slide_up</item>
+        <item>slide_down</item>
+        <item>slide_left</item>
+        <item>slide_right</item>
+        <item>bounce</item>
+        <item>fade_in</item>
+        <item>zoom_in</item>
+        <item>zoom</item>
+        <item>sheet</item>
+    </string-array>
+
+    
+<string-array name="animation_exit_names">
+        <item>@string/anim_slide_up</item>
+        <item>@string/anim_slide_down</item>
+        <item>@string/anim_slide_left</item>
+        <item>@string/anim_slide_right</item>
+        <item>@string/anim_bounce</item>
+        <item>@string/anim_fade_out</item>
+        <item>@string/anim_zoom_out</item>
+        <item>@string/anim_zoom</item>
+        <item>@string/anim_sheet</item>
+    </string-array>
+
+    
+<string-array name="animation_exit_values">
+        <item>slide_up</item>
+        <item>slide_down</item>
+        <item>slide_left</item>
+        <item>slide_right</item>
+        <item>bounce</item>
+        <item>fade_out</item>
+        <item>zoom_out</item>
+        <item>zoom</item>
+        <item>sheet</item>
+    </string-array>
+
+    
+<string-array name="game_menu_location_names">
+        <item>@string/setting_game_menu_location_center</item>
+        <item>@string/setting_game_menu_location_left_or_top</item>
+        <item>@string/setting_game_menu_location_left_or_bottom</item>
+        <item>@string/setting_game_menu_location_right_or_top</item>
+        <item>@string/setting_game_menu_location_right_or_bottom</item>
+        <item>@string/setting_game_menu_location_top_or_center</item>
+        <item>@string/setting_game_menu_location_bottom_or_center</item>
+    </string-array>
+
+    
+<string-array name="game_menu_location_values">
+        <item>center</item>
+        <item>left_or_top</item>
+        <item>left_or_bottom</item>
+        <item>right_or_top</item>
+        <item>right_or_bottom</item>
+        <item>top_or_center</item>
+        <item>bottom_or_center</item>
+    </string-array>
+
+
+<string-array name="menu_customcontrol">
         <item name="0">@string/customctrl_addbutton</item>
         <item name="1">@string/customctrl_addbutton_drawer</item>
         <item name="2">@string/customctrl_addbutton_joystick</item>
@@ -9,8 +178,7 @@
         <item name="4">@string/customctrl_selectdefault</item>
         <item name="5">@string/customctrl_editor_exit</item>
     </string-array>
-
-    <string-array name="menu_customcontrol_customactivity">
+<string-array name="menu_customcontrol_customactivity">
         <item name="0">@string/customctrl_addbutton</item>
         <item name="1">@string/customctrl_addbutton_drawer</item>
         <item name="2">@string/customctrl_addbutton_joystick</item>
@@ -19,22 +187,19 @@
         <item name="5">@string/customctrl_selectdefault</item>
         <item name="6">@string/customctrl_export</item>
     </string-array>
-
-    <string-array name="menu_ingame">
+<string-array name="menu_ingame">
         <item>@string/control_forceclose</item>
         <item>@string/control_viewout</item>
         <item>@string/control_customkey</item>
         <item>@string/quick_setting_title</item>
         <item>@string/mcl_option_customcontrol</item>
     </string-array>
-
-    <string-array name="download_source_names">
+<string-array name="download_source_names">
         <item>@string/global_default</item>
         <item>BMCLAPI</item>
     </string-array>
-    <string-array name="download_source_values">
+<string-array name="download_source_values">
         <item>default</item>
         <item>bmclapi</item>
     </string-array>
-
 </resources>

@@ -239,12 +239,34 @@ class LaunchArgs(
             game.forEach { if (it is String) minecraftArgs.add(it) }
         }
 
-        return JSONUtils.insertJSONValueList(
+        val resolvedArgs = JSONUtils.insertJSONValueList(
             splitAndFilterEmpty(
                 versionInfo.minecraftArguments ?:
                 Tools.fromStringArray(minecraftArgs.toTypedArray())
             ), verArgMap
         )
+
+        // MC 26.4+: "Default" graphics API now behaves as "Prefer Vulkan" (tries the
+        // RenderPearl Vulkan backend first, falls back to OpenGL only if device creation
+        // fails). That fallback is a vanilla engine bug: it never actually creates/makes
+        // current a GL context for the fallback window, so GlDevice's constructor aborts
+        // the whole JVM calling glGetString ("[LWJGL] ... No context is current") instead
+        // of showing a normal crash screen - hit hard on GPUs whose Vulkan driver doesn't
+        // meet RenderPearl's Vulkan 1.2 feature bar (synchronization2/timelineSemaphore/
+        // hostQueryReset/shaderDrawParameters/samplerAnisotropy), which is common on older
+        // mobile GPUs (PowerVR Rogue included) and isn't something any renderer choice in
+        // this launcher fixes - none of GL4ES/LTW/MobileGlues/the Gallium renderers feed a
+        // RenderPearl-conformant native Vulkan backend; Mojang's own Vulkan probe always
+        // queries the raw system driver directly (see egl_bridge.c's load_vulkan()),
+        // regardless of POJAV_RENDERER. Every one of this launcher's renderers ultimately
+        // renders through Mojang's GlBackend anyway, so forcing OpenGL up front costs
+        // nothing and just skips the broken auto-try/fallback path entirely.
+        val baseVersionId = versionInfo.inheritsFrom ?: versionInfo.id ?: ""
+        return if (isMinecraftVersionAtLeast(baseVersionId, 26, 4, 0)) {
+            resolvedArgs + arrayOf("--graphicsBackend", "opengl")
+        } else {
+            resolvedArgs
+        }
     }
 
     private fun setLauncherInfo(verArgMap: MutableMap<String, String>) {

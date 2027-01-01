@@ -395,6 +395,42 @@ object CrashAnalyzer {
                     )
                 )
             ),
+            // 9b. MC 26.4+ RenderPearl auto-fallback from Vulkan to OpenGL never actually
+            // creates/makes current a GL context for the fallback window, so GlDevice's
+            // constructor aborts the JVM calling glGetString instead of properly falling
+            // back. Seen with a PowerVR Rogue device failing the Vulkan 1.2 feature/extension
+            // checks (synchronization2/timelineSemaphore/hostQueryReset/shaderDrawParameters/
+            // samplerAnisotropy), but the underlying engine bug isn't GPU-specific - any device
+            // whose Vulkan driver doesn't meet RenderPearl's feature bar hits this the same way,
+            // regardless of which renderer (GL4ES/LTW/MobileGlues/Gallium) the launcher has
+            // selected, since Mojang's own Vulkan probe queries the raw system driver directly.
+            // Fixed going forward in LaunchArgs.kt (forces --graphicsBackend opengl for MC 26.4+,
+            // skipping the broken auto-try/fallback entirely); this rule covers logs from before
+            // the update and explains why just switching renderer in Settings won't help.
+            Rule(
+                title = "renderpearl_vulkan_fallback_no_context",
+                matches = {
+                    has(it, "Failed to create backend Vulkan", "does not support required features from FeatureSet", "does not support Vulkan 1.2") &&
+                        has(it, "No context is current") &&
+                        has(it, "GlDevice", "GlBackend", "renderpearl")
+                },
+                diagnosis = fixed(
+                    "Vulkan failed and the fallback to OpenGL crashed the JVM (fixed)",
+                    "Minecraft 26.4+ tries its Vulkan renderer (RenderPearl) by default. This device's Vulkan " +
+                        "driver doesn't support features RenderPearl requires (synchronization2, timelineSemaphore, " +
+                        "hostQueryReset, shaderDrawParameters, samplerAnisotropy, or similar), so Vulkan device " +
+                        "creation fails - but the engine's own fallback to OpenGL never actually creates or makes " +
+                        "current a GL context for the fallback window, so the very next OpenGL call aborts the " +
+                        "whole JVM with 'No context is current' instead of showing a normal crash screen. Switching " +
+                        "renderer in Settings doesn't help here, since this probe happens against the raw system " +
+                        "Vulkan driver before any launcher renderer choice comes into play.",
+                    listOf(
+                        "Update to the latest TurtleLauncher build - the launcher now passes --graphicsBackend opengl for MC 26.4+ launches, which skips the broken Vulkan auto-try/fallback entirely.",
+                        "If you're still on an older build, you can work around this yourself for now: add the argument --graphicsBackend opengl to this version's custom JVM/game arguments in its settings.",
+                        "This is not fixable by changing the launcher's renderer (GL4ES/LTW/MobileGlues/Gallium) - Minecraft's Vulkan probe runs independently of that choice."
+                    )
+                )
+            ),
             // 10. Vulkan device feature requirements not met.
             Rule(
                 title = "vulkan_feature",

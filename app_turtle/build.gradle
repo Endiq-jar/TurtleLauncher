@@ -494,7 +494,7 @@ dependencies {
     implementation 'dev.rikka.shizuku:provider:13.1.5'
     implementation 'com.github.storeforminecraft:SkinViewAndroid:master-SNAPSHOT'
     implementation 'com.google.android.material:material:1.12.0'
-    implementation 'com.google.android:flexbox:3.0.0'
+    implementation 'com.google.android.flexbox:flexbox:3.0.0'
     implementation 'com.getkeepsafe.taptargetview:taptargetview:1.14.0'
     implementation 'io.github.petterpx:floatingx:2.3.3'
     implementation 'com.moandjiezana.toml:toml4j:0.7.2'

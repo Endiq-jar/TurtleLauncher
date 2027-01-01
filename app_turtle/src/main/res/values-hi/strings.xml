@@ -495,7 +495,7 @@
     <string name="preference_category_keyboard">कीबोर्ड सेटिंग्स</string>
     <string name="preference_keyboard_autopan_title">कीबोर्ड पैनिंग सक्षम करें</string>
     <string name="preference_keyboard_autopan_summary">यदि आपका आखिरी टच स्क्रीन के निचले हिस्से में था, तो यह ऑन-स्क्रीन कीबोर्ड को गेम विंडो के ऊपर आने के बजाय उसे खिसकाने की अनुमति देता है। समान फ़ंक्शन वाले कस्टम कंट्रोल लेआउट बटन्स पर इसका कोई प्रभाव नहीं पड़ता।</string>
-    <string name="social_media_invite" translatable="false">https://discord.gg/VHdwQFsaGX</string>
+    <string name="social_media_invite" translatable="false">https://discord.gg/zhddq4w998</string>
     <string name="preference_data_migration_title">डेटा इंपोर्ट करें</string>
     <string name="preference_data_migration_summary">पुराने ऐप इंस्टॉलेशन से डेटा (इंस्टेंस, कंट्रोल मैप्स) इंपोर्ट करना शुरू करें</string>
     <string name="migration_progress_foreign">सही पुराना इंस्टॉलेशन चुनें!</string>

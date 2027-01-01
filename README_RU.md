@@ -6,6 +6,7 @@
 
 [![Android CI](https://github.com/Endiq-jar/TurtleLauncher/workflows/Android%20CI/badge.svg)](https://github.com/Endiq-jar/TurtleLauncher/actions)
 [![GitHub commit activity](https://img.shields.io/github/commit-activity/m/Endiq-jar/TurtleLauncher)](https://github.com/Endiq-jar/TurtleLauncher/actions)
+[![Discord](https://img.shields.io/discord/1522601783048798378?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/zhddq4w998)
 
 * TurtleLauncher это лаунчер, основанный на [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher), позволяющий играть в Minecraft: Java Edition на устройствах Android!
 * TurtleLauncher разрабатывается [Endiq](https://github.com/Endiq-jar) на базе исходников [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher) (MJLauncher) `v3_openjdk`, переименованных в TurtleLauncher.

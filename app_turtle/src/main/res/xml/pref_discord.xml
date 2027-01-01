@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app2="http://schemas.android.com/apk/res-auto">
+
+    <app.endiq.turtlelauncher.prefs.BackButtonPreference />
+
+    <PreferenceCategory android:title="@string/discord_settings_title">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_discord"
+            android:key="discordRpcPresenceEnabled"
+            android:summary="@string/discord_rpc_automatic"
+            android:title="@string/discord_rpc_presence_enabled" />
+
+        <Preference
+            android:icon="@drawable/ic_discord"
+            android:key="discord_activity_status"
+            android:title="@string/discord_activity_title"
+            android:summary="@string/discord_activity_description" />
+
+        <Preference
+            android:icon="@drawable/ic_discord"
+            android:key="discord_open_app"
+            android:summary="@string/discord_native_description"
+            android:title="@string/discord_open_app" />
+
+        <Preference
+            android:icon="@drawable/ic_px_alt_sliders"
+            android:key="discord_rpc_customize"
+            android:summary="@string/discord_rpc_customization_description"
+            android:title="@string/discord_rpc_customize" />
+
+        <Preference
+            android:icon="@drawable/ic_px_file_dl"
+            android:key="discord_sdk_notices"
+            android:summary="@string/discord_sdk_notice_description"
+            android:title="@string/discord_sdk_notices" />
+
+    </PreferenceCategory>
+</PreferenceScreen>

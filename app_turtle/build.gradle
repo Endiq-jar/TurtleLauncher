@@ -175,6 +175,13 @@ android {
     }
 }
 
+// CMake configuration can execute independently of preBuild.
+tasks.configureEach {
+    if (name == "preBuild" || name.startsWith("configureCMake") || name.startsWith("buildCMake")) {
+        dependsOn(prepareDiscordSdk)
+    }
+}
+
 class AssetTaskRegistrar {
     private Project project
     private Task mergeAssetsTask

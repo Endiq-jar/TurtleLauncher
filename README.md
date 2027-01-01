@@ -6,6 +6,7 @@
 
 [![Android CI](https://github.com/Endiq-jar/TurtleLauncher/workflows/Android%20CI/badge.svg)](https://github.com/Endiq-jar/TurtleLauncher/actions)
 [![GitHub commit activity](https://img.shields.io/github/commit-activity/m/Endiq-jar/TurtleLauncher)](https://github.com/Endiq-jar/TurtleLauncher/actions)
+[![Discord](https://img.shields.io/discord/1522601783048798378?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/zhddq4w998)
 
 * TurtleLauncher is a launcher, based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher), that allows you to play Minecraft: Java Edition on your Android device!
 * TurtleLauncher is developed by [Endiq](https://github.com/Endiq-jar) and is based on the [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher) (MJLauncher) `v3_openjdk` source code (base commit `803b104c75103e6c837ca63061f202977743d103`), rebranded to TurtleLauncher.

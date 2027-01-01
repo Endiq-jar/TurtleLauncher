@@ -436,7 +436,7 @@
     <string name="mcl_button_social_media">Discord</string>
     <string name="ltw_render_distance_warning_msg">Your GPU is not capable of rendering above 7 render distance without Sodium or other similar mods. The render distance will be automatically reduced when you click "OK".</string>
     <string name="mcl_button_open_directory">Open game directory</string>
-    <string name="social_media_invite" translatable="false">https://discord.gg/VHdwQFsaGX</string>
+    <string name="social_media_invite" translatable="false">https://discord.gg/zhddq4w998</string>
     <string name="local_login_bad_username_title">Unsuitable username</string>
     <string name="local_login_bad_username_text">The username must be between 3–16 characters long, and must only contain latin letters, numbers 0–9 and underscores.</string>
     <string name="quick_setting_title">Quick settings</string>
@@ -566,4 +566,67 @@
     <string name="pref_clean_partfiles_subtitle">Clear partially downloaded game files. %.2f MB of space in use</string>
     <string name="clean_partfiles_wait">Clearing download cache…</string>
     <string name="warn_auth_type_missing">%s is not available, using local account</string>
+
+    <!-- Discord Rich Presence -->
+    <string name="discord_settings_title">Discord</string>
+    <string name="discord_activity_title">Automatic Turtle Launcher presence</string>
+    <string name="discord_activity_description">Presence is managed automatically while using Turtle Launcher or playing Minecraft.</string>
+    <string name="discord_rpc_customization_title">Rich Presence customization</string>
+    <string name="discord_rpc_customization_description">Customize the activity name, details, state, timer, and optional application artwork.</string>
+    <string name="discord_rpc_customization_summary">Session timer: %1$s</string>
+    <string name="discord_rpc_customize">Customize presence</string>
+    <string name="discord_rpc_name">Activity name</string>
+    <string name="discord_rpc_name_hint">Turtle Launcher</string>
+    <string name="discord_rpc_details">Details text</string>
+    <string name="discord_rpc_details_hint">Playing {version}</string>
+    <string name="discord_rpc_state">State text</string>
+    <string name="discord_rpc_state_hint">Launched with Turtle Launcher</string>
+    <string name="discord_rpc_elapsed">Show elapsed session time</string>
+    <string name="discord_rpc_application_id">Discord application ID</string>
+    <string name="discord_rpc_application_id_hint">Optional numeric application ID</string>
+    <string name="discord_rpc_large_image">Large image asset key</string>
+    <string name="discord_rpc_large_image_hint">Requires an application ID and uploaded asset</string>
+    <string name="discord_rpc_large_text">Large image hover text</string>
+    <string name="discord_rpc_large_text_hint">Turtle Launcher</string>
+    <string name="discord_rpc_small_image">Small image asset key</string>
+    <string name="discord_rpc_small_image_hint">Optional corner icon; requires an application ID</string>
+    <string name="discord_rpc_small_text">Small image hover text</string>
+    <string name="discord_rpc_small_text_hint">Shown when hovering the small icon</string>
+    <string name="discord_rpc_type">Activity type</string>
+    <string name="discord_rpc_type_playing">Playing</string>
+    <string name="discord_rpc_type_streaming">Streaming</string>
+    <string name="discord_rpc_type_listening">Listening</string>
+    <string name="discord_rpc_type_watching">Watching</string>
+    <string name="discord_rpc_type_competing">Competing</string>
+    <string name="discord_rpc_button1">Button 1 label</string>
+    <string name="discord_rpc_button1_hint">e.g. Download Launcher</string>
+    <string name="discord_rpc_button1_url">Button 1 link (URL)</string>
+    <string name="discord_rpc_button1_url_hint">https://… opened when the button is clicked</string>
+    <string name="discord_rpc_button2">Button 2 label</string>
+    <string name="discord_rpc_button2_hint">e.g. Join Discord</string>
+    <string name="discord_rpc_button2_url">Button 2 link (URL)</string>
+    <string name="discord_rpc_button2_url_hint">https://… opened when the button is clicked</string>
+    <string name="discord_rpc_template_help">Use {version} for the running Minecraft version and {activity} for Playing Minecraft or Browsing Turtle Launcher.</string>
+    <string name="discord_rpc_reset_customization">Reset customization</string>
+    <string name="discord_rpc_reset_done">Discord presence customization reset</string>
+    <string name="discord_rpc_on">On</string>
+    <string name="discord_rpc_off">Off</string>
+    <string name="discord_rpc_presence_enabled">Rich Presence</string>
+    <string name="discord_rpc_invalid_url">Enter a valid link, e.g. discord.gg/yourserver or https://example.com</string>
+    <string name="discord_rpc_button_incomplete">Button %1$d needs both a label and a link to show up in Discord</string>
+    <string name="discord_rpc_preview">Preview current presence</string>
+    <string name="discord_rpc_preview_title">Presence preview</string>
+    <string name="discord_rpc_preview_elapsed">⏱ elapsed time shown</string>
+    <string name="discord_rpc_preview_button_hidden">hidden - needs both a label and a valid link</string>
+    <string name="discord_rpc_automatic">Always on while the launcher is open or Minecraft is running - no sign-in needed. Game activity takes priority over browsing. Requires the Discord app installed and signed in on this device.</string>
+    <string name="discord_rpc_auth_unavailable">Rich Presence isn\'t available on this build or device. Make sure the Discord app is installed and signed in, then reopen the launcher.</string>
+    <string name="discord_native_title">Uses your Discord app</string>
+    <string name="discord_native_description">No account linking or token is needed. Keep Discord installed and signed in. The activity name is managed by your Discord application.</string>
+    <string name="discord_sdk_notices">Discord SDK notices</string>
+    <string name="discord_sdk_notice_description">Discord Social SDK is proprietary software provided by Discord under its own terms, not under the launcher GPL license. The open-source notices below apply to its third-party components. SDK terms: https://support-dev.discord.com/hc/en-us/articles/30225844245271-Discord-Social-SDK-Terms</string>
+    <string name="discord_open_app">Open Discord</string>
+    <string name="discord_open_failed">Could not open Discord. Open the Discord app manually.</string>
+    <string name="discord_rpc_keepalive_title">Discord Rich Presence</string>
+    <string name="discord_rpc_keepalive_text">Turtle Launcher presence stays active while the launcher is minimized</string>
+    <string name="discord_rpc_keepalive_stop">Stop</string>
 </resources>

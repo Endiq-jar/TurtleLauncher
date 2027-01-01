@@ -136,6 +136,21 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="This application is intended to run a 3rd-party piece of software which cannot be managed using the activity's saved instance state. This service is used for background persistence of this piece of software."/>
         </service>
+        <!-- Discord Rich Presence cross-process election (never initializes the SDK itself) -->
+        <service
+            android:name=".feature.discord.DiscordPresenceService"
+            android:exported="false"
+            android:process=":presence" />
+        <!-- Keeps the launcher process - and with it the Discord RPC connection - alive
+             while the launcher is minimized/backgrounded. Only runs while the Rich
+             Presence setting is enabled. -->
+        <service
+            android:name=".feature.discord.DiscordRpcKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the Discord Rich Presence connection running while the launcher is in the background, as requested by the user in Settings."/>
+        </service>
     </application>
     <queries>
         <package android:name="git.mojo.ffmpeg"/>

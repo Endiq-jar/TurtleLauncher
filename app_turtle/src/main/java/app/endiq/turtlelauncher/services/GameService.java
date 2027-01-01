@@ -63,6 +63,13 @@ public class GameService extends Service {
     }
 
     @Override
+    public void onDestroy() {
+        isActive = false;
+        endDiscordPresence();
+        super.onDestroy();
+    }
+
+    @Override
     public void onTaskRemoved(Intent rootIntent) {
         //At this point in time  only the game runs and the user poofed the window, time to die
         stopSelf();

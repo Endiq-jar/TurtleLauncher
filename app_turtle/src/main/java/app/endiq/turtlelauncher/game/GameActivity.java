@@ -134,6 +134,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         MCOptionUtils.load(instance.getGameDirectory().getAbsolutePath());
 
         Intent gameServiceIntent = new Intent(this, GameService.class);
+        gameServiceIntent.putExtra("discordVersion", getIntent().getStringExtra(INTENT_LAUNCH_VERSION));
         // Start the service a bit early
         ContextCompat.startForegroundService(this, gameServiceIntent);
         initLayout(R.layout.activity_basemain);

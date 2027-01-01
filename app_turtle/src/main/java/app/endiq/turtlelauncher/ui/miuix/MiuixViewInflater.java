@@ -15,7 +15,6 @@ import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.AppCompatMultiAutoCompleteTextView;
 import androidx.appcompat.widget.AppCompatRadioButton;
-import androidx.appcompat.widget.AppCompatSeekBar;
 import androidx.appcompat.widget.AppCompatTextView;
 
 import app.endiq.turtlelauncher.context.BrandFont;
@@ -93,10 +92,8 @@ public class MiuixViewInflater extends AppCompatViewInflater {
         return new AnimatedIconButton(context, attrs);
     }
 
-    @Override
-    public AppCompatSeekBar createSeekBar(Context context, AttributeSet attrs) {
-        return super.createSeekBar(context, attrs);
-    }
+    // Note: no createSeekBar override — AppCompatViewInflater only gained one
+    // in appcompat 1.6; the stock SeekBar takes its look from Widget.Turtle.SeekBar.
 
     @Override
     public View createView(Context context, String name, AttributeSet attrs) {

@@ -2973,7 +2973,6 @@
     
 <string name="ok">OK</string>
     
-<string name="storageProviderAuthorities">app.endiq.turtlelauncher.storageprovider</string>
     
 <string name="turtle_java_autoinstall_start">Auto-installing Java %d, please wait…</string>
 
@@ -3835,5 +3834,4 @@ It stands on the shoulders of PojavLauncher and MojoLauncher (LGPL-3.0), and bun
     <string name="ui_licenses_title">Open-source licenses</string>
     <string name="ui_logo_builtin">Built-in turtle logo</string>
     <string name="ui_background_builtin">Theme artwork</string>
-    <string name="application_package">app.endiq.turtlelauncher</string>
 </resources>

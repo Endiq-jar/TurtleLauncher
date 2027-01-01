@@ -173,6 +173,11 @@ public class LauncherActivity extends BaseActivity {
 
         getWindow().setBackgroundDrawable(null);
         bindViews();
+
+        // Migrated source theme system: palette + theme/custom wallpaper behind
+        // every destination (fragment roots stay transparent).
+        app.endiq.turtlelauncher.context.LauncherThemeManager.applyToView(getWindow().getDecorView());
+        app.endiq.turtlelauncher.ui.fragment.AppearanceSettingsFragment.applyCustomBackground(this);
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {

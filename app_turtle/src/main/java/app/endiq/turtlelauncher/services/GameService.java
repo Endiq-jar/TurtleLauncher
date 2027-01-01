@@ -13,6 +13,7 @@ import android.os.Process;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
+import app.endiq.turtlelauncher.feature.discord.DiscordPresenceClient;
 import app.endiq.turtlelauncher.game.GameActivity;
 
 import app.endiq.turtlelauncher.R;
@@ -25,6 +26,35 @@ import java.lang.ref.WeakReference;
 public class GameService extends Service {
     private static final WeakReference<Service> sGameService = new WeakReference<>(null);
     private final LocalBinder mLocalBinder = new LocalBinder();
+
+    // Discord Rich Presence lease owned by the game process. Accessed from
+    // DiscordPresenceLifecycle (same process when the game is running).
+    private static DiscordPresenceClient sPresenceClient;
+    private static volatile boolean sActive = false;
+
+    /** The live presence lease in this process, or null when no game session holds one. */
+    public static DiscordPresenceClient currentPresence() {
+        return sPresenceClient;
+    }
+
+    public static boolean isActive() {
+        return sActive;
+    }
+
+    public static void refreshDiscordPresence() {
+        DiscordPresenceClient client = sPresenceClient;
+        if (client != null) {
+            client.refresh();
+        }
+    }
+
+    public static void endDiscordPresence() {
+        DiscordPresenceClient client = sPresenceClient;
+        sPresenceClient = null;
+        if (client != null) {
+            client.close();
+        }
+    }
 
     @Override
     public void onCreate() {
@@ -40,6 +70,14 @@ public class GameService extends Service {
         }
         // Launcher motion/animations stand down while a game session is live.
         TurtleTransitions.setGameSessionActive(true);
+        sActive = true;
+        // The game process owns the Discord lease during a session (the intent
+        // carries the launched Minecraft version from GameActivity).
+        String discordVersion = intent.getStringExtra("discordVersion");
+        if (sPresenceClient == null) {
+            sPresenceClient = new DiscordPresenceClient(this, discordVersion);
+        }
+        sPresenceClient.refresh(discordVersion);
         Intent killIntent = new Intent(getApplicationContext(), GameService.class);
         killIntent.putExtra("kill", true);
         PendingIntent pendingKillIntent = PendingIntent.getService(this, NotificationUtils.PENDINGINTENT_CODE_KILL_GAME_SERVICE
@@ -67,7 +105,8 @@ public class GameService extends Service {
 
     @Override
     public void onDestroy() {
-        isActive = false;
+        mLocalBinder.isActive = false;
+        sActive = false;
         TurtleTransitions.setGameSessionActive(false);
         endDiscordPresence();
         super.onDestroy();

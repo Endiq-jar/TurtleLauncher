@@ -181,10 +181,10 @@ if (GLFW_BUILD_WAYLAND)
 endif()
 
 if (GLFW_BUILD_ANDROID)
-    if (NOT TARGET turtleexec)
-        message(FATAL_ERROR "TurtleExec is a required dependency! Make sure you have added it beforeincluding this")
+    if (NOT TARGET mojoexec)
+        message(FATAL_ERROR "mojoexec (turtleexec) is a required dependency! Make sure you have added it before including this")
     endif ()
-    target_link_libraries(glfw PRIVATE android log turtleexec)
+    target_link_libraries(glfw PRIVATE android log mojoexec)
 endif ()
 
 if (GLFW_BUILD_X11)

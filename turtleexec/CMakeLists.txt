@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project(turtleexec DESCRIPTION "Android porting utility library")
+project(mojoexec DESCRIPTION "Android porting utility library")
 
-add_library(turtleexec SHARED
+add_library(mojoexec SHARED
         vulkan_loader.c
         turtleexec.c
         utils.c
@@ -11,12 +11,12 @@ add_library(turtleexec SHARED
         driver_helper/fake_dlfcn.c
         driver_helper/func_locator.c)
 
-target_include_directories(turtleexec PRIVATE ".")
-target_include_directories(turtleexec PUBLIC include)
+target_include_directories(mojoexec PRIVATE ".")
+target_include_directories(mojoexec PUBLIC include)
 
-target_link_libraries(turtleexec PRIVATE log)
+target_link_libraries(mojoexec PRIVATE log)
 
-target_compile_definitions(turtleexec PRIVATE ENABLE_VULKAN_OVERRIDE)
+target_compile_definitions(mojoexec PRIVATE ENABLE_VULKAN_OVERRIDE)
 
 add_library(linkerhook SHARED
         driver_helper/hook.c
@@ -24,9 +24,9 @@ add_library(linkerhook SHARED
 target_link_options(linkerhook PRIVATE "-Wl,-z,global")
 
 if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
-    target_sources(turtleexec PRIVATE driver_helper/arm64_func_locator.c)
-    target_compile_definitions(turtleexec PRIVATE USE_ARM64_LOCATOR)
-    target_compile_definitions(turtleexec PRIVATE ENABLE_QGL_REDIRECT)
+    target_sources(mojoexec PRIVATE driver_helper/arm64_func_locator.c)
+    target_compile_definitions(mojoexec PRIVATE USE_ARM64_LOCATOR)
+    target_compile_definitions(mojoexec PRIVATE ENABLE_QGL_REDIRECT)
 
     add_library(fopenhook SHARED
             driver_helper/fopen_hook.c)
@@ -35,8 +35,11 @@ if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
     target_link_options(fopenhook PRIVATE "-Wl,-z,global")
 endif()
 
-target_link_options(turtleexec PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/version.script")
+target_link_options(mojoexec PRIVATE "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/version.script")
 
-set_target_properties(turtleexec PROPERTIES
+set_target_properties(mojoexec PROPERTIES
         LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/version.script"
+        # Target keeps the upstream MojoSDL name (turtlesdl exports it), but the
+        # produced library file keeps our libturtleexec.so name.
+        OUTPUT_NAME turtleexec
 )

@@ -13,14 +13,10 @@ endif()
 
 add_subdirectory(turtleexec)
 
-# turtlesdl (MojoSDL) unconditionally exports a target named "mojoexec" (the
-# upstream MojoLauncher name for the exec library) in its SDL3sharedTargets.cmake.
-# Our exec target is "turtleexec" (which SDL3-shared links below), so provide a
-# name-only INTERFACE target with the upstream name to satisfy that export().
-# An ALIAS cannot be used here: ALIAS targets are not exportable before CMake 4.5.
-if(NOT TARGET mojoexec)
-    add_library(mojoexec INTERFACE)
-endif()
+# NOTE: the exec library target is intentionally named "mojoexec" (see
+# turtleexec/CMakeLists.txt): turtlesdl (MojoSDL) exports that upstream target
+# name in SDL3sharedTargets.cmake and SDL3-shared/glfw link it, so the real
+# target must carry that name. Its output file remains libturtleexec.so.
 
 # ------   GLFW   ------
 
@@ -47,7 +43,7 @@ set(SDL_TESTS		 OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES	 OFF CACHE BOOL "" FORCE)
 set(SDL3_MAINPROJECT OFF CACHE BOOL "" FORCE)
 add_subdirectory(turtlesdl)
-target_link_libraries(SDL3-shared PRIVATE turtleexec)
+target_link_libraries(SDL3-shared PRIVATE mojoexec)
 
 # ----------------------
 
@@ -67,7 +63,7 @@ add_library(turtlert SHARED
 )
 
 target_include_directories(turtlert PRIVATE .)
-target_link_libraries(turtlert PRIVATE log turtleexec)
+target_link_libraries(turtlert PRIVATE log mojoexec)
 
 add_library(turtleawt SHARED
 		awt/awt.c

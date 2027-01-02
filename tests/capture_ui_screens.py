@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Capture the launcher destinations that the emulator probe can navigate without credentials."""
+"""Capture every launcher screen reachable without credentials: home top bar,
+quick actions, shell btn_group, persistent sidebar, and settings cards."""
 from __future__ import annotations
 
 import re
@@ -47,6 +48,49 @@ SETTINGS_SCREENS = (
     ("settings-emotes", "emotes_settings_row"),
     ("settings-experimental", "experimental_settings_row"),
     ("settings-about", "about_settings_row"),
+)
+
+# Persistent old-launcher sidebar rows (activity_launcher shell).
+SIDEBAR_SCREENS = (
+    ("sidebar-downloads", "sidebar_downloads_button"),
+    ("sidebar-library", "sidebar_library_button"),
+    ("sidebar-friends", "sidebar_friends_button"),
+    ("sidebar-tools", "sidebar_tools_button"),
+    ("sidebar-settings", "sidebar_settings_button"),
+    ("sidebar-about", "sidebar_about_button"),
+    ("sidebar-share-logs", "sidebar_share_logs_button"),
+    ("sidebar-run-jar", "sidebar_run_jar_button"),
+    ("sidebar-import-modpack", "sidebar_import_modpack_button"),
+    ("sidebar-help", "sidebar_help_button"),
+)
+
+# Shell btn_group buttons under the sidebar (home_button just goes home).
+SHELL_SCREENS = (
+    ("shell-storage", "storage_button"),
+    ("shell-downloads", "download_button"),
+    ("shell-settings", "setting_button"),
+)
+
+# Old home top-bar / quick-action destinations.
+HOME_EXTRA_SCREENS = (
+    ("home-cursor", "top_bar_cursor_button"),
+    ("home-music", "top_bar_music_button"),
+    ("home-logo", "top_bar_logo_button"),
+    ("home-tasks", "top_bar_tasks_button"),
+    ("home-about", "about_button"),
+    ("home-controls", "custom_control_button"),
+    ("home-terracotta", "terracotta_button"),
+    ("home-friends", "friends_button"),
+    ("home-install-jar", "install_jar_button"),
+    ("home-modpack-import", "modpack_import_button"),
+    ("home-discord", "link_discord_button"),
+)
+
+# Home destinations only tappable when visible (AI toggle / installed version / last log).
+HOME_CONDITIONAL_SCREENS = (
+    ("home-ai", "top_bar_ai_button"),
+    ("home-profile-menu", "manager_profile_button"),
+    ("home-last-log", "last_log_card"),
 )
 
 
@@ -495,6 +539,61 @@ def dismiss_onboarding_if_present() -> None:
         print(f"Onboarding dismissal skipped ({exc})")
 
 
+
+def visible_bounds(resource_id: str):
+    try:
+        node = find_node(resource_id)
+    except Exception:
+        return None
+    if not node:
+        return None
+    bounds = node[1]
+    if bounds and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+        return bounds
+    return None
+
+
+def capture_from_home(name: str, resource_id: str, *, scroll_x: float = .5) -> None:
+    ensure_home()
+    tap_resource(resource_id, scroll_x=scroll_x)
+    time.sleep(1.2)
+    capture(name)
+    adb("shell", "input", "keyevent", "4", check=False)
+    time.sleep(1.2)
+
+
+def capture_screen_table(table, *, scroll_x: float) -> None:
+    for name, resource_id in table:
+        try:
+            capture_from_home(name, resource_id, scroll_x=scroll_x)
+        except Exception as exc:  # keep going: one picker/browser detour must not hide the rest
+            FAILURES.append(f"{name}: {exc}")
+            print(f"FAILED {name}: {exc}")
+            try:
+                adb("shell", "input", "keyevent", "4", check=False)
+                time.sleep(1)
+            except Exception:
+                pass
+
+
+def capture_sidebar_screens() -> None:
+    capture_screen_table(SIDEBAR_SCREENS, scroll_x=.08)
+    capture_screen_table(SHELL_SCREENS, scroll_x=.08)
+
+
+def capture_home_extras() -> None:
+    capture_screen_table(HOME_EXTRA_SCREENS, scroll_x=.5)
+    for name, resource_id in HOME_CONDITIONAL_SCREENS:
+        try:
+            if visible_bounds(resource_id) is None:
+                print(f"SKIPPED {name}: {resource_id} not visible in the probe profile")
+                continue
+            capture_from_home(name, resource_id, scroll_x=.5)
+        except Exception as exc:
+            FAILURES.append(f"{name}: {exc}")
+            print(f"FAILED {name}: {exc}")
+
+
 def capture_landscape_screens() -> None:
     """Best-effort wide-layout shot: rotate the emulator, capture home, rotate back.
 
@@ -544,6 +643,8 @@ def main() -> None:
         adb("shell", "input", "keyevent", "4", check=False)
         time.sleep(1.2)
     capture_home_screens()
+    capture_sidebar_screens()
+    capture_home_extras()
     capture_settings_pages()
     capture_landscape_screens()
     write_summary()

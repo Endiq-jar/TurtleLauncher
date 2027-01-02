@@ -8,6 +8,9 @@ import static app.endiq.turtlelauncher.Architecture.is32BitsDevice;
 import android.app.Activity;
 import android.content.*;
 import android.graphics.Rect;
+import android.content.res.Configuration;
+import app.endiq.turtlelauncher.setting.AllStaticSettings;
+import app.endiq.turtlelauncher.ui.activity.BaseActivity;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -233,5 +236,27 @@ public class LauncherPreferences {
 
     public static boolean hasVulkanDrivers() {
         return GpuUtils.getGlInfo().isAdreno();
+    }
+
+    public static void computeNotchSize(BaseActivity activity) {
+        if (Build.VERSION.SDK_INT < P) return;
+        try {
+            final Rect cutout;
+            if(SDK_INT >= Build.VERSION_CODES.S){
+                cutout = activity.getWindowManager().getCurrentWindowMetrics().getWindowInsets().getDisplayCutout().getBoundingRects().get(0);
+            } else {
+                cutout = activity.getWindow().getDecorView().getRootWindowInsets().getDisplayCutout().getBoundingRects().get(0);
+            }
+
+            int orientation = activity.getResources().getConfiguration().orientation;
+            if (orientation == Configuration.ORIENTATION_PORTRAIT) AllStaticSettings.notchSize = cutout.height();
+            else if (orientation == Configuration.ORIENTATION_LANDSCAPE) AllStaticSettings.notchSize = cutout.width();
+            else AllStaticSettings.notchSize = Math.min(cutout.width(), cutout.height());
+
+        }catch (Exception e){
+            Log.i("NOTCH DETECTION", "No notch detected, or the device if in split screen mode");
+            AllStaticSettings.notchSize = -1;
+        }
+        Tools.updateWindowSize(activity);
     }
 }

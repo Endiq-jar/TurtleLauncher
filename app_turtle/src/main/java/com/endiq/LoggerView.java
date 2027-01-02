@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.endiq.anim.animations.Animations;
 import app.endiq.turtlelauncher.context.BrandFont;
-import app.endiq.turtlelauncher.databinding.ViewLoggerBinding;
+import app.endiq.turtlelauncher.databinding.ViewLoggerFeatureBinding;
 import app.endiq.turtlelauncher.utils.anim.ViewAnimUtils;
 
 import app.endiq.turtlelauncher.Logger;
@@ -32,7 +32,7 @@ public class LoggerView extends ConstraintLayout {
     private static final int MAX_DISPLAY_LINES = 4_000;
 
     private Logger.eventLogListener mLogListener;
-    private ViewLoggerBinding binding;
+    private ViewLoggerFeatureBinding binding;
     private final StringBuilder rawLogBuffer = new StringBuilder();
     private final LogLineAdapter logAdapter = new LogLineAdapter();
     private Pattern activeFilter = null;
@@ -75,7 +75,7 @@ public class LoggerView extends ConstraintLayout {
     }
 
     private void init() {
-        binding = ViewLoggerBinding.inflate(LayoutInflater.from(getContext()), this, true);
+        binding = ViewLoggerFeatureBinding.inflate(LayoutInflater.from(getContext()), this, true);
         binding.logView.setLayoutManager(new LinearLayoutManager(getContext()));
         binding.logView.setAdapter(logAdapter);
         binding.logView.setItemAnimator(null);
@@ -167,7 +167,7 @@ public class LoggerView extends ConstraintLayout {
         if (keepFocusing) scrollToLatest();
     }
 
-    public ViewLoggerBinding getBinding() {
+    public ViewLoggerFeatureBinding getBinding() {
         return binding;
     }
 

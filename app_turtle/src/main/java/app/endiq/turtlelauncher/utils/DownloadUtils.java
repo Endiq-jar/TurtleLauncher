@@ -17,6 +17,26 @@ import org.apache.commons.io.*;
 
 @SuppressWarnings("IOStreamConstructor")
 public class DownloadUtils {
+
+    /** HTTP response failure retaining the endpoint and status for fail-fast dependency retries. */
+    public static final class HttpStatusException extends IOException {
+        private final int statusCode;
+
+        public HttpStatusException(int statusCode, String message, String url) {
+            super("Server returned HTTP " + statusCode + ": " + message + " for " + url);
+            this.statusCode = statusCode;
+        }
+
+        public int getStatusCode() {
+            return statusCode;
+        }
+    }
+
+    public static class SHA1VerificationException extends IOException {
+        public SHA1VerificationException(String message) {
+            super(message);
+        }
+    }
     public static final String USER_AGENT = Tools.APP_NAME;
 
     public static void download(String url, OutputStream os) throws IOException {
@@ -146,7 +166,7 @@ public class DownloadUtils {
         }
     }
 
-    public static <T> T ensureSha1(File outputFile, @Nullable String sha1, Callable<T> downloadFunction) throws IOException {
+    public static <T> T ensureSha1(File outputFile, @Nullable String sha1, Callable<T> downloadFunction) throws IOException, SHA1VerificationException {
         if(sha1 == null) {
             if(outputFile.exists()) return null;
             else return downloadFileCallable(downloadFunction);
@@ -159,7 +179,7 @@ public class DownloadUtils {
             result = downloadFileCallable(downloadFunction);
             fileOkay = verifyFile(outputFile, sha1);
         }
-        if(!fileOkay) throw new VerificationException("SHA1 verifcation failed after 5 download attempts");
+        if(!fileOkay) throw new SHA1VerificationException("SHA1 verifcation failed after 5 download attempts");
         return result;
     }
 

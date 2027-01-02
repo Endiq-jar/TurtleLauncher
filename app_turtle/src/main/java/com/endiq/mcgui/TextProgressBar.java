@@ -12,7 +12,6 @@ import android.widget.ProgressBar;
 import androidx.annotation.StringRes;
 
 import app.endiq.turtlelauncher.context.BrandFont;
-import app.endiq.turtlelauncher.ui.miuix.MiuixColorScheme;
 import app.endiq.turtlelauncher.ui.miuix.MiuixTheme;
 
 /**
@@ -67,7 +66,7 @@ public class TextProgressBar extends ProgressBar {
         float h = getHeight();
         if (w <= 0f || h <= 0f) return;
 
-        MiuixColorScheme colors = MiuixTheme.colors(getContext());
+        MiuixTheme.MiuixColorScheme colors = MiuixTheme.colors(getContext());
         float cornerRadius = h / 2f;
 
         mBoundsRect.set(0f, 0f, w, h);

@@ -82,6 +82,19 @@ public class ColorSelector extends SideDialogView implements HueSelectionListene
         dispatchColorChange(); // set the hex text
     }
 
+    /**
+     * Shows the color selector with the desired ARGB color selected (source parity overload).
+     * @param previousColor the desired ARGB color
+     */
+    public void show(int previousColor) {
+        if (mHueView == null) {
+            show(false, previousColor);
+            return;
+        }
+        runColor(previousColor); // initialize
+        dispatchColorChange(); // set the hex text
+    }
+
     @Override
     public void onHueSelected(float hue) {
         mHsvSelected[0] = mHueTemplate[0] = hue;

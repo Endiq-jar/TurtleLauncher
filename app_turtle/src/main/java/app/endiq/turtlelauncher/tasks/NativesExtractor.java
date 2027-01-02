@@ -12,7 +12,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.zip.CRC32;
+import java.util.Enumeration;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
 public class NativesExtractor {
@@ -55,6 +57,27 @@ public class NativesExtractor {
                 return "x86_64";
         }
         throw new RuntimeException("Unknown CPU architecture: "+architecture);
+    }
+
+    public static boolean isValidAarForDevice(File source) {
+        if (source == null || !source.isFile() || source.length() < 22L) return false;
+        String nativePrefix;
+        try {
+            nativePrefix = "jni/" + getAarArchitectureName() + "/";
+        } catch (RuntimeException unsupportedAbi) {
+            return false;
+        }
+        try (ZipFile zip = new ZipFile(source)) {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                if (!entry.isDirectory() && entry.getName().startsWith(nativePrefix)
+                        && entry.getName().endsWith(".so") && entry.getSize() > 0L) return true;
+            }
+        } catch (IOException invalidArchive) {
+            return false;
+        }
+        return false;
     }
 
     private void extract(File source, ExtractFilter extractFilter) throws IOException {

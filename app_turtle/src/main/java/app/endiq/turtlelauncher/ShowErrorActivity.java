@@ -78,4 +78,10 @@ public class ShowErrorActivity extends Activity {
             builder.setOnDismissListener(d -> callerActivity.finish());
         }
     }
+
+    public static void installRemoteDialogHandling(Activity callerActivity, @NonNull androidx.appcompat.app.AlertDialog.Builder builder) {
+        if (callerActivity instanceof ShowErrorActivity) {
+            builder.setOnDismissListener(d -> callerActivity.finish());
+        }
+    }
 }

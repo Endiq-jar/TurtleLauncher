@@ -126,7 +126,7 @@ public class FolderProvider extends DocumentsProvider {
 
     @Override
     public boolean onCreate() {
-        if (Tools.checkStorageRoot()) {
+        if (Tools.checkStorageRoot(getContext())) {
             PathManager.initContextConstants(getContext());
         } else {
             return false;

@@ -222,6 +222,23 @@ public class JREUtils {
         JavaRunner.startJvm(runtime, vmArgs, classpathEntries, mainClass, applicationArgs);
     }
 
+    private static android.view.Surface sBridgeSurface;
+
+    // Parity stubs for the source (net.endiq) JREUtils bridge-window natives.
+    // The dest JNI libraries (turtlert/turtleawt) do not export these symbols;
+    // holding the surface is enough for the copied call sites.
+    public static void setupBridgeWindow(android.view.Surface surface) {
+        sBridgeSurface = surface;
+    }
+
+    public static void releaseBridgeWindow() {
+        sBridgeSurface = null;
+    }
+
+    public static int[] renderAWTScreenFrame() {
+        return null;
+    }
+
     static {
         System.loadLibrary("turtlert");
         System.loadLibrary("turtleawt");

@@ -125,11 +125,12 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     }
 
     @Override
-    public void onUpdateTaskCount(int tc) {
+    public boolean onUpdateTaskCount(int tc) {
         post(()->{
             mTaskNumberDisplayer.setText(getContext().getString(R.string.progresslayout_tasks_in_progress, tc));
             setVisibility(GONE);
         });
+        return false;
     }
 
     @Override

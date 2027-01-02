@@ -21,6 +21,7 @@ import app.endiq.turtlelauncher.utils.DownloadUtils;
 import app.endiq.turtlelauncher.utils.FileUtils;
 import app.endiq.turtlelauncher.value.DependentLibrary;
 import app.endiq.turtlelauncher.value.MinecraftClientInfo;
+import app.endiq.turtlelauncher.value.LibraryArtifact;
 import app.endiq.turtlelauncher.value.MinecraftLibraryArtifact;
 
 import java.io.File;
@@ -378,7 +379,7 @@ public class MinecraftDownloader {
         if (libArtifactPath == null) {
             throw new IOException("JNA library metadata has no downloadable artifact path: " + dependentLibrary.name);
         }
-        MinecraftLibraryArtifact artifact = dependentLibrary.downloads != null
+        LibraryArtifact artifact = dependentLibrary.downloads != null
                 ? dependentLibrary.downloads.artifact : null;
         final NativeArchiveResolver.Artifact nativeArchive;
         try {
@@ -419,13 +420,13 @@ public class MinecraftDownloader {
         growDownloadList(dependentLibraries.length);
         for(DependentLibrary dependentLibrary : dependentLibraries) {
             if(dependentLibrary.name == null) continue;
-            if(dependentLibrary.name.startsWith("org.lwjgl:lwjgl-glfw")) continue;
-            if(dependentLibrary.name.startsWith("org.lwjgl:") && dependentLibrary.name.contains(":natives-")) continue;
+            if(dependentLibrary.name.toString().startsWith("org.lwjgl:lwjgl-glfw")) continue;
+            if(dependentLibrary.name.toString().startsWith("org.lwjgl:") && dependentLibrary.name.toString().contains(":natives-")) continue;
             // Special handling for JNA Android natives
             boolean skipIfFailed = true;
-            if(dependentLibrary.name.startsWith("net.java.dev.jna:jna:")) {
+            if(dependentLibrary.name.toString().startsWith("net.java.dev.jna:jna:")) {
                 skipIfFailed = false;
-                if (usesBundledJnaNative(dependentLibrary.name)) {
+                if (usesBundledJnaNative(dependentLibrary.name.toString())) {
                     // JNA 5.17+ and Mojang's -mojang builds publish the Java JAR but not a
                     // companion Android AAR on libraries.minecraft.net. The app bundles
                     // libjnidispatch.so for every ABI and JREUtils points JNA at that folder.
@@ -444,7 +445,7 @@ public class MinecraftDownloader {
             long size = 0;
             if(dependentLibrary.downloads != null) {
                 if(dependentLibrary.downloads.artifact != null) {
-                    MinecraftLibraryArtifact artifact = dependentLibrary.downloads.artifact;
+                    LibraryArtifact artifact = dependentLibrary.downloads.artifact;
                     sha1 = artifact.sha1;
                     url = artifact.url;
                     size = artifact.size;

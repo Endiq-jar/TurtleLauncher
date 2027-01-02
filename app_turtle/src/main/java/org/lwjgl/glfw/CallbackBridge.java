@@ -7,9 +7,9 @@ import android.view.Choreographer;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
-import net.endiq.launcher.GrabListener;
-import net.endiq.launcher.LwjglGlfwKeycode;
-import net.endiq.launcher.MainActivity;
+import app.endiq.turtlelauncher.GrabListener;
+import app.endiq.turtlelauncher.LwjglGlfwKeycode;
+import app.endiq.turtlelauncher.MainActivity;
 
 import java.util.ArrayList;
 
@@ -76,7 +76,7 @@ public class CallbackBridge {
     }
 
     public static void sendKeycode(int keycode, char keychar, int scancode, int modifiers, boolean isDown) {
-        com.endiq.turtlelauncher.feature.inputstats.InputStatsTracker.onKeyEvent(keycode, isDown);
+        app.endiq.turtlelauncher.feature.inputstats.InputStatsTracker.onKeyEvent(keycode, isDown);
         HostInput input = hostInput;
         if (input != null) {
             if (keycode != 0) input.key(keycode, isDown);
@@ -121,7 +121,7 @@ public class CallbackBridge {
     }
 
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
-        com.endiq.turtlelauncher.feature.inputstats.InputStatsTracker.onMouseEvent(button, isDown);
+        app.endiq.turtlelauncher.feature.inputstats.InputStatsTracker.onMouseEvent(button, isDown);
         HostInput input = hostInput;
         if (input != null) input.mouseButton(button, isDown);
         else nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);

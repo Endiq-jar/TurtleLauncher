@@ -54,6 +54,10 @@ public abstract class SideDialogView {
         mLayoutId = layoutId;
     }
 
+    public View getRootView() {
+        return mDialogLayout;
+    }
+
     public void setTitle(@StringRes int textId) {
         mTitleStringId = textId;
         if (mDialogLayout != null) {

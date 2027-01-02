@@ -41,6 +41,12 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import android.content.res.Configuration;
+import app.endiq.turtlelauncher.ui.activity.BaseActivity;
+import app.endiq.turtlelauncher.setting.AllStaticSettings;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
@@ -88,7 +94,9 @@ import java.util.Objects;
 import android.content.pm.PackageManager;
 import app.endiq.turtlelauncher.feature.customprofilepath.ProfilePathHome;
 import app.endiq.turtlelauncher.feature.version.Version;
-import app.endiq.turtlelauncher.tasks.MojangLwjglCompat;
+imp
+    public static final String NOTIFICATION_CHANNEL_DEFAULT = "channel_id";
+ort app.endiq.turtlelauncher.tasks.MojangLwjglCompat;
 import app.endiq.turtlelauncher.value.TurtleJsonRule;
 import org.apache.commons.codec.binary.Hex;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -1349,6 +1357,97 @@ public final class Tools {
                     packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION);
         } catch (Throwable e) {
             return false;
+        }
+    }
+
+    public static void setFullscreen(Activity activity) {
+        if (SDK_INT >= Build.VERSION_CODES.R) {
+            setFullscreenModern(activity);
+        } else {
+            setFullscreenLegacy(activity);
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private static void setFullscreenModern(Activity activity) {
+        Window window = activity.getWindow();
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(window, window.getDecorView());
+        applyImmersiveState(activity, controller);
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private static void applyImmersiveState(Activity activity, WindowInsetsControllerCompat controller) {
+        if (controller == null) return;
+        if (activity.isInMultiWindowMode()) {
+            controller.show(WindowInsetsCompat.Type.systemBars());
+        } else {
+            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            controller.hide(WindowInsetsCompat.Type.systemBars());
+        }
+    }
+
+    private static void setFullscreenLegacy(Activity activity) {
+        final View decorView = activity.getWindow().getDecorView();
+        View.OnSystemUiVisibilityChangeListener visibilityChangeListener = visibility -> {
+            boolean multiWindowMode = activity.isInMultiWindowMode();
+            if (!multiWindowMode) {
+                if ((visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0) {
+                    decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+                }
+            } else {
+                decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+
+        };
+        decorView.setOnSystemUiVisibilityChangeListener(visibilityChangeListener);
+        visibilityChangeListener.onSystemUiVisibilityChange(decorView.getSystemUiVisibility());
+    }
+
+    public static DisplayMetrics getDisplayMetrics(BaseActivity activity) {
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+
+        if (activity.isInMultiWindowMode() || activity.isInPictureInPictureMode()) {
+            displayMetrics = activity.getResources().getDisplayMetrics();
+        } else {
+            if (SDK_INT >= Build.VERSION_CODES.R) {
+                activity.getDisplay().getRealMetrics(displayMetrics);
+            } else {
+                activity.getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
+            }
+            if (!activity.shouldIgnoreNotch()) {
+                if (activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT)
+                    displayMetrics.heightPixels -= AllStaticSettings.notchSize;
+                else
+                    displayMetrics.widthPixels -= AllStaticSettings.notchSize;
+            }
+        }
+        currentDisplayMetrics = displayMetrics;
+        return displayMetrics;
+    }
+
+    public static void updateWindowSize(BaseActivity activity) {
+        currentDisplayMetrics = getDisplayMetrics(activity);
+
+        org.lwjgl.glfw.CallbackBridge.physicalWidth = currentDisplayMetrics.widthPixels;
+        org.lwjgl.glfw.CallbackBridge.physicalHeight = currentDisplayMetrics.heightPixels;
+    }
+
+    public static void ignoreNotch(boolean shouldIgnore, BaseActivity activity){
+        if (SDK_INT >= P) {
+            if (shouldIgnore) {
+                activity.getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            } else {
+                activity.getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
+            }
+            activity.getWindow().setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+            Tools.updateWindowSize(activity);
         }
     }
 }

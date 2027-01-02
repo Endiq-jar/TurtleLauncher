@@ -1,5 +1,7 @@
 package app.endiq.turtlelauncher;
 
+import app.endiq.turtlelauncher.utils.path.PathManager;
+
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 
 import android.app.Application;
@@ -66,6 +68,9 @@ public class TurtleApplication extends Application {
 
 	@Override
 	public void onCreate() {
+		// Copied Kotlin PathManager lateinits must be ready before anything touches
+		// AllSettings/TurtleTransitions (e.g. SplashActivity inflation via LogoImageView).
+		PathManager.initContextConstants(this);
 		ContextExecutor.setApplication(this);
 		// Disable fatal errors on gplay. This is necessary so that google can collect crash report data and send it to me
 		// (where i can find the cause and fix it)

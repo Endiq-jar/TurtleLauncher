@@ -33,7 +33,7 @@ public class LauncherPreferenceVideoFragment extends LauncherPreferenceFragment 
     private Boolean hasAngle = null;
 
     private DriverConfigDialog mDialogScreen;
-    private final ActivityResultLauncher<java.util.List<android.net.Uri>> mInstallDriver =
+    private final ActivityResultLauncher<Object> mInstallDriver =
             registerForActivityResult(new OpenDocumentWithExtension("zip"), (java.util.List<android.net.Uri> data) -> {
                 if (data != null && !data.isEmpty()) DriverInstaller.installDriverFromUri(getContext(), data.get(0), this::openDriverDialog);
             });

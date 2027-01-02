@@ -1439,7 +1439,7 @@ public final class Tools {
     }
 
     public static void ignoreNotch(boolean shouldIgnore, BaseActivity activity){
-        if (SDK_INT >= P) {
+        if (SDK_INT >= Build.VERSION_CODES.P) {
             if (shouldIgnore) {
                 activity.getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             } else {

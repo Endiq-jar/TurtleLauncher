@@ -16,7 +16,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import com.getkeepsafe.taptargetview.TapTargetView;
 import app.endiq.turtlelauncher.R;
-import app.endiq.turtlelauncher.databinding.ActivityJavaGuiLauncherBinding;
+import app.endiq.turtlelauncher.databinding.ActivityJavaGuiLauncherFeatureBinding;
 import app.endiq.turtlelauncher.event.value.JvmExitEvent;
 import app.endiq.turtlelauncher.feature.log.GameWatchdog;
 import app.endiq.turtlelauncher.feature.log.Logging;
@@ -62,7 +62,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     public static final String EXTRAS_JRE_NAME = "jre_name";
     public static final String SUBSCRIBE_JVM_EXIT_EVENT = "subscribe_jvm_exit_event";
     public static final String FORCE_SHOW_LOG = "force_show_log";
-    private ActivityJavaGuiLauncherBinding binding;
+    private ActivityJavaGuiLauncherFeatureBinding binding;
     private GestureDetector mGestureDetector;
 
     private boolean mIsVirtualMouseEnabled;
@@ -73,7 +73,7 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        binding = ActivityJavaGuiLauncherBinding.inflate(getLayoutInflater());
+        binding = ActivityJavaGuiLauncherFeatureBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         try {

@@ -46,7 +46,7 @@
         app:layout_constraintEnd_toStartOf="@+id/share_log"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+    <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
         android:id="@+id/cancel"
         android:layout_width="@dimen/_40sdp"
         android:layout_height="0dp"
@@ -58,7 +58,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <com.endiq.turtlelauncher.ui.view.AnimatedIconButton
+    <app.endiq.turtlelauncher.ui.view.AnimatedIconButton
         android:id="@+id/share_log"
         android:layout_width="@dimen/_40sdp"
         android:layout_height="0dp"
@@ -71,7 +71,7 @@
         app:layout_constraintEnd_toStartOf="@+id/cancel"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <com.endiq.turtlelauncher.ui.view.AnimEditText
+    <app.endiq.turtlelauncher.ui.view.AnimEditText
         android:id="@+id/log_filter"
         android:layout_width="0dp"
         android:layout_height="@dimen/_28sdp"

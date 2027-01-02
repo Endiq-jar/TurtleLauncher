@@ -76,7 +76,7 @@ public class TextProgressBar extends ProgressBar {
         int save = canvas.save();
         canvas.clipPath(mClipPath);
 
-        mTrackPaint.setColor(colors.getSliderBackground());
+        mTrackPaint.setColor(colors.sliderBackground);
         canvas.drawRoundRect(mBoundsRect, cornerRadius, cornerRadius, mTrackPaint);
 
         int maxVal = Math.max(getMax(), 1);
@@ -85,12 +85,12 @@ public class TextProgressBar extends ProgressBar {
             float minWidth = Math.min(h, w);
             float fillWidth = minWidth + (w - minWidth) * fraction;
             mFillRect.set(0f, 0f, fillWidth, h);
-            mFillPaint.setColor(colors.getPrimary());
+            mFillPaint.setColor(colors.primary);
             canvas.drawRoundRect(mFillRect, cornerRadius, cornerRadius, mFillPaint);
         }
 
         mTextPaint.setTextSize((float) ((h - getPaddingBottom() - getPaddingTop()) * 0.50));
-        mTextPaint.setColor(colors.getOnSurface());
+        mTextPaint.setColor(colors.onSurface);
         int xPos = (int) Math.max(
                 Math.min((getProgress() * w / maxVal) + mTextPadding, w - mTextPaint.measureText(mText) - mTextPadding),
                 mTextPadding

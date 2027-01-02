@@ -19,15 +19,12 @@ OUTPUT.mkdir(parents=True, exist_ok=True)
 # reported in navigation-result.txt but do not abort the remaining captures.
 FAILURES: list[str] = []
 
-# Full app destinations accessible from LauncherActivity's persistent sidebar.
-SIDEBAR_SCREENS = (
-    ("home", "sidebar_home_button"),
-    ("downloads", "sidebar_downloads_button"),
-    ("library", "sidebar_library_button"),
-    ("friends", "sidebar_friends_button"),
-    ("tools", "sidebar_tools_button"),
-    ("settings-hub", "sidebar_settings_button"),
-    ("about", "sidebar_about_button"),
+# Destinations reachable from the portrait home top bar (dest home layout).
+# The wide-layout sidebar entries are captured in capture_landscape_screens().
+HOME_SCREENS = (
+    ("downloads", "top_bar_download_button"),
+    ("account", "top_bar_account_button"),
+    ("settings-hub", "top_bar_settings_button"),
 )
 
 # Each card in SettingsFragment opens a dedicated settings screen.
@@ -297,27 +294,48 @@ def dismiss_immersive_cling() -> None:
 
 
 def capture_home_version_dropdown() -> None:
-    # Tap the selector card itself; its child label can be present in the hierarchy while
-    # Android reports zero-sized/off-viewport bounds after landscape rotation.
-    try:
-        tap_resource("version", scroll_x=.70)
-    except RuntimeError:
-        capture("home-version-picker-missing")
-        raise
-    capture("home-version-dropdown")
-    adb("shell", "input", "keyevent", "4")
-    time.sleep(1.2)
-
-
-def capture_sidebar_pages() -> None:
-    # The activity enters on Home, which main() captures before any navigation. Avoid an
-    # unnecessary tap so the first useful screenshot is guaranteed even if later nav fails.
-    for name, resource_id in SIDEBAR_SCREENS:
-        if name == "home":
-            continue
+    # Dest home selects the version via mc_version_spinner; the source layout
+    # used a "version" card id. Try both, tap the selector itself (child labels
+    # can report zero-sized bounds after rotation).
+    last_exc: Exception | None = None
+    for resource_id in ("mc_version_spinner", "version"):
         try:
+            tap_resource(resource_id, scroll_x=.70)
+        except RuntimeError as exc:
+            last_exc = exc
+            continue
+        capture("home-version-dropdown")
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(1.2)
+        return
+    capture("home-version-picker-missing")
+    raise RuntimeError(f"version selector not found (mc_version_spinner/version): {last_exc}")
+
+
+def ensure_home() -> None:
+    """Return to the home screen (play_button visible) via back / launcher restart."""
+    if find_node("play_button") is not None:
+        return
+    adb("shell", "input", "keyevent", "4", check=False)
+    time.sleep(1.2)
+    if find_node("play_button") is not None:
+        return
+    adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/app.endiq.turtlelauncher.LauncherActivity", check=False)
+    time.sleep(2)
+
+
+def capture_home_screens() -> None:
+    # Portrait home destinations from the top bar. settings-hub intentionally
+    # stays open afterwards so capture_settings_pages continues from the hub;
+    # the other screens navigate back home for the next tap.
+    for name, resource_id in HOME_SCREENS:
+        try:
+            ensure_home()
             tap_resource(resource_id, scroll_x=.08)
             capture(name)
+            if name != "settings-hub":
+                adb("shell", "input", "keyevent", "4", check=False)
+                time.sleep(1.2)
         except Exception as exc:  # keep traversing: one missing screen must not hide the rest
             FAILURES.append(f"{name}: {exc}")
             print(f"FAILED {name}: {exc}")
@@ -345,8 +363,22 @@ def clear_settings_search() -> None:
 
 
 def capture_settings_pages() -> None:
-    # Enter Settings from the persistent nav; keep the hub's scroll state when returning.
-    tap_resource("sidebar_settings_button", scroll_x=.08)
+    # The hub is normally already open (capture_home_screens leaves it there).
+    # If a previous screen closed it, re-enter via top bar / sidebar.
+    if find_bounds("launcher_settings_row") is None:
+        ensure_home()
+        entered = False
+        for entry_id in ("top_bar_settings_button", "sidebar_settings_button"):
+            try:
+                tap_resource(entry_id, scroll_x=.08)
+                entered = True
+                break
+            except Exception as exc:
+                print(f"Settings entry via {entry_id} failed: {exc}")
+        if not entered:
+            FAILURES.append("settings-hub-entry: could not open settings hub")
+            print("FAILED settings-hub-entry: could not open settings hub")
+            return
     search_titles = {
         # These rows can be clipped below the viewport on the hosted ultra-wide AVD.
         "settings-emotes": "Emotes",
@@ -413,6 +445,40 @@ def dismiss_onboarding_if_present() -> None:
         print(f"Onboarding dismissal skipped ({exc})")
 
 
+def capture_landscape_screens() -> None:
+    """Best-effort wide-layout pass: rotate the emulator and capture the sidebar
+    destinations (dest activity_launcher carries a sidebar pane in wide layouts).
+    Fully non-fatal: portrait captures above are the required coverage."""
+    try:
+        adb("shell", "settings", "put", "system", "accelerometer_rotation", "0", check=False)
+        adb("shell", "settings", "put", "system", "user_rotation", "1", check=False)
+        time.sleep(3)
+        adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/app.endiq.turtlelauncher.LauncherActivity", check=False)
+        time.sleep(2)
+        capture("landscape-home")
+        for name, resource_id in (
+            ("landscape-downloads", "sidebar_downloads_button"),
+            ("landscape-library", "sidebar_library_button"),
+            ("landscape-friends", "sidebar_friends_button"),
+            ("landscape-tools", "sidebar_tools_button"),
+            ("landscape-about", "sidebar_about_button"),
+        ):
+            try:
+                tap_resource(resource_id, scroll_x=.08)
+                capture(name)
+                adb("shell", "input", "keyevent", "4", check=False)
+                time.sleep(1.2)
+            except Exception as exc:
+                FAILURES.append(f"{name}: {exc}")
+                print(f"FAILED {name}: {exc}")
+    except Exception as exc:
+        FAILURES.append(f"landscape-pass: {exc}")
+        print(f"FAILED landscape-pass: {exc}")
+    finally:
+        adb("shell", "settings", "put", "system", "user_rotation", "0", check=False)
+        adb("shell", "settings", "put", "system", "accelerometer_rotation", "1", check=False)
+
+
 def write_summary() -> None:
     shots = sorted(OUTPUT.glob("*.png"))
     manifest = OUTPUT / "navigation-result.txt"
@@ -440,8 +506,9 @@ def main() -> None:
         print(f"FAILED home-version-dropdown: {exc}")
         adb("shell", "input", "keyevent", "4", check=False)
         time.sleep(1.2)
-    capture_sidebar_pages()
+    capture_home_screens()
     capture_settings_pages()
+    capture_landscape_screens()
     write_summary()
     shots = list(OUTPUT.glob("*.png"))
     critical_missing = [name for name in ("home.png", "settings-hub.png") if not (OUTPUT / name).is_file()]

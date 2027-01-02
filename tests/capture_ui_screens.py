@@ -453,8 +453,14 @@ def capture_settings_pages() -> None:
                 search_settings_card(search_titles[name])
                 tap_resource(resource_id, scroll_x=.5)
             except Exception:
-                # Search path missed (filter/keyboard quirk): clear and tap directly.
+                # Search path missed (filter/keyboard quirk): clear, return to
+                # the hub top (rows above the fold are invisible to downward
+                # scroll), then tap directly.
                 clear_settings_search()
+                width, height = screen_size()
+                for _ in range(4):
+                    adb("shell", "input", "swipe", str(width // 2), str(int(height * .3)), str(width // 2), str(int(height * .8)), "300", check=False)
+                    time.sleep(.4)
                 tap_resource(resource_id, scroll_x=.5)
             capture(name)
         except Exception as exc:  # record and continue; the hub re-opens next round
@@ -524,6 +530,9 @@ def main() -> None:
     capture("startup")
     wait_for_launcher()
     dismiss_immersive_cling()
+    # First display after direct-starting LauncherActivity can be the
+    # account-auth fragment (no account yet); back out to the real home menu.
+    ensure_home()
     capture("home")
     # Android may show immersive-mode education only after the first home frame is drawn.
     dismiss_immersive_cling()

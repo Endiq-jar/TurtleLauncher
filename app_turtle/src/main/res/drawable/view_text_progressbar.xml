@@ -1,14 +1,17 @@
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android" >
-
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
-        <color android:color="@color/background_app"/>
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="@color/miuix_slider_background" />
+        </shape>
     </item>
-
-
     <item android:id="@android:id/progress">
-        <clip>
-             <color android:color='@color/minebutton_color'/>
-        </clip>
+        <scale android:scaleWidth="100%">
+            <shape android:shape="rectangle">
+                <corners android:radius="999dp" />
+                <solid android:color="@color/miuix_primary" />
+            </shape>
+        </scale>
     </item>
-
 </layer-list>

@@ -19,16 +19,7 @@ static def getDateSeconds() {
 }
 
 def getVersionName = {
-    def currentBranch = grgit.branch.current()
-    def latestCommit = grgit.log(maxCommits: 1)
-    def dateToday = getDate()
-    if(currentBranch == null || latestCommit == null) {
-        return "LOCAL-${dateToday}"
-    }else {
-        def branchName = currentBranch.getName().replaceAll(/[^A-Za-z0-9._-]/, '-')
-        def commitAbbreviation = latestCommit.abbreviatedId
-        return "justicia-${dateToday}-${commitAbbreviation}-${branchName}"
-    }
+    return "v5"
 }
 
 def getCFApiKey = {

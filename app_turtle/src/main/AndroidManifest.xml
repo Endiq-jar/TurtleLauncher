@@ -29,20 +29,25 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application android:name=".TurtleApplication" android:allowBackup="true" android:allowNativeHeapPointerTagging="false" android:appCategory="game" android:hasFragileUserData="true" android:icon="@mipmap/ic_launcher" android:isGame="true" android:label="@string/app_short_name" android:process=":launcher" android:resizeableActivity="true" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@style/TurtleLauncher.AppTheme" android:networkSecurityConfig="@xml/netconfig" android:enableOnBackInvokedCallback="false" tools:ignore="UnusedAttribute">
-        <activity android:name=".MissingStorageActivity" android:exported="false" />
+        <activity android:name=".MissingStorageActivity" android:exported="false" 
+            android:screenOrientation="sensorLandscape"/>
 
         <meta-data android:name="android.max_aspect" android:value="ratio_float" />
 
-        <activity android:name=".TestStorageActivity" android:exported="true" android:label="@string/app_short_name" android:launchMode="singleTop" />
-        <activity android:name=".ui.activity.SplashActivity" android:exported="true" android:label="@string/app_short_name" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".TestStorageActivity" android:exported="true" android:label="@string/app_short_name" android:launchMode="singleTop" 
+            android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".ui.activity.SplashActivity" android:exported="true" android:label="@string/app_short_name" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="sensorLandscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".LauncherActivity" android:exported="true" android:label="@string/app_short_name" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ImportControlActivity" android:configChanges="keyboard|keyboardHidden" android:exported="true" android:launchMode="singleInstance" android:windowSoftInputMode="stateVisible">
+        <activity android:name=".LauncherActivity" android:exported="true" android:label="@string/app_short_name" android:windowSoftInputMode="adjustResize" 
+            android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".ImportControlActivity" android:configChanges="keyboard|keyboardHidden" android:exported="true" android:launchMode="singleInstance" android:windowSoftInputMode="stateVisible"
+            android:screenOrientation="sensorLandscape">
             <intent-filter android:label="@string/import_control_label" android:scheme="content" tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.SEND" />
@@ -54,9 +59,12 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-        <activity android:name=".FatalErrorActivity" android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation" android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
-        <activity android:name=".ShowErrorActivity" android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation" android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
-        <activity android:name=".ExitActivity" android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation" android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
+        <activity android:name=".FatalErrorActivity" android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation" android:theme="@style/Theme.AppCompat.DayNight.Dialog" 
+            android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".ShowErrorActivity" android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation" android:theme="@style/Theme.AppCompat.DayNight.Dialog" 
+            android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".ExitActivity" android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation" android:theme="@style/Theme.AppCompat.DayNight.Dialog" 
+            android:screenOrientation="sensorLandscape"/>
         <activity android:process=":gui_installer" android:name=".awt.AWTActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode" android:screenOrientation="sensorLandscape" />
         <activity android:name=".CustomControlsActivity" android:configChanges="keyboardHidden|orientation|screenSize|keyboard|navigation" android:exported="false" android:screenOrientation="sensorLandscape">
             <intent-filter>
@@ -12377,7 +12385,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <activity android:name="app.endiq.turtlelauncher.ui.activity.ShareReceiverActivity" android:exported="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:theme="@style/ShareTrampolineTheme" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation">
+        <activity android:name="app.endiq.turtlelauncher.ui.activity.ShareReceiverActivity" android:exported="true" android:excludeFromRecents="true" android:launchMode="singleTop" android:theme="@style/ShareTrampolineTheme" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
+            android:screenOrientation="sensorLandscape">
             
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -12396,10 +12405,14 @@
             </intent-filter>
         </activity>
         <activity android:name="app.endiq.turtlelauncher.ui.activity.ErrorActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:theme="@style/AppTheme" android:screenOrientation="sensorLandscape" />
-        <activity android:name="app.endiq.turtlelauncher.ui.activity.ConfigEditorActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:windowSoftInputMode="adjustResize" />
-        <activity android:name="app.endiq.turtlelauncher.ui.activity.RecordingsGalleryActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
-        <activity android:name="app.endiq.turtlelauncher.ui.activity.ScreenshotsGalleryActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
-        <activity android:name="app.endiq.turtlelauncher.ui.activity.MediaGalleryActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" />
+        <activity android:name="app.endiq.turtlelauncher.ui.activity.ConfigEditorActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:windowSoftInputMode="adjustResize" 
+            android:screenOrientation="sensorLandscape"/>
+        <activity android:name="app.endiq.turtlelauncher.ui.activity.RecordingsGalleryActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" 
+            android:screenOrientation="sensorLandscape"/>
+        <activity android:name="app.endiq.turtlelauncher.ui.activity.ScreenshotsGalleryActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" 
+            android:screenOrientation="sensorLandscape"/>
+        <activity android:name="app.endiq.turtlelauncher.ui.activity.MediaGalleryActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" 
+            android:screenOrientation="sensorLandscape"/>
         <activity android:process=":gui_installer" android:name="app.endiq.turtlelauncher.JavaGUILauncherActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation" android:screenOrientation="sensorLandscape" />
         <activity android:name="dev.horizon.android.HorizonActivity" android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode" android:exported="false" android:process=":game" android:screenOrientation="sensorLandscape">
             <meta-data android:name="android.app.lib_name" android:value="horizon_android" />

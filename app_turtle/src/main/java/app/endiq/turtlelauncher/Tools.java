@@ -94,15 +94,14 @@ import java.util.Objects;
 import android.content.pm.PackageManager;
 import app.endiq.turtlelauncher.feature.customprofilepath.ProfilePathHome;
 import app.endiq.turtlelauncher.feature.version.Version;
-imp
-    public static final String NOTIFICATION_CHANNEL_DEFAULT = "channel_id";
-ort app.endiq.turtlelauncher.tasks.MojangLwjglCompat;
+import app.endiq.turtlelauncher.tasks.MojangLwjglCompat;
 import app.endiq.turtlelauncher.value.TurtleJsonRule;
 import org.apache.commons.codec.binary.Hex;
 import org.apache.commons.codec.digest.DigestUtils;
 import java.io.OutputStream;
 @SuppressWarnings("IOStreamConstructor")
 public final class Tools {
+    public static final String NOTIFICATION_CHANNEL_DEFAULT = "channel_id";
     public static final String MAVEN_CENTRAL = "https://maven-central-eu.storage-download.googleapis.com/maven2/";
     public  static final float BYTE_TO_MB = 1024 * 1024;
     public static final String LAUNCHERPROFILES_RTPREFIX = "turtle://";

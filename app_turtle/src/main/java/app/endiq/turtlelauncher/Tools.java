@@ -4,6 +4,8 @@ import static android.os.Build.VERSION.SDK_INT;
 import static app.endiq.turtlelauncher.TurtleApplication.sExecutorService;
 
 import android.app.Activity;
+import app.endiq.turtlelauncher.ui.dialog.EditTextDialog;
+import app.endiq.turtlelauncher.utils.runtime.SelectRuntimeUtils;
 import android.app.ActivityManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -778,6 +780,37 @@ public final class Tools {
         Intent intent = new Intent(context, AWTActivity.class);
         intent.putExtra("modUri", uri);
         context.startActivity(intent);
+    }
+
+    public static void installMod(Activity activity, boolean customJavaArgs) {
+        if (MultiRTUtils.getExactJreName(8) == null) {
+            app.endiq.turtlelauncher.context.TurtleToast.make(activity, R.string.multirt_nojava8rt, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if(!customJavaArgs){ // Launch the intent to get the jar file
+            if(!(activity instanceof LauncherActivity))
+                throw new IllegalStateException("Cannot start Mod Installer without LauncherActivity");
+            LauncherActivity launcherActivity = (LauncherActivity)activity;
+            launcherActivity.modInstallerLauncher.launch(null);
+            return;
+        }
+
+        // install mods with custom arguments
+        new EditTextDialog.Builder(activity)
+                .setTitle(R.string.dialog_select_jar)
+                .setHintText("-jar/-cp /path/to/file.jar ...")
+                .setAsRequired()
+                .setConfirmListener((editBox, checked) -> {
+                    Intent intent = new Intent(activity, JavaGUILauncherActivity.class);
+                    intent.putExtra("javaArgs", editBox.getText().toString());
+                    SelectRuntimeUtils.selectRuntime(activity, null, jreName -> {
+                        intent.putExtra(JavaGUILauncherActivity.EXTRAS_JRE_NAME, jreName);
+                        activity.startActivity(intent);
+                    });
+
+                    return true;
+                }).showDialog();
     }
 
 

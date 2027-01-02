@@ -464,7 +464,7 @@
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <!-- Progress bar at bottom -->
-    <com.endiq.mcgui.ProgressLayout
+    <com.kdt.mcgui.ProgressLayout
         android:id="@+id/progress_layout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

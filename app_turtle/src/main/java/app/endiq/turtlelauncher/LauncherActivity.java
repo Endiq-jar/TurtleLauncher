@@ -47,6 +47,21 @@ import app.endiq.turtlelauncher.tasks.turtlejson.TurtleJsonExtras;
 import app.endiq.turtlelauncher.tasks.AsyncVersionList;
 import app.endiq.turtlelauncher.tasks.turtlejson.TurtleJsonDownloader;
 import app.endiq.turtlelauncher.utils.NotificationUtils;
+import android.widget.TextView;
+import app.endiq.turtlelauncher.InfoDistributor;
+import app.endiq.turtlelauncher.contracts.OpenDocumentWithExtension;
+import app.endiq.turtlelauncher.setting.AllSettings;
+import app.endiq.turtlelauncher.ui.activity.ErrorActivity;
+import app.endiq.turtlelauncher.ui.fragment.AboutFragment;
+import app.endiq.turtlelauncher.ui.fragment.ControlButtonFragment;
+import app.endiq.turtlelauncher.ui.fragment.DownloadFragment;
+import app.endiq.turtlelauncher.ui.fragment.FilesFragment;
+import app.endiq.turtlelauncher.ui.fragment.ShareLogsFragment;
+import app.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment;
+import app.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment;
+import app.endiq.turtlelauncher.utils.ZHTools;
+import app.endiq.turtlelauncher.utils.path.PathManager;
+import app.endiq.turtlelauncher.utils.stringutils.StringUtils;
 
 public class LauncherActivity extends BaseActivity {
     /** Extras used by ShareReceiverActivity to open the Assistant with shared content. */
@@ -65,6 +80,14 @@ public class LauncherActivity extends BaseActivity {
     private ProgressServiceKeeper mProgressServiceKeeper;
     private NotificationManager mNotificationManager;
     private static ActivityResultLauncher<String> mRequestPermissionLauncher;
+
+    /** Jar picker launched by the old home screen's Install JAR action (Tools.installMod). */
+    public final ActivityResultLauncher<Object> modInstallerLauncher = registerForActivityResult(
+            new OpenDocumentWithExtension(null),
+            uris -> {
+                if (uris == null || uris.isEmpty()) return;
+                Tools.launchModInstaller(this, uris.get(0));
+            });
 
     /* Allows to switch from one button "type" to another */
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
@@ -100,8 +123,8 @@ public class LauncherActivity extends BaseActivity {
         if(manager.isStateSaved()) return;
         Fragment fragment = manager.findFragmentById(mFragmentView.getId());
         if(fragment instanceof MainMenuFragment){
-            Tools.swapFragment(this, app.endiq.turtlelauncher.ui.fragment.SettingsHubFragment.class,
-                    app.endiq.turtlelauncher.ui.fragment.SettingsHubFragment.TAG, null);
+            Tools.swapFragment(this, SettingsFragment.class,
+                    SettingsFragment.TAG, null);
         } else{
             // The setting button doubles as a home button now
             Tools.backToMainMenu(this);
@@ -176,7 +199,7 @@ public class LauncherActivity extends BaseActivity {
                 }
         );
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_turtle_ui);
+        setContentView(R.layout.activity_launcher);
         TurtleJsonDownloader.prepareSubstitutionMap(getAssets());
 
         try {
@@ -210,6 +233,14 @@ public class LauncherActivity extends BaseActivity {
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
 
         mSettingsButton.setOnClickListener(mSettingButtonListener);
+        setupShellChrome();
+
+        if (getSupportFragmentManager().findFragmentById(R.id.container_fragment) == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .setReorderingAllowed(true)
+                    .add(R.id.container_fragment, MainMenuFragment.class, null, MainMenuFragment.TAG)
+                    .commit();
+        }
         ProgressKeeper.addTaskCountListener(mProgressLayout);
         ExtraCore.addExtraListener(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
         ExtraCore.addExtraListener(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
@@ -352,6 +383,228 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mProgressLayout = findViewById(R.id.progress_layout);
+    }
+
+    private Fragment getCurrentFragment() {
+        return getSupportFragmentManager().findFragmentById(R.id.container_fragment);
+    }
+
+    /** Old-launcher shell: btn_group buttons, persistent sidebar, notice card, title easter egg. */
+    private void setupShellChrome() {
+        View homeButton = findViewById(R.id.home_button);
+        if (homeButton != null) {
+            homeButton.setOnClickListener(v -> Tools.backToMainMenu(this));
+        }
+        View storageButton = findViewById(R.id.storage_button);
+        if (storageButton != null) {
+            storageButton.setOnClickListener(v -> {
+                Fragment fragment = getCurrentFragment();
+                if (fragment != null) {
+                    Bundle bundle = new Bundle();
+                    bundle.putString(FilesFragment.BUNDLE_LIST_PATH, PathManager.DIR_GAME_HOME);
+                    ZHTools.swapFragmentWithAnim(fragment, FilesFragment.class, FilesFragment.TAG, bundle);
+                }
+            });
+        }
+        View downloadButton = findViewById(R.id.download_button);
+        if (downloadButton != null) {
+            downloadButton.setOnClickListener(v -> {
+                Fragment fragment = getCurrentFragment();
+                if (fragment != null && !(fragment instanceof DownloadFragment)) {
+                    ZHTools.swapFragmentWithAnim(fragment, DownloadFragment.class, DownloadFragment.TAG, null);
+                }
+            });
+        }
+        setupSidebarNav();
+        setupNoticeAndTitle();
+    }
+
+    /**
+     * Persistent left sidebar (Home/Downloads/Library/Friends/Tools/Settings/About/Help),
+     * mirroring the old launcher: each row swaps the content fragment, and
+     * {@link #syncSidebarSelection()} keeps the highlighted row in sync.
+     */
+    private void setupSidebarNav() {
+        View home = findViewById(R.id.sidebar_home_button);
+        if (home != null) home.setOnClickListener(v -> Tools.backToMainMenu(this));
+
+        View downloads = findViewById(R.id.sidebar_downloads_button);
+        if (downloads != null) downloads.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null && !(fragment instanceof DownloadFragment)) {
+                ZHTools.swapFragmentWithAnim(fragment, DownloadFragment.class, DownloadFragment.TAG, null);
+            }
+        });
+
+        View library = findViewById(R.id.sidebar_library_button);
+        if (library != null) library.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                Bundle bundle = new Bundle();
+                bundle.putString(FilesFragment.BUNDLE_LIST_PATH, PathManager.DIR_GAME_HOME);
+                ZHTools.swapFragmentWithAnim(fragment, FilesFragment.class, FilesFragment.TAG, bundle);
+            }
+        });
+
+        View friends = findViewById(R.id.sidebar_friends_button);
+        if (friends != null) friends.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment, FriendsFragment.class, FriendsFragment.TAG, null);
+            }
+        });
+
+        View tools = findViewById(R.id.sidebar_tools_button);
+        if (tools != null) tools.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment, ControlButtonFragment.class, ControlButtonFragment.TAG, null);
+            }
+        });
+
+        View runJar = findViewById(R.id.sidebar_run_jar_button);
+        if (runJar != null) runJar.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainMenuFragment) {
+                ((MainMenuFragment) current).triggerInstallJar();
+            } else {
+                Tools.backToMainMenu(this);
+                getWindow().getDecorView().post(() -> {
+                    Fragment f = getCurrentFragment();
+                    if (f instanceof MainMenuFragment) ((MainMenuFragment) f).triggerInstallJar();
+                });
+            }
+        });
+
+        View importModpack = findViewById(R.id.sidebar_import_modpack_button);
+        if (importModpack != null) importModpack.setOnClickListener(v -> {
+            Fragment current = getCurrentFragment();
+            if (current instanceof MainMenuFragment) {
+                ((MainMenuFragment) current).triggerModpackImport();
+            } else {
+                Tools.backToMainMenu(this);
+                getWindow().getDecorView().post(() -> {
+                    Fragment f = getCurrentFragment();
+                    if (f instanceof MainMenuFragment) ((MainMenuFragment) f).triggerModpackImport();
+                });
+            }
+        });
+
+        View shareLogs = findViewById(R.id.sidebar_share_logs_button);
+        if (shareLogs != null) shareLogs.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null) {
+                ZHTools.swapFragmentWithAnim(fragment, ShareLogsFragment.class, ShareLogsFragment.TAG, null);
+            }
+        });
+
+        View settings = findViewById(R.id.sidebar_settings_button);
+        if (settings != null) settings.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null && !(fragment instanceof SettingsFragment)) {
+                ZHTools.swapFragmentWithAnim(fragment, SettingsFragment.class, SettingsFragment.TAG, null);
+            }
+        });
+
+        View about = findViewById(R.id.sidebar_about_button);
+        if (about != null) about.setOnClickListener(v -> {
+            Fragment fragment = getCurrentFragment();
+            if (fragment != null && !(fragment instanceof AboutFragment)) {
+                ZHTools.swapFragmentWithAnim(fragment, AboutFragment.class, AboutFragment.TAG, null);
+            }
+        });
+
+        View help = findViewById(R.id.sidebar_help_button);
+        if (help != null) help.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://discord.gg/8TfuMhM8tD")));
+            } catch (Throwable ignored) {
+            }
+        });
+
+        getSupportFragmentManager().addOnBackStackChangedListener(this::syncSidebarSelection);
+        View root = findViewById(android.R.id.content);
+        if (root != null) root.post(this::syncSidebarSelection);
+    }
+
+    private void syncSidebarSelection() {
+        View home = findViewById(R.id.sidebar_home_button);
+        View downloads = findViewById(R.id.sidebar_downloads_button);
+        View library = findViewById(R.id.sidebar_library_button);
+        View friends = findViewById(R.id.sidebar_friends_button);
+        View tools = findViewById(R.id.sidebar_tools_button);
+        View settings = findViewById(R.id.sidebar_settings_button);
+        View about = findViewById(R.id.sidebar_about_button);
+        View help = findViewById(R.id.sidebar_help_button);
+        View[] rows = {home, downloads, library, friends, tools, settings, about, help};
+        for (View row : rows) if (row != null) row.setSelected(false);
+
+        Fragment current = getCurrentFragment();
+        View selected = null;
+        if (current instanceof MainMenuFragment) selected = home;
+        else if (current instanceof DownloadFragment) selected = downloads;
+        else if (current instanceof FilesFragment) selected = library;
+        else if (current instanceof FriendsFragment) selected = friends;
+        else if (current instanceof ControlButtonFragment) selected = tools;
+        else if (current instanceof SettingsFragment) selected = settings;
+        else if (current instanceof AboutFragment) selected = about;
+        if (selected != null) selected.setSelected(true);
+    }
+
+    private void setupNoticeAndTitle() {
+        final View noticeLayout = findViewById(R.id.notice_layout);
+        final View noticeGot = findViewById(R.id.notice_got_button);
+        if (noticeLayout != null && noticeGot != null) {
+            noticeGot.setOnClickListener(v -> {
+                noticeLayout.setVisibility(View.GONE);
+                try {
+                    AllSettings.getNoticeDefault().put(false).save();
+                } catch (Throwable ignored) {
+                }
+            });
+            new app.endiq.turtlelauncher.ui.subassembly.view.DraggableViewWrapper(noticeLayout,
+                    new app.endiq.turtlelauncher.ui.subassembly.view.DraggableViewWrapper.AttributesFetcher() {
+                        @NonNull
+                        @Override
+                        public app.endiq.turtlelauncher.ui.subassembly.view.DraggableViewWrapper.ScreenPixels getScreenPixels() {
+                            android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+                            return new app.endiq.turtlelauncher.ui.subassembly.view.DraggableViewWrapper.ScreenPixels(0, 0,
+                                    metrics.widthPixels - noticeLayout.getWidth(),
+                                    metrics.heightPixels - noticeLayout.getHeight());
+                        }
+
+                        @NonNull
+                        @Override
+                        public int[] get() {
+                            return new int[]{(int) noticeLayout.getX(), (int) noticeLayout.getY()};
+                        }
+
+                        @Override
+                        public void set(int x, int y) {
+                            noticeLayout.setX(x);
+                            noticeLayout.setY(y);
+                        }
+                    }).init();
+        }
+
+        final View hair = findViewById(R.id.hair);
+        if (hair != null) {
+            hair.setVisibility(ZHTools.checkDate(4, 1) ? View.VISIBLE : View.GONE);
+        }
+
+        final TextView title = findViewById(R.id.app_title_text);
+        if (title != null) {
+            title.setText(InfoDistributor.APP_NAME);
+            title.setOnClickListener(v -> {
+                String shifted = StringUtils.shiftString(title.getText().toString(),
+                        StringUtils.ShiftDirection.RIGHT, 1);
+                if (new java.util.Random().nextInt(100) < 20 && shifted.equals(InfoDistributor.APP_NAME)) {
+                    ErrorActivity.showEasterEgg(this);
+                    return;
+                }
+                title.setText(shifted);
+            });
+        }
     }
 
     public void askForNotificationPermission(Runnable onSuccessRunnable) {

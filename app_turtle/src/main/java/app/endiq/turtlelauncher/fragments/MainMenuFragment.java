@@ -1,178 +1,528 @@
 package app.endiq.turtlelauncher.fragments;
 
-import static app.endiq.turtlelauncher.Tools.openPath;
-import static app.endiq.turtlelauncher.Tools.shareLog;
 
-import android.content.Context;
+import app.endiq.turtlelauncher.context.TurtleToast;
+import app.endiq.turtlelauncher.utils.anim.TurtleTransitions;
+
+import static app.endiq.turtlelauncher.event.single.RefreshVersionsEvent.MODE.END;
+
 import android.content.Intent;
-import android.content.pm.PackageInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.TextView;
+import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
+import androidx.appcompat.app.AlertDialog;
 
-import com.kdt.mcgui.ProgressLayout;
-import com.kdt.mcgui.mcVersionSpinner;
+import com.endiq.anim.AnimPlayer;
+import com.endiq.anim.animations.Animations;
+import app.endiq.turtlelauncher.InfoCenter;
+import app.endiq.turtlelauncher.R;
+import app.endiq.turtlelauncher.databinding.FragmentLauncherBinding;
+import app.endiq.turtlelauncher.event.single.AccountUpdateEvent;
+import app.endiq.turtlelauncher.event.single.RefreshVersionsEvent;
+import app.endiq.turtlelauncher.event.value.InstallLocalModpackEvent;
+import app.endiq.turtlelauncher.feature.mod.modpack.install.InstallExtra;
+import app.endiq.turtlelauncher.feature.log.CrashAnalyzer;
+import app.endiq.turtlelauncher.feature.turtle.DailyPlaytimeStats;
+import app.endiq.turtlelauncher.feature.version.Version;
+import app.endiq.turtlelauncher.feature.version.utils.VersionIconUtils;
+import app.endiq.turtlelauncher.feature.version.VersionInfo;
+import app.endiq.turtlelauncher.feature.version.VersionsManager;
+import app.endiq.turtlelauncher.task.TaskExecutors;
+import app.endiq.turtlelauncher.ui.fragment.AboutFragment;
+import app.endiq.turtlelauncher.ui.fragment.ControlButtonFragment;
+import app.endiq.turtlelauncher.ui.fragment.FilesFragment;
+import app.endiq.turtlelauncher.ui.fragment.FragmentWithAnim;
+import app.endiq.turtlelauncher.ui.fragment.LogViewerFragment;
+import app.endiq.turtlelauncher.ui.fragment.AccountFragment;
+import app.endiq.turtlelauncher.ui.subassembly.version.HomeVersionDropdown;
+import app.endiq.turtlelauncher.ui.subassembly.version.VersionManagerDropdown;
+import app.endiq.turtlelauncher.feature.accounts.AccountsManager;
+import app.endiq.turtlelauncher.feature.log.Logging;
+import app.endiq.turtlelauncher.feature.rewards.EquippedBadgeStore;
+import app.endiq.turtlelauncher.feature.rewards.RedeemApi;
+import app.endiq.turtlelauncher.utils.skin.SkinLoader;
+
+import androidx.core.content.ContextCompat;
+
+import app.endiq.turtlelauncher.value.MinecraftAccount;
+import app.endiq.turtlelauncher.utils.file.FileTools;
+import app.endiq.turtlelauncher.utils.path.PathManager;
+import app.endiq.turtlelauncher.utils.ZHTools;
+import app.endiq.turtlelauncher.utils.anim.ViewAnimUtils;
+
+import app.endiq.turtlelauncher.Tools;
+import app.endiq.turtlelauncher.contracts.OpenDocumentWithExtension;
+import app.endiq.turtlelauncher.progresskeeper.ProgressKeeper;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.File;
-import java.util.Arrays;
 
-import app.endiq.turtlelauncher.CustomControlsActivity;
-import app.endiq.turtlelauncher.R;
-import app.endiq.turtlelauncher.Tools;
-import app.endiq.turtlelauncher.authenticator.accounts.Account;
-import app.endiq.turtlelauncher.authenticator.accounts.Accounts;
-import app.endiq.turtlelauncher.context.LauncherThemeManager;
-import app.endiq.turtlelauncher.contracts.OpenDocumentWithExtension;
-import app.endiq.turtlelauncher.extra.ExtraConstants;
-import app.endiq.turtlelauncher.extra.ExtraCore;
-import app.endiq.turtlelauncher.instances.Instance;
-import app.endiq.turtlelauncher.instances.Instances;
-import app.endiq.turtlelauncher.ui.fragment.SettingsHubFragment;
-import app.endiq.turtlelauncher.utils.FileUtils;
-import app.endiq.turtlelauncher.utils.anim.TurtleTransitions;
-
-public class MainMenuFragment extends Fragment {
+public class MainMenuFragment extends FragmentWithAnim {
     public static final String TAG = "MainMenuFragment";
-
-    private mcVersionSpinner mVersionSpinner;
-
-    private final ActivityResultLauncher<Object> mModInstallerLauncher =
-            registerForActivityResult(new OpenDocumentWithExtension("jar"), (java.util.List<android.net.Uri> data) -> {
-                if (data != null && !data.isEmpty()) Tools.launchModInstaller(requireContext(), data.get(0));
-            });
+    private FragmentLauncherBinding binding;
+    private ActivityResultLauncher<Object> modpackImportLauncher;
+    private boolean homeVersionRefreshPending;
+    private final app.endiq.turtlelauncher.progresskeeper.TaskCountListener tasksBadgeListener = this::updateTasksBadge;
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        // Source home design: fragment roots stay transparent so the host
-        // theme/custom wallpaper (background_view) shows through.
-        LauncherThemeManager.applyToView(view, true);
-
-        View mNewsButton = view.findViewById(R.id.news_button);
-        View mDiscordButton = view.findViewById(R.id.social_media_button);
-        View mCustomControlButton = view.findViewById(R.id.custom_control_button);
-        View mInstallJarButton = view.findViewById(R.id.install_jar_button);
-        View mShareLogsButton = view.findViewById(R.id.share_logs_button);
-        View mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
-
-        View mEditProfileButton = view.findViewById(R.id.edit_profile_button);
-        View mPlayButton = view.findViewById(R.id.play_button);
-        mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
-
-        mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
-        mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
-        mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
-        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
-        mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
-
-        mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
-
-        mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
-
-        mOpenDirectoryButton.setOnClickListener((v) -> openGameDirectory(v.getContext()));
-
-        mNewsButton.setOnLongClickListener((v) -> {
-            Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
-            return true;
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        modpackImportLauncher = registerForActivityResult(new OpenDocumentWithExtension(null), uris -> {
+            if (uris == null || uris.isEmpty()) return;
+            importModpackFromUri(uris.get(0));
         });
-
-        // Top bar: account chip, storage, version downloads, settings hub.
-        View accountChip = view.findViewById(R.id.top_bar_account_chip);
-        if (accountChip != null) {
-            accountChip.setOnClickListener(v ->
-                    Tools.swapFragment(requireActivity(), SelectAuthFragment.class, SelectAuthFragment.TAG, null));
-        }
-        TextView accountName = view.findViewById(R.id.top_bar_minecraft_name);
-        if (accountName != null) {
-            Account account = Accounts.getCurrent();
-            accountName.setText(account != null && account.username != null && !account.username.isEmpty()
-                    ? account.username : "Player");
-        }
-        View storageButton = view.findViewById(R.id.top_bar_storage_button);
-        if (storageButton != null) {
-            storageButton.setOnClickListener(v -> openGameDirectory(v.getContext()));
-        }
-        View downloadButton = view.findViewById(R.id.top_bar_download_button);
-        if (downloadButton != null && mVersionSpinner != null) {
-            downloadButton.setOnClickListener(v -> mVersionSpinner.performClick());
-        }
-        View settingsButton = view.findViewById(R.id.top_bar_settings_button);
-        if (settingsButton != null) {
-            settingsButton.setOnClickListener(v ->
-                    Tools.swapFragment(requireActivity(), SettingsHubFragment.class, SettingsHubFragment.TAG, null));
-        }
-
-        // Footer: brand version + community links.
-        TextView versionText = view.findViewById(R.id.footer_version_text);
-        if (versionText != null) {
-            try {
-                PackageInfo info = requireContext().getPackageManager()
-                        .getPackageInfo(requireContext().getPackageName(), 0);
-                versionText.setText("v" + info.versionName);
-            } catch (Exception ignored) {
-                versionText.setText("");
-            }
-        }
-        View discordLink = view.findViewById(R.id.link_discord_button);
-        if (discordLink != null) {
-            discordLink.setOnClickListener(v ->
-                    Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
-        }
-        View websiteLink = view.findViewById(R.id.link_website_button);
-        if (websiteLink != null) {
-            websiteLink.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
-        }
-        View githubLink = view.findViewById(R.id.footer_github_button);
-        if (githubLink != null) {
-            githubLink.setOnClickListener(v ->
-                    Tools.openURL(requireActivity(), "https://github.com/Endiq-jar/TurtleLauncher"));
-        }
-
-        TurtleTransitions.installMotion(view);
-        view.post(() -> TurtleTransitions.stagger(Arrays.asList(
-                view.findViewById(R.id.home_top_bar),
-                view.findViewById(R.id.launcher_menu),
-                view.findViewById(R.id.launcher_footer),
-                view.findViewById(R.id.play_layout)), 45L));
     }
 
-    private void openGameDirectory(Context context) {
-        Instance instance = Instances.loadSelectedInstance();
-        if (instance == null) {
-            Toast.makeText(context, R.string.no_instance, Toast.LENGTH_LONG).show();
-            return;
-        }
-        File gameDirectory = instance.getGameDirectory();
-        if (FileUtils.ensureDirectorySilently(gameDirectory)) {
-            openPath(context, gameDirectory, false);
-        } else {
-            Toast.makeText(context, R.string.gamedir_open_failed, Toast.LENGTH_LONG).show();
-        }
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        binding = FragmentLauncherBinding.inflate(getLayoutInflater());
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        binding.aboutText.setText(InfoCenter.replaceName(requireActivity(), R.string.about_tab));
+        binding.aboutButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, AboutFragment.class, AboutFragment.TAG, null));
+        binding.customControlButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, ControlButtonFragment.class, ControlButtonFragment.TAG, null));
+        binding.installJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
+        binding.installJarButton.setOnLongClickListener(v -> {
+            runInstallerWithConfirmation(true);
+            return true;
+        });
+        binding.terracottaButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+            app.endiq.turtlelauncher.ui.fragment.TerracottaFragment.class,
+            app.endiq.turtlelauncher.ui.fragment.TerracottaFragment.TAG, null));
+        binding.friendsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+                app.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.class,
+                app.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment.TAG, null));
+        binding.shareLogsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this, app.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.class, app.endiq.turtlelauncher.ui.fragment.ShareLogsFragment.TAG, null));
+        binding.modpackImportButton.setOnClickListener(v -> {
+            if (ProgressKeeper.getTaskCount() == 0) {
+                modpackImportLauncher.launch(null);
+            } else {
+                TurtleToast.make(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+            }
+        });
+        // Footer: launcher name, version string, and GitHub link
+        binding.footerAppName.setText(app.endiq.turtlelauncher.InfoDistributor.LAUNCHER_NAME);
+        binding.footerVersionText.setText(app.endiq.turtlelauncher.BuildConfig.VERSION_NAME);
+        binding.footerGithubButton.setOnClickListener(v ->
+            ZHTools.openLink(requireActivity(), app.endiq.turtlelauncher.utils.path.UrlManager.URL_HOME));
+
+        binding.version.setOnClickListener(v -> {
+            if (!isTaskRunning()) {
+                if (homeVersionRefreshPending) return;
+                homeVersionRefreshPending = true;
+                VersionsManager.INSTANCE.refreshAndThen("HomeVersionDropdown:open", false, () -> {
+                    TaskExecutors.runInUIThread(() -> {
+                        homeVersionRefreshPending = false;
+                        refreshCurrentVersion();
+                        if (binding != null && isAdded() && isVisible() && binding.version != null) {
+                            new HomeVersionDropdown(this, this::refreshCurrentVersion).show(binding.version);
+                        }
+                    });
+                    return kotlin.Unit.INSTANCE;
+                });
+            } else {
+                ViewAnimUtils.setViewAnim(binding.version, Animations.Shake);
+                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
+            }
+        });
+        binding.managerProfileButton.setOnClickListener(v -> {
+            if (!isTaskRunning()) {
+                ViewAnimUtils.setViewAnim(binding.managerProfileButton, Animations.Pulse);
+                new VersionManagerDropdown(this).show(binding.managerProfileButton);
+            } else {
+                ViewAnimUtils.setViewAnim(binding.managerProfileButton, Animations.Shake);
+                { android.content.Context toastContext = getContext(); if (toastContext != null) TaskExecutors.runInUIThread(() -> TurtleToast.make(toastContext, R.string.version_manager_task_in_progress, Toast.LENGTH_SHORT).show()); }
+            }
+        });
+
+        binding.playButton.setOnClickListener(v -> app.endiq.turtlelauncher.extra.ExtraCore.setValue(app.endiq.turtlelauncher.extra.ExtraConstants.LAUNCH_GAME, true));
+
+        // Community links
+        binding.linkDiscordButton.setOnClickListener(v -> openUrl("https://discord.gg/8TfuMhM8tD"));
+        binding.linkWebsiteButton.setOnClickListener(v -> openUrl("https://endiq-jar.github.io/endiq-shop/"));
+        binding.linkYoutubeButton.setOnClickListener(v -> openUrl("https://www.youtube.com/@endiq-jar"));
+
+        binding.versionName.setSelected(true);
+        binding.versionInfo.setSelected(true);
+
+        // Top app bar: quick-action icon row (brand title now lives only in the sidebar)
+        binding.topBarLogoButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+            app.endiq.turtlelauncher.ui.fragment.LogoPickerFragment.class,
+            app.endiq.turtlelauncher.ui.fragment.LogoPickerFragment.TAG, null));
+        binding.topBarAccountChip.setOnClickListener(v ->
+            ZHTools.swapFragmentWithAnim(this, AccountFragment.class, AccountFragment.TAG, null));
+        refreshAccountButton();
+        binding.topBarStorageButton.setOnClickListener(v -> {
+            Bundle bundle = new Bundle();
+            bundle.putString(FilesFragment.BUNDLE_LIST_PATH, PathManager.DIR_GAME_HOME);
+            ZHTools.swapFragmentWithAnim(this, FilesFragment.class, FilesFragment.TAG, bundle);
+        });
+        binding.topBarDownloadButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+            app.endiq.turtlelauncher.ui.fragment.DownloadFragment.class,
+            app.endiq.turtlelauncher.ui.fragment.DownloadFragment.TAG, null));
+        binding.topBarCursorButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+            app.endiq.turtlelauncher.ui.fragment.CustomMouseFragment.class,
+            app.endiq.turtlelauncher.ui.fragment.CustomMouseFragment.TAG, null));
+        binding.topBarMusicButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+            app.endiq.turtlelauncher.ui.fragment.MusicFragment.class,
+            app.endiq.turtlelauncher.ui.fragment.MusicFragment.TAG, null));
+        binding.topBarSettingsButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+            app.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment.class,
+            app.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment.TAG, null));
+        binding.topBarAiButton.setVisibility(
+            app.endiq.turtlelauncher.setting.AllSettings.getAiAssistantEnabled().getValue()
+                ? View.VISIBLE : View.GONE);
+        binding.topBarAiButton.setOnClickListener(v -> ZHTools.swapFragmentWithAnim(this,
+            app.endiq.turtlelauncher.ui.fragment.AiChatFragment.class,
+            app.endiq.turtlelauncher.ui.fragment.AiChatFragment.TAG, null));
+        binding.topBarTasksButton.setOnClickListener(v -> showRunningTasksDialog());
+        updateTasksBadge(ProgressKeeper.getTaskCount());
+
+        // Today's Statistics dashboard
+        refreshStatistics();
+        refreshLastGameLog();
+
+        populateFeaturePlugins();
+        refreshCurrentVersion();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
-        View accountName = getView() != null ? getView().findViewById(R.id.top_bar_minecraft_name) : null;
-        if (accountName instanceof TextView) {
-            Account account = Accounts.getCurrent();
-            ((TextView) accountName).setText(account != null && account.username != null && !account.username.isEmpty()
-                    ? account.username : "Player");
+        if (binding == null) return;
+        refreshAccountButton();
+        refreshLastGameLog();
+        populateFeaturePlugins();
+    }
+
+    /** Populates the weekly playtime chart and today's total from {@link DailyPlaytimeStats}. */
+    private void refreshStatistics() {
+        long[] weekMs = DailyPlaytimeStats.getThisWeekMs();
+        float[] weekHours = new float[weekMs.length];
+        for (int i = 0; i < weekMs.length; i++) weekHours[i] = weekMs[i] / 3600000f;
+        binding.statsChart.setData(weekHours);
+    }
+
+    private void refreshLastGameLog() {
+        String lastLogText = CrashAnalyzer.INSTANCE.getLastLogText();
+        File logFile = app.endiq.turtlelauncher.feature.log.LatestLogResolver.resolveLastGameLogFile();
+
+        if ((lastLogText == null || lastLogText.isEmpty()) && logFile == null) {
+            binding.lastLogPreview.setText(R.string.main_last_log_none);
+            binding.lastLogCard.setOnClickListener(null);
+            return;
+        }
+
+        String previewSource = (lastLogText != null && !lastLogText.isEmpty())
+                ? lastLogText
+                : CrashAnalyzer.tailOf(logFile, 8 * 1024);
+        String preview = lastNonEmptyLine(previewSource);
+        if (preview.isEmpty()) {
+            binding.lastLogPreview.setText(R.string.main_last_log_none);
+        } else {
+            binding.lastLogPreview.setText(preview);
+        }
+
+        final File targetLogFile = logFile;
+        binding.lastLogCard.setOnClickListener(v -> {
+            File toOpen = targetLogFile != null
+                    ? targetLogFile
+                    : app.endiq.turtlelauncher.feature.log.LatestLogResolver.resolveLatestLogFile();
+            if (toOpen != null && toOpen.isFile()) {
+                ZHTools.swapFragmentWithAnim(this, LogViewerFragment.class, LogViewerFragment.TAG,
+                    LogViewerFragment.Companion.createArgs(toOpen));
+            }
+        });
+    }
+
+    private static String lastNonEmptyLine(String text) {
+        if (text == null) return "";
+        String[] lines = text.split("\n");
+        for (int i = lines.length - 1; i >= 0; i--) {
+            String trimmed = lines[i].trim();
+            if (trimmed.isEmpty()) continue;
+            if (trimmed.startsWith("Java Exit code")) continue;
+            return trimmed.length() > 200 ? trimmed.substring(trimmed.length() - 200) : trimmed;
+        }
+        return "";
+    }
+
+    private void populateFeaturePlugins() {
+        java.util.List<app.endiq.turtlelauncher.plugins.feature.FeaturePlugin> plugins =
+                app.endiq.turtlelauncher.plugins.feature.FeaturePluginManager.getFeaturePluginList();
+        binding.featurePluginsContainer.removeAllViews();
+        if (plugins.isEmpty()) {
+            binding.featurePluginsContainer.setVisibility(View.GONE);
+            return;
+        }
+        binding.featurePluginsContainer.setVisibility(View.VISIBLE);
+        android.content.pm.PackageManager packageManager = requireContext().getPackageManager();
+        for (app.endiq.turtlelauncher.plugins.feature.FeaturePlugin plugin : plugins) {
+            View row = getLayoutInflater().inflate(R.layout.item_feature_plugin, binding.featurePluginsContainer, false);
+            android.widget.ImageView icon = row.findViewById(R.id.feature_plugin_icon);
+            android.widget.TextView title = row.findViewById(R.id.feature_plugin_title);
+            android.widget.TextView desc = row.findViewById(R.id.feature_plugin_desc);
+
+            title.setText(plugin.getDisplayName());
+            if (plugin.getDescription().isEmpty()) {
+                desc.setVisibility(View.GONE);
+            } else {
+                desc.setText(plugin.getDescription());
+            }
+            try {
+                icon.setImageDrawable(packageManager.getApplicationIcon(plugin.getApplicationInfo()));
+            } catch (Exception ignored) {
+                icon.setImageResource(R.drawable.ic_puzzle_piece);
+            }
+
+            row.setOnClickListener(v -> {
+                Intent launchIntent = packageManager.getLaunchIntentForPackage(plugin.getPackageName());
+                if (launchIntent != null) {
+                    try {
+                        startActivity(launchIntent);
+                    } catch (Exception e) {
+                        TurtleToast.make(requireContext(), plugin.getPackageName(), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+
+            binding.featurePluginsContainer.addView(row);
         }
     }
 
-    private void runInstallerWithConfirmation() {
-        if (!ProgressLayout.ensureNoOngoingTasks(requireContext())) return;
-        mModInstallerLauncher.launch(null);
+    private void refreshCurrentVersion() {
+        // Reached via TaskExecutors.runInUIThread (a plain Handler post) from the
+        // RefreshVersionsEvent subscriber below, so it can run after onStop()
+        // unregistered EventBus - and even after the Activity was destroyed.
+        // Touching the dead UI then crashes inside Glide ("You cannot start a
+        // load for a destroyed activity" from VersionIconUtils). Note binding is
+        // never nulled in this fragment, so a binding==null check is not enough.
+        if (binding == null || !isAdded()) return;
+        android.app.Activity activity = getActivity();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        Version version = VersionsManager.INSTANCE.getCurrentVersion();
+
+        int versionInfoVisibility;
+        if (version != null) {
+            binding.versionName.setText(version.getVersionName());
+            VersionInfo versionInfo = version.getVersionInfo();
+            if (versionInfo != null) {
+                binding.versionInfo.setText(versionInfo.getInfoString());
+                versionInfoVisibility = View.VISIBLE;
+            } else versionInfoVisibility = View.GONE;
+
+            new VersionIconUtils(version).start(binding.versionIcon);
+            binding.managerProfileButton.setVisibility(View.VISIBLE);
+        } else {
+            binding.versionName.setText(R.string.version_no_versions);
+            binding.managerProfileButton.setVisibility(View.GONE);
+            versionInfoVisibility = View.GONE;
+        }
+        binding.versionInfo.setVisibility(versionInfoVisibility);
+    }
+
+    @Subscribe()
+    public void event(RefreshVersionsEvent event) {
+        if (event.getMode() == END) {
+            TaskExecutors.runInUIThread(this::refreshCurrentVersion);
+        }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void event(AccountUpdateEvent event) {
+        refreshAccountButton();
+    }
+
+    /**
+     * Loads the current account's avatar into the top bar's account button, same source
+     * (SkinLoader) and fallback (ic_add when no account is set yet) as the old view_account
+     * card's AccountViewWrapper used, just without the name/type text an icon-only top-bar
+     * button has no room for.
+     */
+    private void refreshAccountButton() {
+        // Also dispatched from an EventBus subscriber; requireContext() below
+        // would throw if the fragment is no longer attached.
+        if (binding == null || !isAdded()) return;
+        MinecraftAccount account = AccountsManager.INSTANCE.getCurrentAccount();
+        binding.topBarMinecraftName.setText(account == null
+            ? getString(R.string.main_nav_account)
+            : (account.username == null || account.username.trim().isEmpty()
+                ? "Player" : account.username));
+        refreshEquippedBadge(account);
+        if (account == null) {
+            binding.topBarAccountButton.setImageTintList(
+                ContextCompat.getColorStateList(requireContext(), R.color.turtle_text_secondary));
+            binding.topBarAccountButton.setImageDrawable(ContextCompat.getDrawable(requireContext(), R.drawable.ic_add));
+            return;
+        }
+        try {
+            binding.topBarAccountButton.setImageTintList(null);
+            binding.topBarAccountButton.setImageDrawable(
+                SkinLoader.getAvatarDrawable(requireContext(), account, (int) Tools.dpToPx(22f))
+            );
+        } catch (Exception e) {
+            Logging.e("MainMenuFragment", "Failed to load avatar.", e);
+        }
+    }
+
+    private void refreshEquippedBadge(MinecraftAccount account) {
+        binding.topBarEquippedBadge.setVisibility(View.GONE);
+        binding.topBarEquippedBadge.setImageDrawable(null);
+        if (account == null) return;
+
+        try {
+            RedeemApi.Reward reward = EquippedBadgeStore.equippedReward(requireContext(), account);
+            if (reward == null) return;
+            try (java.io.InputStream input = app.endiq.turtlelauncher.feature.unpack.BundledCosmeticAssets.open(requireContext(), "badges/" + reward.getArtId() + ".png")) {
+                Bitmap bitmap = BitmapFactory.decodeStream(input);
+                if (bitmap == null) return;
+                binding.topBarEquippedBadge.setImageBitmap(bitmap);
+                binding.topBarEquippedBadge.setContentDescription(reward.getName());
+                binding.topBarEquippedBadge.setVisibility(View.VISIBLE);
+            }
+        } catch (Exception e) {
+            Logging.e("MainMenuFragment", "Failed to load the equipped account badge.", e);
+        }
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        EventBus.getDefault().register(this);
+        ProgressKeeper.addTaskCountListener(tasksBadgeListener);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        EventBus.getDefault().unregister(this);
+        ProgressKeeper.removeTaskCountListener(tasksBadgeListener);
+    }
+
+    private void updateTasksBadge(int taskCount) {
+        TaskExecutors.runInUIThread(() -> {
+            if (binding == null) return;
+            android.widget.TextView badge = binding.topBarTasksBadge;
+            if (taskCount > 0) {
+                badge.setText(String.valueOf(taskCount));
+                badge.setVisibility(View.VISIBLE);
+            } else {
+                badge.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private void showRunningTasksDialog() {
+        app.endiq.turtlelauncher.databinding.DialogRunningTasksBinding dialogBinding =
+                app.endiq.turtlelauncher.databinding.DialogRunningTasksBinding.inflate(getLayoutInflater());
+        dialogBinding.tasksDialogList.setVisibility(View.GONE);
+        dialogBinding.tasksDialogEmpty.setVisibility(View.VISIBLE);
+        if (ProgressKeeper.getTaskCount() > 0) {
+            try {
+                dialogBinding.tasksDialogEmpty.setText(getString(R.string.tasks_ongoing));
+            } catch (Exception ignored) {
+            }
+        }
+        new AlertDialog.Builder(requireContext(), R.style.CustomAlertDialogTheme)
+                .setView(dialogBinding.getRoot())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            TurtleToast.make(requireContext(), url, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void runInstallerWithConfirmation(boolean isCustomArgs) {
+        if (ProgressKeeper.getTaskCount() == 0)
+            Tools.installMod(requireActivity(), isCustomArgs);
+        else
+            TurtleToast.make(requireContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
+    }
+
+    private void importModpackFromUri(Uri uri) {
+        // Snapshot the context up front: requireContext() from the worker thread -
+        // or from the error toast posted after it - crashes if the user navigated
+        // away mid-copy ("not attached to a context").
+        android.content.Context appContext = requireContext().getApplicationContext();
+        TaskExecutors.getDefault().execute(() -> {
+            try {
+                java.io.File copiedFile = FileTools.copyFileInBackground(appContext, uri, PathManager.DIR_CACHE_STRING);
+                EventBus.getDefault().post(new InstallLocalModpackEvent(new InstallExtra(true, copiedFile.getAbsolutePath())));
+            } catch (Exception e) {
+                TaskExecutors.runInUIThread(() ->
+                    TurtleToast.make(appContext, R.string.modpack_install_download_failed, Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
+    @Override
+    public void slideIn(AnimPlayer animPlayer) {
+        // The two big content panels take the configured screen transition, one beat
+        // apart. Chrome (app bar, rail, footer) fades instead of sliding the full
+        // screen height, and still arrives in sequence so the screen assembles itself.
+        app.endiq.turtlelauncher.utils.anim.TurtleTransitions.stagger(
+                animPlayer,
+                java.util.Arrays.asList(binding.launcherMenu, binding.playLayout),
+                55L);
+        addDelayed(animPlayer, binding.homeTopBar, Animations.FadeIn, 0L);
+        addDelayed(animPlayer, binding.quickActionsRail, Animations.FadeIn, 55L);
+        addDelayed(animPlayer, binding.launcherFooter, Animations.FadeIn, 165L);
+        animPlayer.apply(new AnimPlayer.Entry(binding.playButtonsLayout, Animations.BounceEnlarge));
+    }
+
+    @Override
+    public void slideOut(AnimPlayer animPlayer) {
+        animPlayer.apply(new AnimPlayer.Entry(binding.launcherMenu, TurtleTransitions.exit()))
+                .apply(new AnimPlayer.Entry(binding.playLayout, TurtleTransitions.exit()))
+                .apply(new AnimPlayer.Entry(binding.playButtonsLayout, Animations.BounceShrink));
+        addDelayed(animPlayer, binding.homeTopBar, Animations.FadeOut, 0L);
+        addDelayed(animPlayer, binding.quickActionsRail, Animations.FadeOut, 20L);
+        addDelayed(animPlayer, binding.launcherFooter, Animations.FadeOut, 40L);
+    }
+
+    /** Invoked by the sidebar's "Run JAR" row; reuses the exact tap handling (incl. the long-press confirm flow is skipped on purpose - that's still only reachable from this fragment's own button). */
+    public void triggerInstallJar() {
+        if (binding != null) binding.installJarButton.performClick();
+    }
+
+    /** Invoked by the sidebar's "Import Modpack" row; reuses the existing task-in-progress check. */
+    public void triggerModpackImport() {
+        if (binding != null) binding.modpackImportButton.performClick();
+    }
+
+    /** Adds [animations] for [view], delayed so several entries form one sequence. */
+    private static void addDelayed(AnimPlayer player, android.view.View view,
+                                   Animations animations, long delayMs) {
+        android.animation.Animator[] animators =
+                animations.getAnimator().getAnimators(view);
+        for (android.animation.Animator animator : animators) {
+            animator.setStartDelay(delayMs);
+        }
+        player.addAll(animators);
     }
 }

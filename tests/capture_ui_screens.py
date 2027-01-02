@@ -30,6 +30,7 @@ HOME_SCREENS = (
 # Each card in SettingsFragment opens a dedicated settings screen.
 SETTINGS_SCREENS = (
     ("settings-launcher", "launcher_settings_row"),
+    ("settings-appearance", "appearance_settings_row"),
     ("settings-account", "account_settings_row"),
     ("settings-shizuku", "shizuku_settings_row"),
     ("settings-discord", "discord_settings_row"),
@@ -306,11 +307,11 @@ def capture_home_version_dropdown() -> None:
         except RuntimeError as exc:
             last_exc = exc
             continue
-        capture("home-version-dropdown")
+        capture("versions")
         adb("shell", "input", "keyevent", "4")
         time.sleep(1.2)
         return
-    capture("home-version-picker-missing")
+    capture("versions-missing")
     raise RuntimeError(f"version selector not found (mc_version_spinner/version): {last_exc}")
 
 
@@ -364,18 +365,26 @@ def capture_home_screens() -> None:
 
 
 def search_settings_card(title: str) -> None:
-    """Filter the settings hub before opening a card near the bottom of its scroll area.
+    """Filter the settings hub to a single card via its pinned search field.
 
-    The emulator's ultra-wide landscape layout makes the last two cards easy to miss with
-    coordinate swipes (the cards themselves can consume the gesture). The pinned search field
-    exposes the exact card as a visible, tappable node instead.
-    """
+    Clears any previous query first, and only presses Back to dismiss the
+    keyboard when the clear button proves the query was typed (an unconditional
+    Back can pop the hub itself when no keyboard is showing)."""
+    try:
+        if find_node("search_clear_button") is not None:
+            tap_resource("search_clear_button", scroll_x=.5)
+            time.sleep(.3)
+    except Exception:
+        pass
     tap_resource("search_input", scroll_x=.5)
     adb("shell", "input", "text", title.replace(" ", "%s"))
-    time.sleep(.5)
-    # Dismiss the soft keyboard without leaving Settings; the query remains active.
-    adb("shell", "input", "keyevent", "4")
-    time.sleep(.5)
+    time.sleep(.6)
+    try:
+        if find_node("search_clear_button") is not None:
+            adb("shell", "input", "keyevent", "4", check=False)
+            time.sleep(.8)
+    except Exception:
+        pass
 
 
 def clear_settings_search() -> None:
@@ -413,22 +422,40 @@ def capture_settings_pages() -> None:
     # Re-enter the hub from home for every card: deterministic state, no
     # back-stack guessing (a stray back at the root resurfaces Splash, and
     # from there the system launcher - derailing every later capture).
+    # Search every card by a unique title token (titles from fragment_settings
+    # row labels): edge-margin scroll swipes do not reliably scroll the dest
+    # hub, but filtering exposes exactly one tappable card.
     search_titles = {
-        # These rows can be clipped below the viewport on the hosted ultra-wide AVD.
+        "settings-launcher": "Launcher",
+        "settings-appearance": "Appearance",
+        "settings-account": "Account",
+        "settings-shizuku": "Shizuku",
+        "settings-discord": "Discord",
+        "settings-video": "Video",
+        "settings-game": "Game",
+        "settings-java": "Java",
+        "settings-hud": "HUD",
+        "settings-controls": "Controls",
+        "settings-mouse-keyboard": "Mouse",
+        "settings-optimization": "Optimization",
+        "settings-phone": "Phone",
+        "settings-accessibility": "Accessibility",
+        "settings-recording": "Recording",
         "settings-emotes": "Emotes",
-        "settings-experimental": "Advanced Settings",
+        "settings-experimental": "Advanced",
         "settings-about": "About",
     }
     for name, resource_id in SETTINGS_SCREENS:
-        search_title = search_titles.get(name)
         try:
             if not open_settings_hub():
                 raise RuntimeError("settings hub not open")
-            if search_title:
-                search_settings_card(search_title)
-            # Swipe in the outer right margin of the NestedScrollView; card surfaces consume
-            # vertical gestures and the narrow inter-column gutter is too easy to miss on AVD.
-            tap_resource(resource_id, scroll_x=.99)
+            try:
+                search_settings_card(search_titles[name])
+                tap_resource(resource_id, scroll_x=.5)
+            except Exception:
+                # Search path missed (filter/keyboard quirk): clear and tap directly.
+                clear_settings_search()
+                tap_resource(resource_id, scroll_x=.5)
             capture(name)
         except Exception as exc:  # record and continue; the hub re-opens next round
             FAILURES.append(f"{name}: {exc}")
@@ -497,11 +524,9 @@ def main() -> None:
     capture("startup")
     wait_for_launcher()
     dismiss_immersive_cling()
-    dismiss_onboarding_if_present()
     capture("home")
     # Android may show immersive-mode education only after the first home frame is drawn.
     dismiss_immersive_cling()
-    dismiss_onboarding_if_present()
     try:
         capture_home_version_dropdown()
     except Exception as exc:

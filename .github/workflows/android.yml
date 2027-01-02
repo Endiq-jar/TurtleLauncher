@@ -72,36 +72,14 @@ jobs:
       - name: Build Publishing .aab
         if: github.repository_owner == 'Endiq-jar'
         run: |
-          set +e
-          gradle :app_turtle:bundleFullGplay 2>&1 | tee /tmp/build.log
-          rc=${PIPESTATUS[0]}
-          set -e
-          if [ $rc -eq 0 ]; then mv app_turtle/build/outputs/bundle/fullGplay/app_turtle-full-gplay.aab out/app-gplay.aab; fi
-          echo "===== BUILD ERROR SUMMARY ====="
-          grep -E "Error:|FAILED|What went wrong|Could not" -A4 /tmp/build.log | head -60 || true
-          echo "----- TOP UNRESOLVED REFERENCES -----"
-          grep -oE "Unresolved reference '[^']+'" /tmp/build.log | sort | uniq -c | sort -rn | head -40 || true
-          echo "----- COMPACT ERRORS -----"
-          grep -E "^e: file://" /tmp/build.log | sed -E 's|.*TurtleLauncher/||' | head -250 || true
-          echo "----- ERROR COUNT BY FILE -----"
-          grep -oE "^e: file://[^:]+" /tmp/build.log | sort | uniq -c | sort -rn | head -30 || true
-          exit $rc
+          gradle :app_turtle:bundleFullGplay
+          mv app_turtle/build/outputs/bundle/fullGplay/app_turtle-full-gplay.aab out/app-gplay.aab
 
       - name: Build Debug .apk
         run: |
           # Build the launcher
-          set +e
-          gradle :app_turtle:assembleFullDebug 2>&1 | tee /tmp/build.log
-          rc=${PIPESTATUS[0]}
-          set -e
-          if [ $rc -eq 0 ]; then mv app_turtle/build/outputs/apk/full/debug/app_turtle-full-debug.apk out/app-debug-full.apk; fi
-          echo "===== BUILD ERROR SUMMARY ====="
-          grep -E "Error:|FAILED|What went wrong|Could not" -A4 /tmp/build.log | head -60 || true
-          echo "----- TOP UNRESOLVED REFERENCES -----"
-          grep -oE "Unresolved reference '[^']+'" /tmp/build.log | sort | uniq -c | sort -rn | head -40 || true
-          echo "----- ERROR COUNT BY FILE -----"
-          grep -oE "^e: file://[^:]+" /tmp/build.log | sort | uniq -c | sort -rn | head -30 || true
-          exit $rc
+          gradle :app_turtle:assembleFullDebug
+          mv app_turtle/build/outputs/apk/full/debug/app_turtle-full-debug.apk out/app-debug-full.apk
 
       - name: Build Debug .apk (No runtime)
         run: |

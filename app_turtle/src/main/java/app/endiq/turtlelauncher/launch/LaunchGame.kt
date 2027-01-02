@@ -446,13 +446,18 @@ class LaunchGame {
 
                 FFmpegPlugin.discover(activity)
 
-                androidx.tracing.Trace.beginSection("LaunchGame.launchWithUtils")
-                try {
-                    JREUtils.launchWithUtils(activity, runtime, minecraftVersion, launchArgs, customArgs)
-                } finally {
-                    GameService.endDiscordPresence()
-                    androidx.tracing.Trace.endSection()
-                }
+                // MJ launcher owns every Minecraft launch: hand off to the MJ
+                // GameActivity (mojoexec natives + MJ runtime/args/controls)
+                // instead of executing the guest JVM in-process here via
+                // JREUtils.launchWithUtils. All pre-launch prep above (renderer
+                // resolution/fallbacks, runtime auto-install, FPS options,
+                // splash handling) is preserved; only the actual game
+                // execution moves to MJ. GameActivity starts its own
+                // GameService/Discord presence, so no presence teardown here.
+                activity.startActivity(
+                    Tools.createMJGameLaunchIntent(activity, minecraftVersion)
+                )
+                activity.finish()
             } finally {
                 androidx.tracing.Trace.endSection()
             }

@@ -72,7 +72,7 @@ class LaunchArgs(
         // can point at stale libraries from another runtime or architecture.
         val lwjglModuleVersion = versionInfo.libraries.orEmpty()
             .asSequence()
-            .mapNotNull { it?.name }
+            .mapNotNull { it?.name?.toString() }
             .firstOrNull { name ->
                 name.startsWith("org.lwjgl:lwjgl:") && name.split(':').size == 3
             }

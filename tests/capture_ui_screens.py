@@ -245,7 +245,7 @@ def wait_for_launcher() -> None:
             # Do not invoke the first-run installer: it may unpack/delete large runtime folders.
             # The emulator probe only needs the app's navigation UI, so enter LauncherActivity
             # directly after allowing SplashActivity to initialize the application process.
-            result = adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/app.endiq.turtlelauncher.LauncherActivity")
+            result = adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/app.endiq.turtlelauncher.LauncherActivity", check=False)
             print(result.stdout.strip())
             main_activity_requested = True
         time.sleep(2)

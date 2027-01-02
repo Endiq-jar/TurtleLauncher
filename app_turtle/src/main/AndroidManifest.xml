@@ -41,7 +41,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".LauncherActivity" android:label="@string/app_short_name" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".LauncherActivity" android:exported="true" android:label="@string/app_short_name" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ImportControlActivity" android:configChanges="keyboard|keyboardHidden" android:exported="true" android:launchMode="singleInstance" android:windowSoftInputMode="stateVisible">
             <intent-filter android:label="@string/import_control_label" android:scheme="content" tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />

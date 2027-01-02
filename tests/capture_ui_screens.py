@@ -296,7 +296,9 @@ def dismiss_immersive_cling() -> None:
 def capture_home_version_dropdown() -> None:
     # Dest home selects the version via mc_version_spinner; the source layout
     # used a "version" card id. Try both, tap the selector itself (child labels
-    # can report zero-sized bounds after rotation).
+    # can report zero-sized bounds after rotation). ensure_home() first: a
+    # transient popup (e.g. the account spinner) can cover home and hide it.
+    ensure_home()
     last_exc: Exception | None = None
     for resource_id in ("mc_version_spinner", "version"):
         try:
@@ -313,15 +315,26 @@ def capture_home_version_dropdown() -> None:
 
 
 def ensure_home() -> None:
-    """Return to the home screen (play_button visible) via back / launcher restart."""
-    if find_node("play_button") is not None:
-        return
-    adb("shell", "input", "keyevent", "4", check=False)
-    time.sleep(1.2)
-    if find_node("play_button") is not None:
-        return
+    """Return to the home screen (play_button visible) via back / launcher restart.
+
+    Polls after restarting LauncherActivity: cold starts and fragment
+    transactions take a few seconds before play_button exists."""
+    for _ in range(3):
+        try:
+            if find_node("play_button") is not None:
+                return
+        except Exception:
+            pass
+        adb("shell", "input", "keyevent", "4", check=False)
+        time.sleep(1.2)
     adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/app.endiq.turtlelauncher.LauncherActivity", check=False)
-    time.sleep(2)
+    for _ in range(6):
+        time.sleep(1)
+        try:
+            if find_node("play_button") is not None:
+                return
+        except Exception:
+            pass
 
 
 def capture_home_screens() -> None:
@@ -333,6 +346,15 @@ def capture_home_screens() -> None:
             ensure_home()
             tap_resource(resource_id, scroll_x=.08)
             capture(name)
+            if name == "account":
+                # The top-bar button may only toggle the account spinner popup;
+                # if we are still on home, open the account chip instead.
+                try:
+                    if find_node("play_button") is not None:
+                        tap_resource("top_bar_account_chip", scroll_x=.5)
+                        capture(name)
+                except Exception:
+                    pass
             if name != "settings-hub":
                 adb("shell", "input", "keyevent", "4", check=False)
                 time.sleep(1.2)
@@ -362,23 +384,35 @@ def clear_settings_search() -> None:
         time.sleep(.3)
 
 
+def open_settings_hub() -> bool:
+    """Ensure the settings hub is open; re-enter from home if needed.
+
+    Never presses back at the LauncherActivity root (that would resurface the
+    Splash activity still sitting underneath it in the task stack)."""
+    try:
+        if find_node("search_input") is not None:
+            return True
+    except Exception:
+        pass
+    ensure_home()
+    try:
+        if find_node("search_input") is not None:
+            return True
+    except Exception:
+        pass
+    try:
+        tap_resource("top_bar_settings_button", scroll_x=.08)
+        return find_node("search_input") is not None
+    except Exception as exc:
+        FAILURES.append(f"settings-hub-entry: {exc}")
+        print(f"FAILED settings-hub-entry: {exc}")
+        return False
+
+
 def capture_settings_pages() -> None:
-    # The hub is normally already open (capture_home_screens leaves it there).
-    # If a previous screen closed it, re-enter via top bar / sidebar.
-    if find_bounds("launcher_settings_row") is None:
-        ensure_home()
-        entered = False
-        for entry_id in ("top_bar_settings_button", "sidebar_settings_button"):
-            try:
-                tap_resource(entry_id, scroll_x=.08)
-                entered = True
-                break
-            except Exception as exc:
-                print(f"Settings entry via {entry_id} failed: {exc}")
-        if not entered:
-            FAILURES.append("settings-hub-entry: could not open settings hub")
-            print("FAILED settings-hub-entry: could not open settings hub")
-            return
+    # Re-enter the hub from home for every card: deterministic state, no
+    # back-stack guessing (a stray back at the root resurfaces Splash, and
+    # from there the system launcher - derailing every later capture).
     search_titles = {
         # These rows can be clipped below the viewport on the hosted ultra-wide AVD.
         "settings-emotes": "Emotes",
@@ -388,35 +422,18 @@ def capture_settings_pages() -> None:
     for name, resource_id in SETTINGS_SCREENS:
         search_title = search_titles.get(name)
         try:
+            if not open_settings_hub():
+                raise RuntimeError("settings hub not open")
             if search_title:
                 search_settings_card(search_title)
             # Swipe in the outer right margin of the NestedScrollView; card surfaces consume
             # vertical gestures and the narrow inter-column gutter is too easy to miss on AVD.
             tap_resource(resource_id, scroll_x=.99)
             capture(name)
-        except Exception as exc:  # record and recover to the hub, then continue with the next card
+        except Exception as exc:  # record and continue; the hub re-opens next round
             FAILURES.append(f"{name}: {exc}")
             print(f"FAILED {name}: {exc}")
-            adb("shell", "input", "keyevent", "4", check=False)
-            time.sleep(1.2)
-            if find_bounds("launcher_settings_row") is None:
-                adb("shell", "input", "keyevent", "4", check=False)
-                time.sleep(1.2)
-            if search_title:
-                try:
-                    clear_settings_search()
-                except Exception:
-                    pass
-            continue
-        adb("shell", "input", "keyevent", "4")
-        time.sleep(1.2)
-        # A child screen should return to the settings hub. If a screen opened a dialog,
-        # the first back closes it; try once more only when the row itself is still absent.
-        if find_bounds("launcher_settings_row") is None:
-            adb("shell", "input", "keyevent", "4")
-            time.sleep(1.2)
-        if search_title:
-            clear_settings_search()
+
 
 
 ONBOARDING_TEXTS = {"get started", "continue", "skip", "finish", "done", "start"}
@@ -446,31 +463,17 @@ def dismiss_onboarding_if_present() -> None:
 
 
 def capture_landscape_screens() -> None:
-    """Best-effort wide-layout pass: rotate the emulator and capture the sidebar
-    destinations (dest activity_launcher carries a sidebar pane in wide layouts).
-    Fully non-fatal: portrait captures above are the required coverage."""
+    """Best-effort wide-layout shot: rotate the emulator, capture home, rotate back.
+
+    Dest home has no sidebar pane in either orientation (observed on the
+    emulator), so this is a single orientation-coverage screenshot, not a
+    navigation pass. Fully non-fatal."""
     try:
         adb("shell", "settings", "put", "system", "accelerometer_rotation", "0", check=False)
         adb("shell", "settings", "put", "system", "user_rotation", "1", check=False)
         time.sleep(3)
-        adb("shell", "am", "start", "-W", "-n", f"{APP_ID}/app.endiq.turtlelauncher.LauncherActivity", check=False)
-        time.sleep(2)
+        ensure_home()
         capture("landscape-home")
-        for name, resource_id in (
-            ("landscape-downloads", "sidebar_downloads_button"),
-            ("landscape-library", "sidebar_library_button"),
-            ("landscape-friends", "sidebar_friends_button"),
-            ("landscape-tools", "sidebar_tools_button"),
-            ("landscape-about", "sidebar_about_button"),
-        ):
-            try:
-                tap_resource(resource_id, scroll_x=.08)
-                capture(name)
-                adb("shell", "input", "keyevent", "4", check=False)
-                time.sleep(1.2)
-            except Exception as exc:
-                FAILURES.append(f"{name}: {exc}")
-                print(f"FAILED {name}: {exc}")
     except Exception as exc:
         FAILURES.append(f"landscape-pass: {exc}")
         print(f"FAILED landscape-pass: {exc}")

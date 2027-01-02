@@ -74,7 +74,7 @@ public class MainMenuFragment extends FragmentWithAnim {
     private FragmentLauncherBinding binding;
     private ActivityResultLauncher<Object> modpackImportLauncher;
     private boolean homeVersionRefreshPending;
-    private final app.endiq.turtlelauncher.progresskeeper.TaskCountListener tasksBadgeListener = this::updateTasksBadge;
+    private final app.endiq.turtlelauncher.progresskeeper.TaskCountListener tasksBadgeListener = taskCount -> { updateTasksBadge(taskCount); return false; };
 
     public MainMenuFragment() {
         super(R.layout.fragment_launcher);

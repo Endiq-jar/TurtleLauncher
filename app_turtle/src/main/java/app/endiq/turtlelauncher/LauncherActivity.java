@@ -61,6 +61,7 @@ import app.endiq.turtlelauncher.ui.fragment.friends.FriendsFragment;
 import app.endiq.turtlelauncher.ui.fragment.settings.SettingsFragment;
 import app.endiq.turtlelauncher.utils.ZHTools;
 import app.endiq.turtlelauncher.utils.path.PathManager;
+import app.endiq.turtlelauncher.utils.stringutils.ShiftDirection;
 import app.endiq.turtlelauncher.utils.stringutils.StringUtils;
 
 public class LauncherActivity extends BaseActivity {
@@ -597,7 +598,7 @@ public class LauncherActivity extends BaseActivity {
             title.setText(InfoDistributor.APP_NAME);
             title.setOnClickListener(v -> {
                 String shifted = StringUtils.shiftString(title.getText().toString(),
-                        StringUtils.ShiftDirection.RIGHT, 1);
+                        ShiftDirection.RIGHT, 1);
                 if (new java.util.Random().nextInt(100) < 20 && shifted.equals(InfoDistributor.APP_NAME)) {
                     ErrorActivity.showEasterEgg(this);
                     return;

@@ -30,7 +30,7 @@ object ModCompatibilityAdvisor {
         RENDER_PIPELINE,
         CONTROLLER_API,
         TOUCH_MOUSE,
-        HISTORICAL_POJAV_REPORT,
+        HISTORICAL_LEGACY_REPORT,
         VOXY_ANDROID_STACK,
         VULKAN_API,
         WEB_BROWSER_RUNTIME,
@@ -50,7 +50,7 @@ object ModCompatibilityAdvisor {
         ModSpec("Sodium", setOf("sodium", "sodiumfabric", "sodiumneoforge"), setOf(Concern.SODIUM_FAMILY)),
         ModSpec("Embeddium", setOf("embeddium"), setOf(Concern.SODIUM_FAMILY)),
         ModSpec("Rubidium", setOf("rubidium"), setOf(Concern.SODIUM_FAMILY)),
-        ModSpec("Chlorine", setOf("chlorine"), setOf(Concern.SODIUM_FAMILY, Concern.HISTORICAL_POJAV_REPORT)),
+        ModSpec("Chlorine", setOf("chlorine"), setOf(Concern.SODIUM_FAMILY, Concern.HISTORICAL_LEGACY_REPORT)),
         ModSpec("Iris", setOf("iris", "irisfabric", "irisneoforge"), setOf(Concern.SHADER_PIPELINE)),
         ModSpec("OptiFine", setOf("optifine"), setOf(Concern.SHADER_PIPELINE), setOf("optifine")),
         ModSpec("ShadersMod", setOf("shadersmod", "shadermod"), setOf(Concern.SHADER_PIPELINE), setOf("shadersmod")),
@@ -60,8 +60,8 @@ object ModCompatibilityAdvisor {
         ModSpec("VulkanMod", setOf("vulkanmod"), setOf(Concern.VULKAN_API)),
         ModSpec("Voxy", setOf("voxy"), setOf(Concern.VOXY_ANDROID_STACK)),
         ModSpec("Immersive Portals", setOf("immersiveportals", "immersiveportal"), setOf(Concern.RENDER_PIPELINE)),
-        ModSpec("Colormatic", setOf("colormatic"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
-        ModSpec("Dynamic Surroundings", setOf("dynamicsurroundings", "dsurround"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
+        ModSpec("Colormatic", setOf("colormatic"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
+        ModSpec("Dynamic Surroundings", setOf("dynamicsurroundings", "dsurround"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
 
         ModSpec("MidnightControls", setOf("midnightcontrols"), setOf(Concern.CONTROLLER_API)),
         ModSpec("Controllable", setOf("controllable"), setOf(Concern.CONTROLLER_API)),
@@ -71,12 +71,12 @@ object ModCompatibilityAdvisor {
 
         // These entries reflect a non-exhaustive PojavLauncher report from 2021 only. They
         // intentionally produce historical context, not an unsupported/blocked status.
-        ModSpec("Create", setOf("create"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
-        ModSpec("Scannable", setOf("scannable"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
-        ModSpec("ItemPhysic", setOf("itemphysic", "itemphysiclite"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
-        ModSpec("RandomPatches", setOf("randompatches"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
-        ModSpec("MrCrayfish's Gun Mod", setOf("cgm", "mrcrayfishgunmod", "mrcrayfishsgunmod"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
-        ModSpec("Immersive Vehicles", setOf("immersivevehicles"), setOf(Concern.HISTORICAL_POJAV_REPORT)),
+        ModSpec("Create", setOf("create"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
+        ModSpec("Scannable", setOf("scannable"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
+        ModSpec("ItemPhysic", setOf("itemphysic", "itemphysiclite"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
+        ModSpec("RandomPatches", setOf("randompatches"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
+        ModSpec("MrCrayfish's Gun Mod", setOf("cgm", "mrcrayfishgunmod", "mrcrayfishsgunmod"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
+        ModSpec("Immersive Vehicles", setOf("immersivevehicles"), setOf(Concern.HISTORICAL_LEGACY_REPORT)),
 
         // Content/client mods that have platform-specific native or desktop-service paths.
         // These are informational leads, not blanket failure claims.
@@ -136,12 +136,12 @@ object ModCompatibilityAdvisor {
             )
         }
 
-        val historicalMods = names(matches, Concern.HISTORICAL_POJAV_REPORT)
+        val historicalMods = names(matches, Concern.HISTORICAL_LEGACY_REPORT)
         if (historicalMods.isNotEmpty()) {
             findings += Finding(
-                "historical-pojav-reports",
+                "historical-legacy-reports",
                 historicalMods,
-                "A non-exhaustive PojavLauncher issue from 2021 recorded reports involving these mods. It is " +
+                "A non-exhaustive legacy launcher issue from 2021 recorded reports involving these mods. It is " +
                     "historical evidence, not a current compatibility verdict. Versions and loaders have changed; " +
                     "keep the mods installed unless a reproducible crash log points to one, then test that mod " +
                     "alone with the exact Minecraft/loader version."

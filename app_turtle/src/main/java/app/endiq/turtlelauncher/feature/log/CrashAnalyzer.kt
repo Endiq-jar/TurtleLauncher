@@ -120,16 +120,16 @@ object CrashAnalyzer {
                 matches = { has(it, "could not install the LWJGL dlopen hook") && has(it, "Callback\$Descriptor") },
                 diagnosis = fixed(
                     "SDL dlopen-hook installer failed due to a stale bundled LWJGL class (fixed Oct 6 2026)",
-                    "SdlMainReadyBootstrap used to touch org.lwjgl.glfw.GLFW to trigger libpojavexec's dlopen " +
+                    "SdlMainReadyBootstrap used to touch org.lwjgl.glfw.GLFW to trigger libturtleexec's dlopen " +
                         "hook install. GLFW.class only exists in the bundled, older lwjgl-glfw-classes.jar, while " +
                         "the official lwjgl-3.4.x jar (needed for the launching Minecraft version) sits earlier on " +
                         "the game -cp and provides a newer org.lwjgl.system.Callback\$Descriptor with a different " +
                         "constructor - so GLFW's static initializer threw NoSuchMethodError before it ever reached " +
-                        "its System.loadLibrary(\"pojavexec\") call. Because the hook never installed, the real " +
+                        "its System.loadLibrary(\"turtleexec\") call. Because the hook never installed, the real " +
                         "native library load later in the launch (NativeLibrariesBootstrap.loadLWJGLSystem) could " +
                         "no longer locate the bundled (perfectly present) liblwjgl.so either, crashing the launch.",
                     listOf(
-                        "Update to the latest TurtleLauncher build - SdlMainReadyBootstrap now loads libpojavexec " +
+                        "Update to the latest TurtleLauncher build - SdlMainReadyBootstrap now loads libturtleexec " +
                             "directly instead of touching org.lwjgl.glfw.GLFW, so it no longer depends on any class " +
                             "from the version-mismatched lwjgl-glfw-classes.jar.",
                         "If it still happens after updating: the official LWJGL jar version Minecraft downloaded " +
@@ -143,18 +143,18 @@ object CrashAnalyzer {
             // missing - clearing the natives cache cannot help. Also matches the MC
             // 26.3+ Fabric Knot SDL signature where LWJGL suppresses the underlying
             // "already loaded in another classloader" error while SdlMainReadyBootstrap
-            // or guest libpojavexec ran on the system classloader ahead of KnotClient.
+            // or guest libturtleexec ran on the system classloader ahead of KnotClient.
             Rule(
                 title = "lwjgl_native_wrong_classloader",
                 matches = {
-                    (has(it, "already loaded in another classloader") && has(it, "libpojavexec", "liblwjgl")) ||
+                    (has(it, "already loaded in another classloader") && has(it, "libturtleexec", "liblwjgl")) ||
                         (has(it, "Failed to locate library: liblwjgl") &&
                             has(it, "knot//org.lwjgl.system.Library.loadSystem") &&
-                            has(it, "SdlMainReadyBootstrap.main", "guest libpojavexec loaded"))
+                            has(it, "SdlMainReadyBootstrap.main", "guest libturtleexec loaded"))
                 },
                 diagnosis = fixed(
                     "LWJGL natives were bound to the wrong classloader before the mod loader started (fixed)",
-                    "The guest bootstrap (running on the system classloader) loaded libpojavexec/liblwjgl " +
+                    "The guest bootstrap (running on the system classloader) loaded libturtleexec/liblwjgl " +
                         "or touched org.lwjgl.sdl.SDLMain before handing over to the real main class. Mod " +
                         "loaders (Fabric's Knot, Forge, Launchwrapper) load their own copy of LWJGL in a " +
                         "child classloader, and the JVM forbids loading one native library into two " +
@@ -162,21 +162,21 @@ object CrashAnalyzer {
                         "classloader', which LWJGL then masked as the misleading 'Failed to locate library: " +
                         "liblwjgl.so' even though the file was present on java.library.path the whole time.",
                     listOf(
-                        "Update to the latest TurtleLauncher build - GameFileDialogs now applies SDL_SetMainReady and the LWJGL dlopen hook via a classloader-neutral bridge without loading LWJGL or libpojavexec on the system classloader.",
+                        "Update to the latest TurtleLauncher build - GameFileDialogs now applies SDL_SetMainReady and the LWJGL dlopen hook via a classloader-neutral bridge without loading LWJGL or libturtleexec on the system classloader.",
                         "Don't clear the natives cache for this one - no files are missing or corrupted."
                     )
                 )
             ),
             Rule(
                 title = "native_library_path",
-                matches = { has(it, "Failed to locate library:", "no pojavexec in java.library.path", "no pojavexec_awt in java.library.path") },
+                matches = { has(it, "Failed to locate library:", "no turtleexec in java.library.path", "no turtleexec_awt in java.library.path") },
                 diagnosis = fixed(
-                    "Native renderer libraries failed to load (liblwjgl.so / libpojavexec.so)",
+                    "Native renderer libraries failed to load (liblwjgl.so / libturtleexec.so)",
                     "The JVM could not find the launcher's bundled native libraries on java.library.path. " +
                         "This happens when Minecraft's own version JSON re-asserts an incomplete native library " +
                         "path JVM argument after the launcher sets the correct (full) one — since the JVM applies " +
                         "-D system properties in order and the last one for a given key wins, the incomplete one " +
-                        "silently takes over and the game can never find liblwjgl.so / libpojavexec.so / libopenal.so.",
+                        "silently takes over and the game can never find liblwjgl.so / libturtleexec.so / libopenal.so.",
                     listOf(
                         "Update to the latest TurtleLauncher build — this exact bug is fixed in LaunchArgs.kt (the native library path is now re-asserted last, after Minecraft's own JVM args, so it can't be overridden).",
                         "If it still happens after updating: clear the natives cache for this version below, then relaunch.",
@@ -187,16 +187,16 @@ object CrashAnalyzer {
             ),
             Rule(
                 title = "turtle_renderer_unrecognized",
-                matches = { has(it, "pojavInitOpenGL") && has(it, "SIGSEGV") },
+                matches = { has(it, "turtleInitOpenGL") && has(it, "SIGSEGV") },
                 diagnosis = fixed(
-                    "Renderer's POJAV_RENDERER value isn't recognized by the native launcher (pojavInitOpenGL crash)",
-                    "libpojavexec.so only recognizes a fixed set of legacy POJAV_RENDERER strings. An " +
+                    "Renderer's POJAV_RENDERER value isn't recognized by the native launcher (turtleInitOpenGL crash)",
+                    "libturtleexec.so only recognizes a fixed set of legacy POJAV_RENDERER strings. An " +
                         "unrecognized value falls through its whole comparison chain into an unguarded call " +
                         "through an uninitialized function pointer, crashing at pc=0x0 on every launch, " +
                         "regardless of device or GPU.",
                     listOf(
                         "If you're on a built-in renderer (Holy GL4ES, LTW, MobileGlues, VirGL, Zink, Freedreno, VGPU), update to the latest TurtleLauncher build — this is fixed in RendererInterface.getNativeRendererId().",
-                        "If you're on a renderer plugin: check the plugin's declared POJAV_RENDERER value against the six libpojavexec.so recognizes (opengles, custom_gallium, vulkan_zink, gallium_freedreno, gallium_panfrost, gallium_virgl) and report a mismatch to the plugin's author.",
+                        "If you're on a renderer plugin: check the plugin's declared POJAV_RENDERER value against the six libturtleexec.so recognizes (opengles, custom_gallium, vulkan_zink, gallium_freedreno, gallium_panfrost, gallium_virgl) and report a mismatch to the plugin's author.",
                         "As an immediate workaround, reset this version's renderer override below, or pick a different one manually in Settings → Video → Renderer."
                     ),
                     repairActions = listOf(RepairAction(RepairActionType.RESET_RENDERER_OVERRIDE, "Reset renderer override"))
@@ -514,7 +514,7 @@ object CrashAnalyzer {
                 title = "generic_missing_class",
                 matches = {
                     has(it, "NoClassDefFoundError", "ClassNotFoundException") &&
-                        !has(it, "Failed to locate library:", "no pojavexec in java.library.path", "UnsatisfiedLinkError") &&
+                        !has(it, "Failed to locate library:", "no turtleexec in java.library.path", "UnsatisfiedLinkError") &&
                         !has(it, "net.fabricmc.loader.impl.EntrypointException", "cpw.mods.modlauncher", "net.neoforged.fml.loading")
                 },
                 diagnosis = { text ->

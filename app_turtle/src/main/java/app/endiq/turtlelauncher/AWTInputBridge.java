@@ -35,7 +35,11 @@ public class AWTInputBridge {
     }
     
     static {
-        System.loadLibrary("pojavexec_awt");
+        // Dest native stack: the AWT bridge library is turtleawt (part of the
+        // mojoexec-built native exec family), not the source AWT bridge library.
+        // Guarded: the bridge natives are only invoked from the JavaGUI/AWT
+        // installer path.
+        try { System.loadLibrary("turtleawt"); } catch (UnsatisfiedLinkError ignored) {}
     }
     
     public static native void nativeSendData(int type, int i1, int i2, int i3, int i4);

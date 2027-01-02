@@ -96,7 +96,7 @@ object PluginLoader {
                             else resolveInPluginDir(rendererPlugin.eglName)
 
                         // Plugin manifests sometimes use the user-facing renderer ID
-                        // opengles3, but pojavexec's native ABI recognizes opengles for
+                        // opengles3, but turtleexec's native ABI recognizes opengles for
                         // ordinary GLES renderers. Keep the plugin's own ID/environment
                         // unchanged and only translate the native dispatch identifier.
                         override fun getNativeRendererId(): String =

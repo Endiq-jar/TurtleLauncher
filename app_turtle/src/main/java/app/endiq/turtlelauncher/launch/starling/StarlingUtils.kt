@@ -33,7 +33,7 @@ import java.io.IOException
  * while the native engine library and its JNI install contract are untouched.
  *
  * A version is "Starling" via a sentinel instead of a real runtime (see [STARLING_RUNTIME]);
- * launching skips the whole JVM/pojavexec path and starts [HorizonActivity] directly,
+ * launching skips the whole JVM/turtleexec path and starts [HorizonActivity] directly,
  * passing the current account over as Intent extras rather than a JVM launch-arg string —
  * exactly how Starling's own launcher drives the engine.
  *

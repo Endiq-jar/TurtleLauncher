@@ -110,7 +110,7 @@ interface RendererInterface {
     fun getRendererEGL(): String? = null
 
     /**
-     * The native renderer identifier string sent to pojavexec.so's native environment
+     * The native renderer identifier string sent to turtleexec.so's native environment
      * (POJAV_RENDERER). Defaults to [getRendererId].
      */
     fun getNativeRendererId(): String = getRendererId()

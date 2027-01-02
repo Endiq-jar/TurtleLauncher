@@ -19,7 +19,7 @@ import org.libsdl.app.SDLSurface
  * (Turtle has no Compose layer) and the CallbackBridge gamepad-direct-input
  * reset (Turtle's CallbackBridge has no such state).
  *
- * Unlike Zalith — where these natives live in the always-loaded libpojavexec —
+ * Unlike Zalith — where these natives live in the always-loaded libturtleexec —
  * Turtle's SDL natives live in libsdlhook.so, which is only loaded for SDL
  * launches. The [isSdlRenderActive] / [setNativeTextInputActive] /
  * [initializeControllerSubsystems] entry points are therefore null-safe

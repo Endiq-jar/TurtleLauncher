@@ -13,3 +13,6 @@ app_turtle/.cxx/
 
 **/build/
 .cxx/
+
+# Emulator probe local output (CI uploads it as an artifact / commits to screenshots/)
+probe-screenshots/

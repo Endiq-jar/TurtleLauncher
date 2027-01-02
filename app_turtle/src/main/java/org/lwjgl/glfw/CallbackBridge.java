@@ -274,13 +274,12 @@ public class CallbackBridge {
     @Keep public static native int getCurrentFps();
 
     static {
-        // Dest integration: source native lib "pojavexec" is not part of the dest
-        // native build (dest ships turtleexec for its own CallbackBridge). Guard
-        // loading so this class can initialize; the org.lwjgl.glfw natives are
-        // only invoked from the source game-activity path.
-        try { System.loadLibrary("pojavexec"); } catch (UnsatisfiedLinkError ignored) {
-            try { System.loadLibrary("turtleexec"); } catch (UnsatisfiedLinkError ignored2) {}
-        }
+        // Dest integration: use the mojoexec-built native exec library
+        // (libturtleexec.so) instead of the source exec library. Guarded so
+        // this class can initialize; the org.lwjgl.glfw natives are only
+        // invoked from the source game-activity path (MJ launching uses the
+        // dest CallbackBridge + mojoexec natives).
+        try { System.loadLibrary("turtleexec"); } catch (UnsatisfiedLinkError ignored) {}
     }
 }
 

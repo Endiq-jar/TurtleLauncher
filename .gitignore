@@ -16,3 +16,4 @@ app_turtle/.cxx/
 
 # Emulator probe local output (CI uploads it as an artifact / commits to screenshots/)
 probe-screenshots/
+__pycache__/

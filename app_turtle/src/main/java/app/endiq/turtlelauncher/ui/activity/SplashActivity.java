@@ -98,7 +98,7 @@ public class SplashActivity extends BaseActivity {
 
         if (root != null) {
             LauncherThemeManager.applyToView(root);
-            root.post(() -> TurtleTransitions.stagger(Arrays.asList(
+            root.post(() -> TurtleTransitions.stagger(Arrays.<View>asList(
                     findViewById(R.id.splash_logo),
                     findViewById(R.id.title_text),
                     findViewById(R.id.splash_text),

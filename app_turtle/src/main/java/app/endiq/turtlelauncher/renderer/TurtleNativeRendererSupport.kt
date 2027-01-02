@@ -5,7 +5,7 @@ import app.endiq.turtlelauncher.plugins.driver.DriverPluginManager
 import app.endiq.turtlelauncher.plugins.renderer.RendererPluginManager
 import app.endiq.turtlelauncher.setting.AllSettings
 import app.endiq.turtlelauncher.utils.path.PathManager
-import git.artdeell.mojoexec.MojoExec
+import app.endiq.turtlelauncher.exec.TurtleExec
 import org.lwjgl.glfw.CallbackBridge
 import java.io.File
 
@@ -23,10 +23,10 @@ object TurtleNativeRendererSupport {
         if (RendererPluginManager.selectedRendererPlugin != null) return
 
         try {
-            System.loadLibrary("mojoexec")
-            MojoExec.setNativeLibraryDir(PathManager.DIR_NATIVE_LIB)
-            MojoExec.setUseBigCoreAffinity(AllSettings.bigCoreAffinity.getValue())
-            MojoExec.setDisplayParams(
+            System.loadLibrary("turtleexec")
+            TurtleExec.setNativeLibraryDir(PathManager.DIR_NATIVE_LIB)
+            TurtleExec.setUseBigCoreAffinity(AllSettings.bigCoreAffinity.getValue())
+            TurtleExec.setDisplayParams(
                 CallbackBridge.physicalWidth.coerceAtLeast(0),
                 CallbackBridge.physicalHeight.coerceAtLeast(0),
                 0f
@@ -38,7 +38,7 @@ object TurtleNativeRendererSupport {
                 val eglPath = if (eglName.startsWith('/')) eglName else {
                     File(PathManager.DIR_NATIVE_LIB, eglName).takeIf { it.isFile }?.absolutePath ?: eglName
                 }
-                val prepared = MojoExec.prepareEgl(eglPath, true, false, 0)
+                val prepared = TurtleExec.prepareEgl(eglPath, true, false, 0)
                 Logging.i(TAG, "EGL namespace preparation ${if (prepared) "succeeded" else "was unavailable"} for $eglPath")
             }
 
@@ -78,10 +78,10 @@ object TurtleNativeRendererSupport {
             driverDir.absolutePath
         }
         val qglConfig = File(PathManager.DIR_GAME_HOME, "qgl_config.txt")
-        if (qglConfig.isFile) MojoExec.setQglConfigPath(qglConfig.absolutePath)
+        if (qglConfig.isFile) TurtleExec.setQglConfigPath(qglConfig.absolutePath)
 
-        MojoExec.configureCustomVulkanDriver(mainLibrary.name, customSearchPath)
-        MojoExec.preloadVulkan()
-        Logging.i(TAG, "Configured MojoExec Vulkan driver ${mainLibrary.absolutePath}")
+        TurtleExec.configureCustomVulkanDriver(mainLibrary.name, customSearchPath)
+        TurtleExec.preloadVulkan()
+        Logging.i(TAG, "Configured TurtleExec Vulkan driver ${mainLibrary.absolutePath}")
     }
 }

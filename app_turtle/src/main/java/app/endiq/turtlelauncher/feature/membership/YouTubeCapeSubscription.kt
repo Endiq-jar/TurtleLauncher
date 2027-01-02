@@ -11,6 +11,7 @@ import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.Scope
 import com.google.gson.JsonParser
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import java.io.IOException
 
@@ -61,7 +62,7 @@ object YouTubeSubscriptionVerifier {
             )
         }
         val channelId = request(
-            HttpUrl.parse("$API_ROOT/channels")!!.newBuilder()
+            "$API_ROOT/channels".toHttpUrlOrNull()!!.newBuilder()
                 .addQueryParameter("part", "id")
                 .addQueryParameter("forHandle", CHANNEL_HANDLE)
                 .addQueryParameter("key", apiKey)
@@ -72,7 +73,7 @@ object YouTubeSubscriptionVerifier {
 
         var pageToken: String? = null
         repeat(50) {
-            val builder = HttpUrl.parse("$API_ROOT/subscriptions")!!.newBuilder()
+            val builder = "$API_ROOT/subscriptions".toHttpUrlOrNull()!!.newBuilder()
                 .addQueryParameter("part", "snippet")
                 .addQueryParameter("mine", "true")
                 .addQueryParameter("maxResults", "50")

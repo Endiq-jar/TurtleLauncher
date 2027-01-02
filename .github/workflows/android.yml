@@ -22,6 +22,7 @@ jobs:
       ENDIQ_KEYSTORE_PASSWORD: ${{ secrets.ENDIQ_KEYSTORE_PASSWORD }}
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v3
@@ -80,6 +81,8 @@ jobs:
           grep -E "Error:|FAILED|What went wrong|Could not" -A4 /tmp/build.log | head -60 || true
           echo "----- TOP UNRESOLVED REFERENCES -----"
           grep -oE "Unresolved reference '[^']+'" /tmp/build.log | sort | uniq -c | sort -rn | head -40 || true
+          echo "----- COMPACT ERRORS -----"
+          grep -E "^e: file://" /tmp/build.log | sed -E 's|.*TurtleLauncher/||' | head -250 || true
           echo "----- ERROR COUNT BY FILE -----"
           grep -oE "^e: file://[^:]+" /tmp/build.log | sort | uniq -c | sort -rn | head -30 || true
           exit $rc

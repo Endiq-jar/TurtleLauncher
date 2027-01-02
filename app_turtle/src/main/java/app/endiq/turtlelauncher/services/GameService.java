@@ -41,6 +41,10 @@ public class GameService extends Service {
         return sActive;
     }
 
+    public static void setActive(boolean active) {
+        sActive = active;
+    }
+
     public static void refreshDiscordPresence() {
         DiscordPresenceClient client = sPresenceClient;
         if (client != null) {

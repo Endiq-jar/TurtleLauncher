@@ -17,7 +17,7 @@ class LocaleHelper(context: Context) : ContextWrapper(context) {
             // Refresh the launcher settings.
             Settings.refreshSettings()
 
-            LauncherPreferences.loadPreferences()
+            LauncherPreferences.loadPreferences(context)
 
             // Apply the launcher language chosen in Settings -> Launcher -> Language.
             val locale = selectedLocale()

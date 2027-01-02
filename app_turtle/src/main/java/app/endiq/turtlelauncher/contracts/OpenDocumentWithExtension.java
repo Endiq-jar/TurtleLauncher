@@ -10,29 +10,31 @@ import androidx.activity.result.contract.ActivityResultContract;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import app.endiq.turtlelauncher.TurtleApplication;
-
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
+import java.util.ArrayList;
+import java.util.List;
 
 // Android's OpenDocument contract is the basicmost crap that doesn't allow
 // you to specify practically anything. So i made this instead.
-public class OpenDocumentWithExtension extends ActivityResultContract<Object, Uri> {
-    private final Future<String> extensionMimeTypeFuture;
+public class OpenDocumentWithExtension extends ActivityResultContract<Object, List<Uri>> {
+    private final String mimeType;
+    private final boolean allowMultiple;
+
+    public OpenDocumentWithExtension(String extension) {
+        this(extension, false);
+    }
 
     /**
      * Create a new OpenDocumentWithExtension contract.
      * If the extension provided to the constructor is not available in the device's MIME
      * type database, the filter will default to "all types"
      * @param extension the extension to filter by
+     * @param allowMultiple whether or not to allow multiple file selections
      */
-    public OpenDocumentWithExtension(String extension) {
-        // Who would have thought that loading the MIME map takes a significant amount of time?
-        extensionMimeTypeFuture = TurtleApplication.sExecutorService.submit(()->{
-            String extensionMimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
-            if(extensionMimeType == null) extensionMimeType = "*/*";
-            return extensionMimeType;
-        });
+    public OpenDocumentWithExtension(String extension, boolean allowMultiple) {
+        String extensionMimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
+        if(extensionMimeType == null) extensionMimeType = "*/*";
+        mimeType = extensionMimeType;
+        this.allowMultiple = allowMultiple;
     }
 
     @NonNull
@@ -40,25 +42,38 @@ public class OpenDocumentWithExtension extends ActivityResultContract<Object, Ur
     public Intent createIntent(@NonNull Context context, @NonNull Object input) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        try {
-            intent.setType(extensionMimeTypeFuture.get());
-        }catch (InterruptedException | ExecutionException e) {
-            throw new RuntimeException(e);
+        intent.setType(mimeType);
+
+        // Multi-select is allowed depending on the constructor argument.
+        if (allowMultiple) {
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         }
+
         return intent;
     }
 
     @Nullable
     @Override
-    public final SynchronousResult<Uri> getSynchronousResult(@NonNull Context context,
-                                                             @NonNull Object input) {
+    public final SynchronousResult<List<Uri>> getSynchronousResult(@NonNull Context context,
+                                                                   @NonNull Object input) {
         return null;
     }
 
     @Nullable
     @Override
-    public final Uri parseResult(int resultCode, @Nullable Intent intent) {
+    public final List<Uri> parseResult(int resultCode, @Nullable Intent intent) {
         if (intent == null || resultCode != Activity.RESULT_OK) return null;
-        return intent.getData();
+
+        List<Uri> uris = new ArrayList<>();
+        if (intent.getClipData() != null) {
+            // Multiple items selected.
+            for (int i = 0; i < intent.getClipData().getItemCount(); i++) {
+                uris.add(intent.getClipData().getItemAt(i).getUri());
+            }
+        } else {
+            uris.add(intent.getData());
+        }
+
+        return uris;
     }
 }

@@ -42,9 +42,9 @@ public class MainMenuFragment extends Fragment {
 
     private mcVersionSpinner mVersionSpinner;
 
-    private final ActivityResultLauncher<Object> mModInstallerLauncher =
+    private final ActivityResultLauncher<java.util.List<android.net.Uri>> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data) -> {
-                if (data != null) Tools.launchModInstaller(requireContext(), data);
+                if (data != null && !data.isEmpty()) Tools.launchModInstaller(requireContext(), data.get(0));
             });
 
     public MainMenuFragment() {

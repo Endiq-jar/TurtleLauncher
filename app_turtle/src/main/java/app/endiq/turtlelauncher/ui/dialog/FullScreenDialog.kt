@@ -86,15 +86,15 @@ abstract class FullScreenDialog(context: Context) : Dialog(context, R.style.Full
         val radiusPx = MiuixTheme.dpToPx(context, 28f)
         val strokePx = MiuixTheme.dpToPx(context, 0.75f)
         val drawable = MiuixSquircleDrawable(
-            fillColor = colors.background,
-            cornerRadiusPx = radiusPx,
-            strokeColor = colors.outline,
-            strokeWidthPx = strokePx,
-            indicationBaseColor = colors.onSurface,
-            enableIndication = false
+            colors.background,
+            radiusPx,
+            colors.outline,
+            strokePx,
+            colors.onSurface,
+            false
         )
         rootView.background = drawable
-        MiuixSquircle.applyOutline(rootView, radiusPx, clipToOutline = true)
+        MiuixSquircle.applyOutline(rootView, radiusPx, true)
 
         val minPad = MiuixTheme.dpToPx(context, 18f).roundToInt()
         if (rootView.paddingLeft < minPad && rootView.paddingRight < minPad) {

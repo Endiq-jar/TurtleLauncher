@@ -51,6 +51,20 @@ public class Architecture {
 	 *
 	 * @return ARCH_ARM || ARCH_ARM64 || ARCH_X86 || ARCH_86_64
 	 */
+	public static int getProcessArchitecture() {
+		String[] processAbis = android.os.Process.is64Bit()
+				? android.os.Build.SUPPORTED_64_BIT_ABIS
+				: android.os.Build.SUPPORTED_32_BIT_ABIS;
+		if (processAbis != null) {
+			for (String abi : processAbis) {
+				int architecture = archAsInt(abi);
+				if (architecture != UNSUPPORTED_ARCH) return architecture;
+			}
+		}
+		int runtimeArchitecture = archAsInt(System.getProperty("os.arch", ""));
+		return runtimeArchitecture != UNSUPPORTED_ARCH ? runtimeArchitecture : getDeviceArchitecture();
+	}
+
 	public static int getDeviceArchitecture(){
 		if(isx86Device()){
 			return is64BitsDevice() ? ARCH_X86_64 : ARCH_X86;

@@ -107,11 +107,11 @@ open class MiuixSlider @JvmOverloads constructor(
         fractionAnimator?.cancel()
         // Miuix Slider: spring(0.96f, 322f) when settling
         fractionAnimator = MiuixSpring.animateFloat(
-            from = animatedFraction,
-            to = target,
-            dampingRatio = 0.96f,
-            stiffness = 322f,
-            durationMs = 200L
+            animatedFraction,
+            target,
+            0.96f,
+            322f,
+            200L
         ) { value ->
             animatedFraction = value.coerceIn(0f, 1f)
             invalidate()
@@ -129,11 +129,11 @@ open class MiuixSlider @JvmOverloads constructor(
             return
         }
         scaleAnimator = MiuixSpring.animateFloat(
-            from = thumbScale,
-            to = targetScale,
-            dampingRatio = 0.6f,
-            stiffness = stiffness,
-            durationMs = 240L
+            thumbScale,
+            targetScale,
+            0.6f,
+            stiffness,
+            240L
         ) { value ->
             thumbScale = value
             invalidate()

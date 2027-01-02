@@ -143,14 +143,14 @@ class ListSettingsWrapper(
                 if (content != null) {
                     LauncherThemeManager.applyPaletteToDialog(content)
                     content.background = MiuixSquircleDrawable(
-                        fillColor = colors.background,
-                        cornerRadiusPx = radiusPx,
-                        strokeColor = colors.outline,
-                        strokeWidthPx = strokePx,
-                        indicationBaseColor = colors.onSurface,
-                        enableIndication = false
+                        colors.background,
+                        radiusPx,
+                        colors.outline,
+                        strokePx,
+                        colors.onSurface,
+                        false
                     )
-                    MiuixSquircle.applyOutline(content, radiusPx, clipToOutline = true)
+                    MiuixSquircle.applyOutline(content, radiusPx, true)
                     content.alpha = 0f
                     content.scaleX = 0.88f
                     content.scaleY = 0.88f

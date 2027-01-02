@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import app.endiq.turtlelauncher.R
 import app.endiq.turtlelauncher.utils.runtime.RuntimeSelectedListener
 import app.endiq.turtlelauncher.multirt.MultiRTUtils
-import app.endiq.turtlelauncher.multirt.RTRecyclerViewAdapter
+import app.endiq.turtlelauncher.multirt.RuntimeSelectAdapter
 import app.endiq.turtlelauncher.multirt.Runtime
 
 class SelectRuntimeDialog(
@@ -21,7 +21,7 @@ class SelectRuntimeDialog(
 
         val runtimes: MutableList<Runtime> = ArrayList(MultiRTUtils.getRuntimes())
         if (runtimes.isNotEmpty()) runtimes.add(Runtime("auto"))
-        val adapter = RTRecyclerViewAdapter(runtimes, listener, this)
+        val adapter = RuntimeSelectAdapter(runtimes, listener, this)
         recyclerView.layoutManager = LinearLayoutManager(context)
         recyclerView.adapter = adapter
     }

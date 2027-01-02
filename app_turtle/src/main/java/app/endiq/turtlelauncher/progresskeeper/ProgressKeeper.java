@@ -90,6 +90,10 @@ public class ProgressKeeper {
      * so don't put long running processes in it
      * @param runnable the runnable to run when no tasks are remaining
      */
+    public static boolean containsProgress(String progressKey) {
+        return sProgressStates.containsKey(progressKey);
+    }
+
     public static void waitUntilDone(final Runnable runnable) {
         // If we do it the other way the listener would be removed before it was added, which will cause a listener object leak
         if(getTaskCount() == 0) {

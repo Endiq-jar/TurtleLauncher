@@ -21,13 +21,13 @@ public class DownloaderProgressWrapper implements Tools.DownloaderFeedback {
     }
 
     @Override
-    public void updateProgress(int curr, int max) {
+    public void updateProgress(long curr, long max) {
         Object[] va;
         if(extraString != null)  {
             va = new Object[3];
             va[0] = extraString;
-            va[1] = curr/BYTE_TO_MB;
-            va[2] = max/BYTE_TO_MB;
+            va[1] = curr/(long)BYTE_TO_MB;
+            va[2] = max/(long)BYTE_TO_MB;
         }
         else {
             va = new Object[2];
@@ -35,6 +35,6 @@ public class DownloaderProgressWrapper implements Tools.DownloaderFeedback {
             va[1] = max/BYTE_TO_MB;
         }
         // the allocations are fine because thats how java implements variadic arguments in bytecode: an array of whatever
-        ProgressKeeper.submitProgress(mProgressRecord, (int) Math.max((float)curr/max*100,0), mProgressString, va);
+        ProgressKeeper.submitProgress(mProgressRecord, (int) Math.max((float)curr/(float)max*100,0), mProgressString, va);
     }
 }

@@ -14,6 +14,7 @@ import app.endiq.turtlelauncher.Tools;
 import app.endiq.turtlelauncher.multirt.Runtime;
 import app.endiq.turtlelauncher.prefs.LauncherPreferences;
 import app.endiq.turtlelauncher.utils.plugins.LibraryPlugin;
+import app.endiq.turtlelauncher.utils.jre.JavaRunner;
 import app.endiq.turtlelauncher.prefs.*;
 
 public class JREUtils {
@@ -171,6 +172,56 @@ public class JREUtils {
     public static native void setLdLibraryPath(String ldLibraryPath);
     // See the redirect hook on the JNI side
     public static native void setLibraryOverrides(String basePath, String overridelibs);
+
+    /**
+     * Source launch entry used by LaunchGame: run the guest JVM with the flat
+     * argument list built by LaunchArgs. The dest runtime loader
+     * (JavaRunner.startJvm) takes VM args / classpath / main class / app args
+     * separately, so the flat list is split at its "-cp" entry: everything
+     * before it is a VM arg, and the first non-dash token after the classpath
+     * value is the main class (LaunchArgs puts only -D VM args in between).
+     */
+    public static void launchWithUtils(
+            final AppCompatActivity activity,
+            final Runtime runtime,
+            app.endiq.turtlelauncher.feature.version.Version gameVersion,
+            final List<String> JVMArgs,
+            final String userArgsString
+    ) throws Throwable {
+        setGameEnvironment(activity, null);
+        if (gameVersion != null) {
+            chdir(gameVersion.getGameDir().getAbsolutePath());
+        }
+        List<String> vmArgs = new ArrayList<>(parseJavaArguments(userArgsString == null ? "" : userArgsString));
+        List<String> classpathEntries = new ArrayList<>();
+        List<String> applicationArgs = new ArrayList<>();
+        String mainClass = null;
+        List<String> flat = new ArrayList<>(JVMArgs);
+        int cpIndex = flat.indexOf("-cp");
+        if (cpIndex >= 0 && cpIndex + 1 < flat.size()) {
+            vmArgs.addAll(flat.subList(0, cpIndex));
+            String cpValue = flat.get(cpIndex + 1);
+            if (cpValue != null && !cpValue.isEmpty()) {
+                for (String entry : cpValue.split(String.valueOf(File.pathSeparatorChar))) classpathEntries.add(entry);
+            }
+            int idx = cpIndex + 2;
+            while (idx < flat.size()) {
+                String token = flat.get(idx);
+                idx++;
+                if (!token.startsWith("-")) {
+                    mainClass = token;
+                    break;
+                }
+                vmArgs.add(token);
+            }
+            while (idx < flat.size()) applicationArgs.add(flat.get(idx++));
+        } else {
+            vmArgs.addAll(flat);
+        }
+        JavaRunner.nativeSetupExit(activity);
+        JavaRunner.startJvm(runtime, vmArgs, classpathEntries, mainClass, applicationArgs);
+    }
+
     static {
         System.loadLibrary("turtlert");
         System.loadLibrary("turtleawt");

@@ -1,7 +1,8 @@
 package app.endiq.turtlelauncher.tasks
 
+import app.endiq.turtlelauncher.utils.maven.MavenName
 import app.endiq.turtlelauncher.value.DependentLibrary
-import app.endiq.turtlelauncher.value.MinecraftLibraryArtifact
+import app.endiq.turtlelauncher.value.LibraryArtifact
 
 /**
  * Selects the Android-capable LWJGL 3.4.3 artifacts for Mojang's 26.3/26.4
@@ -58,11 +59,12 @@ object MojangLwjglCompat {
     /** Replace Mojang's desktop artifact metadata with the Android LWJGL release metadata. */
     @JvmStatic
     fun apply(library: DependentLibrary): Boolean {
-        val replacement = resolve(library.name) ?: return false
-        val artifact = library.downloads?.artifact ?: MinecraftLibraryArtifact().also {
+        val replacement = resolve(library.name?.toString()) ?: return false
+        val artifact = library.downloads?.artifact ?: LibraryArtifact().also {
             library.downloads = DependentLibrary.LibraryDownloads(it)
         }
-        library.name = replacement.coordinate
+        val parts = replacement.coordinate.split(":")
+        library.name = MavenName(parts[0], parts[1], parts[2])
         artifact.path = replacement.path
         artifact.sha1 = replacement.sha1
         artifact.size = replacement.size

@@ -211,7 +211,7 @@ class LaunchArgs(
                 }
             }
         }
-        return JSONUtils.insertJSONValueList(minecraftArgs.toTypedArray<String>(), varArgMap)
+        return JSONUtils.insertJSONValueList(minecraftArgs, varArgMap).toTypedArray()
     }
 
     private fun getMinecraftClientArgs(): Array<String> {
@@ -243,7 +243,7 @@ class LaunchArgs(
             splitAndFilterEmpty(
                 versionInfo.minecraftArguments ?:
                 Tools.fromStringArray(minecraftArgs.toTypedArray())
-            ), verArgMap
+            ).toList(), verArgMap
         )
 
         // MC 26.4+: "Default" graphics API now behaves as "Prefer Vulkan" (tries the
@@ -263,9 +263,9 @@ class LaunchArgs(
         // nothing and just skips the broken auto-try/fallback path entirely.
         val baseVersionId = versionInfo.inheritsFrom ?: versionInfo.id ?: ""
         return if (isMinecraftVersionAtLeast(baseVersionId, 26, 4, 0)) {
-            resolvedArgs + arrayOf("--graphicsBackend", "opengl")
+            (resolvedArgs + arrayOf("--graphicsBackend", "opengl")).toTypedArray()
         } else {
-            resolvedArgs
+            resolvedArgs.toTypedArray()
         }
     }
 

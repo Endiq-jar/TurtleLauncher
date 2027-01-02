@@ -49,6 +49,14 @@ import app.endiq.turtlelauncher.tasks.turtlejson.TurtleJsonDownloader;
 import app.endiq.turtlelauncher.utils.NotificationUtils;
 
 public class LauncherActivity extends BaseActivity {
+    /** Extras used by ShareReceiverActivity to open the Assistant with shared content. */
+    public static final String EXTRA_OPEN_ASSISTANT = "open_assistant";
+    public static final String EXTRA_SHARED_LOG_PATH = "shared_log_path";
+    public static final String EXTRA_SHARED_AUDIO_PATH = "shared_audio_path";
+
+    private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
+    private java.lang.ref.WeakReference<Runnable> mRequestNotificationPermissionRunnable;
+
     public static final String SETTING_FRAGMENT_TAG = "SETTINGS_FRAGMENT";
 
     private FragmentContainerView mFragmentView;
@@ -158,6 +166,15 @@ public class LauncherActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        mRequestNotificationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                isAllowed -> {
+                    if (isAllowed) {
+                        Runnable runnable = Tools.getWeakReference(mRequestNotificationPermissionRunnable);
+                        if (runnable != null) runnable.run();
+                    }
+                }
+        );
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_turtle_ui);
         TurtleJsonDownloader.prepareSubstitutionMap(getAssets());
@@ -335,5 +352,24 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mProgressLayout = findViewById(R.id.progress_layout);
+    }
+
+    public void askForNotificationPermission(Runnable onSuccessRunnable) {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (onSuccessRunnable != null) {
+            mRequestNotificationPermissionRunnable = new java.lang.ref.WeakReference<>(onSuccessRunnable);
+        }
+        if (mRequestNotificationPermissionLauncher == null) {
+            mRequestNotificationPermissionLauncher = registerForActivityResult(
+                    new ActivityResultContracts.RequestPermission(),
+                    isAllowed -> {
+                        if (isAllowed) {
+                            Runnable runnable = Tools.getWeakReference(mRequestNotificationPermissionRunnable);
+                            if (runnable != null) runnable.run();
+                        }
+                    }
+            );
+        }
+        mRequestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 }

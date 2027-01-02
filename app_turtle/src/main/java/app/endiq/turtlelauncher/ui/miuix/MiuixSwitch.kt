@@ -105,11 +105,11 @@ class MiuixSwitch @JvmOverloads constructor(
         }
         // Miuix Switch: spring(dampingRatio = 0.7f, stiffness = 987f)
         progressAnimator = MiuixSpring.animateFloat(
-            from = start,
-            to = target,
-            dampingRatio = 0.7f,
-            stiffness = 987f,
-            durationMs = 280L
+            start,
+            target,
+            0.7f,
+            987f,
+            280L
         ) { value ->
             thumbProgress = value
             invalidate()
@@ -128,11 +128,11 @@ class MiuixSwitch @JvmOverloads constructor(
             return
         }
         scaleAnimator = MiuixSpring.animateFloat(
-            from = thumbScale,
-            to = targetScale,
-            dampingRatio = 0.6f,
-            stiffness = 987f,
-            durationMs = 260L
+            thumbScale,
+            targetScale,
+            0.6f,
+            987f,
+            260L
         ) { value ->
             thumbScale = value
             invalidate()

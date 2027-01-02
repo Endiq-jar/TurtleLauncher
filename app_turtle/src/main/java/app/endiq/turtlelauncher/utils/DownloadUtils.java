@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.*;
+import java.util.concurrent.Callable;
 
 
 import app.endiq.turtlelauncher.Tools;
@@ -124,6 +125,42 @@ public class DownloadUtils {
 
     private static boolean verifyFile(File file, String sha1) throws IOException {
         return file.exists() && HashUtils.compareSHA1(file, sha1);
+    }
+
+
+    public static <T> T downloadStringCached(String url, String cacheName, boolean force, ParseCallback<T> parseCallback) throws IOException, ParseException{
+        if (force) {
+            File cacheDestination = new File(Tools.DIR_CACHE, "string_cache/" + cacheName);
+            if (cacheDestination.exists()) org.apache.commons.io.FileUtils.deleteQuietly(cacheDestination);
+        }
+        return downloadStringCached(url, cacheName, parseCallback);
+    }
+
+    private static <T> T downloadFileCallable(Callable<T> downloadFunction) throws IOException {
+        try {
+            return downloadFunction.call();
+        } catch (IOException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static <T> T ensureSha1(File outputFile, @Nullable String sha1, Callable<T> downloadFunction) throws IOException {
+        if(sha1 == null) {
+            if(outputFile.exists()) return null;
+            else return downloadFileCallable(downloadFunction);
+        }
+        int attempts = 0;
+        boolean fileOkay = verifyFile(outputFile, sha1);
+        T result = null;
+        while (attempts < 5 && !fileOkay){
+            attempts++;
+            result = downloadFileCallable(downloadFunction);
+            fileOkay = verifyFile(outputFile, sha1);
+        }
+        if(!fileOkay) throw new VerificationException("SHA1 verifcation failed after 5 download attempts");
+        return result;
     }
 
     public static void ensureSha1(File outputFile, @Nullable String sha1, DownloadFunction downloadFunction) throws IOException {

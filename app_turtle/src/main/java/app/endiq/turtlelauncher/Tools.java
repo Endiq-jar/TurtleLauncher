@@ -85,10 +85,20 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import android.content.pm.PackageManager;
+import app.endiq.turtlelauncher.feature.customprofilepath.ProfilePathHome;
+import app.endiq.turtlelauncher.feature.version.Version;
+import app.endiq.turtlelauncher.tasks.MojangLwjglCompat;
+import app.endiq.turtlelauncher.value.TurtleJsonRule;
+import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.codec.digest.DigestUtils;
+import java.io.OutputStream;
 @SuppressWarnings("IOStreamConstructor")
 public final class Tools {
     public static final String MAVEN_CENTRAL = "https://maven-central-eu.storage-download.googleapis.com/maven2/";
     public  static final float BYTE_TO_MB = 1024 * 1024;
+    public static final String LAUNCHERPROFILES_RTPREFIX = "turtle://";
+    private static final boolean isClientFirst = false;
     public static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     public static String APP_NAME = "TurtleLauncher";
 
@@ -677,7 +687,7 @@ public final class Tools {
     }
 
     public interface DownloaderFeedback {
-        void updateProgress(int curr, int max);
+        void updateProgress(long curr, long max);
     }
 
 
@@ -924,5 +934,421 @@ public final class Tools {
         try {
             list.clear();
         } catch (UnsupportedOperationException ignored) {}
+    }
+
+    public static void disableSplash(File dir) {
+        File configDir = new File(dir, "config");
+        if(FileUtils.ensureDirectorySilently(configDir)) {
+            File forgeSplashFile = new File(dir, "config/splash.properties");
+            String forgeSplashContent = "enabled=true";
+            try {
+                if (forgeSplashFile.exists()) {
+                    forgeSplashContent = Tools.read(forgeSplashFile.getAbsolutePath());
+                }
+                if (forgeSplashContent.contains("enabled=true")) {
+                    Tools.write(forgeSplashFile.getAbsolutePath(),
+                            forgeSplashContent.replace("enabled=true", "enabled=false"));
+                }
+            } catch (IOException e) {
+                Log.w(APP_NAME, "Could not disable Forge 1.12.2 and below splash screen!", e);
+            }
+        } else {
+            Log.w(APP_NAME, "Failed to create the configuration directory");
+        }
+    }
+
+    public static String fromStringArray(String[] strArr) {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < strArr.length; i++) {
+            if (i > 0) builder.append(" ");
+            builder.append(strArr[i]);
+        }
+        return builder.toString();
+    }
+
+    public static void copyAssetFile(Context ctx, String fileName, String output, String outputName, boolean overwrite) throws IOException {
+        File parentFolder = new File(output);
+        FileUtils.ensureDirectory(parentFolder);
+        File destinationFile = new File(output, outputName);
+        if(!destinationFile.exists() || overwrite){
+            try(InputStream inputStream = ctx.getAssets().open(fileName)) {
+                try (OutputStream outputStream = new FileOutputStream(destinationFile)){
+                    IOUtils.copy(inputStream, outputStream);
+                }
+            }
+        }
+    }
+
+    public static String getClientClasspath(Version version) {
+        return new File(version.getVersionPath(), version.getVersionName() + ".jar").getAbsolutePath();
+    }
+
+    public static String getLWJGL3ClassPath() {
+        return getLWJGL3ClassPath(false);
+    }
+
+    public static String getLWJGL3ClassPath(boolean useOfficialLwjgl) {
+        List<String> paths = new ArrayList<>();
+        if (!useOfficialLwjgl) {
+            File idleOverlay = new File(DIR_GAME_HOME, "lwjgl-performance/turtle-performance.jar");
+            if (idleOverlay.isFile()) paths.add(idleOverlay.getAbsolutePath());
+        }
+        File lwjgl3Folder = new File(DIR_GAME_HOME, "lwjgl3");
+        File[] lwjgl3Files = lwjgl3Folder.listFiles();
+        if (lwjgl3Files != null) {
+            for (File file : lwjgl3Files) {
+                if (!file.getName().endsWith(".jar")) continue;
+                if (useOfficialLwjgl && !"turtle-filedialogs.jar".equals(file.getName())) continue;
+                paths.add(file.getAbsolutePath());
+            }
+        }
+        return String.join(File.pathSeparator, paths);
+    }
+
+    public static String generateLaunchClassPath(JMinecraftVersionList.Version info, Version minecraftVersion) {
+        StringBuilder finalClasspath = new StringBuilder();
+        String[] classpath = generateLibClasspath(info);
+        String clientClasspath = getClientClasspath(minecraftVersion);
+        if (isClientFirst) {
+            finalClasspath.append(clientClasspath);
+        }
+        for (String jarFile : classpath) {
+            if (!FileUtils.exists(jarFile)) {
+                Log.d(APP_NAME, "Ignored non-exists file: " + jarFile);
+                continue;
+            }
+            finalClasspath.append((isClientFirst ? ":" : "")).append(jarFile).append(!isClientFirst ? ":" : "");
+        }
+        if (!isClientFirst) {
+            finalClasspath.append(clientClasspath);
+        }
+        return finalClasspath.toString();
+    }
+
+    public static String artifactToPath(DependentLibrary library) {
+        if (library.downloads != null &&
+            library.downloads.artifact != null &&
+            library.downloads.artifact.path != null)
+            return library.downloads.artifact.path;
+        String coord = library.name != null ? library.name.toString() : null;
+        if (coord == null) return null;
+        String[] libInfos = coord.split(":");
+        if (libInfos.length < 3) {
+            Log.e(APP_NAME, "Invalid library name format: " + coord);
+            return null;
+        }
+        String groupId = libInfos[0].replace('.', '/');
+        String artifactId = libInfos[1];
+        String version = libInfos[2];
+        String classifier = (libInfos.length > 3) ? "-" + libInfos[3] : "";
+        return String.format("%s/%s/%s/%s-%s%s.jar", groupId, artifactId, version, artifactId, version, classifier);
+    }
+
+    private static boolean checkRules(TurtleJsonRule[] rules) {
+        if(rules == null) return true;
+        for (TurtleJsonRule rule : rules) {
+            if ("allow".equals(rule.action) && rule.os != null && "osx".equals(rule.os.name)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int parseVersionPart(String part) {
+        if (part == null) return -1;
+        int end = 0;
+        while (end < part.length() && Character.isDigit(part.charAt(end))) end++;
+        if (end == 0) return -1;
+        try {
+            return Integer.parseInt(part.substring(0, end));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static String stripLibraryVersion(String name) {
+        if (name == null) return "";
+        int lastColon = name.lastIndexOf(':');
+        return lastColon >= 0 ? name.substring(0, lastColon) : name;
+    }
+
+    public static void preProcessLibraries(DependentLibrary[] libraries) {
+        if (libraries == null) return;
+        for (DependentLibrary libItem : libraries) {
+            if (libItem == null || libItem.name == null) continue;
+            if (MojangLwjglCompat.apply(libItem)) continue;
+            String libName = libItem.name.toString();
+            String[] nameParts = libName.split(":");
+            if (nameParts.length < 3) continue;
+            String[] version = nameParts[2].split("\\.");
+            if (libName.startsWith("net.java.dev.jna:jna:")) {
+                if (!"net.java.dev.jna:jna:5.17.0".equals(libName)) {
+                    Log.d(APP_NAME, "Library " + libName + " has been pinned to JNA 5.17.0 for bundled JNI compatibility");
+                }
+                createLibraryInfo(libItem);
+                libItem.name = new MavenName("net.java.dev.jna", "jna", "5.17.0");
+                libItem.downloads.artifact.path = "net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar";
+                libItem.downloads.artifact.sha1 = null;
+                libItem.downloads.artifact.size = 0;
+                libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar";
+            } else if (libName.startsWith("com.github.oshi:oshi-core:")) {
+                if (version.length < 2 || parseVersionPart(version[0]) != 6 || parseVersionPart(version[1]) != 2)
+                    continue;
+                Log.d(APP_NAME, "Library " + libName + " has been changed to version 6.3.0");
+                createLibraryInfo(libItem);
+                libItem.name = new MavenName("com.github.oshi", "oshi-core", "6.3.0");
+                libItem.downloads.artifact.path = "com/github/oshi/oshi-core/6.3.0/oshi-core-6.3.0.jar";
+                libItem.downloads.artifact.sha1 = "9e98cf55be371cafdb9c70c35d04ec2a8c2b42ac";
+                libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/com/github/oshi/oshi-core/6.3.0/oshi-core-6.3.0.jar";
+            } else if (libName.startsWith("org.ow2.asm:asm-all:")) {
+                if (version.length < 1 || parseVersionPart(version[0]) < 0 || parseVersionPart(version[0]) >= 5) continue;
+                Log.d(APP_NAME, "Library " + libName + " has been changed to version 5.0.4");
+                createLibraryInfo(libItem);
+                libItem.name = new MavenName("org.ow2.asm", "asm-all", "5.0.4");
+                libItem.url = null;
+                libItem.downloads.artifact.path = "org/ow2/asm/asm-all/5.0.4/asm-all-5.0.4.jar";
+                libItem.downloads.artifact.sha1 = "e6244859997b3d4237a552669279780876228909";
+                libItem.downloads.artifact.url = "https://repo1.maven.org/maven2/org/ow2/asm/asm-all/5.0.4/asm-all-5.0.4.jar";
+            }
+        }
+    }
+
+    public static boolean versionUsesLwjglSdl(JMinecraftVersionList.Version info) {
+        if (info == null || info.libraries == null) return false;
+        for (DependentLibrary libItem : info.libraries) {
+            if (libItem.name != null && libItem.name.toString().startsWith("org.lwjgl:lwjgl-sdl:")) return true;
+        }
+        return false;
+    }
+
+    public enum LwjglMode { NEW_SDL, LEGACY }
+
+    public static LwjglMode resolveLwjglMode(JMinecraftVersionList.Version info) {
+        return versionUsesLwjglSdl(info) ? LwjglMode.NEW_SDL : LwjglMode.LEGACY;
+    }
+
+    private static boolean isLwjglNativesCoordinate(String libName) {
+        if (libName == null) return false;
+        int first = libName.indexOf(':');
+        int second = first >= 0 ? libName.indexOf(':', first + 1) : -1;
+        int third = second >= 0 ? libName.indexOf(':', second + 1) : -1;
+        return third >= 0 || libName.contains(":natives-");
+    }
+
+    private static boolean isLwjglAbiCriticalModule(String libName, boolean versionUsesSdl) {
+        if (isLwjglNativesCoordinate(libName)) return false;
+        if (versionUsesSdl) return libName.startsWith("org.lwjgl:");
+        return libName.startsWith("org.lwjgl:lwjgl-sdl:");
+    }
+
+    public static String[] generateLibClasspath(JMinecraftVersionList.Version info) {
+        List<String> libDir = new ArrayList<>();
+        if (info == null || info.libraries == null) return libDir.toArray(new String[0]);
+        boolean versionUsesSdl = resolveLwjglMode(info) == LwjglMode.NEW_SDL;
+        for (DependentLibrary libItem : info.libraries) {
+            if (!checkRules(libItem.rules)) continue;
+            String libName = libItem.name != null ? libItem.name.toString() : null;
+            if (libName == null) continue;
+            if (libName.startsWith("com.github.oshi:oshi-core-ffm:")) {
+                Log.i(APP_NAME, "Using OSHI native-free provider on Android; skipped incompatible FFM module " + libName);
+                continue;
+            }
+            if (libName.startsWith("org.lwjgl:") ||
+                libName.contains("jinput-platform") ||
+                libName.contains("twitch-platform")
+            ) {
+                Log.d(APP_NAME, "Ignored unusable dependency: " + libName);
+                continue;
+            }
+            String libArtifactPath = artifactToPath(libItem);
+            if (libArtifactPath == null) continue;
+            libDir.add(ProfilePathHome.getLibrariesHome() + "/" + libArtifactPath);
+        }
+        return libDir.toArray(new String[0]);
+    }
+
+    public static String getLwjglAbiOverrideClasspath(JMinecraftVersionList.Version info) {
+        List<String> paths = new ArrayList<>();
+        if (info == null || info.libraries == null) return "";
+        boolean versionUsesSdl = resolveLwjglMode(info) == LwjglMode.NEW_SDL;
+        for (DependentLibrary libItem : info.libraries) {
+            if (!checkRules(libItem.rules)) continue;
+            String libName = libItem.name != null ? libItem.name.toString() : null;
+            if (libName == null || !isLwjglAbiCriticalModule(libName, versionUsesSdl)) continue;
+            String libArtifactPath = artifactToPath(libItem);
+            if (libArtifactPath == null) continue;
+            String fullPath = ProfilePathHome.getLibrariesHome() + "/" + libArtifactPath;
+            if (FileUtils.exists(fullPath)) paths.add(fullPath);
+        }
+        return String.join(":", paths);
+    }
+
+    public static String getLwjglNativeLibraryOverride(JMinecraftVersionList.Version info) {
+        if (resolveLwjglMode(info) == LwjglMode.NEW_SDL) return null;
+        return new File(app.endiq.turtlelauncher.utils.path.PathManager.Companion.getDIR_NATIVE_LIB(), "liblwjgl-legacy.so").isFile() ? "lwjgl-legacy" : null;
+    }
+
+    public static JMinecraftVersionList.Version getVersionInfo(Version version) {
+        return getVersionInfo(version, false);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static JMinecraftVersionList.Version getVersionInfo(Version version, boolean skipInheriting) {
+        try {
+            JMinecraftVersionList.Version customVer = Tools.GLOBAL_GSON.fromJson(read(new File(version.getVersionPath(), version.getVersionName() + ".json")), JMinecraftVersionList.Version.class);
+            if (customVer == null) {
+                throw new RuntimeException("Corrupt version json for " + version.getVersionName() + " (parsed to null)");
+            }
+            if (customVer.libraries == null) customVer.libraries = new DependentLibrary[0];
+            if (skipInheriting || customVer.inheritsFrom == null || customVer.inheritsFrom.equals(customVer.id)) {
+                preProcessLibraries(customVer.libraries);
+            } else {
+                JMinecraftVersionList.Version inheritsVer;
+                try {
+                    inheritsVer = Tools.GLOBAL_GSON.fromJson(read(version.getVersionsFolder() + "/" + customVer.inheritsFrom + "/" + customVer.inheritsFrom + ".json"), JMinecraftVersionList.Version.class);
+                } catch (IOException e) {
+                    throw new RuntimeException("Can't find the source version for " + version.getVersionName() + " (req version=" + customVer.inheritsFrom + ")", e);
+                }
+                if (inheritsVer == null) {
+                    throw new RuntimeException("Corrupt version json for inherited version " + customVer.inheritsFrom + " (parsed to null)");
+                }
+                if (inheritsVer.libraries == null) inheritsVer.libraries = new DependentLibrary[0];
+                insertSafety(inheritsVer, customVer,
+                        "assetIndex", "assets", "id",
+                        "mainClass", "minecraftArguments",
+                        "releaseTime", "time", "type"
+                );
+                List<DependentLibrary> inheritLibraryList = new ArrayList<>(Arrays.asList(inheritsVer.libraries));
+                outer_loop:
+                for(DependentLibrary library : customVer.libraries){
+                    if (library == null) continue;
+                    String libName = stripLibraryVersion(library.name != null ? library.name.toString() : null);
+                    for(DependentLibrary inheritLibrary : inheritLibraryList) {
+                        if (inheritLibrary == null) continue;
+                        String inheritLibName = stripLibraryVersion(inheritLibrary.name != null ? inheritLibrary.name.toString() : null);
+                        if(libName.equals(inheritLibName)){
+                            Log.d(APP_NAME, "Library " + libName + ": Replaced version " +
+                                    libName.substring(libName.lastIndexOf(":") + 1) + " with " +
+                                    inheritLibName.substring(inheritLibName.lastIndexOf(":") + 1));
+                            inheritLibraryList.remove(inheritLibrary);
+                            continue outer_loop;
+                        }
+                    }
+                }
+                inheritLibraryList.addAll(Arrays.asList(customVer.libraries));
+                inheritsVer.libraries = inheritLibraryList.toArray(new DependentLibrary[0]);
+                preProcessLibraries(inheritsVer.libraries);
+                if (inheritsVer.arguments != null && customVer.arguments != null
+                        && inheritsVer.arguments.game != null && customVer.arguments.game != null) {
+                    List totalArgList = new ArrayList(Arrays.asList(inheritsVer.arguments.game));
+                    int nskip = 0;
+                    for (int i = 0; i < customVer.arguments.game.length; i++) {
+                        if (nskip > 0) {
+                            nskip--;
+                            continue;
+                        }
+                        Object perCustomArg = customVer.arguments.game[i];
+                        if (perCustomArg instanceof String) {
+                            String perCustomArgStr = (String) perCustomArg;
+                            if (perCustomArgStr.startsWith("--") && totalArgList.contains(perCustomArgStr)) {
+                                if (i + 1 >= customVer.arguments.game.length) continue;
+                                perCustomArg = customVer.arguments.game[i + 1];
+                                if (perCustomArg instanceof String) {
+                                    perCustomArgStr = (String) perCustomArg;
+                                    if (!perCustomArgStr.startsWith("--")) {
+                                        nskip++;
+                                    }
+                                }
+                            } else {
+                                totalArgList.add(perCustomArgStr);
+                            }
+                        } else if (!totalArgList.contains(perCustomArg)) {
+                            totalArgList.add(perCustomArg);
+                        }
+                    }
+                    inheritsVer.arguments.game = totalArgList.toArray(new Object[0]);
+                }
+                customVer = inheritsVer;
+            }
+            if (customVer.javaVersion != null && customVer.javaVersion.majorVersion == 0) {
+                customVer.javaVersion.majorVersion = customVer.javaVersion.version;
+            }
+            if (customVer.javaVersion != null && customVer.javaVersion.component != null) {
+                String comp = customVer.javaVersion.component.toLowerCase(java.util.Locale.ROOT);
+                int derivedMaj = -1;
+                if (comp.startsWith("java-epsilon"))        derivedMaj = 25;
+                else if (comp.startsWith("java-delta"))     derivedMaj = 21;
+                else if (comp.startsWith("java-gamma"))     derivedMaj = 17;
+                else if (comp.startsWith("java-beta"))      derivedMaj = 8;
+                else if (comp.startsWith("java-alpha"))     derivedMaj = 8;
+                if (derivedMaj > 0) {
+                    Log.i(APP_NAME, "Resolved javaVersion via component '" + comp + "' - Java " + derivedMaj);
+                    customVer.javaVersion.majorVersion = derivedMaj;
+                }
+            }
+            if (customVer.javaVersion != null) {
+                int maj = customVer.javaVersion.majorVersion;
+                String vName = customVer.id != null ? customVer.id : "";
+                if (maj == 0) {
+                    if (vName.startsWith("26.") || vName.startsWith("27.") || vName.startsWith("28.")) {
+                        customVer.javaVersion.majorVersion = 25;
+                        Log.i(APP_NAME, "MC version " + vName + " matched 26.x+ pattern - Java 25");
+                    } else {
+                        customVer.javaVersion.majorVersion = 8;
+                    }
+                } else if (maj == 21 && (vName.startsWith("26.") || vName.startsWith("27."))) {
+                    Log.i(APP_NAME, "MC " + vName + " javaVersion=21 overridden to 25 (26.x requires Java 25)");
+                    customVer.javaVersion.majorVersion = 25;
+                } else if (maj > 25 && maj < 100) {
+                    Log.i(APP_NAME, "MC javaVersion.majorVersion=" + maj + " > 25; capping to 25");
+                    customVer.javaVersion.majorVersion = 25;
+                }
+            }
+            return customVer;
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void insertSafety(JMinecraftVersionList.Version targetVer, JMinecraftVersionList.Version fromVer, String... keyArr) {
+        for (String key : keyArr) {
+            Object value = null;
+            try {
+                Field fieldA = fromVer.getClass().getField(key);
+                value = fieldA.get(fromVer);
+                if (((value instanceof String) && !((String) value).isEmpty()) || value != null) {
+                    Field fieldB = targetVer.getClass().getField(key);
+                    fieldB.set(targetVer, value);
+                }
+            } catch (Throwable th) {
+                Log.w(APP_NAME, "Unable to insert " + key + "=" + value, th);
+            }
+        }
+    }
+
+    public static boolean compareSHA1(File f, String sourceSHA) {
+        try {
+            String sha1_dst;
+            try (InputStream is = new FileInputStream(f)) {
+                sha1_dst = new String(Hex.encodeHex(DigestUtils.sha1(is)));
+            }
+            if(sourceSHA != null) {
+                return sha1_dst.equalsIgnoreCase(sourceSHA);
+            } else{
+                return true;
+            }
+        }catch (IOException e) {
+            Log.i("SHA1","Fake-matching a hash due to a read error: " + e.getMessage());
+            return true;
+        }
+    }
+
+    public static boolean checkVulkanSupport(PackageManager packageManager) {
+        try {
+            return packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL) &&
+                    packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION);
+        } catch (Throwable e) {
+            return false;
+        }
     }
 }

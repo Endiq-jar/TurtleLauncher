@@ -41,7 +41,8 @@ abstract class BaseFragment : Fragment, TaskCountListener {
         ProgressKeeper.removeTaskCountListener(this)
     }
 
-    override fun onUpdateTaskCount(taskCount: Int) {
+    override fun onUpdateTaskCount(taskCount: Int): Boolean {
         this.mIsTaskRunning = taskCount != 0
+        return false
     }
 }

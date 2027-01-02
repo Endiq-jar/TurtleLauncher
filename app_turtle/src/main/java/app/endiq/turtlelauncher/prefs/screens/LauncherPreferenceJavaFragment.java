@@ -18,9 +18,9 @@ import app.endiq.turtlelauncher.prefs.LauncherPreferences;
 
 public class LauncherPreferenceJavaFragment extends LauncherPreferenceFragment {
     private MultiRTConfigDialog mDialogScreen;
-    private final ActivityResultLauncher<Object> mVmInstallLauncher =
+    private final ActivityResultLauncher<java.util.List<android.net.Uri>> mVmInstallLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("xz"), (data)->{
-                if(data != null) Tools.installRuntimeFromUri(getContext(), data);
+                if (data != null && !data.isEmpty()) Tools.installRuntimeFromUri(getContext(), data.get(0));
             });
 
     @Override

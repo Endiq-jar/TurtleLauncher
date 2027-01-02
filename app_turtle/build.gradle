@@ -129,6 +129,7 @@ android {
         // Source-branch parity: Kotlin code reads these from BuildConfig.
         buildConfigField 'String', 'GEMINI_API_KEY', '"' + (System.getenv("GEMINI_API_KEY") ?: "").replace('\\', '\\\\').replace('"', '\\"') + '"'
         buildConfigField 'String', 'CURSEFORGE_API_KEY', '"' + (System.getenv("CURSEFORGE_API_KEY") ?: "").replace('\\', '\\\\').replace('"', '\\"') + '"'
+        buildConfigField 'String', 'YOUTUBE_API_KEY', '"' + (System.getenv("YOUTUBE_API_KEY") ?: "").replace('\\', '\\\\').replace('"', '\\"') + '"'
         resValue 'string', 'group_id', 'app.endiq'
         externalNativeBuild {
             cmake {
@@ -466,6 +467,10 @@ dependencies {
     // Exagear commons-io/compress bundles duplicate classes from the
     // gson/commons-io/commons-compress dependencies above.
     implementation 'com.google.code.gson:gson:2.14.0'
+    // YouTube subscribe-to-unlock cape (main-branch parity): Google Identity
+    // authorization client + commons-codec (Tools.compareSHA1).
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
+    implementation 'commons-codec:commons-codec:1.17.1'
 
     // Kotlin migration (source-branch parity): coroutines, image loading,
     // settings storage and compression used by the migrated source classes.

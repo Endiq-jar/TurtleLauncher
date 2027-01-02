@@ -23,7 +23,7 @@ object TurtleToast {
             this.text = text
             setTextColor(Color.WHITE)
             textSize = 14f
-            typeface = BrandFont.selectedTypeface(context)
+            typeface = BrandFont.selectedTypeface(context, android.graphics.Typeface.NORMAL)
             gravity = Gravity.CENTER
             val pad = (16 * density).toInt()
             setPadding(pad, pad / 2, pad, pad / 2)

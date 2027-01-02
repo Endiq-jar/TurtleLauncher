@@ -94,6 +94,7 @@ import java.util.Objects;
 import android.content.pm.PackageManager;
 import app.endiq.turtlelauncher.feature.customprofilepath.ProfilePathHome;
 import app.endiq.turtlelauncher.feature.version.Version;
+import app.endiq.turtlelauncher.tasks.turtlejson.TurtleJsonExtras;
 import app.endiq.turtlelauncher.tasks.MojangLwjglCompat;
 import app.endiq.turtlelauncher.value.TurtleJsonRule;
 import org.apache.commons.codec.binary.Hex;
@@ -1030,6 +1031,28 @@ public final class Tools {
             finalClasspath.append(clientClasspath);
         }
         return finalClasspath.toString();
+    }
+
+    /**
+     * MJ-launcher launch intent. Every game launch goes through the MJ
+     * GameActivity with the normalized version id and the computed classpath,
+     * mirroring the MJ utils.lifecycle.ContextAwareDoneListener extras
+     * (INTENT_LAUNCH_VERSION + INTENT_LAUNCH_CLASSPATH).
+     */
+    public static Intent createMJGameLaunchIntent(Context context, Version version) {
+        JMinecraftVersionList.Version info = getVersionInfo(version);
+        String classPathString = info != null ? generateLaunchClassPath(info, version) : null;
+        ArrayList<File> files = new ArrayList<>();
+        if (classPathString != null) {
+            for (String entry : classPathString.split(String.valueOf(File.pathSeparatorChar))) {
+                if (!entry.isEmpty()) files.add(new File(entry));
+            }
+        }
+        Intent intent = new Intent(context, GameActivity.class);
+        intent.putExtra(GameActivity.INTENT_LAUNCH_VERSION, TurtleJsonExtras.normalizeVersionId(version.getVersionName()));
+        intent.putExtra(GameActivity.INTENT_LAUNCH_CLASSPATH, files.toArray(new File[0]));
+        intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return intent;
     }
 
     public static String artifactToPath(DependentLibrary library) {

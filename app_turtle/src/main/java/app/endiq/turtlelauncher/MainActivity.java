@@ -135,6 +135,12 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         minecraftVersion = getIntent().getParcelableExtra(INTENT_VERSION);
         if (minecraftVersion == null) throw new RuntimeException("The game version is not selected!");
 
+        // MJ launcher owns every game launch: forward to MJ GameActivity with
+        // the MJ intent extras instead of running the source LaunchGame path.
+        startActivity(Tools.createMJGameLaunchIntent(this, minecraftVersion));
+        finish();
+        return;
+
         MCOptions.INSTANCE.setup(this, () -> minecraftVersion);
         // Reconcile Dark Mode with the saved preference before the game reads options.txt.
         DarkModeManager.INSTANCE.applyOnLaunch(this);

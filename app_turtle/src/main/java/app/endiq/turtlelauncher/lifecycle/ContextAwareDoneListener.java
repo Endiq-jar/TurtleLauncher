@@ -1,7 +1,5 @@
 package app.endiq.turtlelauncher.lifecycle;
 
-import static app.endiq.turtlelauncher.MainActivity.INTENT_VERSION;
-
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -18,7 +16,6 @@ import app.endiq.turtlelauncher.feature.mod.parser.ModParserListener;
 import app.endiq.turtlelauncher.feature.version.Version;
 import app.endiq.turtlelauncher.setting.AllSettings;
 
-import app.endiq.turtlelauncher.MainActivity;
 import app.endiq.turtlelauncher.Tools;
 import app.endiq.turtlelauncher.progresskeeper.ProgressKeeper;
 import app.endiq.turtlelauncher.tasks.AsyncMinecraftDownloader;
@@ -38,10 +35,9 @@ public class ContextAwareDoneListener implements AsyncMinecraftDownloader.DoneLi
     }
 
     private Intent createGameStartIntent(Context context) {
-        Intent mainIntent = new Intent(context, MainActivity.class);
-        mainIntent.putExtra(INTENT_VERSION, mVersion);
-        mainIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return mainIntent;
+        // MJ launcher owns every game launch: start MJ GameActivity with the
+        // MJ extras (normalized version id + classpath) instead of MainActivity.
+        return Tools.createMJGameLaunchIntent(context, mVersion);
     }
 
     private void executeTask() {
